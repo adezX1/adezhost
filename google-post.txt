@@ -1,30 +1,13 @@
-TITLE cheapest hosting platform 
-MtaaniHost: Host Websites and Bots from GitHub in Kenya | 30 Days Free, KES 70 a Month
+ADEZ HOST: Host Websites and Bots from GitHub in Kenya | Free Trial, KES 70 a Month
 
-SHORT DESCRIPTION cheapest hosting platform in kenya with free tier up to 25 days and 8 Gb storage, then 70 bob per month 
-MtaaniHost hosts your website, web app, or WhatsApp, Telegram and Discord bot straight from GitHub. Made in Kenya by Mtaanitech Limited. 30 days free with 8 GB, then KES 70 a month with M-Pesa.
+ADEZ HOST hosts your website, web app, or WhatsApp, Telegram and Discord bot straight from GitHub. Made in Kenya by ADEZ Tech Nexus. Start with a free trial, then KES 70 a month with M-Pesa.
 
-POST (English)
-MtaaniHost is a hosting platform made in Kenya. Push your code to GitHub, and MtaaniHost reads your project, fills in the install, build and start commands for you, and puts it online on its own address.
+ADEZ HOST is a hosting platform made in Kenya. Push your code to GitHub, and ADEZ HOST reads your project, fills in the install, build and start commands for you, and puts it online on its own address.
 
-Host a portfolio, a small shop page, a Node.js or Express API, or a WhatsApp, Telegram or Discord bot that stays online.
+ADEZ HOST is operated by ADEZ Tech Nexus, founded by Arnold Adez, CEO & Founder.
 
-Every new account gets 30 days free with 8 GB of storage, and no card is needed to start. After the trial, the plan is KES 70 per month, paid with M-Pesa or card.
+ADEZ HOST ni jukwaa la hosting lililotengenezwa Kenya. Weka code yako GitHub, ADEZ HOST inasoma project yako, inajaza install, build na start commands zenyewe, na inaiweka mtandaoni kwenye anwani yake.
 
-Need a different price for your situation? Contact us. We will review it with you.
+ADEZ HOST inaendeshwa na ADEZ Tech Nexus, iliyoanzishwa na Arnold Adez, CEO & Founder.
 
-MtaaniHost is operated by Mtaanitech Limited, founded by Alex Musau, CEO & Founder. Visit mtaanihost.co.ke to start.
-
-POST (Swahili)
-MtaaniHost ni jukwaa la hosting lililotengenezwa Kenya. Weka code yako GitHub, MtaaniHost inasoma project yako, inajaza install, build na start commands zenyewe, na inaiweka mtandaoni kwenye anwani yake.
-
-Unaweza kuweka portfolio, ukurasa wa duka dogo, API ya Node.js au Express, au bot ya WhatsApp, Telegram au Discord inayobaki hai muda wote.
-
-Kila akaunti mpya inapata siku 30 bure na GB 8 za storage. Hakuna kadi inayohitajika kuanza. Baada ya kipindi cha bure, mpango ni KES 70 kwa mwezi, unalipa kwa M-Pesa au kadi.
-
-Unahitaji bei tofauti kwa hali yako? Wasiliana nasi, tutaiangalia pamoja.
-
-MtaaniHost inaendeshwa na Mtaanitech Limited, iliyoanzishwa na Alex Musau, CEO & Founder. Tembelea mtaanihost.co.ke kuanza.
-
-HASHTAGS
-#MtaaniHost #HostingKenya #WebHostingKenya #DeployFromGitHub #BotHosting #MPesa #MadeInKenya
+#ADEZHOST #HostingKenya #WebHostingKenya #DeployFromGitHub #BotHosting #MPesa #MadeInKenya

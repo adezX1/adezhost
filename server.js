@@ -90,7 +90,7 @@ function limiter(max, windowMs) {
   };
 }
 setInterval(() => { for (const [k, h] of hits) if (now() > h.r) hits.delete(k); }, 600000).unref();
-const pageHtml = (title, msg) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><body style="font-family:system-ui,sans-serif;background:#000;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center"><div style="padding:24px"><h1 style="font-weight:600">${esc(title)}</h1><p style="color:#a1a1aa">${msg}</p><p><a style="color:#34d399" href="${esc(BASE_URL)}">MtaaniHost</a></p></div>`;
+const pageHtml = (title, msg) => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><body style="font-family:system-ui,sans-serif;background:#000;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center"><div style="padding:24px"><h1 style="font-weight:600">${esc(title)}</h1><p style="color:#a1a1aa">${msg}</p><p><a style="color:#a78bfa" href="${esc(BASE_URL)}">ADEZ HOST</a></p></div>`;
 
 /* ---------- email (verification codes) ---------- */
 // Render FREE blocks SMTP ports, so use BREVO_API_KEY (HTTPS) there. Gmail SMTP works on paid plans.
@@ -106,14 +106,14 @@ const requireVerify = () => db.settings.requireVerify === undefined ? ENV_VERIFY
 async function sendEmail(to, subject, html) {
   if (BREVO_KEY) {
     if (!MAIL_FROM) throw new Error('MAIL_FROM is not set');
-    const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': BREVO_KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { name: 'MtaaniHost', email: MAIL_FROM }, to: [{ email: to }], subject, htmlContent: html }) });
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', { method: 'POST', headers: { 'api-key': BREVO_KEY, 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ sender: { name: 'ADEZ HOST', email: MAIL_FROM }, to: [{ email: to }], subject, htmlContent: html }) });
     if (!r.ok) throw new Error('Brevo error ' + r.status + ': ' + (await r.text()).slice(0, 200));
     return;
   }
-  if (smtp) return smtp.sendMail({ from: `"MtaaniHost" <${MAIL_FROM}>`, to, subject, html });
+  if (smtp) return smtp.sendMail({ from: `"ADEZ HOST" <${MAIL_FROM}>`, to, subject, html });
   throw new Error('Email is not configured');
 }
-const sendCode = (email, code) => sendEmail(email, `Your MtaaniHost code: ${code}`, `<div style="font-family:sans-serif"><h2>Welcome to MtaaniHost</h2><p>Your verification code:</p><p style="font-size:32px;letter-spacing:6px;font-weight:bold">${code}</p><p>It expires in 15 minutes.</p></div>`);
+const sendCode = (email, code) => sendEmail(email, `Your ADEZ HOST code: ${code}`, `<div style="font-family:sans-serif"><h2>Welcome to ADEZ HOST</h2><p>Your verification code:</p><p style="font-size:32px;letter-spacing:6px;font-weight:bold">${code}</p><p>It expires in 15 minutes.</p></div>`);
 
 /* ---------- "verify you are human" ---------- */
 const usedHuman = new Map();
@@ -136,7 +136,7 @@ const HUMAN_FAIL = { error: 'Human check failed. Please try again.' };
 /* ---------- GitHub helpers ---------- */
 const tokenOf = u => u && u.ghToken ? E.decrypt(u.ghToken) : null;
 async function ghApi(token, p) {
-  const r = await fetch('https://api.github.com' + p, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'MtaaniHost', 'X-GitHub-Api-Version': '2022-11-28', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
+  const r = await fetch('https://api.github.com' + p, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'ADEZ-HOST', 'X-GitHub-Api-Version': '2022-11-28', ...(token ? { Authorization: 'Bearer ' + token } : {}) } });
   let json = null; try { json = await r.json(); } catch {}
   return { ok: r.ok, status: r.status, json };
 }
@@ -316,7 +316,7 @@ app.get('/api/github/callback', async (req, res) => {
       const u = db.users.find(x => x.id === st.uid);
       if (!u) return fail('Please log in first.');
       const other = db.users.find(x => x.githubId === me.json.id && x.id !== u.id);
-      if (other) return res.redirect('/#/new?error=' + encodeURIComponent('That GitHub account is already linked to another MtaaniHost account.'));
+      if (other) return res.redirect('/#/new?error=' + encodeURIComponent('That GitHub account is already linked to another ADEZ HOST account.'));
       u.githubId = me.json.id; u.githubLogin = me.json.login; u.ghToken = E.encrypt(access); save();
       return res.redirect('/#/new?connected=1');
     }
@@ -371,7 +371,7 @@ function publicBase(req) { return (process.env.BASE_URL || process.env.RENDER_EX
 async function ensureWebhook(p, token, req) {
   const base = publicBase(req);
   if (!token || !p.hookSecret || !base || /localhost/.test(base)) return 'manual';
-  const r = await fetch(`https://api.github.com/repos/${p.repo}/hooks`, { method: 'POST', headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'User-Agent': 'MtaaniHost', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'web', active: true, events: ['push'], config: { url: `${base}/api/github/hook/${p.id}`, content_type: 'json', secret: p.hookSecret, insecure_ssl: '0' } }) });
+  const r = await fetch(`https://api.github.com/repos/${p.repo}/hooks`, { method: 'POST', headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'User-Agent': 'ADEZ-HOST', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'web', active: true, events: ['push'], config: { url: `${base}/api/github/hook/${p.id}`, content_type: 'json', secret: p.hookSecret, insecure_ssl: '0' } }) });
   return r.ok ? 'auto' : 'manual';
 }
 app.post('/api/github/hook/:id', (req, res) => {
@@ -524,7 +524,7 @@ app.post('/api/projects/:id/domains', auth, (req, res) => {
   const p = ownProject(req);
   const host = String(req.body.host || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
   if (!DOMAIN_RE.test(host)) throw bad('Enter a valid domain, for example www.yourdomain.co.ke');
-  if (BASE_DOMAIN && (host === BASE_DOMAIN || host.endsWith('.' + BASE_DOMAIN))) throw bad('That address belongs to MtaaniHost. Use your own domain.');
+  if (BASE_DOMAIN && (host === BASE_DOMAIN || host.endsWith('.' + BASE_DOMAIN))) throw bad('That address belongs to ADEZ HOST. Use your own domain.');
   p.domains = p.domains || [];
   if (p.domains.some(d => d.host === host)) throw bad('That domain is already added');
   if (db.projects.some(x => (x.domains || []).some(d => d.host === host && d.verifiedAt))) throw bad('That domain is already connected to another project');
@@ -723,7 +723,7 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 function keepAlive() {
   const url = (process.env.RENDER_EXTERNAL_URL || process.env.BASE_URL || '').replace(/\/$/, '');
   if (!url || process.env.KEEP_ALIVE === '0') return console.log('Keep-alive: off');
-  const ping = () => fetch(url + '/api/health', { headers: { 'User-Agent': 'MtaaniHost-keepalive' } }).then(() => {}).catch(() => {});
+  const ping = () => fetch(url + '/api/health', { headers: { 'User-Agent': 'ADEZ-HOST-keepalive' } }).then(() => {}).catch(() => {});
   setInterval(ping, 10 * 60000).unref();
   console.log('Keep-alive: pinging ' + url + ' every 10 minutes');
 }
@@ -734,7 +734,7 @@ function keepAlive() {
   console.log('Database: ' + (mode() === 'postgres' ? 'Postgres (Render)' : 'local JSON file (NOT persistent on Render free - set DATABASE_URL)'));
   console.log('Mail: ' + mailMode + ' | email verification: ' + (requireVerify() ? 'REQUIRED' : 'off') + ' | human check: ' + (TURNSTILE_ON ? 'Turnstile' : 'math') + ' | GitHub OAuth: ' + (GH_ID && GH_SECRET ? 'configured' : 'NOT configured') + ' | static storage: ' + E.storeMode());
   if (ADMIN_ENV) console.log('Admin password: set via ADMIN_PASSWORD'); else console.log('Admin password: not set. Open /admin and choose one with the "Set the admin password" form (it asks for JWT_SECRET).');
-  const server = app.listen(PORT, () => { console.log('MtaaniHost v2 listening on ' + PORT); E.boot(); keepAlive(); });
+  const server = app.listen(PORT, () => { console.log('ADEZ HOST v2 listening on ' + PORT); E.boot(); keepAlive(); });
   setInterval(E.enforce, 60000).unref();
   const bye = async () => { server.close(); await close(); process.exit(0); };
   process.on('SIGTERM', bye); process.on('SIGINT', bye);
