@@ -4,6 +4,9 @@
 require("dotenv").config();
 const express = require("express"), fs = require("fs"), path = require("path"), bcrypt = require("bcryptjs"), jwt = require("jsonwebtoken"), crypto = require("crypto");
 const { DATABASE_URL, JWT_SECRET, GITHUB_TOKEN, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 1, CURRENCY = "KES" } = process.env;
+// Super admins: ADMIN_EMAILS (comma-separated) + ADMIN_EMAIL, always including Arnold's two emails.
+const SUPER_ADMIN_EMAILS = [...new Set(["adezx80@gmail.com", "adeznexus@gmail.com", ADMIN_EMAIL, ...(process.env.ADMIN_EMAILS || "").split(",")].map(x => String(x || "").toLowerCase().trim()).filter(Boolean))];
+const isSuperAdminEmail = e => SUPER_ADMIN_EMAILS.includes(String(e || "").toLowerCase().trim());
 const PAYSTACK_KEY = process.env.PAYSTACK_SECRET || process.env.PAYSTACK_SECRET_KEY || "";
 const GH_ID=(process.env.GITHUB_CLIENT_ID||"").trim(), GH_SECRET=(process.env.GITHUB_CLIENT_SECRET||"").trim();
 const GO_ID=(process.env.GOOGLE_CLIENT_ID||"").trim(), GO_SECRET=(process.env.GOOGLE_CLIENT_SECRET||"").trim();
@@ -55,6 +58,8 @@ async function update(c, id, patch) { const cur = await getById(c, id); return c
 async function remove(c, id) { if (pool && dbReady) await pool.query("DELETE FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)]); else { memColl(c).delete(String(id)); persistFile(); } }
 async function incCoins(uid, d) { const u = await getById("users", uid); return u ? update("users", uid, { coins: (u.coins || 0) + d }) : null; }
 async function seed() {
+  // Promote existing super-admin accounts in DB on every boot.
+  for (const u of await all("users")) if (isSuperAdminEmail(u.email) && (u.role !== "admin" || !u.superAdmin)) { await update("users", u._id, { role: "admin", superAdmin: true }); console.log("ADEZ HOSTING super admin promoted:", u.email); }
   // No pre-seeded templates: admin adds bot templates in Admin (with Pair Link).
   // One-time KSh -> XS migration (per-doc xsV1 flag; new docs are born XS).
   const conv=v=>Math.round((Number(v)||0)/XS_RATE);
@@ -87,9 +92,9 @@ app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
-const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
+const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZ HOSTING", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", xsRate: XS_RATE, xsUsd: XS_USD, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
+app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZ HOSTING", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, xsRate: XS_RATE, xsUsd: XS_USD, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, username, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");
@@ -97,7 +102,7 @@ app.post("/api/auth/register", wrap(async (req, res) => {
   const un = String(username || e.split("@")[0]).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30);
   if (await findOne("users", u => u.email === e)) throw new Error("Email already registered");
   if (un && await findOne("users", u => (u.username||"") === un)) throw new Error("Username taken");
-  const u = await create("users", { name, username: un, email: e, hash: await bcrypt.hash(password, 10), coins: 3, referredBy: ref ? ((await findRefUser(ref))?._id || null) : null, role: e === String(ADMIN_EMAIL).toLowerCase() ? "admin" : "user" });
+  const u = await create("users", { name, username: un, email: e, hash: await bcrypt.hash(password, 10), coins: 3, referredBy: ref ? ((await findRefUser(ref))?._id || null) : null, role: isSuperAdminEmail(e) ? "admin" : "user", superAdmin: isSuperAdminEmail(e) });
   await recordTx(u._id, 3, "signup-bonus", "Signup bonus: 3 XS", { amount: 0 });
   if (u.referredBy && u.referredBy !== u._id) { await incCoins(u.referredBy, 5); await recordTx(u.referredBy, 5, "referral-bonus", "Referral bonus: 5 XS (@" + (u.username || "new user") + " signed up)", { amount: 0 }); }
   res.json({ token: token(u), user: pub(u) });
@@ -106,17 +111,18 @@ app.post("/api/auth/login", wrap(async (req, res) => {
   const idf = String(req.body?.email || req.body?.username || "").toLowerCase().trim();
   const u = await findOne("users", x => x.email === idf || (x.username||"") === idf);
   if (!u || !u.hash || !(await bcrypt.compare(req.body?.password || "", u.hash))) throw new Error("Invalid email/username or password");
-  res.json({ token: token(u), user: pub(u) });
+  const uu = isSuperAdminEmail(u.email) && (u.role !== "admin" || !u.superAdmin) ? await update("users", u._id, { role: "admin", superAdmin: true }) : u;
+  res.json({ token: token(uu), user: pub(uu) });
 }));
 app.post("/api/auth/login-link", wrap(async (req,res)=>{ if(!MAIL_OK) throw new Error("Login link unavailable — email provider not configured. Use password or GitHub."); throw new Error("Login link sending not enabled yet."); }));
 async function oauthUser(profile){
   let u = profile.githubId ? await findOne("users",x=>String(x.githubId||"")===String(profile.githubId)) : null;
   if(!u && profile.googleId) u = await findOne("users",x=>String(x.googleId||"")===String(profile.googleId));
   if(!u && profile.email) u = await findOne("users",x=>x.email===profile.email);
-  if(u){ const patch={}; if(profile.githubId)patch.githubId=String(profile.githubId); if(profile.githubLogin)patch.githubLogin=profile.githubLogin; if(profile.googleId)patch.googleId=String(profile.googleId); if(profile.avatar&&!u.avatar)patch.avatar=profile.avatar; if(!u.username&&profile.username)patch.username=profile.username; return Object.keys(patch).length?update("users",u._id,patch):u; }
+  if(u){ const patch={}; if(isSuperAdminEmail(u.email||profile.email)){patch.role="admin";patch.superAdmin=true;} if(profile.githubId)patch.githubId=String(profile.githubId); if(profile.githubLogin)patch.githubLogin=profile.githubLogin; if(profile.googleId)patch.googleId=String(profile.googleId); if(profile.avatar&&!u.avatar)patch.avatar=profile.avatar; if(!u.username&&profile.username)patch.username=profile.username; return Object.keys(patch).length?update("users",u._id,patch):u; }
   let un=String(profile.username||profile.email.split("@")[0]).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30);
   if(await findOne("users",x=>(x.username||"")===un)) un=un+"-"+crypto.randomBytes(2).toString("hex");
-  const nu=await create("users",{name:profile.name||un,username:un,email:profile.email,hash:"",coins:3,avatar:profile.avatar||"",githubId:profile.githubId?String(profile.githubId):"",githubLogin:profile.githubLogin||"",googleId:profile.googleId?String(profile.googleId):"",role:profile.email===String(ADMIN_EMAIL).toLowerCase()?"admin":"user"}); await recordTx(nu._id,3,"signup-bonus","Signup bonus: 3 XS",{amount:0}); return nu;
+  const nu=await create("users",{name:profile.name||un,username:un,email:profile.email,hash:"",coins:3,avatar:profile.avatar||"",githubId:profile.githubId?String(profile.githubId):"",githubLogin:profile.githubLogin||"",googleId:profile.googleId?String(profile.googleId):"",role:isSuperAdminEmail(profile.email)?"admin":"user",superAdmin:isSuperAdminEmail(profile.email)}); await recordTx(nu._id,3,"signup-bonus","Signup bonus: 3 XS",{amount:0}); return nu;
 }
 function oauthStart(provider,req,res){
   const ok=provider==="github"?(GH_ID&&GH_SECRET):(GO_ID&&GO_SECRET);
@@ -168,7 +174,7 @@ app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   if(req.body?.autoRedeploy!==undefined)patch.autoRedeploy=req.body.autoRedeploy===true||req.body.autoRedeploy==="true"||req.body.autoRedeploy==="on";
   await save("settings",patch);res.json({ok:1,...(await siteSettings())});
 }));
-app.get("/api/config", wrap(async (_, res) => res.json({ mpesaTill:(await siteSettings()).mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", plans: PLANS, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), boostingMarkup: BOOST_MARKUP })));
+app.get("/api/config", wrap(async (_, res) => res.json({ mpesaTill:(await siteSettings()).mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, plans: PLANS, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), boostingMarkup: BOOST_MARKUP })));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
   res.json({ users: users.length, templates: bots.length, deployments: deps.length, boostOrders: orders.length });
