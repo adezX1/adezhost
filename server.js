@@ -51,27 +51,19 @@ async function update(c, id, patch) { const cur = await getById(c, id); return c
 async function remove(c, id) { if (pool && dbReady) await pool.query("DELETE FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)]); else { memColl(c).delete(String(id)); persistFile(); } }
 async function incCoins(uid, d) { const u = await getById("users", uid); return u ? update("users", uid, { coins: (u.coins || 0) + d }) : null; }
 async function seed() {
-  // No pre-seeded templates: admin adds bot templates in Admin.
-  // One-time migration: delete the templates earlier versions seeded, then
-  // never touch templates again (admin-added ones with same name are kept).
+  // No pre-seeded templates: admin adds bot templates in Admin (with Pair Link).
+  // One-time cleanup (v2): remove leftover seeded template data and pair links
+  // from earlier versions, then never touch admin-added templates again.
   if (!dbReady) return;
-  if (!(await getById("meta", "soonTemplatesRemoved"))) {
-    for (const b of await all("bots")) if (b.soon) await remove("bots", b._id);
-    await save("meta", { _id: "soonTemplatesRemoved", at: new Date().toISOString() });
+  if (await getById("meta", "legacyTemplateDataRemovedV2")) return;
+  const norm = u => String(u || "").trim().toLowerCase().replace(/\.git$/, "").replace(/\/$/, "");
+  for (const b of await all("bots")) {
+    if (String(b.name || "").trim().toUpperCase() === "ADEZ XMD" || norm(b.repo) === "https://github.com/adeztech2/baileys") await remove("bots", b._id);
+    else if (String(b.pairLink || "").toLowerCase().includes("adezxmd")) await update("bots", b._id, { pairLink: "" });
   }
-  if (await getById("meta", "seededTemplatesRemoved")) return;
-  const seeded = {
-    "ADEZ XMD": "https://github.com/adeztech2/baileys",
-    "BWM-XMD": "https://github.com/Bwmxmdgo/BWM-XMD-GO-V2",
-    "FOXY": "https://github.com/foxy067/foxy",
-    "BONY-XMD": "https://github.com/bonyke2-bot/BONY-XMD",
-    "KEITH-MD": "https://github.com/kkeizza/Keith",
-    "TOXIC MD": "https://github.com/adeztech2/baileys"
-  };
-  for (const b of await all("bots"))
-    if (seeded[b.name] && String(b.repo || "").replace(/\.git$/, "").replace(/\/$/, "") === seeded[b.name])
-      await remove("bots", b._id);
-  await save("meta", { _id: "seededTemplatesRemoved", at: new Date().toISOString() });
+  for (const d of await all("deps"))
+    if (String(d.pairLink || "").toLowerCase().includes("adezxmd")) await update("deps", d._id, { pairLink: "" });
+  await save("meta", { _id: "legacyTemplateDataRemovedV2", at: new Date().toISOString() });
 }
 const PLANS = [{days:35,coins:70,priceKsh:70},{days:60,coins:140,priceKsh:140},{days:90,coins:210,priceKsh:210},{days:180,coins:420,priceKsh:420},{days:365,coins:840,priceKsh:840}]; // internal coins field = KSh amount (1 unit = KSh 1)
 const app = express();
