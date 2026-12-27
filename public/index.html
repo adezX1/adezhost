@@ -278,13 +278,26 @@ input:focus,select:focus,textarea:focus{outline:2px solid #1B45BD;outline-offset
 .refrow{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #ffffff10}
 .refrow img,.refrow .invinit{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:#13234E;border:1px solid #2C394B;display:grid;place-items:center;font-weight:800;color:#E7EBEF}
 .refrow .grow{flex:1;min-width:0}.refrow .grow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pageloading{min-height:62vh;display:grid;place-items:center;text-align:center}.pageloading img{width:92px;height:92px;aspect-ratio:1/1;border-radius:22%;object-fit:cover;background:#111827}</style></head><body>
+.pageloading{min-height:62vh;display:grid;place-items:center;text-align:center}.pageloading img{width:92px;height:92px;aspect-ratio:1/1;border-radius:22%;object-fit:cover;background:#111827}.adezoverlay{position:fixed;inset:0;background:rgba(3,6,12,.72);backdrop-filter:blur(3px);z-index:9999;display:grid;place-items:center;padding:18px}
+.adezmodal{width:min(420px,100%);background:#152337;border:1px solid #2C394B;border-radius:16px;padding:22px;color:#E7EBEF;box-shadow:0 24px 60px rgba(0,0,0,.5);animation:adezpop .16s ease}
+@keyframes adezpop{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.adezmodal .amhead{display:flex;align-items:center;gap:12px;margin-bottom:12px}.adezmodal .amhead img{width:42px;height:42px;border-radius:22%;object-fit:cover;background:#111827}
+.adezmodal h3{margin:0;font-size:18px}.adezmodal p{margin:0 0 18px;color:#D1D6DB;line-height:1.55;white-space:pre-line;word-break:break-word}
+.adezmodal input{width:100%;box-sizing:border-box;margin:0 0 18px;padding:12px;border-radius:12px;border:1px solid #2C394B;background:#111827;color:#E7EBEF}
+.adezmodal .amacts{display:flex;gap:10px;justify-content:flex-end}.adezmodal .amacts button{border:0;border-radius:9999px;padding:11px 22px;font-weight:700;cursor:pointer;background:#1E51EB;color:#fff}
+.adezmodal .amacts button.g{background:#111827;color:#D1D6DB;border:1px solid #2C394B}.adezmodal .amacts button.danger{background:#dc2626}
+</style></head><body>
 <div id="splash"><div><div class=loadwrap><img class=splashlogo src="/logo-icon.png?v=2" alt="ADEZ HOSTING logo"></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
 <a id="wa" href="https://chat.whatsapp.com/H0Zfu0iqVFK8oQjG9W3KTf?s=cl&p=a&iam=2" target="_blank" rel="noopener" title="Join WhatsApp Group" aria-label="Join WhatsApp Group"><svg width="30" height="30" viewBox="0 0 512 512" fill="#fff" aria-hidden="true"><path d="M414.73 97.1A222.14 222.14 0 0 0 256.94 32C134 32 33.92 131.58 33.87 254a220.6 220.6 0 0 0 29.78 111L32 480l118.25-30.87a223.6 223.6 0 0 0 106.6 27h.09c122.93 0 223-99.59 223.06-222A220.18 220.18 0 0 0 414.73 97.1M256.94 438.66h-.08a185.75 185.75 0 0 1-94.36-25.72l-6.77-4-70.17 18.32 18.73-68.09-4.41-7A183.46 183.46 0 0 1 71.53 254c0-101.73 83.21-184.5 185.48-184.5a185 185 0 0 1 185.33 184.64c-.04 101.74-83.21 184.52-185.4 184.52m101.69-138.19c-5.57-2.78-33-16.2-38.08-18.05s-8.83-2.78-12.54 2.78-14.4 18-17.65 21.75-6.5 4.16-12.07 1.38-23.54-8.63-44.83-27.53c-16.57-14.71-27.75-32.87-31-38.42s-.35-8.56 2.44-11.32c2.51-2.49 5.57-6.48 8.36-9.72s3.72-5.56 5.57-9.26.93-6.94-.46-9.71-12.54-30.08-17.18-41.19c-4.53-10.82-9.12-9.35-12.54-9.52-3.25-.16-7-.2-10.69-.2a20.53 20.53 0 0 0-14.86 6.94c-5.11 5.56-19.51 19-19.51 46.28s20 53.68 22.76 57.38 39.3 59.73 95.21 83.76a323 323 0 0 0 31.78 11.68c13.35 4.22 25.5 3.63 35.1 2.2 10.71-1.59 33-13.42 37.63-26.38s4.64-24.06 3.25-26.37-5.11-3.71-10.69-6.48z"/></svg></a>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function adezModal({title="ADEZ HOSTING",message="",confirmText="OK",cancelText=null,danger=false,input=null}={}){return new Promise(resolve=>{const o=document.createElement("div");o.className="adezoverlay";o.innerHTML=`<div class=adezmodal role=dialog aria-modal=true><div class=amhead><img src="/logo-icon.png?v=2" alt=""><h3>${esc(title)}</h3></div><p>${esc(message)}</p>${input!==null?`<input id=adezmin value="${esc(input)}">`:""}<div class=amacts>${cancelText?`<button type=button class=g id=adezcancel>${esc(cancelText)}</button>`:""}<button type=button id=adezok class="${danger?"danger":""}">${esc(confirmText)}</button></div></div>`;document.body.appendChild(o);const inp=o.querySelector("#adezmin");if(inp){inp.focus();inp.select()}const done=v=>{o.remove();document.removeEventListener("keydown",key);resolve(v)};const key=e=>{if(e.key==="Escape")done(input!==null?null:false);if(e.key==="Enter")done(input!==null?inp.value:true)};document.addEventListener("keydown",key);o.querySelector("#adezok").onclick=()=>done(input!==null?inp.value:true);const c=o.querySelector("#adezcancel");if(c)c.onclick=()=>done(input!==null?null:false);o.onclick=e=>{if(e.target===o)done(input!==null?null:false)}})}
+const adezNotify=message=>adezModal({message:String(message??""),confirmText:"OK"});
+const adezConfirm=(message,opts={})=>adezModal({message,confirmText:opts.confirmText||"OK",cancelText:"Cancel",danger:/delete|ban|demote/i.test(message)});
+const adezPrompt=(message,def="")=>adezModal({message,confirmText:"OK",cancelText:"Cancel",input:def??""});
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?esc(u):"";
 const avatarSrc=u=>/^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(u||"")?esc(u):"";
 const I={
@@ -413,7 +426,7 @@ function shareFallback(title,text,url,img){closeShare();
  <button type=button class=g id=sharecopy>${ic("copy",15)} Copy share text</button>
  <button type=button class=g onclick="closeShare()">Close</button></div></div>`;
  document.body.appendChild(d);
- d.querySelector("#sharecopy").onclick=async e=>{try{await navigator.clipboard.writeText(full);e.currentTarget.innerHTML=ic("check",15)+" Copied"}catch{prompt("Copy share text:",full)}}}
+ d.querySelector("#sharecopy").onclick=async e=>{try{await navigator.clipboard.writeText(full);e.currentTarget.innerHTML=ic("check",15)+" Copied"}catch{await adezPrompt("Copy share text:",full)}}}
 function closeShare(){document.getElementById("shareoverlay")?.remove()}
 function renderBotGrid(){
  const list=bots.filter(b=>(cat=="All"||(b.category||"Multi-Device")==cat)&&(b.name+" "+(b.desc||"")+" "+(b.repoSlug||"")).toLowerCase().includes(query.toLowerCase()))
@@ -887,11 +900,11 @@ function renderBoostSvcs(){
 function pickBoostSvc(id){const sel=$("#bsvc");if(sel){sel.value=id;boostTotal();sel.scrollIntoView({behavior:"smooth",block:"center"})}}
 function boostTotal(){const s=boostSvcs.find(x=>x.id==$("#bsvc")?.value),q=+$("#bqty")?.value||0;if(s&&$("#btotal"))$("#btotal").textContent=xs(Math.max(1,Math.ceil(s.coinsPer1000*q/1000)))+" · min "+s.min+" max "+s.max}
 async function boostOrder(e){e.preventDefault();try{const o=await api("/boosting/order","POST",{service:$("#bsvc").value,link:$("#blink").value,quantity:+$("#bqty").value});await refresh();$("#boo").textContent="Order placed: "+o.serviceName+" ("+o.status+")";setTimeout(draw,800)}catch(x){$("#boe").textContent=x.message}}
-async function boostStatus(id){try{await api(`/boosting/orders/${id}/status`,"POST",{});draw()}catch(x){alert(x.message)}}
-async function botAction(id,a){try{await api(`/deployments/${id}/${a}`,"POST",{});draw()}catch(x){alert(x.message)}}
-async function toggleAuto(id,enable){try{await api(`/deployments/${id}/auto-redeploy`,"POST",{enabled:!!enable});draw()}catch(x){alert(x.message)}}
-async function toggleTemplateAuto(id,enable){try{await api(`/admin/bots/${id}/auto-redeploy`,"POST",{enabled:!!enable});draw()}catch(x){alert(x.message)}}
-async function checkAutoNow(btn){btn.disabled=true;btn.textContent="Checking repos…";try{const j=await api("/admin/auto-redeploy/check","POST",{});alert("Checked "+j.checked+" template(s), redeployed "+j.redeployed+" bot(s).");draw()}catch(x){alert(x.message);btn.disabled=false;btn.textContent="Check for repo updates now"}}
+async function boostStatus(id){try{await api(`/boosting/orders/${id}/status`,"POST",{});draw()}catch(x){adezNotify(x.message)}}
+async function botAction(id,a){try{await api(`/deployments/${id}/${a}`,"POST",{});draw()}catch(x){adezNotify(x.message)}}
+async function toggleAuto(id,enable){try{await api(`/deployments/${id}/auto-redeploy`,"POST",{enabled:!!enable});draw()}catch(x){adezNotify(x.message)}}
+async function toggleTemplateAuto(id,enable){try{await api(`/admin/bots/${id}/auto-redeploy`,"POST",{enabled:!!enable});draw()}catch(x){adezNotify(x.message)}}
+async function checkAutoNow(btn){btn.disabled=true;btn.textContent="Checking repos…";try{const j=await api("/admin/auto-redeploy/check","POST",{});adezNotify("Checked "+j.checked+" template(s), redeployed "+j.redeployed+" bot(s).");draw()}catch(x){adezNotify(x.message);btn.disabled=false;btn.textContent="Check for repo updates now"}}
 let delId=null;
 function botDelete(id,name){
  delId=id;clearInterval(logTimer);
@@ -992,11 +1005,11 @@ async function saveSession(e,id){e.preventDefault();
 async function saveEnv(e,id){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
  const vars=Object.entries(d).filter(([k])=>!k.startsWith("__")).map(([key,value])=>({key,value}));
  if(d.__newkey)vars.push({key:String(d.__newkey).trim().toUpperCase(),value:d.__newval});
- try{const j=await api(`/deployments/${id}/env`,"PUT",{vars,redeploy:true});alert(j.note);draw()}
- catch(x){const el=$("#enverr-"+id);if(el)el.textContent=x.message;else alert(x.message)}}
-async function deleteVar(id,key){if(!confirm("Delete variable "+key+" and redeploy?"))return;
- try{const j=await api(`/deployments/${id}/env`,"PUT",{vars:[],deleteKeys:[key],redeploy:true});alert(j.note);draw()}
- catch(x){alert(x.message)}}
+ try{const j=await api(`/deployments/${id}/env`,"PUT",{vars,redeploy:true});adezNotify(j.note);draw()}
+ catch(x){const el=$("#enverr-"+id);if(el)el.textContent=x.message;else adezNotify(x.message)}}
+async function deleteVar(id,key){if(!await adezConfirm("Delete variable "+key+" and redeploy?"))return;
+ try{const j=await api(`/deployments/${id}/env`,"PUT",{vars:[],deleteKeys:[key],redeploy:true});adezNotify(j.note);draw()}
+ catch(x){adezNotify(x.message)}}
 function bottomNav(){
  const item=(t,icn,label)=>`<a href="${pathFor(t)}" class="${tab==t||(t=="deploy"&&tab=="deploybot")?"on":""}" onclick="needAuth('${t}');return false"><span>${ic(icn,20)}</span>${label}</a>`;
  return `<nav id=bottomnav>${item("boosting","globe","SMM Boosting")}
@@ -1061,7 +1074,7 @@ async function dep(id){try{
  const rank=k=>(k=="SESSION"||k=="SESSION_ID")?0:k=="DEVICE_MODE"?1:k=="OWNER_NUMBER"?2:3;vars.sort((a,b)=>rank(a.key)-rank(b.key));
  curEnv=vars;depPlan=curBot.cost&&PLANS.some(p=>p.coins==curBot.cost)?curBot.cost:50;
  go("deploybot");
- }catch(x){alert(x.message)}}
+ }catch(x){adezNotify(x.message)}}
 async function submitDeploy(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
  const appName=d.__appName;delete d.__appName;
  const btn=$("#depbtn");btn.disabled=true;btn.textContent="Deploying…";
@@ -1074,9 +1087,9 @@ const calcFromKsh=()=>{const v=+$("#calcKsh").value||0,x=Math.floor(v/XS_RATE);$
 const calcFromUsd=()=>{const v=+$("#calcUsd").value||0,x=Math.floor(v/XS_USD);$("#calcXs").value=x;$("#calcKsh").value=(x*XS_RATE).toFixed(2);calcOut(x)};
 async function buy(){try{const j=await api("/pay/init","POST",{amountKsh:+$("#nc").value});location.href=j.url}catch(x){$("#pe").textContent=x.message}}
 async function copyTill(btn){const t=($("#tillnum")?.textContent||"6669464").trim();try{await navigator.clipboard.writeText(t)}catch{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}const old=btn.innerHTML;btn.innerHTML=ic("check",16)+" Copied";setTimeout(()=>btn.innerHTML=old,1400)}
-async function saveSettingsAdmin(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.autoRedeploy=e.target.autoRedeploy.checked;try{d.plans=JSON.parse(d.plans)}catch{return alert("Plans JSON invalid")}try{const j=await api("/admin/settings","PUT",d);cfg.mpesaTill=j.mpesaTill;cfg.plans=j.plans;applyCfgPlans();$("#tillo").textContent="Saved. SMM "+(j.boostingConfigured?"configured "+j.boostingKeyMasked:"not configured")+" · Paystack "+(j.paystackConfigured?"configured "+j.paystackSecretMasked:"not configured");e.target.boostingKey.value="";e.target.paystackSecret.value=""}catch(x){alert(x.message)}}
-async function testSettings(btn){btn.disabled=true;btn.textContent="Testing…";try{const j=await api("/admin/settings/test","POST",{});alert("SMM: "+(j.boostingConfigured?(j.boostingOk?"OK balance "+j.boostingBalance:"Error "+j.boostingError):"not configured")+"\nPaystack: "+(j.paystackConfigured?(j.paystackOk?"OK":"Error "+j.paystackError):"not configured"))}catch(x){alert(x.message)}btn.disabled=false;btn.textContent="Test SMM / Paystack"}
-async function sendAnnouncement(e){e.preventDefault();try{await api("/admin/announcements","POST",Object.fromEntries(new FormData(e.target)));$("#anno").textContent="Notification sent.";e.target.reset()}catch(x){alert(x.message)}}
+async function saveSettingsAdmin(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.autoRedeploy=e.target.autoRedeploy.checked;try{d.plans=JSON.parse(d.plans)}catch{return adezNotify("Plans JSON invalid")}try{const j=await api("/admin/settings","PUT",d);cfg.mpesaTill=j.mpesaTill;cfg.plans=j.plans;applyCfgPlans();$("#tillo").textContent="Saved. SMM "+(j.boostingConfigured?"configured "+j.boostingKeyMasked:"not configured")+" · Paystack "+(j.paystackConfigured?"configured "+j.paystackSecretMasked:"not configured");e.target.boostingKey.value="";e.target.paystackSecret.value=""}catch(x){adezNotify(x.message)}}
+async function testSettings(btn){btn.disabled=true;btn.textContent="Testing…";try{const j=await api("/admin/settings/test","POST",{});adezNotify("SMM: "+(j.boostingConfigured?(j.boostingOk?"OK balance "+j.boostingBalance:"Error "+j.boostingError):"not configured")+"\nPaystack: "+(j.paystackConfigured?(j.paystackOk?"OK":"Error "+j.paystackError):"not configured"))}catch(x){adezNotify(x.message)}btn.disabled=false;btn.textContent="Test SMM / Paystack"}
+async function sendAnnouncement(e){e.preventDefault();try{await api("/admin/announcements","POST",Object.fromEntries(new FormData(e.target)));$("#anno").textContent="Notification sent.";e.target.reset()}catch(x){adezNotify(x.message)}}
 async function markNotifs(){if(!unreadNotifs)return;try{await api("/notifications/read","POST",{});unreadNotifs=0;notifs=notifs.map(n=>({...n,read:true}))}catch{}}
 async function mpesaCode(){try{const j=await api("/pay/mpesa-code","POST",{code:$("#mpcode").value,amountKsh:+$("#nc").value});$("#mpo").textContent=j.note}catch(x){$("#pe").textContent=x.message}}
 async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redeem","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#cpo").textContent="+"+xs(j.coins)+"! Balance "+xs(j.balance);setTimeout(draw,700)}catch(x){$("#cpe").textContent=x.message}}
@@ -1103,16 +1116,16 @@ async function uploadAvatar(inp){
 async function removeAvatar(){try{me=await api("/settings","PATCH",{avatar:""});draw()}catch(x){$("#avae").textContent=x.message}}
 async function saveBot(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),id=d.id;delete d.id;d.autoRedeploy=e.target.autoRedeploy.checked;const btn=$("#bfbtn");btn.disabled=true;btn.textContent="Fetching from repo…";try{const b=await api(id?"/admin/bots/"+id:"/admin/bots",id?"PUT":"POST",d);$("#bo").textContent="Saved. Fetched: "+(b.desc||"no description")+" · "+((b.envVars||[]).length)+" env vars · "+b.installCmd+" / "+b.startCmd;setTimeout(draw,900)}catch(x){$("#be").textContent=x.message;btn.disabled=false;btn.textContent="Add / Save Template"}}
 function edit(id){const b=bots.find(b=>b._id==id),f=$("#bf");for(const k of["name","pic","pairLink","cost","repo"])if(f[k])f[k].value=b[k]??"";if(f.autoRedeploy)f.autoRedeploy.checked=b.autoRedeploy!==false;f.id.value=id;f.scrollIntoView()}
-async function del(id){if(confirm("Delete this template?")){await api("/admin/bots/"+id,"DELETE");draw()}}
+async function del(id){if(await adezConfirm("Delete this template?")){await api("/admin/bots/"+id,"DELETE");draw()}}
 let adminUsers=[];
 function userRow(x){const sup=x.superAdmin,bad=x.banned;return `<div class=userrow data-q="${esc([x.name,x.username,x.email,x.role,bad?"banned":""].join(" ").toLowerCase())}" style="border-bottom:1px solid var(--bd);padding:12px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${esc(x.name)}</b> <span class=pill>${sup?"SUPER ADMIN":esc(x.role)}</span>${bad?' <span class=pill style="color:#f87171">BANNED</span>':""}<div class=mu>@${esc(x.username||"")} · ${esc(x.email)}${x.banReason?" · "+esc(x.banReason):""}</div></div><b>${xs(x.coins)}</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="c${x._id}" type=number placeholder="XS amount" style="width:120px;margin:0"><input id="r${x._id}" placeholder="Reason (optional)" style="flex:1;min-width:140px;margin:0"><button onclick="addc('${x._id}',1)">Add XS</button><button class=g onclick="addc('${x._id}',-1)">Deduct XS</button>${me.superAdmin&&!sup?`<button class=g onclick="setRole('${x._id}','${x.role==="admin"?"user":"admin"}')">${x.role==="admin"?"Demote to User":"Promote to Admin"}</button><button class=g onclick="setBan('${x._id}',${bad?"false":"true"})">${bad?"Unban":"Ban"}</button>`:""}</div></div>`}
 function filterUsers(q){q=q.toLowerCase();document.querySelectorAll(".userrow").forEach(el=>el.style.display=el.dataset.q.includes(q)?"":"none")}
-async function addc(id,sign){const amt=Math.abs(Math.trunc(+$("#c"+id).value));if(!amt)return alert("Enter XS amount");try{await api(`/admin/users/${id}/coins`,"POST",{amount:sign*amt,reason:$("#r"+id).value});await refresh();draw()}catch(x){alert(x.message)}}
-async function setRole(id,role){if(!confirm(role==="admin"?"Promote this user to admin?":"Demote this admin to user?"))return;try{await api(`/admin/users/${id}/role`,"POST",{role});draw()}catch(x){alert(x.message)}}
-async function setBan(id,banned){const reason=banned?prompt("Ban reason (optional)")||"":"";if(banned&&!confirm("Ban this user? Login will be blocked."))return;try{await api(`/admin/users/${id}/ban`,"POST",{banned,reason});draw()}catch(x){alert(x.message)}}
+async function addc(id,sign){const amt=Math.abs(Math.trunc(+$("#c"+id).value));if(!amt)return adezNotify("Enter XS amount");try{await api(`/admin/users/${id}/coins`,"POST",{amount:sign*amt,reason:$("#r"+id).value});await refresh();draw()}catch(x){adezNotify(x.message)}}
+async function setRole(id,role){if(!await adezConfirm(role==="admin"?"Promote this user to admin?":"Demote this admin to user?"))return;try{await api(`/admin/users/${id}/role`,"POST",{role});draw()}catch(x){adezNotify(x.message)}}
+async function setBan(id,banned){const reason=banned?await adezPrompt("Ban reason (optional)")||"":"";if(banned&&!await adezConfirm("Ban this user? Login will be blocked."))return;try{await api(`/admin/users/${id}/ban`,"POST",{banned,reason});draw()}catch(x){adezNotify(x.message)}}
 function applyCfgPlans(){if(cfg.plans&&cfg.plans.length)PLANS=cfg.plans.map(p=>({label:p.days>=365?"12 Months":p.days>=180?"6 Months":p.days>=150?"5 Months":p.days>=90?"3 Months":p.days>=60?"2 Months":"1 Month",days:p.days,coins:p.coins}))}
-async function makeCoupon(e){e.preventDefault();try{await api("/admin/coupons","POST",Object.fromEntries(new FormData(e.target)));draw()}catch(x){alert(x.message)}}
-async function approvePay(id){try{await api(`/admin/pays/${id}/approve`,"POST",{});draw()}catch(x){alert(x.message)}}
+async function makeCoupon(e){e.preventDefault();try{await api("/admin/coupons","POST",Object.fromEntries(new FormData(e.target)));draw()}catch(x){adezNotify(x.message)}}
+async function approvePay(id){try{await api(`/admin/pays/${id}/approve`,"POST",{});draw()}catch(x){adezNotify(x.message)}}
 (async()=>{const q=new URLSearchParams(location.search);
  if(q.get("ref"))localStorage.ref=q.get("ref");
  if(localStorage.ref){try{const iv=await api("/referral/inviter?ref="+encodeURIComponent(localStorage.ref));if(iv&&iv.found)inviter=iv;else localStorage.removeItem("ref")}catch{}}
