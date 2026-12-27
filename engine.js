@@ -67,7 +67,7 @@ function detectConfig(pkg, files = []) {
 
 /* ---------- live logs ---------- */
 const logBufs = new Map(), subs = new Map();
-// Every secret value of the platform (JWT secret, database URL, Paystack, GitHub, mail keys...) is hidden in logs.
+// Every secret value of the platform (JWT secret, database URL, Daraja, GitHub, mail keys...) is hidden in logs.
 // Only values of at least 8 characters are used, and public addresses (BASE_*, RENDER_*) are not hidden.
 const SECRET_VALUES = Object.entries(process.env)
   .filter(([k, v]) => v && v.length >= 8 && /SECRET|PASSWORD|KEY|TOKEN|DATABASE|PSK|PASS/i.test(k) && !/^(BASE_|RENDER_)/.test(k))

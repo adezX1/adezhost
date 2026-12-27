@@ -5,7 +5,7 @@ WhatsApp bot hosting. Deploys run on the existing ADEZ HOST engine (`engine.js` 
 2. Copy `.env.example` to `.env` and fill it in (`DATABASE_URL` Postgres, `JWT_SECRET`).
 3. `npm start`, open http://localhost:3000
 4. Register with `ADMIN_EMAIL` (default adezx80@gmail.com) — that account is admin.
-5. Paystack webhook: `https://YOUR_SITE/api/pay/webhook` (needs `PAYSTACK_SECRET` for wallet top-up).
+5. M-Pesa Daraja: set consumer key/secret, shortcode, passkey and sandbox/live in Admin Settings; callback is `https://YOUR_SITE/api/pay/daraja/callback`. Manual Till payment remains as fallback.
 6. Admin → add a bot template (GitHub repo, picture URL, cost, pair link, install/start commands). Users pick it, fill env values (SESSION_ID etc.), choose runtime plan, KShs are charged and the bot deploys on the engine. First-deploy failure refunds KShs automatically.
 7. My Bots: real engine status, start/stop/restart/redeploy/delete, logs, env edit. Recovery: template + old app name + Session ID redeploys on the engine keeping app name/remaining days.
 8. Health: `GET /api/health` (shows `engine: true`), config: `GET /api/config`.

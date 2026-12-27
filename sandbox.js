@@ -2,7 +2,7 @@
 // Each job gets:
 //  - its own user id mapping (unprivileged)
 //  - its own PID namespace, so it cannot see or read the environment of the server or of other jobs
-//  - a minimal environment: platform secrets (DATABASE_URL, JWT_SECRET, Paystack) are never passed in
+//  - a minimal environment: platform secrets (DATABASE_URL, JWT_SECRET, Daraja) are never passed in
 // If the host does not allow unprivileged namespaces, the sandbox turns OFF and the server says so in the logs.
 const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');

@@ -7,7 +7,6 @@ const { DATABASE_URL, JWT_SECRET, GITHUB_TOKEN, ADMIN_EMAIL = "adezx80@gmail.com
 // Super admins: ADMIN_EMAILS (comma-separated) + ADMIN_EMAIL, always including Arnold's two emails.
 const SUPER_ADMIN_EMAILS = [...new Set(["adezx80@gmail.com", "adeznexus@gmail.com", ADMIN_EMAIL, ...(process.env.ADMIN_EMAILS || "").split(",")].map(x => String(x || "").toLowerCase().trim()).filter(Boolean))];
 const isSuperAdminEmail = e => SUPER_ADMIN_EMAILS.includes(String(e || "").toLowerCase().trim());
-const PAYSTACK_KEY = process.env.PAYSTACK_SECRET || process.env.PAYSTACK_SECRET_KEY || "";
 const GH_ID=(process.env.GITHUB_CLIENT_ID||"").trim(), GH_SECRET=(process.env.GITHUB_CLIENT_SECRET||"").trim();
 const GO_ID=(process.env.GOOGLE_CLIENT_ID||"").trim(), GO_SECRET=(process.env.GOOGLE_CLIENT_SECRET||"").trim();
 const MAIL_OK=!!(process.env.BREVO_API_KEY||process.env.SMTP_USER||process.env.GMAIL_USER);
@@ -123,7 +122,7 @@ app.delete("/api/settings/api-key",auth(),jwtOnly,wrap(async(req,res)=>{await up
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), banned: !!u.banned, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZCLOUD", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, xsRate: XS_RATE, xsUsd: XS_USD, paystackConfigured: !!(await siteSettings()).paystackSecret, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, deploySpeed:{buildConcurrency:E.BUILD_CONCURRENCY,...E.deployStats}, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
+app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZCLOUD", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, xsRate: XS_RATE, xsUsd: XS_USD, darajaConfigured: darajaOk(await siteSettings()),darajaEnv:(await siteSettings()).darajaEnv, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, deploySpeed:{buildConcurrency:E.BUILD_CONCURRENCY,...E.deployStats}, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, username, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");
@@ -205,9 +204,10 @@ async function siteSettings(){const d=await getById("settings","site").catch(()=
  return {manualPayment:d.manualPayment!==false,mpesaTill:String(d.mpesaTill||process.env.MPESA_TILL_NUMBER||DEFAULT_TILL),autoRedeploy:d.autoRedeploy!==false,autoRedeployMinutes:AUTO_REDEPLOY_MINUTES,
   boostingUrl:String(d.boostingUrl||BOOST_URL||""),boostingKey:decSecret(d.boostingKeyEnc)||BOOST_KEY,boostingProfitPercent:(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})(),
   boostingMarkup:1+(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})()/100,boostingCoinRate:Math.max(0.0001,Number(d.boostingCoinRate)||BOOST_COIN_RATE),
-  paystackSecret:decSecret(d.paystackSecretEnc)||PAYSTACK_KEY,paystackPublic:String(d.paystackPublic||process.env.PAYSTACK_PUBLIC||""),
+  darajaConsumerKey:decSecret(d.darajaConsumerKeyEnc)||process.env.DARAJA_CONSUMER_KEY||"",darajaConsumerSecret:decSecret(d.darajaConsumerSecretEnc)||process.env.DARAJA_CONSUMER_SECRET||"",darajaShortcode:String(d.darajaShortcode||process.env.DARAJA_SHORTCODE||""),darajaPasskey:decSecret(d.darajaPasskeyEnc)||process.env.DARAJA_PASSKEY||"",darajaEnv:(d.darajaEnv||process.env.DARAJA_ENV)==="live"?"live":"sandbox",darajaTxType:d.darajaTxType==="CustomerBuyGoodsOnline"?"CustomerBuyGoodsOnline":"CustomerPayBillOnline",
   signupBonus:Math.max(0,Math.trunc(d.signupBonus??3)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??5)||0),plans,siteName:String(!d.siteName||d.siteName==="ADEZ HOSTING"||d.siteName==="ADEZ XMD"?"ADEZCLOUD":d.siteName),supportEmail:String(!d.supportEmail||["adezx80@gmail.com","adeznexus@gmail.com"].includes(String(d.supportEmail).toLowerCase())?"support@adezhost.indevs.in":d.supportEmail),iconUrl:String(d.iconUrl||"").trim()}}
-const adminSettingsView=async()=>{const x=await siteSettings();const{boostingKey,paystackSecret,...rest}=x;return {...rest,boostingKeyMasked:mask(boostingKey),boostingConfigured:!!(x.boostingUrl&&boostingKey),paystackSecretMasked:mask(paystackSecret),paystackConfigured:!!paystackSecret,autoRedeployState}};
+const darajaOk=x=>!!(x.darajaConsumerKey&&x.darajaConsumerSecret&&x.darajaShortcode&&x.darajaPasskey);
+const adminSettingsView=async()=>{const x=await siteSettings();const{boostingKey,darajaConsumerKey,darajaConsumerSecret,darajaPasskey,...rest}=x;return {...rest,boostingKeyMasked:mask(boostingKey),boostingConfigured:!!(x.boostingUrl&&boostingKey),darajaConsumerKeyMasked:mask(darajaConsumerKey),darajaConsumerSecretMasked:mask(darajaConsumerSecret),darajaPasskeyMasked:mask(darajaPasskey),darajaConfigured:darajaOk(x),darajaCallbackUrl:(process.env.BASE_URL||"https://adezhost.indevs.in")+"/api/pay/daraja/callback",autoRedeployState}};
 app.get("/api/admin/settings",auth(true),wrap(async(_,res)=>res.json(await adminSettingsView())));
 app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   const cur=await getById("settings","site").catch(()=>null);const patch={...(cur||{}),_id:"site",updatedAt:new Date().toISOString()};const b=req.body||{};
@@ -220,9 +220,13 @@ app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   if(b.boostingProfitPercent!==undefined){const pct=Number(b.boostingProfitPercent);if(!Number.isFinite(pct)||pct<0||pct>1000)throw new Error("SMM profit markup must be 0-1000%");patch.boostingProfitPercent=Math.round(pct*100)/100;patch.boostingMarkup=1+patch.boostingProfitPercent/100;}
   else if(b.boostingMarkup!==undefined){patch.boostingMarkup=Math.max(1,Number(b.boostingMarkup)||1.5);patch.boostingProfitPercent=Math.round((patch.boostingMarkup-1)*10000)/100;}
   if(b.boostingCoinRate!==undefined)patch.boostingCoinRate=Math.max(0.0001,Number(b.boostingCoinRate)||1);
-  if(b.paystackSecret)patch.paystackSecretEnc=encSecret(String(b.paystackSecret).trim());
-  if(b.clearPaystackSecret)patch.paystackSecretEnc="";
-  if(b.paystackPublic!==undefined)patch.paystackPublic=String(b.paystackPublic||"").trim();
+  if(b.darajaConsumerKey)patch.darajaConsumerKeyEnc=encSecret(String(b.darajaConsumerKey).trim());
+  if(b.clearDaraja)patch.darajaConsumerKeyEnc=patch.darajaConsumerSecretEnc=patch.darajaPasskeyEnc="";
+  if(b.darajaConsumerSecret)patch.darajaConsumerSecretEnc=encSecret(String(b.darajaConsumerSecret).trim());
+  if(b.darajaPasskey)patch.darajaPasskeyEnc=encSecret(String(b.darajaPasskey).trim());
+  if(b.darajaShortcode!==undefined){const v=String(b.darajaShortcode||"").replace(/\s+/g,"");if(v&&!/^\d{4,10}$/.test(v))throw new Error("Daraja shortcode must be 4-10 digits");patch.darajaShortcode=v;}
+  if(b.darajaEnv!==undefined)patch.darajaEnv=b.darajaEnv==="live"?"live":"sandbox";
+  if(b.darajaTxType!==undefined)patch.darajaTxType=b.darajaTxType==="CustomerBuyGoodsOnline"?"CustomerBuyGoodsOnline":"CustomerPayBillOnline";
   if(b.signupBonus!==undefined)patch.signupBonus=Math.max(0,Math.trunc(+b.signupBonus)||0);
   if(b.referralBonus!==undefined)patch.referralBonus=Math.max(0,Math.trunc(+b.referralBonus)||0);
   if(b.siteName!==undefined)patch.siteName=String(b.siteName||"ADEZCLOUD").slice(0,60);
@@ -231,9 +235,9 @@ app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   if(b.plans!==undefined){const arr=typeof b.plans==="string"?JSON.parse(b.plans):b.plans;if(!Array.isArray(arr)||!arr.length)throw new Error("Plans required");patch.plans=arr.map(x=>({days:Math.max(1,Math.trunc(+x.days)||35),coins:Math.max(0,Math.trunc(+x.coins)||0)}));}
   await save("settings",patch);boostCache={at:0,services:[]};res.json({ok:1,...(await adminSettingsView())});
 }));
-app.post("/api/admin/settings/test",auth(true),wrap(async(req,res)=>{const x=await siteSettings();const out={boostingConfigured:!!(x.boostingUrl&&x.boostingKey),paystackConfigured:!!x.paystackSecret,mpesaTill:x.mpesaTill,plans:x.plans,signupBonus:x.signupBonus,referralBonus:x.referralBonus};
+app.post("/api/admin/settings/test",auth(true),wrap(async(req,res)=>{const x=await siteSettings();const out={boostingConfigured:!!(x.boostingUrl&&x.boostingKey),darajaConfigured:darajaOk(x),darajaEnv:x.darajaEnv,mpesaTill:x.mpesaTill,plans:x.plans,signupBonus:x.signupBonus,referralBonus:x.referralBonus};
  if(out.boostingConfigured){try{const r=await boostApi({action:"balance"});out.boostingBalance=r.balance??r;out.boostingOk=true}catch(e){out.boostingOk=false;out.boostingError=e.message}}
- if(out.paystackConfigured){try{const r=await fetch("https://api.paystack.co/balance",{headers:{Authorization:"Bearer "+x.paystackSecret}}).then(r=>r.json());out.paystackOk=!!r.status;out.paystackError=r.status?"":(r.message||"Paystack check failed")}catch(e){out.paystackOk=false;out.paystackError=e.message}}
+ if(out.darajaConfigured){try{await darajaToken(x);out.darajaOk=true}catch(e){out.darajaOk=false;out.darajaError=e.message}}
  res.json(out)}));
 app.post("/api/admin/announcements",auth(true),wrap(async(req,res)=>{const title=String(req.body.title||"").trim().slice(0,120),body=String(req.body.body||"").trim().slice(0,1000),link=String(req.body.link||"").trim();
  if(!title||!body)throw new Error("Title and message required");if(link&&!/^(https?:\/\/|\/)/.test(link))throw new Error("Link must start http(s):// or /");
@@ -287,7 +291,7 @@ app.post("/api/admin/support/:id/reply",auth(true),wrap(async(req,res)=>{const c
  res.json({ok:1,chat:supportView(upd)})}));
 app.post("/api/admin/support/:id/read",auth(true),wrap(async(req,res)=>{const chat=await update("supportChats",req.params.id,{unreadAdmin:0});if(!chat)throw new Error("Chat not found");res.json({ok:1,chat:supportView(chat)})}));
 app.post("/api/admin/support/:id/status",auth(true),wrap(async(req,res)=>{const st=req.body.status==="closed"?"closed":"open";const chat=await update("supportChats",req.params.id,{status:st});if(!chat)throw new Error("Chat not found");res.json({ok:1,chat:supportView(chat)})}));
-app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ manualPayment:x.manualPayment, mpesaTill:x.mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, plans: x.plans, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, iconUrl:x.iconUrl, paystackPublic:x.paystackPublic, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!x.paystackSecret, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup, boostingProfitPercent: x.boostingProfitPercent })}));
+app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ manualPayment:x.manualPayment, mpesaTill:x.mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, plans: x.plans, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, iconUrl:x.iconUrl, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, darajaConfigured: darajaOk(x), darajaEnv:x.darajaEnv, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup, boostingProfitPercent: x.boostingProfitPercent })}));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
   res.json({ users: users.length, templates: bots.length, deployments: deps.length, boostOrders: orders.length });
@@ -327,7 +331,7 @@ function txTitle(x, boostByRef) {
   if (t === "bot-renew") return "Bot renew";
   if (t === "refund") return "Refund";
   if (t === "admin-adjust") return "Wallet adjustment by admin";
-  return "M-Pesa / card top-up";
+  return "M-Pesa top-up";
 }
 const txCategory = t => t==="boosting"||t==="boost-refund" ? "boosting"
   : ["bot-deploy","bot-renew","auto-redeploy"].includes(t) ? "bots"
@@ -915,34 +919,53 @@ app.post("/api/boosting/orders/:id/status",auth(),wrap(async(req,res)=>{
 }));
 app.get("/api/admin/boosting/balance",auth(true),wrap(async(req,res)=>res.json(await boostApi({action:"balance"}))));
 
-const PS = async () => ({ Authorization: "Bearer " + (await siteSettings()).paystackSecret, "Content-Type": "application/json" });
-app.post("/api/pay/init", auth(), wrap(async (req, res) => {
-  if (!(await siteSettings()).paystackSecret) throw new Error("Payments not configured — admin add Paystack secret in Admin Settings");
-  const amountKsh = +req.body.amountKsh || 0;
-  const coins = amountKsh ? xsForKsh(amountKsh) : Math.floor(+req.body.coins);
-  if (!(coins >= 1)) throw new Error("Enter at least KSh 2 (1 XS)");
-  const amount = amountKsh || +(coins * XS_RATE).toFixed(2);
-  const r = await fetch("https://api.paystack.co/transaction/initialize", { method: "POST", headers: await PS(), body: JSON.stringify({ email: req.user.email, amount: Math.round(amount * 100), currency: CURRENCY, callback_url: BASE_URL + "/top-up" }) }).then(r => r.json());
-  if (!r.status) throw new Error(r.message);
-  await create("pays", { user: req.user._id, ref: r.data.reference, coins, amount, status: "pending", type: "topup", title: "M-Pesa / card top-up" });
-  res.json({ url: r.data.authorization_url });
-}));
-async function settle(ref) {
-  const p = await findOne("pays", x => x.ref === ref && x.status === "pending"); if (!p) return;
-  await update("pays", p._id, { status: "processing" });
-  try {
-    const v = await fetch("https://api.paystack.co/transaction/verify/" + encodeURIComponent(ref), { headers: await PS() }).then(r => r.json());
-    if (v.data?.status === "success" && v.data.amount === Math.round(p.amount * 100)) { await incCoins(p.user, p.coins); await update("pays", p._id, { status: "success" }); }
-    else await update("pays", p._id, { status: "failed" });
-  } catch { await update("pays", p._id, { status: "pending" }); }
-}
-app.get("/api/pay/verify", auth(), wrap(async (req, res) => { await settle(String(req.query.reference)); res.json({ ok: 1 }); }));
-app.post("/api/pay/webhook", async (req, res) => { const key=(await siteSettings()).paystackSecret;
-  const sig = crypto.createHmac("sha512", key || "").update(req.raw || "").digest("hex");
-  if (!key || sig !== req.headers["x-paystack-signature"]) return res.sendStatus(401);
-  if (req.body.event === "charge.success") settle(req.body.data.reference);
-  res.sendStatus(200);
-});
+
+/* Safaricom Daraja M-Pesa Express (STK Push). Credentials admin-only, encrypted. */
+const darajaBase=x=>process.env.DARAJA_BASE_URL||(x.darajaEnv==="live"?"https://api.safaricom.co.ke":"https://sandbox.safaricom.co.ke");
+let darajaTok={v:"",exp:0,key:""};
+async function darajaToken(x){const k=x.darajaEnv+x.darajaConsumerKey;if(darajaTok.v&&darajaTok.key===k&&darajaTok.exp>Date.now()+60000)return darajaTok.v;
+ const r=await fetch(darajaBase(x)+"/oauth/v1/generate?grant_type=client_credentials",{headers:{Authorization:"Basic "+Buffer.from(x.darajaConsumerKey+":"+x.darajaConsumerSecret).toString("base64")},signal:AbortSignal.timeout(20000)});
+ const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)throw new Error(j.errorMessage||j.error_description||"Daraja authentication failed — check consumer key/secret and sandbox/live setting");
+ darajaTok={v:j.access_token,exp:Date.now()+(+j.expires_in||3600)*1000,key:k};return j.access_token}
+const darajaStamp=()=>{const d=new Date(Date.now()+3*3600e3),p=n=>String(n).padStart(2,"0");return ""+d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())};
+const darajaPw=(x,ts)=>Buffer.from(x.darajaShortcode+x.darajaPasskey+ts).toString("base64");
+async function darajaPost(x,path,body){const r=await fetch(darajaBase(x)+path,{method:"POST",headers:{Authorization:"Bearer "+await darajaToken(x),"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+ const j=await r.json().catch(()=>({}));return{ok:r.ok,j}}
+const normPhone=v=>{let p=String(v||"").replace(/[\s+\-()]/g,"");if(/^0[17]\d{8}$/.test(p))p="254"+p.slice(1);if(/^[17]\d{8}$/.test(p))p="254"+p;return /^254[17]\d{8}$/.test(p)?p:""};
+const darajaLocks=new Set();
+async function darajaCredit(p,receipt,amountPaid){if(darajaLocks.has(p._id))return false;darajaLocks.add(p._id);
+ try{const cur=await getById("pays",p._id);if(!cur||cur.status!=="pending")return false;
+  if(amountPaid!==undefined&&Math.round(+amountPaid)!==Math.round(cur.amount)){await update("pays",cur._id,{status:"failed",error:"Paid amount mismatch"});return false}
+  await update("pays",cur._id,{status:"processing"});await incCoins(cur.user,cur.coins);
+  await update("pays",cur._id,{status:"success",mpesaReceipt:receipt||cur.mpesaReceipt||"",paidAt:new Date().toISOString()});return true}
+ finally{darajaLocks.delete(p._id)}}
+app.post("/api/pay/daraja/stk",auth(),wrap(async(req,res)=>{const x=await siteSettings();
+ if(!darajaOk(x))throw new Error("Auto payment temporarily unavailable — use manual M-Pesa below.");
+ const phone=normPhone(req.body.phone);if(!phone)throw new Error("Enter a valid M-Pesa number e.g. 0712345678");
+ const amountKsh=Math.round(+req.body.amountKsh||0);const coins=xsForKsh(amountKsh);
+ if(!(amountKsh>=2&&coins>=1))throw new Error("Enter at least KSh 2 (1 XS)");
+ const ts=darajaStamp(),ref="ADEZ"+Date.now().toString(36).toUpperCase().slice(-8);
+ const {ok,j}=await darajaPost(x,"/mpesa/stkpush/v1/processrequest",{BusinessShortCode:x.darajaShortcode,Password:darajaPw(x,ts),Timestamp:ts,TransactionType:x.darajaTxType,Amount:amountKsh,PartyA:phone,PartyB:x.darajaShortcode,PhoneNumber:phone,CallBackURL:baseOf(req)+"/api/pay/daraja/callback",AccountReference:ref,TransactionDesc:"ADEZCLOUD XS top-up"});
+ if(!ok||String(j.ResponseCode)!=="0"||!j.CheckoutRequestID)throw new Error(j.errorMessage||j.ResponseDescription||j.CustomerMessage||"STK Push failed — try manual M-Pesa");
+ const p=await create("pays",{user:req.user._id,ref,coins,amount:amountKsh,status:"pending",type:"daraja",title:"M-Pesa STK top-up",phone,checkoutRequestId:j.CheckoutRequestID,merchantRequestId:j.MerchantRequestID||""});
+ res.json({ok:1,id:p._id,ref,status:"pending",coins,amountKsh,message:j.CustomerMessage||"Check your phone and enter M-Pesa PIN to complete payment."})}));
+app.post("/api/pay/daraja/callback",wrap(async(req,res)=>{const cb=req.body?.Body?.stkCallback||{};
+ const p=await findOne("pays",y=>y.type==="daraja"&&y.checkoutRequestId===cb.CheckoutRequestID);
+ if(p){if(+cb.ResultCode===0){const items={};for(const i of cb.CallbackMetadata?.Item||[])items[i.Name]=i.Value;
+   await darajaCredit(p,String(items.MpesaReceiptNumber||""),items.Amount)}
+  else if(p.status==="pending")await update("pays",p._id,{status:"failed",error:String(cb.ResultDesc||"Payment cancelled/failed"),resultCode:cb.ResultCode})}
+ res.json({ResultCode:0,ResultDesc:"Accepted"})}));
+app.get("/api/pay/daraja/status/:id",auth(),wrap(async(req,res)=>{let p=await getById("pays",req.params.id);
+ if(!p||p.type!=="daraja"||(p.user!==req.user._id&&req.user.role!=="admin"))throw new Error("Payment not found");
+ const x=await siteSettings();
+ if(p.status==="pending"&&darajaOk(x)&&Date.now()-new Date(p.createdAt||0).getTime()>15000&&Date.now()-(p.lastQueryAt||0)>10000){
+  p=await update("pays",p._id,{lastQueryAt:Date.now()});const ts=darajaStamp();
+  try{const{j}=await darajaPost(x,"/mpesa/stkpushquery/v1/query",{BusinessShortCode:x.darajaShortcode,Password:darajaPw(x,ts),Timestamp:ts,CheckoutRequestID:p.checkoutRequestId});
+   if(String(j.ResultCode)==="0")await darajaCredit(p,"",undefined);
+   else if(j.ResultCode!==undefined&&!/processing|pending/i.test(String(j.ResultDesc||""))&&p.status==="pending")await update("pays",p._id,{status:"failed",error:String(j.ResultDesc||"Payment failed"),resultCode:j.ResultCode});
+  }catch{}}
+ p=await getById("pays",p._id);
+ res.json({ok:1,id:p._id,ref:p.ref,status:p.status,coins:p.coins,amountKsh:p.amount,mpesaReceipt:p.mpesaReceipt||"",error:p.error||"",balance:(await getById("users",req.user._id))?.coins||0})}));
 initDb().then(async () => { await engineDb.init(); await seed(); E.boot(); setInterval(() => { E.enforce(); syncDeps().catch(() => {}); }, 60000);
   setTimeout(() => checkAutoRedeploy().catch(() => {}), 2 * 60000);
   setInterval(() => checkAutoRedeploy().catch(() => {}), AUTO_REDEPLOY_MINUTES * 60000);
