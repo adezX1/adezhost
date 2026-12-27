@@ -126,7 +126,7 @@ async function incCoins(uid, d) { const u = await getById("users", uid); return 
 async function seed() {
   // Promote existing super-admin accounts in DB on every boot.
   for (const u of await all("users")) if (isSuperAdminEmail(u.email) && (u.role !== "admin" || !u.superAdmin)) { await update("users", u._id, { role: "admin", superAdmin: true }); console.log("ADEZCLOUD super admin promoted:", u.email); }
-  // No pre-seeded templates: admin adds bot templates in Admin (with Pair Link).
+  if(!(await all("bots")).some(b=>String(b.name).toLowerCase()==="adez xmd"||/adeztech2\/baileys/i.test(b.repo||""))){let meta={desc:"ADEZ XMD WhatsApp bot by Arnold Adez",branch:"main",install:"npm install",start:"npm start",envVars:[]};try{meta={...meta,...await fetchRepoMeta("https://github.com/adeztech2/baileys")}}catch{} await create("bots",{name:"ADEZ XMD",repo:"https://github.com/adeztech2/baileys",pic:"https://adezcloud.sryze.cc/logo.jpg",cost:50,pairLink:"https://www.adezxmd.nx.kg",soon:false,autoRedeploy:true,...meta}); console.log("ADEZ XMD template seeded");}
   // One-time KSh -> XS migration (per-doc xsV1 flag; new docs are born XS).
   const conv=v=>Math.round((Number(v)||0)/XS_RATE);
   for(const c of XS_COLLS){ for(const d of await all(c)){ if(d.xsV1) continue;
