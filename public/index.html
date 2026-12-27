@@ -145,6 +145,11 @@ button.orange{background:linear-gradient(180deg,#fb923c,#f97316);color:#fff}
 .author{color:#93c5fd;font-size:12.5px;font-weight:700;margin:0 2px}
 .emptybots{text-align:center;padding:52px 22px;margin-top:16px}
 .emptychip{width:86px;height:86px;margin:auto;border-radius:26px;background:linear-gradient(150deg,#1d4ed8,#12233d);border:1.5px solid #2563eb66;display:grid;place-items:center;color:#93c5fd;box-shadow:0 16px 38px #2563eb33}
+/* Profile */
+.profhead{text-align:center;padding:14px 0 4px}
+.profava{position:relative;width:118px;height:118px;margin:auto}
+.profava img,.profava .biginit{width:118px;height:118px;border-radius:50%;object-fit:cover;border:3px solid #2563eb88;display:grid;place-items:center;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-size:44px;font-weight:950}
+.cambtn{position:absolute;right:2px;bottom:2px;width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;background:#2563eb;border:3px solid var(--bg);color:#fff}
 /* Footer */
 footer.site{border-top:1px solid var(--bd);margin-top:44px;padding:38px 20px 26px;text-align:left;background:#0a1628}
 .footgrid{max-width:1080px;margin:auto;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:26px}
@@ -163,6 +168,7 @@ footer.site{border-top:1px solid var(--bd);margin-top:44px;padding:38px 20px 26p
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?esc(u):"";
+const avatarSrc=u=>/^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(u||"")?esc(u):"";
 const I={
 grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
 bolt:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/>',
@@ -198,6 +204,7 @@ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
 up:'<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
 arrOut:'<path d="M7 17 17 7M9 7h8v8"/>',
 arrIn:'<path d="m17 7-10 10M15 17H7V9"/>',
+cam:'<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/>',
 x:'<path d="M5 5l14 14M19 5 5 19"/>',
 tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>',
 fork:'<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-7 4-10 6"/>',
@@ -425,12 +432,28 @@ const V={
  support(){return `<h2>Support</h2><div class=grid><div class=card><h3>${ic("chat")} WhatsApp</h3><p class=mu>Fastest support from ADEZ TECH.</p><a href="https://wa.me/254111783552" target=_blank><button>Chat 0111 783 552</button></a></div>
   <div class=card><h3>${ic("bug")} Report a bug</h3><p class=mu>Tell us what broke.</p><button class=g onclick="go('bug')">Report Bug</button></div>
   <div class=card><h3>${ic("link")} Pair / Session ID</h3><p class=mu>Each bot template has its own pair link — open it from Step 1 on the template deploy page.</p><button class=g onclick="go('deploy')">Browse Bots</button></div></div>`},
- profile(){return `<h2>Profile & Account</h2><form class=card style="max-width:500px" onsubmit="saveSettings(event)">
-  <p>${me.avatar?`<img class=avatar src="${safeUrl(me.avatar)}">`:`<span class=avatar>${esc((me.name||"A")[0])}</span>`} <b>${esc(me.name)}</b> <span class=mu>@${esc(me.username||"")}${me.github?" · GitHub @"+esc(me.github):""}</span></p>
-  <label>Full name</label><input name=name value="${esc(me.name)}"><label>Username</label><input name=username value="${esc(me.username||"")}">
-  <label>Email</label><input value="${esc(me.email)}" disabled><label>New password (blank = keep)</label><input name=password type=password>
-  <p class=err id=se></p><p class=ok id=so></p><button>Save profile</button></form>
-  <div class=card style="max-width:500px;margin-top:14px"><h3>KSh Wallet</h3><p>Balance <b>${kes(me.coins)}</b></p>
+ profile(){return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>Settings</h2></div>
+  <div class=profhead><div class=profava>
+  ${avatarSrc(me.avatar)?`<img src="${avatarSrc(me.avatar)}" alt="">`:`<span class=biginit>${esc((me.name||"A")[0].toUpperCase())}</span>`}
+  <button class=cambtn title="Upload avatar" onclick="document.getElementById('avafile').click()">${ic("cam",17)}</button>
+  <input id=avafile type=file accept="image/png,image/jpeg,image/webp,image/gif" style="display:none" onchange="uploadAvatar(this)"></div>
+  <h2 style="margin:14px 0 2px">${esc(me.name)}</h2><div class=mu>@${esc(me.username||"")}</div>
+  ${me.avatar?`<p><button class=g onclick="removeAvatar()" style="padding:8px 18px">Remove avatar</button></p>`:""}
+  <p class=err id=avae></p><p class=ok id=avao></p></div>
+  <form class=card style="max-width:560px;margin:14px auto" onsubmit="saveSettings(event)">
+  <h3 style="margin-top:0">Profile Information</h3>
+  <label>Full Name</label><input name=name required value="${esc(me.name)}">
+  <label>Username</label><input name=username required minlength=3 maxlength=20 pattern="[A-Za-z0-9_.-]{3,20}" value="${esc(me.username||"")}">
+  <div class=mu style="margin:-8px 0 12px">3-20 characters: letters, numbers, underscore, dot or hyphen.</div>
+  <label>Phone</label><input name=phone type=tel placeholder="+254712345678" value="${esc(me.phone||"")}">
+  <label>Email</label><input value="${esc(me.email)}" readonly disabled>
+  <p class=err id=se></p><p class=ok id=so></p>
+  <button style="width:100%;padding:15px">Save Changes</button></form>
+  <form class=card style="max-width:560px;margin:14px auto" onsubmit="changePassword(event)">
+  <h3 style="margin-top:0">Change Password</h3>
+  <label>New password</label><input name=password type=password required minlength=6 placeholder="6+ characters">
+  <p class=err id=pwe></p><p class=ok id=pwo></p><button class=g>Update password</button></form>
+  <div class=card style="max-width:560px;margin:14px auto"><h3 style="margin-top:0">KSh Wallet</h3><p>Balance <b>${kes(me.coins)}</b></p>
   <button onclick="go('topup')">Top Up</button> <button class=g onclick="go('history')">History</button></div>`},
  async history(){hist=await api("/transactions");
   const spent=hist.filter(x=>x.coins<0&&x.status=="success").reduce((a,x)=>a-x.coins,0);
@@ -642,26 +665,26 @@ function shell(inner){
  <div class=logo><span class=mark>A</span><span class=txt>ADEZ HOSTING</span></div>
  <span style="margin-left:auto"></span>
  ${me?`<button class=iconbtn data-menu onclick="toggleMenu('bellmenu')" aria-label="Notifications">${ic("bell",20)}</button>
- ${me.avatar?`<img class=avatar data-menu src="${safeUrl(me.avatar)}" onclick="toggleMenu('profilemenu')">`:`<button class=avatar data-menu onclick="toggleMenu('profilemenu')">${esc((me.name||"A")[0].toUpperCase())}</button>`}
+ ${avatarSrc(me.avatar)?`<img class=avatar data-menu src="${avatarSrc(me.avatar)}" onclick="toggleMenu('profilemenu')">`:`<button class=avatar data-menu onclick="toggleMenu('profilemenu')">${esc((me.name||"A")[0].toUpperCase())}</button>`}
  <div class=menu id=bellmenu><div class=hd><b>Notifications</b><div class=mu>Wallet ${kes(me.coins)}</div></div>
  <a href="#" onclick="go('topup');return false">${ic("wallet")} Top up KSh wallet</a>
  <a href="#" onclick="go('deploy');return false">${ic("link")} Get SESSION_ID — pick a bot template</a>
  <a href="#" onclick="go('boosting');return false">${ic("chart")} SMM Boosting in KSh</a>
  <a href="#" onclick="go('support');return false">${ic("ring")} Support</a></div>
- <div class=menu id=profilemenu><div class=hd><b>${esc(me.username||me.name)}</b><div class=mu>${esc(me.email)}</div></div>
+ <div class=menu id=profilemenu><div class=hd><b>${esc(me.name||me.username)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div></div>
  <a href="#" onclick="go('topup');return false">${ic("wallet")} KSh Wallet <b style="margin-left:auto;color:var(--acc)">${kes(me.coins)}</b></a>
  <a href="#" onclick="go('dashboard');return false">${ic("grid")} Dashboard</a>
  <a href="#" onclick="go('topup');return false">${ic("wallet")} Top Up</a>
  <a href="#" onclick="go('history');return false">${ic("clock")} History</a>
- <a href="#" onclick="go('profile');return false">${ic("user")} Profile & Account</a>
- <a href="#" onclick="out();return false">${ic("power")} Sign Out</a></div>`
+ <a href="#" onclick="go('profile');return false">${ic("gear")} Settings</a>
+ <a href="#" onclick="out();return false">${ic("power")} Logout</a></div>`
  :`<button class=g onclick="mode='login';go('auth')">Log in</button><button onclick="mode='register';go('auth')">Get started</button>`}</div>
  <div id=drawer><div id=scrim onclick="closeDrawer()"></div><aside class=side>
  <div class=logo><span class=mark>A</span><span>ADEZ HOSTING</span><button class=iconbtn style="margin-left:auto" onclick="closeDrawer()" aria-label="Close">${ic("x",18)}</button></div>
  ${me?`<div class=usercard><b>${esc(me.name)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div><div style="margin-top:8px"><span class=pill>${kes(me.coins)}</span> <span class=pill>${esc(me.role)}</span></div></div>
  <nav class=nav>${NAV.map(navItem).join("")}${navItem(["boosting","chart","SMM Boosting"])}${SVC.map(navItem).join("")}
  <h4>ACCOUNT</h4>${NAV2.map(navItem).join("")}${me.role=="admin"?navItem(["admin","shield","Admin"]):""}
- <a href="#" onclick="out();return false"><span>${ic("power",18)}</span>Sign Out</a></nav>`
+ <a href="#" onclick="out();return false"><span>${ic("power",18)}</span>Logout</a></nav>`
  :`<nav class=nav><a href="#" onclick="go('home');return false"><span>${ic("home",18)}</span>Home</a><a href="#" onclick="mode='login';go('auth');return false"><span>${ic("key",18)}</span>Log in</a><a href="#" onclick="mode='register';go('auth');return false"><span>${ic("user",18)}</span>Create account</a></nav>`}
  </aside></div>${inner}${siteFooter()}${bottomNav()}`;
 }
@@ -701,7 +724,25 @@ async function reportBug(e){e.preventDefault();try{await api("/bugs","POST",Obje
 async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redeem","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#cpo").textContent="+"+kes(j.coins)+"! Balance "+kes(j.balance);setTimeout(draw,700)}catch(x){$("#cpe").textContent=x.message}}
 function recPair(){const b=bots.find(x=>x._id==($("#recbot")||{}).value),el=$("#recpair");if(!el)return;el.innerHTML=b&&safeUrl(b.pairLink)?`<a href="${safeUrl(b.pairLink)}" target=_blank rel=noopener>Get New Session ID →</a>`:'<span class=mu>No pair link set for this template yet.</span>'}
 async function recover(e){e.preventDefault();try{const d=await api("/recovery","POST",Object.fromEntries(new FormData(e.target)));$("#ro").textContent="Recovery started: "+d.appName+" ("+d.status+")"}catch(x){$("#re").textContent=x.message}}
-async function saveSettings(e){e.preventDefault();try{me=await api("/settings","PATCH",Object.fromEntries(new FormData(e.target)));$("#so").textContent="Saved"}catch(x){$("#se").textContent=x.message}}
+async function saveSettings(e){e.preventDefault();const btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="Saving…";
+ try{me=await api("/settings","PATCH",Object.fromEntries(new FormData(e.target)));draw()}
+ catch(x){$("#se").textContent=x.message;btn.disabled=false;btn.textContent="Save Changes"}}
+async function changePassword(e){e.preventDefault();try{await api("/settings","PATCH",Object.fromEntries(new FormData(e.target)));$("#pwo").textContent="Password updated";e.target.reset()}catch(x){$("#pwe").textContent=x.message}}
+async function uploadAvatar(inp){
+ const f=inp.files&&inp.files[0];if(!f)return;
+ if(f.size>5*1024*1024){$("#avae").textContent="Avatar image must be 5MB or smaller";inp.value="";return}
+ if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){$("#avae").textContent="Choose a PNG, JPG, WebP or GIF image";inp.value="";return}
+ $("#avao").textContent="Uploading…";
+ try{
+  const dataUrl=await new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(f);
+   img.onload=()=>{const c=document.createElement("canvas"),sc=Math.min(1,512/Math.max(img.width,img.height));
+    c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.87))};
+   img.onerror=rej;img.src=url});
+  me=await api("/settings","PATCH",{avatar:dataUrl});draw();
+ }catch(x){$("#avae").textContent=x.message||"Upload failed";$("#avao").textContent=""}
+}
+async function removeAvatar(){try{me=await api("/settings","PATCH",{avatar:""});draw()}catch(x){$("#avae").textContent=x.message}}
 async function saveBot(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),id=d.id;delete d.id;try{await api(id?"/admin/bots/"+id:"/admin/bots",id?"PUT":"POST",d);draw()}catch(x){$("#be").textContent=x.message}}
 function edit(id){const b=bots.find(b=>b._id==id),f=$("#bf");for(const k of["name","desc","category","repo","branch","pic","cost","pairLink","installCmd","startCmd"])if(f[k])f[k].value=b[k]??"";f.id.value=id;f.scrollIntoView()}
 async function del(id){if(confirm("Delete this template?")){await api("/admin/bots/"+id,"DELETE");draw()}}

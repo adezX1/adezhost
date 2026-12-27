@@ -55,7 +55,7 @@ async function seed() {
 }
 const PLANS = [{days:35,coins:70,priceKsh:70},{days:60,coins:140,priceKsh:140},{days:90,coins:210,priceKsh:210},{days:180,coins:420,priceKsh:420},{days:365,coins:840,priceKsh:840}]; // internal coins field = KSh amount (1 unit = KSh 1)
 const app = express();
-app.use(express.json({ verify: (req, _, buf) => (req.raw = buf) }));
+app.use(express.json({ limit: "7mb", verify: (req, _, buf) => (req.raw = buf) }));
 const ogImage = require("./og-image"); // link-preview banner, embedded base64
 app.get("/og.jpg", (_, res) => res.set({ "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=604800, immutable" }).send(ogImage.jpg));
 app.get("/og.webp", (_, res) => res.set({ "Content-Type": "image/webp", "Cache-Control": "public, max-age=604800, immutable" }).send(ogImage.webp));
@@ -63,7 +63,7 @@ app.use(express.static("public"));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
-const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, role: u.role, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
+const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
 app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ HOSTING", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: CURRENCY, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode() }));
 app.post("/api/auth/register", wrap(async (req, res) => {
@@ -181,8 +181,27 @@ app.get("/api/transactions", auth(), wrap(async (req, res) => res.json(await his
 app.get("/api/history", auth(), wrap(async (req, res) => res.json(await historyFor(req.user._id))));
 app.patch("/api/settings", auth(), wrap(async (req, res) => {
   const patch = {};
-  if (req.body.name) patch.name = String(req.body.name).slice(0,80);
-  if (req.body.username) { const un=String(req.body.username).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30); if(await findOne("users",u=>u._id!==req.user._id&&(u.username||"")===un)) throw new Error("Username taken"); patch.username=un; }
+  if (req.body.name !== undefined) { const n = String(req.body.name).trim().slice(0,80); if (!n) throw new Error("Full name required"); patch.name = n; }
+  if (req.body.username !== undefined) {
+    const un = String(req.body.username).toLowerCase().trim();
+    if (!/^[a-z0-9_.-]{3,20}$/.test(un)) throw new Error("Username must be 3-20 characters: letters, numbers, _ . or -");
+    if (await findOne("users", u => u._id !== req.user._id && (u.username||"") === un)) throw new Error("Username taken");
+    patch.username = un;
+  }
+  if (req.body.phone !== undefined) {
+    const ph = String(req.body.phone).trim();
+    if (ph && !/^\+?[0-9][0-9 ]{6,19}$/.test(ph)) throw new Error("Enter a valid phone number, e.g. +254712345678");
+    patch.phone = ph;
+  }
+  if (req.body.avatar !== undefined) {
+    const av = String(req.body.avatar || "");
+    if (av) {
+      if (!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(av) && !/^https?:\/\//i.test(av))
+        throw new Error("Avatar must be a PNG, JPG, WebP or GIF image");
+      if (av.length > Math.ceil(5 * 1024 * 1024 * 4 / 3) + 64) throw new Error("Avatar image must be 5MB or smaller");
+    }
+    patch.avatar = av;
+  }
   if (req.body.password) { if (String(req.body.password).length < 6) throw new Error("Password 6+ chars"); patch.hash = await bcrypt.hash(String(req.body.password), 10); }
   res.json(pub(await update("users", req.user._id, patch)));
 }));
