@@ -56,6 +56,9 @@ async function seed() {
 const PLANS = [{days:35,coins:70,priceKsh:70},{days:60,coins:140,priceKsh:140},{days:90,coins:210,priceKsh:210},{days:180,coins:420,priceKsh:420},{days:365,coins:840,priceKsh:840}]; // internal coins field = KSh amount (1 unit = KSh 1)
 const app = express();
 app.use(express.json({ verify: (req, _, buf) => (req.raw = buf) }));
+const ogImage = require("./og-image"); // link-preview banner, embedded base64
+app.get("/og.jpg", (_, res) => res.set({ "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=604800, immutable" }).send(ogImage.jpg));
+app.get("/og.webp", (_, res) => res.set({ "Content-Type": "image/webp", "Cache-Control": "public, max-age=604800, immutable" }).send(ogImage.webp));
 app.use(express.static("public"));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };
