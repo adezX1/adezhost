@@ -4,6 +4,22 @@
 require("dotenv").config();
 const express = require("express"), fs = require("fs"), path = require("path"), bcrypt = require("bcryptjs"), jwt = require("jsonwebtoken"), crypto = require("crypto");
 const { DATABASE_URL, JWT_SECRET, GITHUB_TOKEN, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 1, CURRENCY = "KES" } = process.env;
+// JWT secret: use the JWT_SECRET env var when set (Render). Hosts without it
+// (Pxxl) get a generated secret persisted next to the data file, so login
+// tokens survive restarts instead of failing with
+// "secretOrPrivateKey must have a value". If the disk is read-only the
+// generated secret stays in memory (users re-login after a restart).
+const JWT_SECRET_FILE = process.env.JWT_SECRET_FILE || path.join(process.env.DATA_DIR || __dirname, ".jwt-secret");
+function loadJwtSecret() {
+  const env = String(JWT_SECRET || "").trim();
+  if (env) return { secret: env, source: "env" };
+  try { const saved = fs.readFileSync(JWT_SECRET_FILE, "utf8").trim(); if (saved.length >= 32) return { secret: saved, source: "file" }; } catch {}
+  const generated = crypto.randomBytes(48).toString("hex");
+  try { fs.mkdirSync(path.dirname(JWT_SECRET_FILE), { recursive: true }); fs.writeFileSync(JWT_SECRET_FILE, generated + "\n", { mode: 0o600 }); return { secret: generated, source: "generated-file" }; }
+  catch { return { secret: generated, source: "generated-memory" }; }
+}
+const { secret: JWT_KEY, source: JWT_KEY_SOURCE } = loadJwtSecret();
+if (JWT_KEY_SOURCE !== "env") console.log("ADEZCLOUD JWT_SECRET env not set — using " + JWT_KEY_SOURCE + " secret; set JWT_SECRET env to pin it");
 // Super admins: ADMIN_EMAILS (comma-separated) + ADMIN_EMAIL, always including Arnold's two emails.
 const SUPER_ADMIN_EMAILS = [...new Set(["adezx80@gmail.com", "adeznexus@gmail.com", ADMIN_EMAIL, ...(process.env.ADMIN_EMAILS || "").split(",")].map(x => String(x || "").toLowerCase().trim()).filter(Boolean))];
 const isSuperAdminEmail = e => SUPER_ADMIN_EMAILS.includes(String(e || "").toLowerCase().trim());
@@ -101,7 +117,7 @@ async function userFromApiKey(req,res){const k=String(req.headers["x-api-key"]||
  const u=await findOne("users",x=>x.apiKeyHash===h);if(u&&(!u.apiKeyLastUsedAt||now-Date.parse(u.apiKeyLastUsedAt)>60000))update("users",u._id,{apiKeyLastUsedAt:new Date().toISOString()}).catch(()=>{});
  return u}
 const auth = admin => async (req, res, next) => { try { const ak=await userFromApiKey(req,res); if(ak==="limited")return; if(ak){req.user=ak;req.viaApiKey=true}
- else{const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id);}
+ else{const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_KEY); req.user = await getById("users", id);}
  if (!req.user || (admin && req.user.role !== "admin")) throw 0; if (req.user.banned && !isSuper(req.user)) return res.status(403).json({ error: "Account banned. Contact support." }); next(); } catch { if(!res.headersSent)res.status(401).json({ error: "Unauthorized — login or send a valid X-API-Key" }); } };
 const jwtOnly=async(req,res,next)=>{if(req.viaApiKey)return res.status(403).json({error:"API keys cannot manage API keys — login on the website"});next()};
 // Public API v1 (connect your website): CORS + key auth via auth() on target routes
@@ -119,10 +135,10 @@ app.all("/api/v1/smm/status/:id",(req,res,next)=>{req.method="POST";req.url="/ap
 app.get("/api/settings/api-key",auth(),jwtOnly,(req,res)=>res.json({hasKey:!!req.user.apiKeyHash,prefix:req.user.apiKeyPrefix||"",createdAt:req.user.apiKeyCreatedAt||null,lastUsedAt:req.user.apiKeyLastUsedAt||null}));
 app.post("/api/settings/api-key",auth(),jwtOnly,wrap(async(req,res)=>{const key="adez_"+crypto.randomBytes(24).toString("hex");await update("users",req.user._id,{apiKeyHash:apiKeyHash(key),apiKeyPrefix:key.slice(0,12),apiKeyCreatedAt:new Date().toISOString(),apiKeyLastUsedAt:null});res.json({ok:true,apiKey:key,note:"Copy it now — it is shown only once. Generating a new key revokes the old one."})}));
 app.delete("/api/settings/api-key",auth(),jwtOnly,wrap(async(req,res)=>{await update("users",req.user._id,{apiKeyHash:"",apiKeyPrefix:"",apiKeyCreatedAt:null,apiKeyLastUsedAt:null});res.json({ok:true,revoked:true})}));
-const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
+const token = u => jwt.sign({ id: u._id }, JWT_KEY, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), banned: !!u.banned, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZCLOUD", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, xsRate: XS_RATE, xsUsd: XS_USD, darajaConfigured: darajaOk(await siteSettings()),darajaEnv:(await siteSettings()).darajaEnv, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, deploySpeed:{buildConcurrency:E.BUILD_CONCURRENCY,...E.deployStats}, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
+app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZCLOUD", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", jwtConfigured: !!JWT_KEY, jwtSecretSource: JWT_KEY_SOURCE, superAdminEmails: SUPER_ADMIN_EMAILS, xsRate: XS_RATE, xsUsd: XS_USD, darajaConfigured: darajaOk(await siteSettings()),darajaEnv:(await siteSettings()).darajaEnv, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, deploySpeed:{buildConcurrency:E.BUILD_CONCURRENCY,...E.deployStats}, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, username, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");
@@ -195,9 +211,12 @@ app.get("/api/me", auth(), (req, res) => res.json(pub(req.user)));
 const DEFAULT_TILL="6669464";
 const AUTO_REDEPLOY_MINUTES=15;
 let autoRedeployState={lastCheckedAt:null,lastResult:"not checked yet",checking:false};
-const SETTINGS_KEY=crypto.createHash("sha256").update(String(JWT_SECRET||"adez")).digest();
+const SETTINGS_KEY=crypto.createHash("sha256").update(String(JWT_KEY)).digest();
+// Legacy key from before the generated-secret fallback (JWT_SECRET unset meant
+// the literal "adez"); kept only so already-encrypted admin secrets still decrypt.
+const SETTINGS_KEY_LEGACY=crypto.createHash("sha256").update(String(JWT_SECRET||"adez")).digest();
 const encSecret=v=>{if(!v)return "";const iv=crypto.randomBytes(12),c=crypto.createCipheriv("aes-256-gcm",SETTINGS_KEY,iv);const e=Buffer.concat([c.update(String(v),"utf8"),c.final()]);return "enc:"+iv.toString("base64")+":"+c.getAuthTag().toString("base64")+":"+e.toString("base64")};
-const decSecret=v=>{try{if(!v||!String(v).startsWith("enc:"))return v||"";const[,iv,tag,data]=String(v).split(":");const d=crypto.createDecipheriv("aes-256-gcm",SETTINGS_KEY,Buffer.from(iv,"base64"));d.setAuthTag(Buffer.from(tag,"base64"));return Buffer.concat([d.update(Buffer.from(data,"base64")),d.final()]).toString("utf8")}catch{return ""}};
+const decSecret=v=>{if(!v||!String(v).startsWith("enc:"))return v||"";const[,iv,tag,data]=String(v).split(":");for(const key of [SETTINGS_KEY,SETTINGS_KEY_LEGACY]){try{const d=crypto.createDecipheriv("aes-256-gcm",key,Buffer.from(iv,"base64"));d.setAuthTag(Buffer.from(tag,"base64"));return Buffer.concat([d.update(Buffer.from(data,"base64")),d.final()]).toString("utf8")}catch{}}return ""};
 const mask=v=>v?("••••"+String(v).slice(-4)):"";
 async function siteSettings(){const d=await getById("settings","site").catch(()=>null)||{};
  const plans=(Array.isArray(d.plans)&&d.plans.length?d.plans:PLANS).map(x=>({days:Math.max(1,Math.trunc(+x.days)||35),coins:Math.max(0,Math.trunc(+x.coins)||0)})).map(x=>({...x,priceKsh:+(x.coins*XS_RATE).toFixed(2)}));
@@ -255,7 +274,7 @@ const SUPPORT_EMAIL="support@adezhost.indevs.in";
 const guestHash=g=>crypto.createHash("sha256").update(String(g||"")).digest("hex");
 const supportHits=new Map();
 function supportRate(req){const k=String(req.ip||"")+":"+(req.user?req.user._id:guestHash(req.body?.guestId||req.query.guestId||"").slice(0,16));const now=Date.now(),arr=(supportHits.get(k)||[]).filter(t=>now-t<60000);arr.push(now);supportHits.set(k,arr);if(arr.length>30)throw new Error("Too many messages — wait a minute and try again.")}
-async function optionalUser(req){try{const t=(req.headers.authorization||"").slice(7).trim();if(!t)return null;const{id}=jwt.verify(t,JWT_SECRET);const u=await getById("users",id);return u&&!u.banned?u:null}catch{return null}}
+async function optionalUser(req){try{const t=(req.headers.authorization||"").slice(7).trim();if(!t)return null;const{id}=jwt.verify(t,JWT_KEY);const u=await getById("users",id);return u&&!u.banned?u:null}catch{return null}}
 const supportView=c=>c?{_id:c._id,name:c.name||"",email:c.email||"",username:c.username||"",userId:c.userId||null,guest:!!c.guestHash,status:c.status||"open",unreadAdmin:c.unreadAdmin||0,unreadUser:c.unreadUser||0,lastAt:c.lastAt||c.createdAt,createdAt:c.createdAt,messages:(c.messages||[]).slice(-200)}:null;
 async function ownChat(req){const u=await optionalUser(req);req.user=u;
  if(u)return{user:u,chat:(await all("supportChats")).find(c=>c.userId===u._id)||null};
