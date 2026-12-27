@@ -714,7 +714,7 @@ const V={
   <div class=sechead><h3>Categories</h3><span class=mu>Tap a platform to filter</span></div>
   <div class=smmplats id=boostplats></div>
   <div class=sechead><h3>Services</h3><span class=mu id=boostcount></span></div>
-  <input placeholder="Search services by ID, category or name…" value="${esc(boostQuery)}" oninput="boostQuery=this.value;boostShow=80;renderBoostSvcs()">
+  <input placeholder="Search e.g. Facebook, Facebook likes, TikTok followers, ID…" value="${esc(boostQuery)}" oninput="boostQuery=this.value;boostShow=80;renderBoostSvcs()">
   <div class=smmchips id=boostchips></div>
   <div class=smmgrid>
    <div><div class=svcgrid id=boostlist></div><p id=boostmore style="text-align:center;margin-top:14px"></p></div>
@@ -976,6 +976,50 @@ function boostCard(o){
  ${o.error?`<p class=err>${esc(o.error)}</p>`:""}
  ${o.providerOrder?`<p style="margin:10px 0 0"><button class=g onclick="boostStatus('${o._id}')">${ic("refresh",14)} Refresh status</button></p>`:""}</div>`}
 function boostCharge(s,q){return Math.max(1,Math.ceil(Number(s.rate||0)*Number(q||0)/1000*boostMarkup*boostCoinRate/XS_RATE))}
+/* SMM search: every word must match (AND), with platform aliases.
+   "Facebook likes" -> Facebook/FB services that also mention like/likes.
+   "FB likes", "IG followers", "YT views", "WA members" work the same. */
+const SEARCH_ALIASES={
+ facebook:["facebook","fb"],fb:["facebook","fb"],
+ instagram:["instagram","ig","insta"],ig:["instagram","ig","insta"],insta:["instagram","ig","insta"],
+ youtube:["youtube","yt"],yt:["youtube","yt"],
+ tiktok:["tiktok","tik tok","tt"],tt:["tiktok","tt"],
+ whatsapp:["whatsapp","wa"],wa:["whatsapp","wa"],
+ telegram:["telegram","tg"],tg:["telegram","tg"],
+ twitter:["twitter","x"],x:["twitter","x"],
+ snapchat:["snapchat","snap"],snap:["snapchat","snap"],
+ linkedin:["linkedin"],pinterest:["pinterest"],threads:["threads"],
+ spotify:["spotify"],discord:["discord"],twitch:["twitch"],reddit:["reddit"],soundcloud:["soundcloud"],
+ follower:["follower","followers","follow","follows"],followers:["follower","followers","follow","follows"],follow:["follower","followers","follow","follows"],
+ subscriber:["subscriber","subscribers","subs","sub"],subscribers:["subscriber","subscribers","subs","sub"],subs:["subscriber","subscribers","subs","sub"],
+ like:["like","likes"],likes:["like","likes"],
+ view:["view","views"],views:["view","views"],
+ comment:["comment","comments"],comments:["comment","comments"],
+ share:["share","shares"],shares:["share","shares"],
+ member:["member","members"],members:["member","members"],
+ reaction:["reaction","reactions","react"],reactions:["reaction","reactions","react"],
+ watch:["watch","watchtime","watch time"],watchtime:["watchtime","watch time","watch"]
+};
+function boostSearchText(x){
+ const p=PLATS.find(p=>p.key===platOf(x));
+ const alias=p?(SEARCH_ALIASES[p.key]||[p.key]).join(" ")+" "+p.key+" "+p.label:"";
+ return (String(x.id)+" "+(x.name||"")+" "+(x.category||"")+" "+alias).toLowerCase();
+}
+function boostTokenMatch(hay,token){
+ const alts=SEARCH_ALIASES[token]||[token];
+ /* singular/plural: likes->like, views->view, followers->follower */
+ if(token.length>3&&token.endsWith("s"))alts.push(token.slice(0,-1));
+ return alts.some(a=>{
+  if(a.length<=2)return new RegExp("(^|[^a-z0-9])"+a+"([^a-z0-9]|$)").test(hay);
+  return hay.includes(a);
+ });
+}
+function boostSearchMatch(x,query){
+ const tokens=String(query||"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+ if(!tokens.length)return true;
+ const hay=boostSearchText(x);
+ return tokens.every(t=>boostTokenMatch(hay,t));
+}
 function renderBoostSvcs(){
  const counts={};boostSvcs.forEach(x=>{const k=platOf(x);counts[k]=(counts[k]||0)+1});
  if(boostPlatform!=="All"&&!counts[boostPlatform])boostPlatform="All";
@@ -990,8 +1034,11 @@ function renderBoostSvcs(){
  const ch=$("#boostchips");if(ch)ch.innerHTML=cats.map((c,i)=>`<span class="chip ${boostCat===c?"on":""}" onclick="pickBoostCat(${i})">${esc(c)}</span>`).join("");
  window._boostCats=cats;
  const q=boostQuery.trim().toLowerCase();
- const list=inPlat.filter(x=>(boostCat==="All"||x.category===boostCat)
-   &&(!q||(String(x.id)+" "+x.name+" "+x.category).toLowerCase().includes(q)));
+ /* Searching is global: "Facebook" / "Facebook likes" finds every matching
+    service even if a platform/category pill was tapped before searching. */
+ const list=q
+  ? boostSvcs.filter(x=>boostSearchMatch(x,q))
+  : inPlat.filter(x=>boostCat==="All"||x.category===boostCat);
  const el=$("#boostlist");
  if(el)el.innerHTML=list.slice(0,boostShow).map(x=>`<button type=button class="svccard ${x.id===boostSel?"on":""}" onclick="pickBoostSvc('${esc(x.id)}')">
   <span class=svcid>#${esc(x.id)}</span>
