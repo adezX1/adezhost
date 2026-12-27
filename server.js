@@ -157,7 +157,11 @@ app.get("/api/auth/google/callback",wrap(async(req,res)=>{
   oauthDone(res,await oauthUser({googleId:me.sub,username:String(me.email).split("@")[0],name:me.name,email:String(me.email).toLowerCase(),avatar:me.picture}));
 }));
 app.get("/api/me", auth(), (req, res) => res.json(pub(req.user)));
-app.get("/api/config", (_, res) => res.json({ price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", plans: PLANS, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), boostingMarkup: BOOST_MARKUP }));
+const DEFAULT_TILL="6669464";
+async function siteSettings(){const d=await getById("settings","site").catch(()=>null);return {mpesaTill:String(d?.mpesaTill||process.env.MPESA_TILL_NUMBER||DEFAULT_TILL)}}
+app.get("/api/admin/settings",auth(true),wrap(async(_,res)=>res.json(await siteSettings())));
+app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{const till=String(req.body?.mpesaTill||"").replace(/\s+/g,"");if(!/^\d{5,10}$/.test(till))throw new Error("Till number must be 5-10 digits");const cur=await getById("settings","site").catch(()=>null);await save("settings",{...(cur||{}),_id:"site",mpesaTill:till,updatedAt:new Date().toISOString()});res.json({ok:1,mpesaTill:till})}));
+app.get("/api/config", wrap(async (_, res) => res.json({ mpesaTill:(await siteSettings()).mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", plans: PLANS, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), boostingMarkup: BOOST_MARKUP })));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
   res.json({ users: users.length, templates: bots.length, deployments: deps.length, boostOrders: orders.length });

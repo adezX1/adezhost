@@ -527,8 +527,16 @@ const V={
   <div class="durs topuppills">${TOPUP_PACKAGES.map(pk=>`<div class="dur topuppill" onclick="$('#nc').value=${pk.ksh};updAmt()"><b>${xs(pk.xs)}</b><span class="tp-bonus${pk.bonus?"":" tp-none"}">${pk.bonus?`+${pk.bonus} XS bonus`:""}</span><small class=mu>${ksh(pk.ksh)}${pk.bonus?" · get "+xs(pk.xs+pk.bonus):""}</small></div>`).join("")}</div>
   <div class=card style="max-width:520px;margin-top:16px"><h3>Custom amount</h3><label>Amount to pay (KSh)</label><input id=nc type=number min=2 step=0.01 value=69.50 oninput="updAmt()"><p>You pay <b id=amt>${ksh(69.5)}</b> · You get <b id=amtXs>${xs(50)}</b></p>
   <p class=err id=pe></p><button onclick="buy()">Pay with Paystack (M-Pesa/card)</button>
-  <hr style="border-color:var(--bd);margin:20px 0"><h3>Paid by M-Pesa manually?</h3><label>M-Pesa transaction code</label><input id=mpcode placeholder="e.g. QK12ABC345">
-  <p class=mu>Submit code + KSh amount above. Admin verifies, then XS is credited — not instant.</p><p class=ok id=mpo></p><button class=g onclick="mpesaCode()">Submit M-Pesa code for verification</button></div>`},
+  <hr style="border-color:var(--bd);margin:20px 0"><h3>Pay manually via M-Pesa Till</h3>
+  <div style="display:flex;align-items:center;gap:12px;background:#111827;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:10px 0">
+  <div style="flex:1"><div class=mu style="font-size:12px;letter-spacing:.08em">M-PESA TILL NUMBER</div><b id=tillnum style="font-size:26px;letter-spacing:.06em">${esc(cfg.mpesaTill||"6669464")}</b></div>
+  <button type=button class=g title="Copy till number" aria-label="Copy till number" onclick="copyTill(this)" style="display:flex;align-items:center;gap:7px">${ic("copy",16)} Copy</button></div>
+  <ol class=mu style="margin:8px 0 14px;padding-left:20px;line-height:1.7">
+  <li>Open M-Pesa &rarr; <b>Lipa na M-Pesa</b> &rarr; <b>Buy Goods and Services</b></li>
+  <li>Enter Till Number <b>${esc(cfg.mpesaTill||"6669464")}</b> and the KSh amount above, then pay.</li>
+  <li>Copy the M-Pesa transaction code from the confirmation SMS and submit it below.</li></ol>
+  <label>M-Pesa transaction code</label><input id=mpcode placeholder="e.g. QK12ABC345">
+  <p class=mu>Admin verifies your payment, then XS is credited to your wallet — not instant.</p><p class=ok id=mpo></p><button class=g onclick="mpesaCode()">Submit M-Pesa code for verification</button></div>`},
  async deploy(){bots=await api("/bots");
   return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><span class=mu>Balance ${xs(me.coins)}</span></div>
   <div class=botthero><span class=pill>${ic("bolt",14)} WhatsApp Bot Hosting</span>
@@ -715,8 +723,9 @@ const V={
   <h3>Not refundable</h3><p>Hosting time already used, bots that went live, delivered or in-progress boosting orders cannot be refunded.</p>
   <h3>Top-ups</h3><p>Unused wallet balance from a mistaken top-up can be reviewed by support within 7 days, with your M-Pesa transaction code or payment reference.</p>
   <h3>How refunds are paid</h3><p>Refunds go back to your ADEZ HOSTING XS wallet and show in your History. Contact support with your account email and transaction ref if a refund is missing.</p>`)},
- async admin(){const[u,b,cp,py]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/pays").catch(()=>[])]);bots=b;
+ async admin(){const[u,b,cp,py,st]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/pays").catch(()=>[]),api("/admin/settings").catch(()=>({mpesaTill:"6669464"}))]);bots=b;
   return `<h2>Admin — Templates / Users / Wallet</h2>
+  <form class=card onsubmit="saveTill(event)"><h3 style="margin-top:0">Payment Settings</h3><label>M-Pesa Till Number (manual top-up)</label><input name=mpesaTill value="${esc(st.mpesaTill||"6669464")}" inputmode="numeric" pattern="[0-9]{5,10}" required><p class=mu>Shown on the Top Up page with a copy button. Users pay to this till, then submit their M-Pesa code for verification.</p><p class=ok id=tillo></p><button>Save Till Number</button></form>
   <form class=card onsubmit="saveBot(event)" id=bf><h3 style="margin-top:0">+ Add Bot Template</h3><p class=mu>Templates you add here appear on the Bots page for users to deploy.</p><input type=hidden name=id><label>Name</label><input name=name required><label>Description</label><input name=desc>
   <label>Category</label><input name=category value="Multi-Device"><label>GitHub repo URL</label><input name=repo required><label>Branch</label><input name=branch value=main>
   <label>Picture URL</label><input name=pic><label>Cost (XS/mo)</label><input name=cost type=number min=0 required><label>Pair Link (Session Generator URL)</label><input name=pairLink placeholder="https://…">
@@ -938,6 +947,8 @@ const calcFromXs=()=>{const v=+$("#calcXs").value||0;$("#calcKsh").value=(v*XS_R
 const calcFromKsh=()=>{const v=+$("#calcKsh").value||0,x=Math.floor(v/XS_RATE);$("#calcXs").value=x;$("#calcUsd").value=(x*XS_USD).toFixed(4);calcOut(x)};
 const calcFromUsd=()=>{const v=+$("#calcUsd").value||0,x=Math.floor(v/XS_USD);$("#calcXs").value=x;$("#calcKsh").value=(x*XS_RATE).toFixed(2);calcOut(x)};
 async function buy(){try{const j=await api("/pay/init","POST",{amountKsh:+$("#nc").value});location.href=j.url}catch(x){$("#pe").textContent=x.message}}
+async function copyTill(btn){const t=($("#tillnum")?.textContent||"6669464").trim();try{await navigator.clipboard.writeText(t)}catch{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}const old=btn.innerHTML;btn.innerHTML=ic("check",16)+" Copied";setTimeout(()=>btn.innerHTML=old,1400)}
+async function saveTill(e){e.preventDefault();try{const j=await api("/admin/settings","PUT",{mpesaTill:e.target.mpesaTill.value});cfg.mpesaTill=j.mpesaTill;$("#tillo").textContent="Till number saved: "+j.mpesaTill}catch(x){alert(x.message)}}
 async function mpesaCode(){try{const j=await api("/pay/mpesa-code","POST",{code:$("#mpcode").value,amountKsh:+$("#nc").value});$("#mpo").textContent=j.note}catch(x){$("#pe").textContent=x.message}}
 async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redeem","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#cpo").textContent="+"+xs(j.coins)+"! Balance "+xs(j.balance);setTimeout(draw,700)}catch(x){$("#cpe").textContent=x.message}}
 function recPair(){const b=bots.find(x=>x._id==($("#recbot")||{}).value),el=$("#recpair");if(!el)return;el.innerHTML=b&&safeUrl(b.pairLink)?`<a href="${safeUrl(b.pairLink)}" target=_blank rel=noopener>Get New Session ID →</a>`:'<span class=mu>No pair link set for this template yet.</span>'}
