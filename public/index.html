@@ -152,7 +152,7 @@ function shareBot(name){const url=location.origin+"/?bot="+encodeURIComponent(na
 function renderBotGrid(){
  const list=bots.filter(b=>(cat=="All"||(b.category||"Multi-Device")==cat)&&(b.name+" "+(b.desc||"")+" "+(b.repoSlug||"")).toLowerCase().includes(query.toLowerCase()))
    .sort((a,b)=>(b.deployCount||0)-(a.deployCount||0));
- const el=$("#botgrid");if(el)el.innerHTML=list.map(botCard).join("")||'<p class=mu>No bots match.</p>';
+ const el=$("#botgrid");if(el)el.innerHTML=list.map(botCard).join("")||(bots.length?'<p class=mu>No bots match.</p>':`<div class=card><p class=mu>No bot templates yet.</p>${me&&me.role=="admin"?'<button onclick="go(\'admin\')">+ Add Bot Template</button>':""}</div>`);
  const ch=$("#botchips");if(ch){const cats=["All",...new Set(bots.map(b=>b.category||"Multi-Device"))];
   ch.innerHTML=cats.map(c=>`<span class="chip ${cat==c?"on":""}" onclick="cat=this.textContent;renderBotGrid()">${esc(c)}</span>`).join("");}}
 const V={
@@ -160,7 +160,7 @@ const V={
  <p>Pick a bot template, paste your SESSION_ID, choose hosting duration and deploy on the ADEZ engine. Manage, recover and top up in KSh from one dashboard.</p>
  <p style="margin-top:26px"><button onclick="mode='register';go('auth')">Create free account →</button> <button class=g onclick="mode='login';go('auth')">Log in</button></p>
  <div class=stats style="max-width:900px;margin:36px auto"><div class="card stat"><div class=mu>Hosting from</div><div class=big>KSh 70</div><div class=mu>per month</div></div><div class="card stat"><div class=mu>Wallet</div><div class=big>KSh</div><div class=mu>charged in shillings</div></div><div class="card stat"><div class=mu>Uptime</div><div class=big>24/7</div><div class=mu>engine hosting</div></div><div class="card stat"><div class=mu>Deploy</div><div class=big>60s</div><div class=mu>configure & go live</div></div></div></div>
- <div class=wrap><h2>Services</h2><div class=svc>${[["⚡","Bots","WhatsApp MD templates, SESSION_ID deploy"],["📈","Boosting","Followers, likes, views — pay in KSh"],["🔗","LinkBot","Pair WhatsApp & get SESSION_ID free"],["🔌","Developer API","Bot deploy & wallet API docs"]].map(x=>`<div class=card onclick="mode='login';go('auth')"><div style="font-size:30px">${x[0]}</div><h3>${x[1]}</h3><p class=mu>${x[2]}</p></div>`).join("")}</div>
+ <div class=wrap>
  <h2 style="margin-top:42px">How it works</h2><div class=grid>${[["1 · Create account","Email, GitHub or Google sign-in."],["2 · Top up KSh","M-Pesa top-up to your KSh wallet."],["3 · Get SESSION_ID","Pair your WhatsApp on the pair site."],["4 · Deploy & run","Bot runs 24/7 with logs and controls."]].map(x=>`<div class=card><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>
  <h2 style="margin-top:42px">FAQ</h2>
  <details class=card><summary>How much is bot hosting?</summary><p class=mu>KSh 70/month, KSh 840 for 12 months.</p></details>
@@ -180,7 +180,6 @@ const V={
   <p style="text-align:center"><a href="#" onclick="go('home');return false">← Back to home</a></p></div></div>`},
  async dashboard(){const [s,bl]=await Promise.all([api("/stats"),api("/bots").catch(()=>[])]);bots=bl;
   const featured=[...bl].sort((a,b)=>((b.soon?0:1)-(a.soon?0:1))||((b.deployCount||0)-(a.deployCount||0))).slice(0,4);
-  const q=(ic,t,d,fn)=>`<div class=qcard onclick="${fn}"><span class=qic>${ic}</span><b>${t}</b><span class=mu>${d}</span><span class=arr>→</span></div>`;
   return `<h1>Hey @${esc(me.username||me.name)} 👋</h1><p class=mu>Welcome to ADEZ BOT HUB</p>
   <div class=balance><div><div class=mu>BOT WALLET BALANCE</div><div class=big>${kes(me.coins)}</div><div class=mu>KSh wallet</div></div>
   <div><button onclick="go('topup')">Top Up</button> <button class=g onclick="go('share')">Send KSh</button></div></div>
@@ -189,24 +188,8 @@ const V={
   <div class="card stat"><div class=mu>Online 24/7</div><div class=big>${s.activeBots}</div><span class=ic style="border-color:#34d39988">✓</span></div>
   <div class="card stat"><div class=mu>Boost Orders</div><div class=big>${s.boostOrders||0}</div><span class=ic>📈</span></div>
   <div class="card stat"><div class=mu>Referrals</div><div class=big>${s.referrals}</div><span class=ic>👥</span></div></div>
-  <div class=sechead><h3>Quick Payment Actions</h3></div>
-  <div class=qgrid>
-  ${q("◎","Top Up KSh","Add funds instantly","go('topup')")}
-  ${q("👑","VIP Groups","Paid group links","window.open('https://whatsapp.com/channel/0029VbEd5oaFcowAOEmPku1R','_blank')")}
-  ${q("💸","Send KSh","Instant transfer","go('share')")}
-  ${q("🏪","Seller Studio",me.role=="admin"?"Manage products & templates":"Manage your account",me.role=="admin"?"go('admin')":"go('profile')")}
-  </div>
-  <div class=sechead><h3>Explore Services</h3><a href="#" onclick="go('deploy');return false">View All →</a></div>
-  <div class=qgrid>
-  ${q("💳","Payments","Top up & KSh wallet","go('topup')")}
-  ${q("🛍","Marketplace","WhatsApp bot templates","go('deploy')")}
-  ${q("🧰","Business Tools","Coming soon","goSoon('Business Tools','Business tools for sellers and groups are being built.')")}
-  ${q("📈","Digital Services","Boosting · SMM services","go('boosting')")}
-  ${q("🎬","Entertainment","Coming soon","goSoon('Entertainment','Entertainment services are being built.')")}
-  ${q("🔗","Connectivity","LinkBot · pair WhatsApp","window.open('${PAIR}','_blank')")}
-  </div>
-  <div class=sechead><h3>Featured Bots</h3><a href="#" onclick="go('deploy');return false">View All →</a></div>
-  ${featured.length?`<div class=botgrid>${featured.map(botCard).join("")}</div>`:'<div class=card><p class=mu>No bot templates yet.</p></div>'}
+  <div class=sechead><h3>Bot Templates</h3><a href="#" onclick="go('deploy');return false">View All →</a></div>
+  ${featured.length?`<div class=botgrid>${featured.map(botCard).join("")}</div>`:`<div class=card><p class=mu>No bot templates yet.</p>${me.role=="admin"?'<button onclick="go(\'admin\')">+ Add Bot Template</button>':""}</div>`}
   <div class=sechead><h3>My Bots</h3><a href="#" onclick="go('mybots');return false">View All →</a></div>
   ${s.recent.length?s.recent.map(depCard).join(""):'<div class=card><p class=mu>No bots yet.</p><button onclick="go(\'deploy\')">Deploy your first bot</button></div>'}`},
  soon(){return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>${esc(soonTitle)}</h2></div>
@@ -221,7 +204,7 @@ const V={
  share(){return `<h2>Share KSh</h2><form class=card style="max-width:480px" onsubmit="shareCoins(event)"><p>Your balance <b>${kes(me.coins)}</b></p>
   <label>Receiver email or username</label><input name=to required><label>Amount (KSh)</label><input name=amount type=number min=1 required><p class=err id=she></p><p class=ok id=sho></p><button>Send KSh</button></form>`},
  docs(){return `<h2>Docs</h2><div class=grid>${[["Getting started","Create account → top up KSh → get SESSION_ID from pair site → Bots → Deploy → configure → duration → Deploy."],["SESSION_ID","Pair at www.adezxmd.nx.kg. SESSION_ID is sent to your own WhatsApp. Paste it in the deploy form. Never share it."],["Pricing","1 Month KSh 70 · 2 Months KSh 140 · 3 Months KSh 210 · 6 Months KSh 420 · 12 Months KSh 840."],["My Bots","Start, stop, restart, redeploy, logs, vars and renew from My Bots."],["Recovery","Template + old app name + new SESSION_ID. Keeps app name and remaining days, no charge."],["Refunds","If first deploy fails before going live, KSh auto-refunds."]].map(x=>`<div class=card><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>`},
- tutorials(){return `<h2>Tutorials</h2><div class=grid>${[["Deploy ADEZ XMD bot","1. Pair & copy SESSION_ID. 2. Top up KSh 70+. 3. Bots → ADEZ XMD → Deploy. 4. Instance name + duration. 5. Paste SESSION. 6. Deploy, watch logs in My Bots."],["Get SESSION_ID","Open pair site, enter WhatsApp number, enter pairing code in WhatsApp → Linked devices, SESSION_ID arrives on your WhatsApp."],["Recover a bot","Recovery → template → old app name → new SESSION_ID → Recover Bot."],["Top up with M-Pesa","Top Up → choose amount → Paystack → M-Pesa. Or submit manual M-Pesa code for admin verification."]].map(x=>`<div class=card><div style="font-size:28px">🎬</div><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>`},
+ tutorials(){return `<h2>Tutorials</h2><div class=grid>${[["Deploy a bot","1. Pair & copy SESSION_ID. 2. Top up KSh. 3. Bots → choose template → Deploy. 4. Instance name + duration. 5. Paste SESSION. 6. Deploy, watch logs in My Bots."],["Get SESSION_ID","Open pair site, enter WhatsApp number, enter pairing code in WhatsApp → Linked devices, SESSION_ID arrives on your WhatsApp."],["Recover a bot","Recovery → template → old app name → new SESSION_ID → Recover Bot."],["Top up with M-Pesa","Top Up → choose amount → Paystack → M-Pesa. Or submit manual M-Pesa code for admin verification."]].map(x=>`<div class=card><div style="font-size:28px">🎬</div><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>`},
  ai(){return `<h2>AI Assistant</h2><p class=mu>Instant help assistant (FAQ-based). For human help use WhatsApp support.</p>
   <div class=card><div class=chatbox id=aibox><div class=msg>Hi @${esc(me.username||me.name)}! Ask about deploy, SESSION_ID, pricing, top up, recovery or plans.</div></div>
   <form onsubmit="askAI(event)" style="display:flex;gap:8px"><input id=aiq placeholder="How do I deploy?" style="margin:0"><button>Ask</button></form></div>`},
@@ -237,9 +220,9 @@ const V={
   return `<h2>FreeBot</h2><div class=card><h3>🔗 Get SESSION_ID free</h3><p class=mu>Pairing is free on the pair site — SESSION_ID is sent to your WhatsApp.</p>
   <a href="${PAIR}" target=_blank><button>Open Session Generator ↗</button></a></div>
   <h3>Free templates</h3>${free.length?`<div class=botgrid>${free.map(botCard).join("")}</div>`
-  :`<div class=card><p class=mu>No free hosting templates right now — hosting starts at <b>KSh 70/month</b>. Coming-soon bots are listed under Bots.</p><button onclick="go('deploy')">Browse Bots →</button></div>`}`},
+  :`<div class=card><p class=mu>No free hosting templates right now — hosting starts at <b>KSh 70/month</b>. Admin-added templates are listed under Bots.</p><button onclick="go('deploy')">Browse Bots →</button></div>`}`},
  async deploybot(){const b=curBot;if(!b)return `<p class=mu>No bot selected.</p><button onclick="go('deploy')">Browse Bots</button>`;
-  const slug=b.repoSlug||"adeztech2/baileys";
+  const slug=b.repoSlug||"";
   const tags=["whatsapp-bot","baileys","nodejs",esc((b.category||"Multi-Device").toLowerCase()),esc(b.name.toLowerCase().replace(/\s+/g,"-"))];
   return `<div class=pagehead><button class=g onclick="go('deploy')">← Back</button><h2>Deploy ${esc(b.name)}</h2></div>
   <form id=df onsubmit="submitDeploy(event)">
@@ -327,12 +310,12 @@ const V={
  async transactions(){const t=await api("/transactions");return `<h2>Transactions</h2><div class=card>${t.length?`<table><tr><th>Ref</th><th>Type</th><th>KSh</th><th>Status</th><th>Date</th></tr>${t.map(x=>`<tr><td>${esc(x.ref)}</td><td>${esc(x.type||"topup")}</td><td>${kes(x.coins)}</td><td>${esc(x.status)}</td><td>${esc((x.createdAt||"").slice(0,10))}</td></tr>`).join("")}</table>`:'<p class=mu>No transactions yet.</p>'}</div>`},
  async admin(){const[u,b,cp,bg,py]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/bugs").catch(()=>[]),api("/admin/pays").catch(()=>[])]);bots=b;
   return `<h2>Admin — Templates / Users / Wallet</h2>
-  <form class=card onsubmit="saveBot(event)" id=bf><input type=hidden name=id><label>Name</label><input name=name required><label>Description</label><input name=desc>
+  <form class=card onsubmit="saveBot(event)" id=bf><h3 style="margin-top:0">+ Add Bot Template</h3><p class=mu>Templates you add here appear on the Bots page for users to deploy.</p><input type=hidden name=id><label>Name</label><input name=name required><label>Description</label><input name=desc>
   <label>Category</label><input name=category value="Multi-Device"><label>GitHub repo URL</label><input name=repo required><label>Branch</label><input name=branch value=main>
   <label>Picture URL</label><input name=pic><label>Cost (KSh/mo)</label><input name=cost type=number min=0 required><label>Pair link</label><input name=pairLink>
   <label style="text-transform:none"><input type=checkbox name=soon style="width:auto"> Coming soon (not deployable)</label><br>
-  <label>Install command</label><input name=installCmd value="npm install"><label>Start command</label><input name=startCmd value="npm start"><p class=err id=be></p><button>Save template</button></form>
-  <h3>Templates</h3>${b.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.name)}</b> ${kes(x.cost)}/mo ${x.soon?'<span class=pill>COMING SOON</span>':""} <span class=mu>${esc(x.repoSlug||x.repo||"")} · ${x.deployCount||0} deploys</span> <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
+  <label>Install command</label><input name=installCmd value="npm install"><label>Start command</label><input name=startCmd value="npm start"><p class=err id=be></p><button>Add / Save Template</button></form>
+  <h3>Templates</h3>${b.length?"":'<div class=card><p class=mu>No bot templates yet — add your first template above.</p></div>'}${b.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.name)}</b> ${kes(x.cost)}/mo ${x.soon?'<span class=pill>COMING SOON</span>':""} <span class=mu>${esc(x.repoSlug||x.repo||"")} · ${x.deployCount||0} deploys</span> <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
   <h3>Coupons</h3><form class=card onsubmit="makeCoupon(event)"><label>Code</label><input name=code required><label>Amount (KSh)</label><input name=coins type=number required><label>Max uses</label><input name=maxUses type=number value=1><button>Create coupon</button></form>
   ${cp.map(c=>`<p class=mu>${esc(c.code)} · ${kes(c.coins)} · used ${(c.usedBy||[]).length}/${c.maxUses}</p>`).join("")}
   <h3>Pending payments</h3>${py.filter(p=>p.status!="success").map(p=>`<div class=card style="margin:8px 0">${esc(p.ref)} · ${kes(p.coins)} · ${esc(p.status)} <button onclick="approvePay('${p._id}')">Approve & credit</button></div>`).join("")||'<p class=mu>None.</p>'}

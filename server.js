@@ -51,23 +51,23 @@ async function update(c, id, patch) { const cur = await getById(c, id); return c
 async function remove(c, id) { if (pool && dbReady) await pool.query("DELETE FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)]); else { memColl(c).delete(String(id)); persistFile(); } }
 async function incCoins(uid, d) { const u = await getById("users", uid); return u ? update("users", uid, { coins: (u.coins || 0) + d }) : null; }
 async function seed() {
+  // No pre-seeded templates: admin adds bot templates in Admin.
+  // One-time migration: delete the templates earlier versions seeded, then
+  // never touch templates again (admin-added ones with same name are kept).
   if (!dbReady) return;
-  const bots = await all("bots");
-  for (const b of bots) if (b.name === "ADEZ XMD" && b.cost === 50) await update("bots", b._id, { cost: 70 });
-  if (!bots.length) await create("bots", { name: "ADEZ XMD", desc: "⚡ A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys.", repo: "https://github.com/adeztech2/baileys", branch: "main", pic: "https://opengraph.githubassets.com/1/adeztech2/baileys", category: "Multi-Device", cost: 70, pairLink: "https://www.adezxmd.nx.kg", installCmd: "npm install", startCmd: "npm start" });
-  // Coming-soon templates shown in the marketplace (honest: deploy blocked until admin publishes)
-  const soon = [
-    { name: "BWM-XMD", desc: "A simple WhatsApp bot built with Node.js to make your WhatsApp smarter.", repo: "https://github.com/Bwmxmdgo/BWM-XMD-GO-V2", cost: 140 },
-    { name: "FOXY", desc: "FOXY TECH — Smart, cunning WhatsApp bot built on Baileys. Fast and reliable.", repo: "https://github.com/foxy067/foxy", cost: 105 },
-    { name: "BONY-XMD", desc: "BONY-XMD WhatsApp Bot.", repo: "https://github.com/bonyke2-bot/BONY-XMD", cost: 70 },
-    { name: "KEITH-MD", desc: "A simple WhatsApp bot built with Node.js to make your WhatsApp smarter.", repo: "https://github.com/kkeizza/Keith", cost: 70 },
-    { name: "TOXIC MD", desc: "Toxic MD WhatsApp bot. Nice 🙂", repo: "https://github.com/adeztech2/baileys", cost: 70 }
-  ];
-  const names = new Set((await all("bots")).map(b => b.name));
-  for (const t of soon) if (!names.has(t.name)) {
-    const slug = t.repo.replace("https://github.com/", "");
-    await create("bots", { ...t, branch: "main", pic: t.name === "TOXIC MD" ? "" : "https://opengraph.githubassets.com/1/" + slug, category: "Multi-Device", pairLink: "https://www.adezxmd.nx.kg", installCmd: "npm install", startCmd: "npm start", soon: true });
-  }
+  if (await getById("meta", "seededTemplatesRemoved")) return;
+  const seeded = {
+    "ADEZ XMD": "https://github.com/adeztech2/baileys",
+    "BWM-XMD": "https://github.com/Bwmxmdgo/BWM-XMD-GO-V2",
+    "FOXY": "https://github.com/foxy067/foxy",
+    "BONY-XMD": "https://github.com/bonyke2-bot/BONY-XMD",
+    "KEITH-MD": "https://github.com/kkeizza/Keith",
+    "TOXIC MD": "https://github.com/adeztech2/baileys"
+  };
+  for (const b of await all("bots"))
+    if (seeded[b.name] && String(b.repo || "").replace(/\.git$/, "").replace(/\/$/, "") === seeded[b.name])
+      await remove("bots", b._id);
+  await save("meta", { _id: "seededTemplatesRemoved", at: new Date().toISOString() });
 }
 const PLANS = [{days:35,coins:70,priceKsh:70},{days:60,coins:140,priceKsh:140},{days:90,coins:210,priceKsh:210},{days:180,coins:420,priceKsh:420},{days:365,coins:840,priceKsh:840}]; // internal coins field = KSh amount (1 unit = KSh 1)
 const app = express();
