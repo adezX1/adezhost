@@ -10,3 +10,5 @@ Node + Express + Postgres + Paystack. Replaced the previous ADEZ HOST in adezX1/
 7. Health: `GET /api/health`, config: `GET /api/config` (KES, coin price default 10).
 
 Hosting: Render/Railway/VPS long-running Node. Data in Postgres table `adez_bot_hub_store` (JSONB).
+
+Pxxl: deploy adezX1/adezhost, start `npm start`, env `JWT_SECRET`, `BASE_URL=https://adezhost.nx.kg`, optional `DATABASE_URL` (Postgres) — without it uses JSON file `data.json` (set `DATA_DIR` to a persistent volume if available). Domain: adezhost.nx.kg.

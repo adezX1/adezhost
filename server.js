@@ -1,11 +1,14 @@
 // ADEZ BOT HUB — built by Arnold Adez
 // Adapted for Render: Postgres (DATABASE_URL) JSONB store instead of MongoDB.
 require("dotenv").config();
-const express = require("express"), bcrypt = require("bcryptjs"), jwt = require("jsonwebtoken"), crypto = require("crypto");
+const express = require("express"), fs = require("fs"), path = require("path"), bcrypt = require("bcryptjs"), jwt = require("jsonwebtoken"), crypto = require("crypto");
 const { DATABASE_URL, JWT_SECRET, HEROKU_API_KEY, GITHUB_TOKEN, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 1.39, CURRENCY = "KES" } = process.env;
 const PAYSTACK_KEY = process.env.PAYSTACK_SECRET || process.env.PAYSTACK_SECRET_KEY || "";
 let pool = null, dbReady = false, dbError = null;
 const mem = new Map(), memColl = c => { if (!mem.has(c)) mem.set(c, new Map()); return mem.get(c); };
+const DATA_FILE = process.env.DATA_FILE || path.join(process.env.DATA_DIR || __dirname, "data.json");
+if (!DATABASE_URL) { try { const j = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); for (const [c, docs] of Object.entries(j)) for (const d of docs) memColl(c).set(d._id, d); console.log("ADEZ BOT HUB json store", DATA_FILE); } catch {} }
+function persistFile() { if (DATABASE_URL) return; try { const o = {}; for (const [c, m] of mem) o[c] = [...m.values()]; fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); fs.writeFileSync(DATA_FILE, JSON.stringify(o)); } catch (e) { console.error("json persist", e.message); } }
 if (DATABASE_URL) { const { Pool } = require("pg"); pool = new Pool({ connectionString: DATABASE_URL, ssl: /localhost|127\.0\.0\.1/.test(DATABASE_URL) ? false : { rejectUnauthorized: false } }); }
 async function initDb() {
   if (!pool) { dbReady = true; return; }
@@ -27,12 +30,12 @@ async function getById(c, id) {
 const findOne = async (c, p) => (await all(c)).find(p) || null;
 async function save(c, doc) {
   if (pool && dbReady) await pool.query("INSERT INTO adez_bot_hub_store(collection,id,data) VALUES($1,$2,$3) ON CONFLICT(collection,id) DO UPDATE SET data=EXCLUDED.data", [c, doc._id, JSON.stringify(doc)]);
-  else memColl(c).set(doc._id, doc);
+  else { memColl(c).set(doc._id, doc); persistFile(); }
   return doc;
 }
 const create = (c, o) => save(c, { _id: newId(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), ...o });
 async function update(c, id, patch) { const cur = await getById(c, id); return cur ? save(c, { ...cur, ...patch, _id: cur._id, updatedAt: new Date().toISOString() }) : null; }
-async function remove(c, id) { if (pool && dbReady) await pool.query("DELETE FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)]); else memColl(c).delete(String(id)); }
+async function remove(c, id) { if (pool && dbReady) await pool.query("DELETE FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)]); else { memColl(c).delete(String(id)); persistFile(); } }
 async function incCoins(uid, d) { const u = await getById("users", uid); return u ? update("users", uid, { coins: (u.coins || 0) + d }) : null; }
 async function seed() {
   if (!dbReady) return;
@@ -48,7 +51,7 @@ const auth = admin => async (req, res, next) => { try { const { id } = jwt.verif
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, email: u.email, role: u.role, coins: u.coins || 0 });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ BOT HUB", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "memory", dbError, currency: CURRENCY, paystackConfigured: !!PAYSTACK_KEY, herokuConfigured: !!HEROKU_API_KEY }));
+app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ BOT HUB", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: CURRENCY, paystackConfigured: !!PAYSTACK_KEY, herokuConfigured: !!HEROKU_API_KEY }));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Name, email and 6+ char password required");
