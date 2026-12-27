@@ -80,9 +80,10 @@ app.get("/og.webp", (_, res) => res.set({ "Content-Type": "image/webp", "Cache-C
 const logoImage = require("./logo-image"); // ADEZ HOSTING logo, embedded base64
 const imgCache = { "Cache-Control": "public, max-age=604800, immutable" };
 app.get("/logo.jpg", (_, res) => res.set({ "Content-Type": "image/jpeg", ...imgCache }).send(logoImage.full));
-app.get("/logo-icon.png", (_, res) => res.set({ "Content-Type": "image/png", ...imgCache }).send(logoImage.icon));
-app.get("/favicon.png", (_, res) => res.set({ "Content-Type": "image/png", ...imgCache }).send(logoImage.icon));
-app.get("/favicon.ico", (_, res) => res.set({ "Content-Type": "image/png", ...imgCache }).send(logoImage.icon));
+const iconHandler=async(_,res)=>{try{const x=await siteSettings();if(x.iconUrl)return res.redirect(302,x.iconUrl)}catch{}res.set({"Content-Type":"image/png","Cache-Control":"public, max-age=300"}).send(logoImage.icon)};
+app.get("/logo-icon.png", iconHandler);
+app.get("/favicon.png", iconHandler);
+app.get("/favicon.ico", iconHandler);
 app.get("/manifest.webmanifest", (_, res) => res.set({ "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" }).send(JSON.stringify({ name: "ADEZ HOSTING", short_name: "ADEZ HOSTING", start_url: "/", display: "standalone", background_color: "#0a1628", theme_color: "#0a1628", icons: [{ src: "/logo-icon.png", sizes: "512x512", type: "image/png", purpose: "any" }] })));
 const heroImage = require("./hero-image"); // homepage hero banner, embedded base64
 app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
@@ -205,7 +206,7 @@ async function siteSettings(){const d=await getById("settings","site").catch(()=
   boostingUrl:String(d.boostingUrl||BOOST_URL||""),boostingKey:decSecret(d.boostingKeyEnc)||BOOST_KEY,boostingProfitPercent:(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})(),
   boostingMarkup:1+(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})()/100,boostingCoinRate:Math.max(0.0001,Number(d.boostingCoinRate)||BOOST_COIN_RATE),
   paystackSecret:decSecret(d.paystackSecretEnc)||PAYSTACK_KEY,paystackPublic:String(d.paystackPublic||process.env.PAYSTACK_PUBLIC||""),
-  signupBonus:Math.max(0,Math.trunc(d.signupBonus??3)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??5)||0),plans,siteName:String(d.siteName||"ADEZ HOSTING"),supportEmail:String(d.supportEmail||"adezx80@gmail.com")}}
+  signupBonus:Math.max(0,Math.trunc(d.signupBonus??3)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??5)||0),plans,siteName:String(d.siteName||"ADEZ HOSTING"),supportEmail:String(d.supportEmail||"adezx80@gmail.com"),iconUrl:String(d.iconUrl||"").trim()}}
 const adminSettingsView=async()=>{const x=await siteSettings();const{boostingKey,paystackSecret,...rest}=x;return {...rest,boostingKeyMasked:mask(boostingKey),boostingConfigured:!!(x.boostingUrl&&boostingKey),paystackSecretMasked:mask(paystackSecret),paystackConfigured:!!paystackSecret,autoRedeployState}};
 app.get("/api/admin/settings",auth(true),wrap(async(_,res)=>res.json(await adminSettingsView())));
 app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
@@ -225,6 +226,7 @@ app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   if(b.referralBonus!==undefined)patch.referralBonus=Math.max(0,Math.trunc(+b.referralBonus)||0);
   if(b.siteName!==undefined)patch.siteName=String(b.siteName||"ADEZ HOSTING").slice(0,60);
   if(b.supportEmail!==undefined)patch.supportEmail=String(b.supportEmail||"").trim().slice(0,120);
+  if(b.iconUrl!==undefined){const u=String(b.iconUrl||"").trim().slice(0,500);if(u&&!/^https?:\/\/[^\s"'<>]+$/i.test(u)&&!/^\/[^\s"'<>]*$/.test(u))throw new Error("Website icon must be a valid http(s):// link, or blank for default");patch.iconUrl=u;}
   if(b.plans!==undefined){const arr=typeof b.plans==="string"?JSON.parse(b.plans):b.plans;if(!Array.isArray(arr)||!arr.length)throw new Error("Plans required");patch.plans=arr.map(x=>({days:Math.max(1,Math.trunc(+x.days)||35),coins:Math.max(0,Math.trunc(+x.coins)||0)}));}
   await save("settings",patch);boostCache={at:0,services:[]};res.json({ok:1,...(await adminSettingsView())});
 }));
@@ -241,7 +243,7 @@ app.get("/api/admin/announcements",auth(true),wrap(async(_,res)=>res.json(await 
 app.delete("/api/admin/announcements/:id",auth(true),wrap(async(req,res)=>{await remove("notifications",req.params.id);res.json({ok:1})}));
 app.get("/api/notifications",auth(),wrap(async(req,res)=>{const list=(await all("notifications")).filter(n=>n.target==="all"||n.userId===req.user._id).slice(0,50).map(n=>({...n,read:(n.readBy||[]).includes(req.user._id)}));res.json({notifications:list,unread:list.filter(n=>!n.read).length})}));
 app.post("/api/notifications/read",auth(),wrap(async(req,res)=>{for(const n of await all("notifications")){if((n.target==="all"||n.userId===req.user._id)&&!(n.readBy||[]).includes(req.user._id))await update("notifications",n._id,{readBy:[...(n.readBy||[]),req.user._id]})}res.json({ok:1})}));
-app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ mpesaTill:x.mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, plans: x.plans, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, paystackPublic:x.paystackPublic, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!x.paystackSecret, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup, boostingProfitPercent: x.boostingProfitPercent })}));
+app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ mpesaTill:x.mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, plans: x.plans, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, iconUrl:x.iconUrl, paystackPublic:x.paystackPublic, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!x.paystackSecret, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup, boostingProfitPercent: x.boostingProfitPercent })}));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
   res.json({ users: users.length, templates: bots.length, deployments: deps.length, boostOrders: orders.length });
