@@ -80,7 +80,7 @@ label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.07
 .repo{font-family:ui-monospace,monospace;font-size:12px;color:var(--mu);margin:12px 2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .botcard h3{margin:2px 2px 5px;font-size:17px}.botcard .desc{color:var(--mu);font-size:13px;margin:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
 .pricerow{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px}.price{font-weight:950;font-size:16px}.price small{color:var(--mu);font-weight:650}
-.sharebtn{margin-left:auto;width:38px;height:38px;border-radius:50%;background:#13234E;border:1px solid var(--bd);color:var(--mu);padding:0;display:grid;place-items:center}
+.sharebtn{margin-left:auto;height:38px;border-radius:9999px;background:#13234E;border:1px solid var(--bd);color:#D1D6DB;padding:0 14px;display:inline-flex;align-items:center;gap:7px;font-weight:600}.sharebtn:hover{border-color:#1E51EB;color:#fff}.shareoverlay{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:99;display:grid;place-items:end center;padding:16px}.sharebox{background:#152337;border:1px solid #2C394B;border-radius:16px;padding:20px;width:min(420px,100%)}.sharebox h3{margin:0 0 6px}.sharebox p{white-space:pre-line}.shareacts{display:grid;gap:10px;margin-top:16px}.shareacts a{text-decoration:none}.shareacts button{width:100%}
 .deploybtn{padding:10px 18px}
 /* My bots */
 .pagehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.pagehead h2{margin:0;font-size:21px}
@@ -389,12 +389,26 @@ function botCard(x,i){
  <div class=repo>${ghLogo(14)} ${esc(slug)}</div><h3>${esc(x.name)}</h3>
  <p class=author>by ${esc(author)}</p><p class=desc>${esc(x.desc||"")}</p>
  <div class=pricerow><span class=price><small>from</small> ${x.cost?xs(x.cost):"FREE"} <small>/mo</small></span>
- <button class=sharebtn title="Share" onclick="shareBot('${esc(x.name)}')">${ic("share",15)}</button>
+ <button class=sharebtn title="Share ${esc(x.name)}" aria-label="Share ${esc(x.name)}" onclick="shareBot('${x._id}')">${ic("share",15)} Share</button>
  <button class=deploybtn onclick="dep('${x._id}')">Deploy</button></div></div>`;
 }
-function shareBot(name){const url=location.origin+"/bots?bot="+encodeURIComponent(name);
- if(navigator.share)navigator.share({title:name+" on ADEZ HOSTING",url}).catch(()=>{});
- else navigator.clipboard?.writeText(url).then(()=>alert("Link copied: "+url));}
+function shareBot(id){const b=(typeof bots!=="undefined"&&bots.find(x=>x._id===id))||(curBot&&curBot._id===id?curBot:null)||curBot;if(!b)return;
+ const url=location.origin+"/bots?bot="+encodeURIComponent(b.name);
+ const title="DEPLOY "+b.name+" ON ADEZ HOSTING";
+ const price=b.cost?("From "+xs(b.cost)+"/mo"):"FREE";
+ const text=title+"\n"+(b.desc?b.desc+"\n":"")+price+" · Deploy in seconds, keep your WhatsApp bot online 24/7.";
+ if(navigator.share){navigator.share({title,text,url}).catch(e=>{if(e&&e.name!=="AbortError")shareFallback(title,text,url)});return}
+ shareFallback(title,text,url)}
+function shareFallback(title,text,url){closeShare();
+ const full=text+"\n"+url;
+ const d=document.createElement("div");d.className="shareoverlay";d.id="shareoverlay";d.onclick=e=>{if(e.target===d)closeShare()};
+ d.innerHTML=`<div class=sharebox role=dialog aria-label="Share bot"><h3>${esc(title)}</h3><p class=mu>${esc(text)}\n${esc(url)}</p><div class=shareacts>
+ <a href="https://wa.me/?text=${encodeURIComponent(full)}" target=_blank rel=noopener><button type=button>${waLogo(18)} Share on WhatsApp</button></a>
+ <button type=button class=g id=sharecopy>${ic("copy",15)} Copy share text</button>
+ <button type=button class=g onclick="closeShare()">Close</button></div></div>`;
+ document.body.appendChild(d);
+ d.querySelector("#sharecopy").onclick=async e=>{try{await navigator.clipboard.writeText(full);e.currentTarget.innerHTML=ic("check",15)+" Copied"}catch{prompt("Copy share text:",full)}}}
+function closeShare(){document.getElementById("shareoverlay")?.remove()}
 function renderBotGrid(){
  const list=bots.filter(b=>(cat=="All"||(b.category||"Multi-Device")==cat)&&(b.name+" "+(b.desc||"")+" "+(b.repoSlug||"")).toLowerCase().includes(query.toLowerCase()))
    .sort((a,b)=>(b.deployCount||0)-(a.deployCount||0));
@@ -574,7 +588,7 @@ const V={
  async deploybot(){const b=curBot;if(!b)return `<p class=mu>No bot selected.</p><button onclick="go('deploy')">Browse Bots</button>`;
   const slug=b.repoSlug||"";
   const tags=["whatsapp-bot","baileys","nodejs",esc((b.category||"Multi-Device").toLowerCase()),esc(b.name.toLowerCase().replace(/\s+/g,"-"))];
-  return `<div class=pagehead><button class=g onclick="go('deploy')">← Back</button><h2>Deploy ${esc(b.name)}</h2></div>
+  return `<div class=pagehead><button class=g onclick="go('deploy')">← Back</button><h2>Deploy ${esc(b.name)}</h2><button class=sharebtn title="Share ${esc(b.name)}" onclick="shareBot('${b._id}')">${ic("share",15)} Share</button></div>
   <form id=df onsubmit="submitDeploy(event)">
   <div class=card>${botImg(b,"banner")}
   <p style="margin:16px 0 6px"><span class=pill>${ghLogo(12)} GITHUB VERIFIED · AUTO MODE</span> <a href="https://github.com/${esc(slug)}" target=_blank>${ghLogo(14)} ${esc(slug)}</a></p>
