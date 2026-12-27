@@ -672,15 +672,42 @@ app.put("/api/deployments/:id/env", auth(), wrap(async (req, res) => {
                              : "Restart or redeploy the bot to apply env changes." });
 }));
 
+async function couponClaims(c,users,pays){
+  const byId=new Map(users.map(u=>[u._id,u])); const claims=[...(c.claims||[])];
+  const seen=new Set(claims.map(x=>x.userId));
+  for(const p of pays.filter(x=>x.type==="coupon"&&x.ref==="coupon-"+c.code)){
+    if(seen.has(p.user))continue; const u=byId.get(p.user)||{};
+    claims.push({userId:p.user,name:u.name||u.username||"User",username:u.username||"",email:u.email||"",coins:p.coins??c.coins,at:p.createdAt||""}); seen.add(p.user);
+  }
+  for(const id of (c.usedBy||[])){ if(seen.has(id))continue; const u=byId.get(id)||{};
+    claims.push({userId:id,name:u.name||u.username||"User",username:u.username||"",email:u.email||"",coins:c.coins,at:""}); }
+  return claims.sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+}
 app.post("/api/coupon/redeem",auth(),wrap(async(req,res)=>{
   const code=String(req.body.code||"").trim().toUpperCase(); const c=await findOne("coupons",x=>x.code===code);
   if(!c||(c.usedBy||[]).includes(req.user._id)||(c.usedBy||[]).length>=(c.maxUses||1))throw new Error("Coupon invalid or already used");
-  await update("coupons",c._id,{usedBy:[...(c.usedBy||[]),req.user._id]}); await incCoins(req.user._id,c.coins);
+  const claim={userId:req.user._id,name:req.user.name||req.user.username||"User",username:req.user.username||"",email:req.user.email||"",coins:c.coins,at:new Date().toISOString()};
+  await update("coupons",c._id,{usedBy:[...(c.usedBy||[]),req.user._id],claims:[...(c.claims||[]),claim]}); await incCoins(req.user._id,c.coins);
   await create("pays",{user:req.user._id,ref:"coupon-"+code,coins:c.coins,amount:0,status:"success",type:"coupon",title:"Coupon redeemed: "+code});
   res.json({ok:1,coins:c.coins,balance:(await getById("users",req.user._id)).coins});
 }));
-app.get("/api/admin/coupons",auth(true),wrap(async(req,res)=>res.json(await all("coupons"))));
-app.post("/api/admin/coupons",auth(true),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const coins=Math.trunc(+req.body.coins);if(!code||!(coins>=1))throw new Error("Code and XS amount required");if(await findOne("coupons",x=>x.code===code))throw new Error("Code exists");res.json(await create("coupons",{code,coins,maxUses:Math.max(1,Math.trunc(+req.body.maxUses)||1),usedBy:[]}));}));
+app.get("/api/coupon/history",auth(),wrap(async(req,res)=>{
+  const [coupons,pays]=await Promise.all([all("coupons"),all("pays")]);
+  const rows=[];
+  for(const c of coupons) for(const cl of (c.claims||[])) if(cl.userId===req.user._id) rows.push({code:c.code,coins:cl.coins??c.coins,at:cl.at||""});
+  const seen=new Set(rows.map(r=>r.code));
+  for(const p of pays.filter(x=>x.user===req.user._id&&x.type==="coupon")){const code=String(p.ref||"").replace(/^coupon-/,""); if(code&&!seen.has(code))rows.push({code,coins:p.coins,at:p.createdAt||""});}
+  rows.sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+  res.json({claims:rows,totalXs:rows.reduce((a,r)=>a+(+r.coins||0),0)});
+}));
+app.get("/api/admin/coupons",auth(true),wrap(async(req,res)=>{
+  const [coupons,users,pays]=await Promise.all([all("coupons"),all("users"),all("pays")]);
+  const out=[];
+  for(const c of coupons){const claims=await couponClaims(c,users,pays);
+    out.push({...c,claims,claimedCount:claims.length,totalClaimedXs:claims.reduce((a,x)=>a+(+x.coins||0),0)});}
+  res.json(out);
+}));
+app.post("/api/admin/coupons",auth(true),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const coins=Math.trunc(+req.body.coins);if(!code||!(coins>=1))throw new Error("Code and XS amount required");if(await findOne("coupons",x=>x.code===code))throw new Error("Code exists");res.json(await create("coupons",{code,coins,maxUses:Math.max(1,Math.trunc(+req.body.maxUses)||1),usedBy:[],claims:[],createdBy:{userId:req.user._id,name:req.user.name||req.user.username||"",username:req.user.username||"",email:req.user.email||""}}));}));
 app.post("/api/pay/mpesa-code",auth(),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const amountKsh=+req.body.amountKsh||0;const coins=amountKsh?xsForKsh(amountKsh):Math.floor(+req.body.coins);if(!code||!(coins>=1))throw new Error("M-Pesa code and amount required (minimum KSh 2 = 1 XS)");const amount=amountKsh||+(coins*XS_RATE).toFixed(2);await create("pays",{user:req.user._id,ref:"mpesa-"+code,coins,amount,status:"pending-verification",type:"mpesa-code",title:"M-Pesa top-up ("+code+")"});res.json({ok:1,status:"pending-verification",coins,amountKsh:amount,note:"Admin will verify your M-Pesa code and credit "+coins+" XS to your wallet."});}));
 app.get("/api/admin/pays",auth(true),wrap(async(req,res)=>res.json(await all("pays"))));
 app.post("/api/admin/pays/:id/approve",auth(true),wrap(async(req,res)=>{const p=await getById("pays",req.params.id);if(!p||p.status==="success")throw new Error("Payment not pending");await incCoins(p.user,p.coins);res.json(await update("pays",p._id,{status:"success"}));}));
