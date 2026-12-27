@@ -1,7 +1,7 @@
 // ADEZ HOST service worker: makes the site installable and keeps the app shell available offline.
 // Pages and the shell are network-first, so a new push shows up on the next open or automatic refresh.
 // API calls, sites and billing redirects are never cached, so projects and logs are always live.
-const CACHE = 'adezhost-shell-v5-six';
+const CACHE = 'adezhost-shell-v6-botonly';
 const SHELL = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png', '/icon-512-maskable.png'];
 const PAGES = ['/', '/index.html'];
 

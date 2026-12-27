@@ -7,9 +7,9 @@ const path = require('path');
 const DATA = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
 fs.mkdirSync(DATA, { recursive: true });
 const FILE = path.join(DATA, 'db.json');
-const COLS = ['users', 'projects', 'payments']; // arrays of documents, each with a unique string "id"
+const COLS = ['users', 'projects', 'payments', 'templates', 'plans']; // arrays of documents, each with a unique string "id"
 
-const db = { users: [], projects: [], payments: [], settings: {}, pending: {} };
+const db = { users: [], projects: [], payments: [], templates: [], plans: [], settings: {}, pending: {} };
 let mode = 'json', pool = null, hashes = {}, kvHash = {}, timer = null, flushing = null, again = false;
 
 // Render's internal database URL needs no SSL; external hosts usually need it.
@@ -41,7 +41,7 @@ async function init() {
     }
     mode = 'postgres';
   } else if (fs.existsSync(FILE)) {
-    Object.assign(db, JSON.parse(fs.readFileSync(FILE, 'utf8')));
+    Object.assign(db, JSON.parse(fs.readFileSync(FILE, 'utf8'))); for (const c of COLS) if (!Array.isArray(db[c])) db[c] = [];
   }
   return mode;
 }

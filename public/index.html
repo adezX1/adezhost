@@ -10,8 +10,8 @@
 <link rel="manifest" href="/manifest.json" />
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
 <link rel="apple-touch-icon" href="/icon-192.png" />
-<title>ADEZ HOST — Run your bots & websites from one wallet</title>
-<meta name="description" content="ADEZ HOST: deploy WhatsApp bots and websites from GitHub, pair ADEZ XMD, top up with M-Pesa. Free trial, then KES 70/month.">
+<title>ADEZ HOST — WhatsApp Bot Deploy Only</title>
+<meta name="description" content="ADEZ HOST: WhatsApp bot deploy only. Pick a bot template, paste your SESSION_ID, deploy and run 24/7. Free trial, then KSh 70 for 35 days.">
 <script>
   tailwind = { config: { darkMode: 'class' } };
   try { if (JSON.parse(localStorage.getItem('adez_style_v2') || '{}').mode !== 'light') document.documentElement.classList.add('dark'); } catch { document.documentElement.classList.add('dark'); } // dark navy by default, BWM-style
@@ -251,7 +251,7 @@ function headerHtml(mode) {
   const lk = 'hidden md:inline-block px-3 py-1.5 rounded-full text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 cursor-pointer';
   let right = '', nav = '';
   if (mode === 'app') {
-    nav = `<a class="${lk}" href="#/dashboard">Dashboard</a><a class="${lk}" href="#/new">Bot deploy</a><a class="${lk}" href="#/dashboard">My bots</a><a class="${lk}" href="#/recovery">Recovery</a><a class="${lk}" href="#/referral">Referral</a><a class="${lk}" href="#/billing">Top up</a><a class="${lk}" href="#/settings">Settings</a>`;
+    nav = `<a class="${lk}" href="#/dashboard">Overview</a><a class="${lk}" href="#/new">Deploy New Bot</a><a class="${lk}" href="#/templates">Bot Templates</a><a class="${lk}" href="#/recovery">Recovery</a><a class="${lk}" href="#/billing">Billing</a><a class="${lk}" href="#/support">Support</a>`;
     right = `<a class="${btn} hidden sm:inline-flex" href="#/new">Bot deploy <i class="fas fa-plus"></i></a>${themeBtn}${menuBtn()}`;
   } else if (mode === 'admin') {
     right = `${themeBtn}${atoken ? `<button class="${btn2}" onclick="adminLogout()">Admin log out</button>` : ''}<a class="${btn2}" href="#/">Home</a>`;
@@ -280,7 +280,7 @@ function footerHtml() {
 }
 const publicShell = inner => { $('#root').innerHTML = `${headerHtml('public')}<main class="flex-1 fadein">${inner}</main>${footerHtml()}`; };
 const sideLink = (href, icon, label) => `<a href="${href}" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10 hover:text-white ${location.hash.startsWith(href) ? 'bg-white/10 text-white font-medium' : ''}"><i class="${icon} w-4 text-center"></i>${label}</a>`;
-const appShell = inner => { $('#root').innerHTML = `${headerHtml('app')}<div class="flex-1 flex w-full"><aside class="hidden lg:flex w-64 shrink-0 flex-col bg-[#050B14] border-r border-[#1e3a5f] text-white px-4 py-6 gap-1 sticky top-16 self-start min-h-[calc(100vh-4rem)]"><p class="px-3 text-[11px] font-semibold uppercase tracking-widest text-blue-400 mb-2">ADEZ HOST PRO</p>${sideLink('#/dashboard','fas fa-gauge-high','Dashboard')}${sideLink('#/new','fas fa-robot','Bot deploy')}${sideLink('#/dashboard','fas fa-server','My bots')}${sideLink('#/recovery','fas fa-life-ring','Recovery')}${sideLink('#/referral','fas fa-user-group','Referral')}${sideLink('#/billing','fas fa-wallet','Top up')}${sideLink('#/settings','fas fa-gear','Settings')}<div class="mt-auto rounded-xl bg-white/5 border border-[#1e3a5f] p-3 text-xs text-zinc-400"><span class="text-emerald-400">●</span> <span id="apiStatus">${statusHtml()}</span></div></aside><main class="flex-1 min-w-0 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 fadein">${inner}</main></div>${footerHtml()}`; };
+const appShell = inner => { $('#root').innerHTML = `${headerHtml('app')}<div class="flex-1 flex w-full"><aside class="hidden lg:flex w-64 shrink-0 flex-col bg-[#050B14] border-r border-[#1e3a5f] text-white px-4 py-6 gap-1 sticky top-16 self-start min-h-[calc(100vh-4rem)]"><p class="px-3 text-[11px] font-semibold uppercase tracking-widest text-blue-400 mb-2">ADEZ HOST · ADEZ TECH</p>${sideLink('#/dashboard','fas fa-gauge-high','Overview')}${sideLink('#/dashboard','fas fa-server','My Bots')}${sideLink('#/new','fas fa-robot','Deploy New Bot')}${sideLink('#/templates','fas fa-layer-group','Bot Templates')}${sideLink('#/recovery','fas fa-life-ring','Recovery')}${sideLink('#/referral','fas fa-user-group','Referral')}${sideLink('#/billing','fas fa-wallet','Billing / Top Up')}${sideLink('#/support','fas fa-headset','Support')}${sideLink('#/settings','fas fa-gear','Account Settings')}${me && me.role==='superadmin' ? sideLink('#/admin','fas fa-crown','Super Admin') : ''}<div class="mt-auto rounded-xl bg-white/5 border border-[#1e3a5f] p-3 text-xs text-zinc-400"><span class="text-emerald-400">●</span> <span id="apiStatus">${statusHtml()}</span></div></aside><main class="flex-1 min-w-0 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 fadein">${inner}</main></div>${footerHtml()}`; };
 const adminShell = inner => { $('#root').innerHTML = `${headerHtml('admin')}<main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 fadein">${inner}</main>${footerHtml()}`; };
 function toggleMenu(e) { e?.stopPropagation(); $('#menu')?.classList.toggle('hidden'); }
 document.addEventListener('click', e => { const m = $('#menu'); if (m && !e.target.closest('#menu') && !e.target.closest('#menuBtn')) m.classList.add('hidden'); });
@@ -328,44 +328,44 @@ function landing() {
   const ghBtn = 'inline-flex items-center justify-center gap-2 rounded-md border border-zinc-700 px-6 py-3 text-base hover:bg-zinc-900';
   const head = (kicker, title, sub = '') => `<div class="text-center mb-12"><p class="text-xs font-semibold tracking-widest text-emerald-400 uppercase">${kicker}</p><h2 class="text-3xl sm:text-4xl font-bold mt-3">${title}</h2>${sub ? `<p class="mt-4 text-zinc-500 max-w-2xl mx-auto">${sub}</p>` : ''}</div>`;
   const consoleLines = [
-    ['cmd', '$ adezhost deploy neema/bakery'],
-    ['', '▲ Cloning repository…'],
-    ['', '✓ Detected Vite (static site)'],
+    ['cmd', '$ adezhost deploy adez-xmd'],
+    ['', '▲ Preparing ADEZ XMD template…'],
+    ['', '✓ SESSION_ID accepted'],
     ['cmd', '$ npm install'],
     ['', 'added 214 packages in 9s'],
-    ['cmd', '$ npm run build'],
-    ['', '✓ dist/ ready · 1.2 MB'],
+    ['cmd', '$ npm start'],
+    ['', '✓ Bot connected to WhatsApp'],
     ['ok', '✔ Deployment ready'],
-    ['ok', `🌍 https://bakery.${D}`]
+    ['ok', '🤖 Bot online 24/7']
   ];
-  const frameworks = ['React', 'Vite', 'Vue', 'Astro', 'Next.js', 'Express', 'Node.js', 'Baileys (WhatsApp)', 'Telegram', 'Discord', 'Svelte', 'Gatsby'];
+  const frameworks = ['ADEZ XMD','KEITH-MD','WOLFBOT','Toxic-MD','ULTRA GURU','BLACK PANTHER MD','Atassa-md','JuneX Ultra','MaloneX','richk-md','FOXY BOT'];
   const features = [
-    ['fas fa-robot', 'Bots live in minutes', 'Deploy WhatsApp, Telegram and Discord bots from GitHub. They restart on their own if they crash.', 'text-blue-400 bg-blue-500/10'],
+    ['fas fa-robot', 'WhatsApp bots only', 'ADEZ HOST does one thing: deploy WhatsApp MD bots from templates and keep them online 24/7.', 'text-blue-400 bg-blue-500/10'],
     ['fas fa-qrcode', 'Pair ADEZ XMD', 'Get your SESSION_ID by QR or pairing code on the ADEZ XMD pair site, sent to your own WhatsApp.', 'text-cyan-400 bg-cyan-500/10'],
-    ['fas fa-wallet', 'One wallet, M-Pesa', `Top up and pay KES ${P}/month with M-Pesa or card. Sites come back the moment payment clears.`, 'text-emerald-400 bg-emerald-500/10'],
-    ['fab fa-github', 'Import from GitHub', 'Connect once and pick any repository. Private repositories work too, setup auto-detected.', 'text-blue-400 bg-blue-500/10'],
-    ['fas fa-terminal', 'Live build logs', 'Every line as it happens. Search, copy and follow the output in real time.', 'text-amber-400 bg-amber-500/10'],
-    ['fas fa-link', 'Your own subdomain', `Every bot and site gets name.${D} the moment it is live.`, 'text-pink-400 bg-pink-500/10']
+    ['fas fa-wallet', 'One wallet, M-Pesa', 'Top up in KSh. 35 days KSh 70, 2 months KSh 140, 3 months KSh 210, 6 months KSh 420, 1 year KSh 840.', 'text-emerald-400 bg-emerald-500/10'],
+    ['fas fa-sliders', 'Configure your bot', 'Bot name, SESSION_ID, owner number, prefix and mode — plus optional auto-read, anti-delete, anti-link and more.', 'text-blue-400 bg-blue-500/10'],
+    ['fas fa-terminal', 'Live bot logs', 'Every line as it happens. Search, copy and follow your bot output in real time.', 'text-amber-400 bg-amber-500/10'],
+    ['fas fa-life-ring', 'Bot recovery', 'Lost your session? Recover with template + old app name + new SESSION_ID and keep your bot name.', 'text-pink-400 bg-pink-500/10']
   ];
   const gallery = [
-    ['web', '#22c55e', 'Websites', 'Portfolios, landing pages and business sites. Upload a build or import from GitHub.', 'Static site'],
-    ['bot', '#a78bfa', 'Chat bots', 'WhatsApp, Telegram and Discord bots that keep running and restart after a crash.', 'Bot'],
-    ['shop', '#f97316', 'Online shops', 'A shop page for your products, live on your own address in minutes.', 'Web app'],
-    ['portfolio', '#22d3ee', 'Portfolios', 'Show your work to clients and lecturers with one link you can share anywhere.', 'Static site']
+    ['bot', '#2563eb', 'ADEZ XMD', 'Deployable now. 400+ commands, group tools, downloaders and pair site included.', 'Bot template'],
+    ['bot', '#7c3aed', 'KEITH-MD', 'Coming soon on ADEZ HOST.', 'Coming soon'],
+    ['bot', '#0891b2', 'MaloneX', 'Coming soon on ADEZ HOST.', 'Coming soon'],
+    ['bot', '#db2777', 'More templates', 'WOLFBOT, Toxic-MD, ULTRA GURU and more — coming soon.', 'Coming soon']
   ];
   const steps = [
-    ['1', 'Create your account', 'Sign up with email or GitHub. No card needed, free trial included.'],
-    ['2', 'Top up your wallet', `Pay with M-Pesa or card — KES ${P}/month after your free trial.`],
-    ['3', 'Pick a service', 'Deploy a bot or website from GitHub, or pair ADEZ XMD for a SESSION_ID.'],
-    ['4', 'Deploy and run', 'Watch live logs. When it says Ready, your bot or site is online 24/7.']
+    ['1', 'Create your account', 'Sign up with email. No card needed, free trial included.'],
+    ['2', 'Get your SESSION_ID', 'Pair on the ADEZ XMD pair site by QR or pairing code. It is sent to your own WhatsApp.'],
+    ['3', 'Pick a bot template', 'Choose ADEZ XMD, configure bot name, owner number, prefix and mode.'],
+    ['4', 'Deploy and run', 'Pick runtime, press Deploy, watch live logs. Your bot stays online 24/7.']
   ];
   const faqs = [
-    ['What can I deploy?', 'Static websites (HTML, Vite, React, Vue, Astro and more), Node.js web apps (Express, Next.js) and Node.js bots (WhatsApp, Telegram, Discord) from a GitHub repository.'],
+    ['What can I deploy?', 'WhatsApp bots only. ADEZ HOST is a WhatsApp bot deploy platform — pick a template, paste your SESSION_ID, configure and deploy. No websites, no servers.'],
+    ['Which templates are live?', 'ADEZ XMD is deployable now. KEITH-MD, WOLFBOT, Toxic-MD, ULTRA GURU, BLACK PANTHER MD, Atassa-md, JuneX Ultra, MaloneX, richk-md and FOXY BOT are coming soon.'],
     ['How does the free trial work?', `Every new account gets ${T} days free. You can deploy straight away and no card is needed.`],
-    ['What happens when the trial ends?', `Your sites are paused until you pay KES ${P} per month. Nothing is deleted. As soon as you pay, everything switches back on.`],
-    ['How much storage do I get?', `${S} GB per account by default. The dashboard shows exactly how much each project uses.`],
-    ['How do I recover a bot?', 'Open Recovery to pair again for a new SESSION_ID, or restart and redeploy the bot from My bots.'],
-    ['Do I need a GitHub account?', 'To import repositories, yes. You can also sign up with an email and password and paste the URL of any public repository.']
+    ['What are the runtime prices?', '35 days KSh 70 · 2 months KSh 140 · 3 months KSh 210 · 6 months KSh 420 · 1 year KSh 840. Top up with M-Pesa or card.'],
+    ['How do I recover a bot?', 'Open Recovery, choose the template, enter your old app name and a new or old SESSION_ID. If that bot exists we update its session and redeploy; if not, we create it again with that name.'],
+    ['Where do I get a SESSION_ID?', 'On the ADEZ XMD pair site: https://www.adezxmd.nx.kg — scan QR or use a pairing code, and the SESSION_ID is sent to your own WhatsApp.']
   ];
 
   publicShell(`
@@ -374,9 +374,9 @@ function landing() {
     <div class="absolute inset-0 grid-bg opacity-60"></div>
     <div class="relative max-w-6xl mx-auto px-4 pt-16 pb-20 grid lg:grid-cols-2 gap-12 items-center">
       <div class="text-center lg:text-left">
-        <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-400 mb-6"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400 pulse"></span>WhatsApp bots • Websites • Wallet • Pairing</span>
-        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]">Run your bots, websites and servers <span class="brand-grad">from one wallet.</span></h1>
-        <p class="mt-6 text-lg text-zinc-400 max-w-xl mx-auto lg:mx-0">Deploy WhatsApp bots and websites straight from GitHub, pair ADEZ XMD by QR or code, and keep everything online 24/7 — priced in KES, paid with M-Pesa.</p>
+        <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-400 mb-6"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400 pulse"></span>WhatsApp bot deploy only • Wallet • Pairing</span>
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]">Deploy your WhatsApp bot <span class="brand-grad">from one wallet.</span></h1>
+        <p class="mt-6 text-lg text-zinc-400 max-w-xl mx-auto lg:mx-0">Pick a bot template, paste your SESSION_ID, configure owner, prefix and mode, and keep your WhatsApp bot online 24/7 — priced in KSh, paid with M-Pesa.</p>
         <div class="mt-9 flex flex-wrap gap-3 justify-center lg:justify-start"><a href="#/signup" class="${ctaBtn}">Create free account <i class="fas fa-arrow-right"></i></a><a href="#/login" class="${ghBtn}">Log in</a></div>
         <p class="mt-4 text-xs text-zinc-400">● Instant deployment &nbsp; ● Encrypted sessions &nbsp; ● M-Pesa &amp; card top-ups &nbsp; ● Human support on WhatsApp</p>
         <div class="mt-10 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 text-center lg:text-left">
@@ -405,12 +405,12 @@ function landing() {
     ${head('Services', 'What you can run here')}
     <div class="space-y-4">
       ${[
-        ['01','Bot deploy','Deploy WhatsApp, Telegram and Discord bots from GitHub. Add your SESSION_ID as a secret variable and stay online 24/7.','#/new','Bot deploy'],
+        ['01','Bot deploy','Pick a WhatsApp bot template, paste SESSION_ID, configure and deploy. Online 24/7.','#/new','Bot deploy'],
         ['02','My bots','See every bot, its status, uptime, storage and live logs in one dashboard.','#/dashboard','My bots'],
         ['03','Recovery','Lost your session? Pair again by QR or code, or restart and redeploy a bot that stopped.','#/recovery','Recovery'],
         ['04','Referral','Share your ADEZ HOST link and invite other builders.','#/referral','Referral'],
         ['05','Top up','One wallet in KES. Pay with M-Pesa or card and your bots come back the moment payment clears.','#/billing','Top up'],
-        ['06','Settings','Profile, password and GitHub connection for your account.','#/settings','Settings']
+        ['06','Settings','Profile and password for your account.','#/settings','Settings']
       ].map(r=>`<div class="${card} lift p-6 flex flex-wrap items-center gap-5"><span class="text-blue-400 font-bold">${r[0]}</span><div class="flex-1 min-w-[220px]"><h3 class="font-semibold">${r[1]}</h3><p class="text-sm text-zinc-500 mt-1">${r[2]}</p></div><a class="text-blue-400 text-sm font-medium hover:underline" href="${r[3]}" ${r[3].startsWith('http')?'target="_blank" rel="noopener"':''}>${r[4]} →</a></div>`).join('')}
     </div>
   </section>
@@ -428,7 +428,7 @@ function landing() {
 
   <!-- GALLERY -->
   <section id="gallery" class="max-w-6xl mx-auto px-4 py-20">
-    ${head('Gallery', 'What people deploy on ADEZ HOST', 'Sites, shops and bots, all deployed the same way. Here are some of the things you can build.')}
+    ${head('Bot templates', 'WhatsApp bot templates', 'ADEZ XMD is deployable now. More templates are coming soon.')}
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
       ${gallery.map(g => `
         <div class="${card} lift overflow-hidden group cursor-pointer" onclick="location.hash='#/new'">
@@ -444,7 +444,7 @@ function landing() {
 
   <!-- FEATURES -->
   <section id="features" class="max-w-6xl mx-auto px-4 py-20">
-    ${head('Features', 'Everything you run online, in one wallet', 'Simple enough for a first bot, solid enough for a real product.')}
+    ${head('Features', 'Built only for WhatsApp bots', 'Simple enough for your first bot, solid enough to run 24/7.')}
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
       ${features.map(f => `
         <div class="${card} lift p-6">
@@ -459,7 +459,7 @@ function landing() {
   <section class="max-w-6xl mx-auto px-4 pb-20 grid lg:grid-cols-2 gap-10 items-center">
     <div>
       <p class="text-xs font-semibold tracking-widest text-cyan-400 uppercase">Live logs</p>
-      <h2 class="text-3xl font-bold mt-3">Know what your build is doing</h2>
+      <h2 class="text-3xl font-bold mt-3">Know what your bot is doing</h2>
       <p class="mt-4 text-zinc-500">No more guessing. Every command, warning and error appears as it happens, colour-coded so you can spot problems fast.</p>
       <ul class="mt-6 space-y-3 text-sm text-zinc-400">
         <li><i class="fas fa-magnifying-glass text-cyan-400 mr-2"></i>Search the output while it runs</li>
@@ -503,8 +503,8 @@ function landing() {
       <div class="absolute -top-24 -right-24 h-72 w-72 rounded-full brand-bg opacity-10 blur-3xl"></div>
       <div class="relative">
         <p class="text-xs font-semibold tracking-widest text-amber-400 uppercase">About us</p>
-        <h2 class="text-3xl font-bold mt-3">Hosting that makes sense for Kenya</h2>
-        <p class="mt-4 text-zinc-500 leading-relaxed">ADEZ HOST is built for students, small businesses and developers who want their work online without dollar cards or server headaches. Prices are in shillings and you pay with M-Pesa.</p>
+        <h2 class="text-3xl font-bold mt-3">WhatsApp bot hosting that makes sense for Kenya</h2>
+        <p class="mt-4 text-zinc-500 leading-relaxed">ADEZ HOST is built for WhatsApp bot owners who want their bot online without dollar cards or server headaches. Prices are in shillings and you pay with M-Pesa.</p>
         <a href="#/signup" class="inline-flex items-center gap-2 mt-6 text-blue-400 hover:underline">Create free account <i class="fas fa-arrow-right text-xs"></i></a>
       </div>
       <div class="relative grid grid-cols-2 gap-3">
@@ -518,23 +518,23 @@ function landing() {
     ${head('Roadmap', 'Where ADEZ HOST is going', 'We build in the open. Here is what is done, what is next, and what comes later.')}
     <div class="grid md:grid-cols-3 gap-4">
       ${[
-        ['Done', 'fas fa-circle-check text-lime-500', ['Bot deploy from GitHub', 'Recovery and pairing', 'Referral links', 'Automatic updates for open apps']],
-        ['Next', 'fas fa-spinner text-amber-500', ['Pro plan with more storage', 'M-Pesa checkout in one step', 'Team members on one project', 'Usage statistics for each site']],
-        ['Later', 'fas fa-flag text-sky-500', ['Isolated build runners', 'Mobile app in the app stores']]
+        ['Done', 'fas fa-circle-check text-lime-500', ['ADEZ XMD bot deploy', 'Recovery and pairing', 'Referral links', 'Live bot logs']],
+        ['Next', 'fas fa-spinner text-amber-500', ['More bot templates', 'M-Pesa checkout in one step', 'Referral commission', 'Bot usage statistics']],
+        ['Later', 'fas fa-flag text-sky-500', ['Isolated bot runners', 'Mobile app in the app stores']]
       ].map(c => `<div class="glass rounded-2xl p-6"><h3 class="font-semibold mb-4 flex items-center gap-2"><i class="${c[1]}"></i>${c[0]}</h3><ul class="space-y-2 text-sm text-zinc-500">${c[2].map(i => `<li>• ${esc(i)}</li>`).join('')}</ul></div>`).join('')}
     </div>
   </section>
 
   <!-- PRICING -->
   <section id="pricing" class="max-w-4xl mx-auto px-4 py-20">
-    ${head('Pricing', 'One simple price', 'Start free. Pay only when you are ready.')}
+    ${head('Pricing', 'Bot runtime plans', 'Start free. 35 days KSh 70 · 2 months KSh 140 · 3 months KSh 210 · 6 months KSh 420 · 1 year KSh 840.')}
     <div class="grid sm:grid-cols-2 gap-6">
       <div class="${card} p-8 lift">
         <h3 class="font-semibold">Free trial</h3>
         <p class="text-5xl font-bold mt-4">KES 0</p>
         <p class="text-sm text-zinc-500 mt-1">for ${esc(T)} days</p>
         <ul class="mt-6 space-y-3 text-sm text-zinc-400">
-          <li><i class="fas fa-check text-emerald-400 mr-2"></i>Deploy websites and bots</li>
+          <li><i class="fas fa-check text-emerald-400 mr-2"></i>Deploy WhatsApp bots</li>
           <li><i class="fas fa-check text-emerald-400 mr-2"></i>${esc(S)} GB storage</li>
           <li><i class="fas fa-check text-emerald-400 mr-2"></i>Live logs and usage dashboard</li>
           <li><i class="fas fa-check text-emerald-400 mr-2"></i>No card needed</li>
@@ -549,7 +549,7 @@ function landing() {
           <p class="text-sm text-zinc-500 mt-1">per month</p>
           <ul class="mt-6 space-y-3 text-sm text-zinc-400">
             <li><i class="fas fa-check text-emerald-400 mr-2"></i>Everything in the free trial</li>
-            <li><i class="fas fa-check text-emerald-400 mr-2"></i>Sites and bots online 24/7</li>
+            <li><i class="fas fa-check text-emerald-400 mr-2"></i>WhatsApp bot online 24/7</li>
             <li><i class="fas fa-check text-emerald-400 mr-2"></i>Pay with M-Pesa or card</li>
             <li><i class="fas fa-check text-emerald-400 mr-2"></i>Back online the moment you pay</li>
           </ul>
@@ -589,8 +589,8 @@ function landing() {
   <!-- CTA -->
   <section class="max-w-5xl mx-auto px-4 pb-16">
     <div class="relative overflow-hidden rounded-3xl p-10 sm:p-14 text-center brand-bg shadow-2xl shadow-emerald-500/20">
-      <h2 class="text-3xl sm:text-4xl font-extrabold text-black">Ready to put your project online?</h2>
-      <p class="mt-3 text-black/70 max-w-xl mx-auto">Create your free account and have your first site live in minutes.</p>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-black">Ready to deploy your WhatsApp bot?</h2>
+      <p class="mt-3 text-black/70 max-w-xl mx-auto">Create your free account and have your bot online in minutes.</p>
       <a href="#/signup" class="inline-flex mt-8 rounded-md bg-black text-white font-semibold px-8 py-3 hover:opacity-90">Create free account</a>
     </div>
   </section>`);
@@ -606,7 +606,7 @@ function aboutView() {
     ['fas fa-headset', 'Clear errors', 'When something breaks, the logs tell you what happened and where, in plain language.']
   ];
   const promises = [
-    ['Pause, never delete', `If the trial or a payment ends, your sites are paused. Your files stay safe and everything switches back on when you pay.`],
+    ['Pause, never delete', `If the trial or a payment ends, your bots are paused. Your files stay safe and everything switches back on when you pay.`],
     ['Transparent usage', 'See the days left, storage used and uptime of every project on your dashboard, at any time.'],
     ['Built for many devices', 'Everything works on a phone. You can deploy, read logs and manage projects without a laptop.']
   ];
@@ -621,9 +621,9 @@ function aboutView() {
     <div class="absolute inset-0 grid-bg opacity-60"></div>
     <div class="relative max-w-4xl mx-auto px-4 pt-20 pb-16 text-center">
       <p class="text-xs font-semibold tracking-widest text-emerald-400 uppercase">About ADEZ HOST</p>
-      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mt-4 leading-tight">Getting online should be <span class="brand-grad">easy for everyone</span> in Kenya</h1>
+      <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mt-4 leading-tight">Deploying your WhatsApp bot should be <span class="brand-grad">easy for everyone</span> in Kenya</h1>
       <p class="mt-2 text-sm text-zinc-500">By ADEZ Tech Nexus</p>
-      <p class="mt-6 text-lg text-zinc-400 max-w-2xl mx-auto">We build hosting for websites, web apps and bots. Shillings, M-Pesa and a dashboard that is simple enough for a first project.</p>
+      <p class="mt-6 text-lg text-zinc-400 max-w-2xl mx-auto">We build hosting for WhatsApp bots only. Shillings, M-Pesa and a dashboard that is simple enough for your first bot.</p>
       <div class="mt-9 flex flex-wrap gap-3 justify-center"><a href="#/signup" class="inline-flex items-center gap-2 rounded-md cta px-6 py-3"><i class="fas fa-arrow-right"></i> Start for free</a><a href="#/login" class="inline-flex items-center gap-2 rounded-md border border-zinc-700 px-6 py-3 hover:bg-zinc-900">Log in</a></div>
     </div>
   </section>
@@ -634,8 +634,8 @@ function aboutView() {
     <div>
       <p class="text-xs font-semibold tracking-widest text-amber-400 uppercase">Our story</p>
       <h2 class="text-3xl font-bold mt-3">Why we built ADEZ HOST</h2>
-      <p class="mt-4 text-zinc-500 leading-relaxed">Many people here have a project ready to share: a shop page, a school portfolio, a bot that helps a community group. Putting it online often meant paying in dollars, learning servers, or giving up. We wanted a place where the setup is clear, the price is in shillings, and payment is through M-Pesa.</p>
-      <p class="mt-4 text-zinc-500 leading-relaxed">So we built a platform that takes your code from GitHub, shows you every step as it happens, and keeps your site running for as long as your plan is active.</p>
+      <p class="mt-4 text-zinc-500 leading-relaxed">Many people here have a WhatsApp bot ready to run. Keeping it online often meant paying in dollars, learning servers, or giving up. We wanted a place where the setup is clear, the price is in shillings, and payment is through M-Pesa.</p>
+      <p class="mt-4 text-zinc-500 leading-relaxed">So we built a platform that deploys your WhatsApp bot from a template, shows you every step as it happens, and keeps it running for as long as your plan is active.</p>
     </div>
   </section>
 
@@ -750,7 +750,7 @@ const barHtml = (p, cls = '') => `<div class="bar ${cls}"><span style="width:${p
 const planText = () => ({
   paid: `Paid plan · ${me.daysLeft} days left`,
   trial: `Free trial · ${me.daysLeft} days left`,
-  expired: 'Trial ended · your sites are paused',
+  expired: 'Trial ended · your bots are paused',
   blocked: 'Account blocked · contact the admin'
 })[me.status] || me.status;
 const donut = (pct, color, label, value) => `<div class="relative h-24 w-24 shrink-0 rounded-full" style="background:conic-gradient(${color} ${(pct * 3.6).toFixed(1)}deg, rgba(113,113,122,.22) 0)">
@@ -759,7 +759,7 @@ const tile = (href, icon, title, sub, cls) => `<a href="${href}" class="${card} 
   <div class="h-10 w-10 rounded-lg ${cls} grid place-items-center shrink-0"><i class="${icon}"></i></div>
   <div class="min-w-0"><div class="font-medium text-sm">${title}</div><div class="text-xs text-zinc-500 truncate">${sub}</div></div></a>`;
 function projectCard(p) {
-  const addr = p.kind === 'service' && !p.exposeWeb ? 'Background worker (no website)' : esc(p.url.replace(/^https?:\/\//, ''));
+  const addr = p.kind === 'service' && !p.exposeWeb ? 'WhatsApp bot · running 24/7' : esc(p.url.replace(/^https?:\/\//, ''));
   return `<a href="#/project/${p.id}" class="${card} lift p-5 block">
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0"><div class="font-semibold truncate">${esc(p.name)}</div><div class="text-xs text-zinc-500 truncate">${esc(p.repo)}${p.branch ? ' · ' + esc(p.branch) : ''}</div></div>
@@ -809,13 +809,13 @@ async function renderDashboard() {
   const today = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
   const payBtn = me.status === 'paid'
     ? `<a class="${btn2}" href="#/billing">Renew early</a>`
-    : `<a class="inline-flex items-center justify-center gap-2 rounded-md cta px-4 py-2 text-sm" href="#/billing">Pay KES ${esc(me.price)} to keep sites online</a>`;
+    : `<a class="inline-flex items-center justify-center gap-2 rounded-md cta px-4 py-2 text-sm" href="#/billing">Pay KES ${esc(me.price)} to keep bots online</a>`;
 
   const steps = [
     ['Create your account', true],
-    ['Connect GitHub', !!me.github.connected],
-    ['Deploy your first project', list.length > 0],
-    ['Get a project live', list.some(p => p.status === 'live' || p.status === 'running')],
+    ['Get SESSION_ID from pair site', list.length > 0],
+    ['Deploy your first bot', list.length > 0],
+    ['Get a bot running', list.some(p => p.status === 'live' || p.status === 'running')],
     ['Keep it online with a plan', me.status === 'paid']
   ];
   const done = steps.filter(s => s[1]).length;
@@ -827,8 +827,8 @@ async function renderDashboard() {
 
   const tips = [];
   if (usedPct > 70) tips.push(['fas fa-hard-drive', 'Storage is filling up. Delete projects you no longer use to free space.']);
-  if (me.status === 'trial' && me.daysLeft <= 3) tips.push(['fas fa-clock', 'Your trial ends soon. Pay now so your sites never go offline.']);
-  if (attention) tips.push(['fas fa-triangle-exclamation', 'Some projects need attention. Open them, read the logs and fix the error.']);
+  if (me.status === 'trial' && me.daysLeft <= 3) tips.push(['fas fa-clock', 'Your trial ends soon. Pay now so your bots never go offline.']);
+  if (attention) tips.push(['fas fa-triangle-exclamation', 'Some bots need attention. Open them, read the logs and fix the error.']);
   if (!tips.length) tips.push(['fas fa-lightbulb', 'Tip: put secrets such as bot tokens in Environment variables, never in your code.']);
 
   const act = activityFeed(list);
@@ -838,7 +838,7 @@ async function renderDashboard() {
   el.innerHTML = `
   <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
     <div><p class="text-xs text-zinc-500">${today}</p><h1 class="text-2xl font-bold">${greet}, ${esc(me.displayName)} <span class="brand-grad">👋</span></h1></div>
-    <div class="flex gap-2 flex-wrap"><a class="${btn2}" href="#/new"><i class="fab fa-github"></i> Import</a><a class="${btn}" href="#/new"><i class="fas fa-plus"></i> New project</a></div>
+    <div class="flex gap-2 flex-wrap"><a class="${btn2}" href="#/templates"><i class="fas fa-layer-group"></i> Bot Templates</a><a class="${btn}" href="#/new"><i class="fas fa-plus"></i> Deploy New Bot</a></div>
   </div>
 
   <div class="${card} p-5 mb-6 flex flex-wrap items-center justify-between gap-4 ${me.status === 'expired' ? '!border-red-500/60' : ''}">
@@ -852,17 +852,17 @@ async function renderDashboard() {
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <div class="${card} p-5 flex items-center gap-4">${donut(dayPct, dayColor, 'days left', me.daysLeft)}<div><div class="text-xs text-zinc-500">Plan</div><div class="font-semibold">${me.status === 'paid' ? 'Paid' : 'Free trial'}</div><div class="text-xs text-zinc-500">of ${total} days</div></div></div>
     <div class="${card} p-5 flex items-center gap-4">${donut(usedPct, storeColor, 'used', usedPct.toFixed(0) + '%')}<div><div class="text-xs text-zinc-500">Storage</div><div class="font-semibold">${fmtB(me.storage.usedBytes)}</div><div class="text-xs text-zinc-500">of ${fmtB(me.storage.quotaBytes)}</div></div></div>
-    <div class="${card} p-5"><div class="flex items-center justify-between"><div class="text-xs text-zinc-500">Live now</div><i class="fas fa-bolt text-emerald-400"></i></div><div class="text-3xl font-bold mt-2">${live}<span class="text-sm text-zinc-500"> / ${list.length}</span></div><div class="text-xs text-zinc-500 mt-1">sites and services online</div></div>
+    <div class="${card} p-5"><div class="flex items-center justify-between"><div class="text-xs text-zinc-500">Live now</div><i class="fas fa-bolt text-emerald-400"></i></div><div class="text-3xl font-bold mt-2">${live}<span class="text-sm text-zinc-500"> / ${list.length}</span></div><div class="text-xs text-zinc-500 mt-1">bots online</div></div>
     <div class="${card} p-5"><div class="flex items-center justify-between"><div class="text-xs text-zinc-500">Needs attention</div><i class="fas fa-shield-halved ${attention ? 'text-amber-400' : 'text-emerald-400'}"></i></div><div class="text-3xl font-bold mt-2">${attention}</div><div class="text-xs text-zinc-500 mt-1">${attention ? 'failed, crashed or paused' : 'everything is running well'}</div></div>
   </div>
 
   <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
-    ${tile('#/new', 'fas fa-robot', 'Bot deploy', 'Deploy from a repository', 'bg-blue-500/15 text-blue-400')}
-    ${tile('#/dashboard', 'fas fa-server', 'My bots', 'Status, logs and uptime', 'bg-cyan-500/15 text-cyan-400')}
+    ${tile('#/new', 'fas fa-robot', 'Deploy New Bot', 'Pick a template, paste SESSION_ID', 'bg-blue-500/15 text-blue-400')}
+    ${tile('#/dashboard', 'fas fa-server', 'My Bots', 'Status, logs and uptime', 'bg-cyan-500/15 text-cyan-400')}
     ${tile('#/recovery', 'fas fa-life-ring', 'Recovery', 'Pair again, restart or redeploy', 'bg-emerald-500/15 text-emerald-400')}
     ${tile('#/referral', 'fas fa-user-group', 'Referral', 'Share your invite link', 'bg-pink-500/15 text-pink-400')}
-    ${tile('#/billing', 'fas fa-wallet', 'Top up', 'M-Pesa, plan and renewals', 'bg-amber-500/15 text-amber-400')}
-    ${tile('#/settings', 'fas fa-gear', 'Settings', 'Profile, password and GitHub', 'bg-violet-500/15 text-violet-400')}
+    ${tile('#/billing', 'fas fa-wallet', 'Billing / Top Up', 'M-Pesa, plan and renewals', 'bg-amber-500/15 text-amber-400')}
+    ${tile('#/settings', 'fas fa-gear', 'Account Settings', 'Profile and password', 'bg-violet-500/15 text-violet-400')}
   </div>
 
   <div class="${card} p-4 mb-6 flex items-start gap-3 !border-amber-500/40"><i class="${tips[0][0]} text-amber-400 mt-0.5"></i><p class="text-sm">${tips[0][1]}</p></div>
@@ -870,55 +870,66 @@ async function renderDashboard() {
   <div class="grid lg:grid-cols-3 gap-6">
     <section class="lg:col-span-2">
       <div class="flex items-center justify-between mb-4"><h2 class="font-medium">My bots</h2><span class="text-xs text-zinc-500">${list.length} of 10 used</span></div>
-      ${list.length ? `<div class="grid md:grid-cols-2 gap-4">${list.map(projectCard).join('')}</div>` : `<div class="${card} p-14 text-center"><div class="text-4xl mb-3">🚀</div><h3 class="text-lg font-semibold mb-1">Deploy your first project</h3><p class="text-sm text-zinc-500 mb-6">Import a repository from GitHub and go live in minutes.</p><a class="${btn}" href="#/new"><i class="fab fa-github"></i> Import from GitHub</a></div>`}
+      ${list.length ? `<div class="grid md:grid-cols-2 gap-4">${list.map(projectCard).join('')}</div>` : `<div class="${card} p-14 text-center"><div class="text-4xl mb-3">🚀</div><h3 class="text-lg font-semibold mb-1">Deploy your first WhatsApp bot</h3><p class="text-sm text-zinc-500 mb-6">Pick ADEZ XMD, paste your SESSION_ID and go online in minutes.</p><a class="${btn}" href="#/new"><i class="fas fa-robot"></i> Deploy New Bot</a></div>`}
     </section>
 
     <div class="space-y-6">
       ${onboarding}
       <section class="${card} p-5">
         <h2 class="font-medium mb-3">Recent activity</h2>
-        ${act.length ? act.map(a => `<a href="#/project/${a.link}" class="flex gap-3 py-2.5 border-t border-zinc-200 dark:border-zinc-800 first:border-0"><i class="${a.icon} mt-1"></i><div class="min-w-0"><div class="text-sm">${a.text}</div><div class="text-xs text-zinc-500 truncate">${a.sub} · ${ago(a.t)}</div></div></a>`).join('') : '<p class="text-sm text-zinc-500">Nothing yet. Deploys and restarts from your projects appear here.</p>'}
+        ${act.length ? act.map(a => `<a href="#/project/${a.link}" class="flex gap-3 py-2.5 border-t border-zinc-200 dark:border-zinc-800 first:border-0"><i class="${a.icon} mt-1"></i><div class="min-w-0"><div class="text-sm">${a.text}</div><div class="text-xs text-zinc-500 truncate">${a.sub} · ${ago(a.t)}</div></div></a>`).join('') : '<p class="text-sm text-zinc-500">Nothing yet. Deploys and restarts from your bots appear here.</p>'}
       </section>
       <section class="${card} p-5">
-        <h2 class="font-medium mb-4">Storage by project</h2>
-        ${sorted.length ? sorted.map(p => `<div class="mb-4"><div class="flex justify-between text-xs text-zinc-500 mb-1.5"><span class="truncate pr-2">${esc(p.name)}</span><span>${fmtB(p.sizeBytes)}</span></div>${barHtml(pctOf(p.sizeBytes, me.storage.quotaBytes))}</div>`).join('') : '<p class="text-sm text-zinc-500">No projects yet.</p>'}
+        <h2 class="font-medium mb-4">Storage by bot</h2>
+        ${sorted.length ? sorted.map(p => `<div class="mb-4"><div class="flex justify-between text-xs text-zinc-500 mb-1.5"><span class="truncate pr-2">${esc(p.name)}</span><span>${fmtB(p.sizeBytes)}</span></div>${barHtml(pctOf(p.sizeBytes, me.storage.quotaBytes))}</div>`).join('') : '<p class="text-sm text-zinc-500">No bots yet.</p>'}
       </section>
     </div>
   </div>`;
 }
 
-/* ===================== import from GitHub ===================== */
+/* ===================== WhatsApp bot deploy (template catalogue) ===================== */
+const RUNTIME_PLANS = [['35 days',70],['2 months',140],['3 months',210],['6 months',420],['1 year',840]];
+const PAIR_URL = 'https://www.adezxmd.nx.kg';
+async function fetchTemplates() { try { return await api('/templates/all'); } catch { return []; } }
+function tplCard(t) {
+  const img = t.imageUrl ? `<img src="${esc(t.imageUrl)}" alt="" class="h-28 w-full object-cover rounded-t-2xl">` : `<div class="h-28 rounded-t-2xl bg-gradient-to-br from-blue-700 via-[#0B1B2E] to-black grid place-items-center"><i class="fab fa-whatsapp text-5xl text-blue-400"></i></div>`;
+  return `<div class="${card} lift overflow-hidden ${t.published ? '' : 'soon'}">${img}<div class="p-5">
+    <div class="flex items-center justify-between gap-2"><h3 class="font-bold">${esc(t.name)}</h3>${t.featured ? '<span class="text-[10px] uppercase tracking-wide bg-blue-600 text-white rounded-full px-2 py-0.5">Featured</span>' : ''}</div>
+    <p class="text-sm text-zinc-500 mt-1 min-h-[40px]">${esc(t.description || '')}</p>
+    <p class="text-xs text-zinc-500 mt-2">${esc(t.framework || 'Baileys')} · v${esc(t.version || '—')} · ${esc(t.ramMB || 512)}MB RAM</p>
+    <p class="text-sm font-semibold mt-2">from KSh 70 <span class="text-zinc-500 font-normal">/ 35 days</span></p>
+    ${t.published ? `<a class="${btn} w-full mt-4 !py-2.5" href="#/new/configure?template=${encodeURIComponent(t.id)}"><i class="fas fa-robot"></i> Deploy</a>` : `<button class="${btn2} w-full mt-4 !py-2.5" disabled>Coming soon</button>`}
+  </div></div>`;
+}
 async function newView() {
   if (!(await requireAuth())) return;
-  const q = parseHash().q, connected = me.github.connected;
-  appShell(`<div class="max-w-3xl mx-auto"><h1 class="text-2xl font-semibold mb-1">Import a project</h1><p class="text-sm text-zinc-500 mb-6">Choose a repository to deploy.</p>
-    <div id="gh" class="${card} p-6 mb-6"><p class="text-sm text-zinc-500">Loading…</p></div>
-    <div class="${card} p-6"><h2 class="font-medium mb-1">Or import a public repository by URL</h2><p class="text-xs text-zinc-500 mb-3">Works without connecting GitHub.</p>
-    <form id="urlf" class="flex gap-2"><input class="${inp}" id="url" placeholder="https://github.com/owner/repository" required><button class="${btn}">Continue</button></form></div></div>`);
-  if (q.get('connected')) toast('GitHub connected 🎉');
-  if (q.get('error')) toast(q.get('error'), true);
-  $('#urlf').onsubmit = e => {
-    e.preventDefault();
+  appShell(`<div><p class="eyebrow">Bot Templates</p><h1 class="text-3xl font-extrabold mt-1">DEPLOY YOUR WHATSAPP BOT</h1>
+    <p class="text-sm text-zinc-500 mt-2 mb-6">Pick a template, paste your SESSION_ID, configure and deploy. Need a session? <a class="text-blue-400 underline" href="${PAIR_URL}" target="_blank" rel="noopener">Get New Session ID</a></p>
+    <div id="tpls" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"><p class="text-sm text-zinc-500">Loading templates…</p></div>
+    <div class="${card} p-6 mt-8"><h2 class="font-semibold mb-1">Deploy from your GitHub repo</h2>
+      <p class="text-xs text-zinc-500 mb-3">WhatsApp bot repos only — runs as a background bot (no website). ZIP upload is not available yet.</p>
+      <form id="urlf" class="flex flex-wrap gap-2"><input class="${inp} flex-1 min-w-[240px]" id="url" placeholder="https://github.com/owner/bot-repo" required><button class="${btn}">Configure bot</button></form></div></div>`);
+  const list = await fetchTemplates();
+  const el = $('#tpls'); if (el) el.innerHTML = list.length ? list.map(tplCard).join('') : '<p class="text-sm text-zinc-500">No templates yet.</p>';
+  $('#urlf').onsubmit = e => { e.preventDefault();
     const m = $('#url').value.trim().match(/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/);
-    if (!m) return toast('Paste a link like https://github.com/owner/repository', true);
-    location.hash = '#/new/configure?repo=' + encodeURIComponent(m[1] + '/' + m[2]);
-  };
-  const box = $('#gh');
-  if (!connected) {
-    box.innerHTML = `<div class="text-center py-6"><div class="text-4xl mb-3"><i class="fab fa-github"></i></div><h2 class="font-semibold mb-1">Connect your GitHub</h2><p class="text-sm text-zinc-500 max-w-md mx-auto mb-5">You will be sent to GitHub to authorize ADEZ HOST. When you accept you come straight back here and your repositories appear. We need repository access so you can also deploy private projects.</p>${cfg.github ? `<button class="${btn}" id="conn"><i class="fab fa-github"></i> Connect GitHub</button>` : '<p class="text-sm text-amber-500">GitHub connection is not set up on this server yet. You can still use the URL option below.</p>'}</div>`;
-    if ($('#conn')) $('#conn').onclick = async () => { try { location.href = (await api('/github/connect', { method: 'POST' })).url; } catch (e) { toast(e.message, true); } };
-    return;
-  }
-  try {
-    const repos = await api('/github/repos');
-    const draw = f => {
-      const l = repos.filter(r => r.full_name.toLowerCase().includes(f.toLowerCase()));
-      $('#repos').innerHTML = l.length ? l.map(r => `<div class="flex items-center justify-between gap-3 py-3 border-t border-zinc-200 dark:border-zinc-800 first:border-0"><div class="min-w-0"><div class="text-sm font-medium truncate"><i class="fab fa-github text-zinc-500"></i> ${esc(r.full_name)} ${r.private ? '<span class="ml-1 text-[10px] uppercase tracking-wide border border-zinc-300 dark:border-zinc-700 rounded px-1.5 py-0.5 text-zinc-500">Private</span>' : ''}</div><div class="text-xs text-zinc-500 truncate">${esc(r.language || '')}${r.language ? ' · ' : ''}updated ${ago(Date.parse(r.updated_at))}</div></div><a class="${btn2}" href="#/new/configure?repo=${encodeURIComponent(r.full_name)}&branch=${encodeURIComponent(r.default_branch || '')}">Import</a></div>`).join('') : '<p class="text-sm text-zinc-500 py-4">No repositories match.</p>';
-    };
-    box.innerHTML = `<div class="flex items-center justify-between gap-3 mb-3"><h2 class="font-medium"><i class="fab fa-github"></i> ${esc(me.github.login || 'GitHub')}</h2><button class="text-xs text-zinc-500 underline" id="disc">Disconnect</button></div><input class="${inp} mb-2" id="rsearch" placeholder="Search repositories…"><div id="repos"></div>`;
-    draw(''); $('#rsearch').oninput = e => draw(e.target.value);
-    $('#disc').onclick = async () => { if (!confirm('Disconnect GitHub? Existing projects keep running, but redeploying private repositories will need a new connection.')) return; await api('/github/disconnect', { method: 'POST' }); newView(); };
-  } catch (e) { box.innerHTML = `<p class="text-sm text-red-500 mb-3">${esc(e.message)}</p>${e.data && e.data.needConnect ? `<button class="${btn}" id="conn"><i class="fab fa-github"></i> Connect GitHub</button>` : ''}`; if ($('#conn')) $('#conn').onclick = async () => { location.href = (await api('/github/connect', { method: 'POST' })).url; }; }
+    if (!m) return toast('Paste a link like https://github.com/owner/bot-repo', true);
+    location.hash = '#/new/configure?repo=' + encodeURIComponent(m[1] + '/' + m[2]); };
+}
+async function oldTemplatesView() {
+  if (!(await requireAuth())) return;
+  appShell(`<div><p class="eyebrow">Marketplace</p><h1 class="text-3xl font-extrabold mt-1 mb-6">Bot Templates</h1><div id="tpls" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"><p class="text-sm text-zinc-500">Loading…</p></div></div>`);
+  let list = []; try { list = await api('/templates'); } catch {}
+  const el = $('#tpls'); if (el) el.innerHTML = list.length ? list.map(tplCard).join('') : '<p class="text-sm text-zinc-500">No published templates yet.</p>';
+}
+function supportView() {
+  appShell(`<div class="max-w-2xl mx-auto"><h1 class="text-2xl font-bold mb-2">Support</h1>
+    <p class="text-sm text-zinc-500 mb-6">ADEZ HOST by ADEZ Tech Nexus. WhatsApp bot deploy only.</p>
+    <div class="space-y-4">
+      <a class="${card} lift p-5 flex items-center gap-4" href="https://wa.me/254111783552" target="_blank" rel="noopener"><i class="fab fa-whatsapp text-2xl text-emerald-400"></i><span><b class="block">WhatsApp support</b><span class="text-xs text-zinc-500">+254 111 783 552</span></span></a>
+      <a class="${card} lift p-5 flex items-center gap-4" href="${PAIR_URL}" target="_blank" rel="noopener"><i class="fas fa-qrcode text-2xl text-blue-400"></i><span><b class="block">Get SESSION_ID</b><span class="text-xs text-zinc-500">Pair ADEZ XMD by QR or code</span></span></a>
+      <a class="${card} lift p-5 flex items-center gap-4" href="#/recovery"><i class="fas fa-life-ring text-2xl text-cyan-400"></i><span><b class="block">Bot Recovery</b><span class="text-xs text-zinc-500">Restore a bot with a new session</span></span></a>
+    </div></div>`);
 }
 
 /* ===================== environment variable editor ===================== */
@@ -947,7 +958,7 @@ function cmdFields(c, type) {
     <div id="w_start" class="${type === 'static' ? 'hidden' : ''}"><label class="${lbl}">Start command</label><input class="${inp} font-mono" id="c_start" value="${esc(c.startCmd)}" placeholder="npm start"></div>
     <div id="w_out" class="${type === 'static' ? '' : 'hidden'}"><label class="${lbl}">Output directory</label><input class="${inp} font-mono" id="c_out" value="${esc(c.outputDir)}" placeholder="dist"></div></div>`;
 }
-const typeSelect = type => `<select class="${inp}" id="c_type"><option value="static" ${type === 'static' ? 'selected' : ''}>Static website (HTML, React, Vue…)</option><option value="web" ${type === 'web' ? 'selected' : ''}>Web service (Node.js, Express, Next.js)</option><option value="worker" ${type === 'worker' ? 'selected' : ''}>Background worker / bot (no website)</option></select>`;
+const typeSelect = type => `<select class="${inp}" id="c_type">${type === 'static' ? '<option value="static" selected>Legacy project</option>' : ''}<option value="worker" ${type === 'worker' ? 'selected' : ''}>WhatsApp bot (background, 24/7)</option><option value="web" ${type === 'web' ? 'selected' : ''}>Bot with web page (pair site)</option></select>`;
 const bindType = () => $('#c_type').onchange = e => { const st = e.target.value === 'static'; $('#w_start').classList.toggle('hidden', st); $('#w_out').classList.toggle('hidden', !st); };
 function readCmds() { const t = $('#c_type').value; return { kind: t === 'static' ? 'static' : 'service', exposeWeb: t === 'web', installCmd: $('#c_install').value.trim(), buildCmd: $('#c_build').value.trim(), startCmd: t === 'static' ? '' : $('#c_start').value.trim(), outputDir: t === 'static' ? $('#c_out').value.trim() : '' }; }
 
@@ -1036,7 +1047,7 @@ function projectHead(p) {
       ${p.status === 'suspended' ? `<p class="text-sm text-red-500 mt-2">${p.suspendedBy === 'admin' ? 'An admin turned this project off.' : 'Paused because the trial or payment ended. <a class="underline" href="#/billing">Pay to turn it on</a>.'}</p>` : ''}
       ${p.lastError && p.status === 'failed' ? `<p class="text-sm text-red-500 mt-2 break-words">${esc(p.lastError)}</p>` : ''}
     </div>
-    <div class="flex gap-2 flex-wrap">${hasWeb ? `<a class="${btn2}" href="${esc(p.url)}" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Visit</a>` : ''}${svc}<button class="${btn}" onclick="projAction('deploy')"><i class="fas fa-rotate"></i> Redeploy</button></div>
+    <div class="flex gap-2 flex-wrap">${hasWeb ? `<a class="${btn2}" href="${esc(p.url)}" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Visit</a>` : ''}${svc}<button class="${btn2}" onclick="projAction('deploy')"><i class="fas fa-rotate-right"></i> Restart</button><button class="${btn}" onclick="projAction('deploy')"><i class="fas fa-rotate"></i> Redeploy</button></div>
   </div>
   <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
     ${stat('fas fa-clock', 'Last deploy', p.lastDeployAt ? ago(p.lastDeployAt) : 'never')}
@@ -1131,7 +1142,7 @@ async function projectView() {
       try {
         const np = await api('/projects/' + id);
         if (np.status !== curProject.status || np.url !== curProject.url) {
-          if (np.status === 'live' && curProject.status !== 'live') toast('🎉 Your site is live: ' + np.url.replace(/^https?:\/\//, ''));
+          if (np.status === 'live' && curProject.status !== 'live') toast('🎉 Your bot is online: ' + np.url.replace(/^https?:\/\//, ''));
           projectView();
         }
       } catch {}
@@ -1178,10 +1189,10 @@ async function billingView() {
   if (!(await requireAuth())) return;
   const q = parseHash().q, exp = me.paidUntil || me.trialEndsAt;
   const row = (a, b) => `<div class="flex justify-between py-3 border-t border-zinc-200 dark:border-zinc-800 first:border-0"><span class="text-zinc-500">${a}</span><span class="font-medium">${b}</span></div>`;
-  appShell(`<div class="max-w-xl mx-auto"><h1 class="text-2xl font-semibold mb-6">Billing</h1>
-    ${q.get('paid') === '1' ? `<div class="${card} p-4 mb-4 !border-emerald-500 text-sm">✅ Payment received. Your projects are coming back online.</div>` : q.get('paid') === '0' ? `<div class="${card} p-4 mb-4 !border-red-500 text-sm">Payment not confirmed yet. If you have paid, refresh in a minute.</div>` : ''}
+  appShell(`<div class="max-w-xl mx-auto"><h1 class="text-2xl font-semibold mb-2">Billing / Top Up</h1><p class="text-sm text-zinc-500 mb-4">Bot runtime: 35 days KSh 70 · 2 months KSh 140 · 3 months KSh 210 · 6 months KSh 420 · 1 year KSh 840. Plans: Free 1 bot/256MB · Starter 3/512MB · Pro 10/1GB · Business 25/2GB.</p>
+    ${q.get('paid') === '1' ? `<div class="${card} p-4 mb-4 !border-emerald-500 text-sm">✅ Payment received. Your bots are coming back online.</div>` : q.get('paid') === '0' ? `<div class="${card} p-4 mb-4 !border-red-500 text-sm">Payment not confirmed yet. If you have paid, refresh in a minute.</div>` : ''}
     <div class="${card} px-6 py-2">${row('Status', pill(me.status === 'paid' ? 'live' : me.status === 'trial' ? 'building' : 'suspended').replace(/>[^<]*<\/span>$/, `>${esc(me.status)}</span>`))}${row('Days left', me.daysLeft)}${row('Expires', exp ? new Date(exp).toLocaleDateString() : '-')}${row('Plan', `KES ${esc(me.price)} / month`)}${row('Storage', `${fmtB(me.storage.usedBytes)} of ${fmtB(me.storage.quotaBytes)}`)}</div>
-    <button id="pay" class="${btn} w-full !py-3 mt-5">Pay KES ${esc(me.price)} with M-Pesa or card</button><p class="text-xs text-zinc-500 mt-3">Secure payment by Paystack. Each payment adds 30 days on top of what you have left, and switches your projects back on.</p></div>`);
+    <button id="pay" class="${btn} w-full !py-3 mt-5">Pay KES ${esc(me.price)} with M-Pesa or card</button><p class="text-xs text-zinc-500 mt-3">Secure payment by Paystack. Each payment adds 30 days on top of what you have left, and switches your bots back on.</p></div>`);
   $('#pay').onclick = async e => { e.target.disabled = true; try { location.href = (await api('/billing/pay', { method: 'POST', body: { returnTo: sessionStorage.getItem('mh_return') || '#/billing' } })).url; } catch (err) { toast(err.message, true); e.target.disabled = false; } };
 }
 async function settingsView() {
@@ -1204,6 +1215,7 @@ async function settingsView() {
 /* ===================== admin ===================== */
 function adminLogout() { atoken = null; sessionStorage.removeItem('mh_admin'); adminView(); }
 async function adminView() {
+  if (!atoken && token) { await loadMe(); if (me && me.role === 'superadmin') atoken = token; }
   if (!atoken) {
     const unset = health && health.adminConfigured === false;
     adminShell(`<div class="max-w-sm mx-auto py-16"><div class="${card} p-8"><h1 class="text-xl font-semibold text-center mb-6">Admin log in</h1>
@@ -1236,8 +1248,8 @@ async function adminView() {
   if (health && health.requireVerify && health.mail === 'none') warn.push('Email verification is required but email sending is not configured.');
   if (health && health.githubConfigured) warn.push('GitHub OAuth callback URL (must match EXACTLY in your GitHub OAuth App): ' + health.githubCallback);
   if (health && !health.baseUrlSet) warn.push('BASE_URL is not set. The address is detected automatically, but set BASE_URL to your public https address to be safe.');
-  adminShell(`<div class="space-y-8"><h1 class="text-2xl font-semibold">Admin</h1>${warn.map(w => `<div class="${card} px-4 py-3 text-sm text-amber-500 !border-amber-500/50 break-all">⚠ ${esc(w)}</div>`).join('')}
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">${stat('Users', s.users)}${stat('Free trial', s.trial)}${stat('Paid', s.paid)}${stat('Expired', s.expired)}${stat('Projects', `${s.live} live / ${s.projects}`)}${stat('Storage used', fmtB(s.usedBytes))}${stat('Blocked', s.blocked)}${stat('Revenue', 'KES ' + s.revenue)}</div>
+  adminShell(`<div class="space-y-8"><h1 class="text-2xl font-semibold">Super Admin</h1><p class="text-sm text-zinc-500 -mt-4">ADEZ HOST · ADEZ TECH — users, bots, templates, plans, payments, subscriptions, settings, announcements.</p>${warn.map(w => `<div class="${card} px-4 py-3 text-sm text-amber-500 !border-amber-500/50 break-all">⚠ ${esc(w)}</div>`).join('')}
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">${stat('Users', s.users)}${stat('Free trial', s.trial)}${stat('Paid', s.paid)}${stat('Expired', s.expired)}${stat('Bots', `${s.running||0} running / ${s.bots||s.projects}`)}${stat('Stopped / Failed', `${s.stopped||0} / ${s.failed||0}`)}${stat('Subscriptions', s.subscriptions||0)}${stat('Templates', `${s.publishedTemplates||0} published / ${s.templates||0}`)}${stat('Storage used', fmtB(s.usedBytes))}${stat('Blocked', s.blocked)}${stat('Revenue', 'KES ' + s.revenue)}</div>
     <section class="${card} p-6"><h2 class="font-medium mb-1">Create an account</h2><p class="text-sm text-zinc-500 mb-3">Sign-up is closed. Create the account here and give the person the email and password yourself.</p>
       <form id="cu" class="grid sm:grid-cols-3 gap-3 items-end" onsubmit="createUser(event)"><div><label class="${lbl}">Email</label><input class="${inp}" type="email" id="cu_email" required></div><div><label class="${lbl}">Password (at least 8)</label><input class="${inp}" type="text" id="cu_pw" minlength="8" required autocomplete="off"></div><button class="${btn}">Create account</button></form></section>
     <section class="${card} p-6"><h2 class="font-medium mb-1">Announcement popup</h2><p class="text-sm text-zinc-500 mb-4">Visitors see this pop-up when they open the site, and can close it with the X. Saving a new message shows it again to everyone.</p>
@@ -1253,16 +1265,82 @@ async function adminView() {
     <section class="${card} p-6"><h2 class="font-medium mb-1">Price, trial and storage</h2><p class="text-sm text-zinc-500 mb-4">Changes apply to new payments and sign-ups. Time people already paid for is not affected. Per-user storage can be edited in the table below.</p>
       <form id="fs" class="grid sm:grid-cols-4 gap-3 items-end"><div><label class="${lbl}">Monthly price (KES)</label><input class="${inp}" type="number" min="10" id="sp" value="${esc(st.price)}" required></div><div><label class="${lbl}">Free trial (days)</label><input class="${inp}" type="number" min="0" max="90" id="sd" value="${esc(st.trialDays)}" required></div><div><label class="${lbl}">Default storage (GB)</label><input class="${inp}" type="number" min="0.1" step="any" id="sg" value="${esc(st.storageGB)}" required></div><button class="${btn}">Save</button>
         <label class="flex items-center gap-2 text-sm sm:col-span-4"><input type="checkbox" id="sv" ${st.requireVerify ? 'checked' : ''}> Require email verification <span class="text-xs text-zinc-500">(turn on only when email sending works, otherwise nobody can sign up)</span></label></form></section>
-    <section><h2 class="font-medium mb-3">Users</h2><div class="${card} p-4 overflow-x-auto"><table class="w-full"><tr><th class="${th}">Email</th><th class="${th}">Status</th><th class="${th}">Days</th><th class="${th}">Projects</th><th class="${th}">Storage</th><th class="${th}"></th></tr>
-    ${d.users.map(u => `<tr class="border-t border-zinc-200 dark:border-zinc-800"><td class="${td}">${esc(u.email)}${u.github ? ` <span class="text-xs text-zinc-500"><i class="fab fa-github"></i> ${esc(u.github)}</span>` : ''}</td><td class="${td}">${esc(u.status)}</td><td class="${td}">${u.daysLeft}</td><td class="${td}">${u.projects}</td><td class="${td}">${fmtB(u.usedBytes)} / ${fmtB(u.quotaBytes)}</td><td class="${td}"><div class="flex gap-2 flex-wrap">${u.status === 'unverified' ? `<button class="${btn2}" onclick="adm('/users/${u.id}/verify',{})">Verify</button>` : ''}<button class="${btn2}" onclick="editStorage('${u.id}')">Storage</button><button class="${btn2}" onclick="adm('/users/${u.id}/block',{blocked:${!u.blocked}})">${u.blocked ? 'Unblock' : 'Block'}</button><button class="${btn2}" onclick="adm('/users/${u.id}/extend',{days:30})">+30d</button></div></td></tr>`).join('')}</table></div></section>
+    <section><h2 class="font-medium mb-3">Users</h2><input id="userSearch" class="${inp} mb-3" placeholder="Search users by email…" oninput="document.querySelectorAll('[data-user-row]').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')"><div class="${card} p-4 overflow-x-auto"><table class="w-full"><tr><th class="${th}">Email</th><th class="${th}">Status</th><th class="${th}">Days</th><th class="${th}">Projects</th><th class="${th}">Storage</th><th class="${th}"></th></tr>
+    ${d.users.map(u => `<tr data-user-row class="border-t border-zinc-200 dark:border-zinc-800"><td class="${td}">${esc(u.email)}${u.github ? ` <span class="text-xs text-zinc-500"><i class="fab fa-github"></i> ${esc(u.github)}</span>` : ''}</td><td class="${td}">${esc(u.status)}<div class="text-xs text-zinc-500">${esc(u.role||'user')} · ${esc(u.planId||'free')}</div></td><td class="${td}">${u.daysLeft}</td><td class="${td}">${u.projects}</td><td class="${td}">${fmtB(u.usedBytes)} / ${fmtB(u.quotaBytes)}</td><td class="${td}"><div class="flex gap-2 flex-wrap">${u.status === 'unverified' ? `<button class="${btn2}" onclick="adm('/users/${u.id}/verify',{})">Verify</button>` : ''}<button class="${btn2}" onclick="editStorage('${u.id}')">Storage</button><button class="${btn2}" onclick="adm('/users/${u.id}/block',{blocked:${!u.blocked}})">${u.blocked ? 'Unblock' : 'Block'}</button><button class="${btn2}" onclick="adm('/users/${u.id}/extend',{days:30})">+30d</button><button class="${btnDanger}" onclick="if(confirm('Delete this user and their bots?'))adm('/users/${u.id}',null,'DELETE')">Delete</button></div></td></tr>`).join('')}</table></div></section>
     <section><h2 class="font-medium mb-3">Projects</h2><div class="${card} p-4 overflow-x-auto"><table class="w-full"><tr><th class="${th}">Name</th><th class="${th}">Owner</th><th class="${th}">Type</th><th class="${th}">Status</th><th class="${th}">Size</th><th class="${th}"></th></tr>
-    ${d.projects.map(p => `<tr class="border-t border-zinc-200 dark:border-zinc-800"><td class="${td}"><a class="hover:underline text-emerald-500" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a></td><td class="${td}">${esc(p.owner)}</td><td class="${td}">${esc(p.kind)}</td><td class="${td}">${pill(p.status)}</td><td class="${td}">${fmtB(p.sizeBytes)}</td><td class="${td}"><div class="flex gap-2"><button class="${btn2}" onclick="adm('/projects/${p.id}/suspend',{suspended:${p.suspendedBy !== 'admin'}})">${p.suspendedBy === 'admin' ? 'Turn on' : 'Turn off'}</button><button class="${btnDanger}" onclick="if(confirm('Delete this project permanently?'))adm('/projects/${p.id}',null,'DELETE')">Delete</button></div></td></tr>`).join('')}</table></div></section>
+    ${d.projects.map(p => `<tr class="border-t border-zinc-200 dark:border-zinc-800"><td class="${td}"><a class="hover:underline text-emerald-500" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.name)}</a></td><td class="${td}">${esc(p.owner)}</td><td class="${td}">${esc(p.kind)}</td><td class="${td}">${pill(p.status)}</td><td class="${td}">${fmtB(p.sizeBytes)}</td><td class="${td}"><div class="flex gap-2"><button class="${btn2}" onclick="adm('/projects/${p.id}/suspend',{suspended:${p.suspendedBy !== 'admin'}})">${p.suspendedBy === 'admin' ? 'Turn on' : 'Turn off'}</button><button class="${btn2}" onclick="admBot('${p.id}','start')">Start</button><button class="${btn2}" onclick="admBot('${p.id}','stop')">Stop</button><button class="${btn2}" onclick="admBot('${p.id}','restart')">Restart</button><button class="${btn2}" onclick="admLogs('${p.id}','${esc(p.name)}')">Logs</button><button class="${btnDanger}" onclick="if(confirm('Delete this bot permanently?'))adm('/projects/${p.id}',null,'DELETE')">Delete</button></div></td></tr>`).join('')}</table></div></section>
+    <section id="adminExtra"></section>
     <section><h2 class="font-medium mb-3">Payments</h2><div class="${card} p-4 overflow-x-auto"><table class="w-full"><tr><th class="${th}">Date</th><th class="${th}">Email</th><th class="${th}">Amount</th><th class="${th}">Channel</th></tr>
     ${d.payments.map(p => `<tr class="border-t border-zinc-200 dark:border-zinc-800"><td class="${td}">${new Date(p.at).toLocaleString()}</td><td class="${td}">${esc(p.email)}</td><td class="${td}">KES ${esc(p.amount)}</td><td class="${td}">${esc(p.channel)}</td></tr>`).join('') || `<tr><td class="${td} text-zinc-500" colspan="4">No payments yet</td></tr>`}</table></div></section></div>`);
   api('/admin/announcement', {}, atoken).then(a => { $('#anTitle').value = a.title || ''; $('#anBody').value = a.body || ''; $('#anLink').value = a.link || ''; $('#anTone').value = a.tone || 'info'; $('#anActive').checked = !!a.active; }).catch(() => {});
   $('#an').onsubmit = async e => { e.preventDefault(); try { await api('/admin/announcement', { method: 'PUT', body: { title: $('#anTitle').value, body: $('#anBody').value, link: $('#anLink').value, tone: $('#anTone').value, active: $('#anActive').checked } }, atoken); toast('Announcement saved'); } catch (err) { toast(err.message, true); } };
   $('#anPreview').onclick = () => showAnnouncement({ id: 'preview', title: $('#anTitle').value, body: $('#anBody').value, link: $('#anLink').value, tone: $('#anTone').value });
+  loadAdminExtra(d);
   $('#fs').onsubmit = async e => { e.preventDefault(); try { const r = await api('/admin/settings', { method: 'PUT', body: { price: $('#sp').value, trialDays: $('#sd').value, storageGB: $('#sg').value, requireVerify: $('#sv').checked } }, atoken); cfg = { ...cfg, ...r }; toast('Saved'); } catch (err) { toast(err.message, true); } };
+}
+async function admBot(id, action) { try { await api(`/admin/projects/${id}/action`, { method: 'POST', body: { action } }, atoken); toast('Bot ' + action + ' done'); adminView(); } catch (e) { toast(e.message, true); } }
+async function admLogs(id, name) {
+  try { const r = await api(`/admin/projects/${id}/logs`, {}, atoken);
+    const el = document.createElement('div'); el.className = 'fixed inset-0 z-[70] bg-black/60 p-4 flex items-center justify-center';
+    el.innerHTML = `<div class="glass rounded-2xl p-5 w-full max-w-3xl max-h-[85vh] flex flex-col"><div class="flex justify-between items-center mb-3"><h3 class="font-semibold">Logs — ${esc(name)}</h3><button class="${btn2}" onclick="this.closest('.fixed').remove()">Close</button></div><pre class="term overflow-auto p-4 text-xs whitespace-pre-wrap flex-1">${esc((r.lines||[]).join('\n') || 'No logs yet')}</pre></div>`;
+    document.body.appendChild(el);
+  } catch (e) { toast(e.message, true); }
+}
+async function loadAdminExtra(d) {
+  const box = $('#adminExtra'); if (!box) return;
+  let tpls = d.templates || [], plans = d.plans || [];
+  try { [tpls, plans] = await Promise.all([api('/admin/templates', {}, atoken), api('/admin/plans', {}, atoken)]); } catch {}
+  const tf = (t = {}) => `<form class="tplForm grid sm:grid-cols-3 gap-3" data-id="${esc(t.id || '')}">
+    <input class="${inp}" name="name" placeholder="Name *" value="${esc(t.name || '')}" required>
+    <input class="${inp}" name="repoUrl" placeholder="GitHub repo URL" value="${esc(t.repoUrl || '')}">
+    <input class="${inp}" name="branch" placeholder="Branch" value="${esc(t.branch || 'main')}">
+    <input class="${inp} sm:col-span-2" name="description" placeholder="Description" value="${esc(t.description || '')}">
+    <input class="${inp}" name="imageUrl" placeholder="Logo/image URL" value="${esc(t.imageUrl || '')}">
+    <input class="${inp}" name="framework" placeholder="Framework" value="${esc(t.framework || 'Baileys (WhatsApp)')}">
+    <input class="${inp}" name="nodeVersion" placeholder="Node version" value="${esc(t.nodeVersion || '22.x')}">
+    <input class="${inp}" name="version" placeholder="Version" value="${esc(t.version || '1.0.0')}">
+    <input class="${inp} font-mono" name="installCmd" placeholder="Install cmd" value="${esc(t.installCmd || 'npm install')}">
+    <input class="${inp} font-mono" name="startCmd" placeholder="Start cmd" value="${esc(t.startCmd || 'npm start')}">
+    <input class="${inp}" name="requiredEnv" placeholder="Required env (comma list)" value="${esc((t.requiredEnv || []).join(','))}">
+    <input class="${inp}" name="ramMB" type="number" placeholder="RAM MB" value="${esc(t.ramMB || 512)}">
+    <input class="${inp}" name="storageGB" type="number" step="any" placeholder="Storage GB" value="${esc(t.storageGB || 2)}">
+    <input class="${inp}" name="category" placeholder="Category" value="${esc(t.category || 'WhatsApp MD')}">
+    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="published" ${t.published ? 'checked' : ''}> Published</label>
+    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="featured" ${t.featured ? 'checked' : ''}> Featured</label>
+    <div class="flex gap-2"><button class="${btn}">${t.id ? 'Save template' : 'Add template'}</button>
+    ${t.id ? `<button type="button" class="${btnDanger}" data-deltpl="${esc(t.id)}">Delete</button>` : ''}</div></form>`;
+  const pf = (pl = {}) => `<form class="planForm grid sm:grid-cols-6 gap-3" data-id="${esc(pl.id || '')}">
+    <input class="${inp}" name="name" placeholder="Plan name" value="${esc(pl.name || '')}" required>
+    <input class="${inp}" name="price" type="number" placeholder="Price KSh" value="${esc(pl.price ?? 0)}">
+    <input class="${inp}" name="days" type="number" placeholder="Days" value="${esc(pl.days || 35)}">
+    <input class="${inp}" name="maxBots" type="number" placeholder="Max bots" value="${esc(pl.maxBots || 1)}">
+    <input class="${inp}" name="ramMB" type="number" placeholder="RAM MB" value="${esc(pl.ramMB || 256)}">
+    <div class="flex gap-2"><button class="${btn}">${pl.id ? 'Save' : 'Add plan'}</button>${pl.id ? `<button type="button" class="${btnDanger}" data-delplan="${esc(pl.id)}">Delete</button>` : ''}</div></form>`;
+  box.innerHTML = `<div class="space-y-8">
+    <section class="${card} p-6"><h2 class="font-medium mb-1">Bot Template Manager</h2>
+      <p class="text-sm text-zinc-500 mb-4">Published templates appear in the marketplace automatically. ZIP template upload is not available — use a GitHub repo URL.</p>
+      <div class="space-y-6">${tpls.map(t => `<div class="border-t border-zinc-800 pt-4"><div class="flex justify-between flex-wrap gap-2 mb-3"><b>${esc(t.name)}</b><span class="text-xs ${t.published ? 'text-emerald-400' : 'text-amber-400'}">${t.published ? 'Published' : 'Unpublished / Coming soon'}${t.featured ? ' · Featured' : ''}</span></div>${tf(t)}</div>`).join('')}
+      <div class="border-t border-zinc-800 pt-4"><b class="block mb-3">Add new template</b>${tf()}</div></div></section>
+    <section class="${card} p-6"><h2 class="font-medium mb-1">Plans</h2>
+      <p class="text-sm text-zinc-500 mb-4">Bot-count limits are enforced on new deploys (Super Admin exempt). Assign a user's plan in Users via API/admin.</p>
+      <div class="space-y-4">${plans.map(pf).join('')}${pf()}</div></section>
+    <section class="${card} p-6"><h2 class="font-medium mb-3">Recent deployments</h2>
+      ${(d.recent || []).length ? d.recent.map(p => `<div class="flex justify-between flex-wrap gap-2 py-2 border-t border-zinc-800 text-sm"><span><b>${esc(p.name)}</b> <span class="text-zinc-500">${esc(p.owner || '')}</span></span>${pill(p.status)}</div>`).join('') : '<p class="text-sm text-zinc-500">No deployments yet.</p>'}
+      <p class="text-xs text-zinc-500 mt-3">Resource usage: storage shown per user/bot. Per-bot CPU/RAM, terminal and file manager are not available on this engine — not faked.</p></section>
+  </div>`;
+  box.querySelectorAll('.tplForm').forEach(f => f.onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(f), body = Object.fromEntries(fd.entries());
+    body.published = !!fd.get('published'); body.featured = !!fd.get('featured');
+    try { if (f.dataset.id) await api('/admin/templates/' + f.dataset.id, { method: 'PUT', body }, atoken); else await api('/admin/templates', { method: 'POST', body }, atoken); toast('Template saved — marketplace updated'); adminView(); }
+    catch (err) { toast(err.message, true); }
+  });
+  box.querySelectorAll('[data-deltpl]').forEach(b => b.onclick = async () => { if (!confirm('Delete this template?')) return; await api('/admin/templates/' + b.dataset.deltpl, { method: 'DELETE' }, atoken); toast('Template deleted'); adminView(); });
+  box.querySelectorAll('.planForm').forEach(f => f.onsubmit = async e => {
+    e.preventDefault(); const body = Object.fromEntries(new FormData(f).entries());
+    try { if (f.dataset.id) await api('/admin/plans/' + f.dataset.id, { method: 'PUT', body }, atoken); else await api('/admin/plans', { method: 'POST', body }, atoken); toast('Plan saved'); adminView(); }
+    catch (err) { toast(err.message, true); }
+  });
+  box.querySelectorAll('[data-delplan]').forEach(b => b.onclick = async () => { if (!confirm('Delete this plan?')) return; try { await api('/admin/plans/' + b.dataset.delplan, { method: 'DELETE' }, atoken); toast('Plan deleted'); adminView(); } catch (err) { toast(err.message, true); } });
 }
 async function createUser(e) {
   e.preventDefault();
@@ -1306,7 +1384,7 @@ function docsView() {
       'Changes apply on the next deploy. Press Save and redeploy to apply them now.'
     ]],
     ['Billing', 'fas fa-credit-card', [
-      'After the free trial, your sites are paused until you pay the monthly plan with M-Pesa or card.',
+      'After the free trial, your bots are paused until you pay the monthly plan with M-Pesa or card.',
       'Payment returns you to the page you were on, and confirms once Paystack has verified it.',
       'Nothing is deleted while a plan is paused. Files stay safe and sites switch back on when you pay.'
     ]]
@@ -1318,7 +1396,7 @@ function docsView() {
     ['No index.html found', 'Set Output Directory to the folder your build creates, such as dist or build.'],
     ['did not start listening on port', 'Make your app listen on process.env.PORT. A fixed port number will not work here.'],
     ['Storage limit reached', 'Delete projects you no longer use, or ask the admin for more storage.'],
-    ['free trial has ended', 'Open Billing and pay the monthly plan to bring your sites back online.']
+    ['free trial has ended', 'Open Billing and pay the monthly plan to bring your bots back online.']
   ];
   publicShell(`<div class="max-w-4xl mx-auto px-4 py-16">
     <p class="text-xs font-semibold tracking-widest text-lime-300 uppercase">Documentation</p>
@@ -1427,7 +1505,7 @@ function openMenu() {
   const signedIn = !!(token && me);
   const account = signedIn ? [
     item('#/dashboard', 'fas fa-gauge-high', 'Dashboard', 'Your bots and usage'),
-    item('#/new', 'fas fa-robot', 'Bot deploy', 'Import from GitHub'),
+    item('#/new', 'fas fa-robot', 'Deploy New Bot', 'Pick a template, paste SESSION_ID'),
     item('#/dashboard', 'fas fa-server', 'My bots', 'Status and logs'),
     item('#/recovery', 'fas fa-life-ring', 'Recovery', 'Pair, restart, redeploy'),
     item('#/referral', 'fas fa-user-group', 'Referral', 'Share your invite link'),
@@ -1568,23 +1646,30 @@ function templateDetailView(id) {
 /* ===================== recovery & referral ===================== */
 async function recoveryView() {
   if (!(await requireAuth())) return;
-  appShell('<div id="recpage" class="max-w-4xl mx-auto"><p class="text-sm text-zinc-500">Loading your bots…</p></div>');
-  let list = [];
-  try { list = await api('/projects'); } catch (e) { toast(e.message, true); }
+  appShell('<div id="recpage" class="max-w-4xl mx-auto"><p class="text-sm text-zinc-500">Loading…</p></div>');
+  let list = [], tpls = [];
+  try { [list, tpls] = await Promise.all([api('/projects'), fetchTemplates()]); } catch (e) { toast(e.message, true); }
   const el = $('#recpage'); if (!el) return;
   el.innerHTML = `
-    <h1 class="text-2xl font-bold mb-2">Recovery</h1>
-    <p class="text-sm text-zinc-500 mb-6">Lost your session, or a bot stopped? Pair again for a new SESSION_ID, then restart or redeploy the bot.</p>
-    <div class="${card} p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
-      <div><h2 class="font-semibold">Pair ADEZ XMD again</h2><p class="text-sm text-zinc-500 mt-1">Scan QR or use a pairing code. Your new SESSION_ID is sent to your own WhatsApp — update it in your bot's Environment variables, then redeploy.</p></div>
-      <a class="${btn}" href="https://www.adezxmd.nx.kg" target="_blank" rel="noopener"><i class="fas fa-qrcode"></i> Open pair site</a>
-    </div>
+    <h1 class="text-2xl font-extrabold mb-1">BOT RECOVERY</h1>
+    <p class="text-sm text-zinc-500 mb-4">Recover your bot instantly and keep your app name.</p>
+    <div class="${card} p-4 mb-6 !border-emerald-500/50 text-sm"><b class="text-emerald-400">Never lose your app name.</b> If a bot with that name exists on your account, we update its SESSION_ID and redeploy it. If it was deleted, we create it again with the same name and template.</div>
+    <form id="recf" class="${card} p-6 space-y-4 mb-8">
+      <h2 class="font-semibold">Recover Your Bot</h2>
+      <div><label class="${lbl}">Which Bot Are You Recovering? *</label>
+        <select class="${inp}" id="r_tpl">${tpls.filter(t=>t.published).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('') || '<option value="adez-xmd">ADEZ XMD</option>'}</select></div>
+      <div><label class="${lbl}">Old App Name *</label><input class="${inp}" id="r_name" required placeholder="e.g. my-adez-bot"><p class="text-xs text-zinc-500 mt-1">Must be the exact app name of the bot.</p></div>
+      <div><div class="flex justify-between flex-wrap gap-2"><label class="${lbl} !mb-0">Session ID *</label><a class="text-xs text-blue-400 underline" href="${PAIR_URL}" target="_blank" rel="noopener">Get New Session ID</a></div>
+        <textarea class="${inp} font-mono mt-1" id="r_session" rows="3" required placeholder="Paste your new or old session ID here"></textarea></div>
+      <div><label class="${lbl}">Owner Number (optional)</label><input class="${inp}" id="r_owner" placeholder="e.g. 254712345678" inputmode="tel"></div>
+      <button class="${btn} w-full !py-3" id="r_btn"><i class="fas fa-life-ring"></i> Recover Bot</button>
+    </form>
     <h2 class="font-semibold mb-3">Restart or redeploy a bot</h2>
     ${list.length ? `<div class="space-y-3">${list.map(p => `
       <div class="${card} p-5 flex flex-wrap items-center gap-4">
         <div class="flex-1 min-w-[200px]"><div class="font-medium">${esc(p.name)}</div><div class="text-xs text-zinc-500 mt-0.5">${esc(p.repo || '')}</div></div>
         ${pill(p.status)}
-        <div class="flex gap-2">
+        <div class="flex gap-2 flex-wrap">
           ${p.kind === 'service' ? (p.desired === 'stopped'
             ? `<button class="${btn2}" data-rec="start" data-id="${esc(p.id)}"><i class="fas fa-play"></i> Start</button>`
             : `<button class="${btn2}" data-rec="stop" data-id="${esc(p.id)}"><i class="fas fa-stop"></i> Stop</button>`) : ''}
@@ -1592,12 +1677,37 @@ async function recoveryView() {
           <a class="${btn2}" href="#/project/${esc(p.id)}?tab=env">SESSION_ID</a>
         </div>
       </div>`).join('')}</div>`
-    : `<div class="${card} p-10 text-center"><p class="text-sm text-zinc-500 mb-5">No bots yet. Deploy your first bot, then recovery controls will appear here.</p><a class="${btn}" href="#/new">Bot deploy</a></div>`}`;
+    : `<div class="${card} p-10 text-center"><p class="text-sm text-zinc-500 mb-5">No bots yet.</p><a class="${btn}" href="#/new">Deploy New Bot</a></div>`}`;
   el.querySelectorAll('[data-rec]').forEach(b => b.onclick = async () => {
     b.disabled = true;
     try { await api(`/projects/${b.dataset.id}/${b.dataset.rec}`, { method: 'POST' }); toast(b.dataset.rec === 'deploy' ? 'Redeployment started' : 'Done'); recoveryView(); }
     catch (e) { toast(e.message, true); b.disabled = false; if (e.status === 402) location.hash = '#/billing'; }
   });
+  $('#recf').onsubmit = async e => {
+    e.preventDefault(); const b = $('#r_btn'); b.disabled = true; b.textContent = 'Recovering…';
+    const name = $('#r_name').value.trim(), session = $('#r_session').value.trim(), owner = $('#r_owner').value.replace(/[^0-9]/g,'');
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+    const existing = list.find(p => p.name.toLowerCase() === name.toLowerCase() || p.slug === slug);
+    try {
+      if (existing) {
+        const vars = (await api(`/projects/${existing.id}/env`)).vars.map(v => ({ key: v.key, value: null }));
+        const set = (k,v) => { const x = vars.find(y=>y.key===k); if (x) x.value = v; else vars.push({key:k,value:v}); };
+        set('SESSION_ID', session); set('SESSION', session); if (owner) set('OWNER_NUMBER', owner);
+        await api(`/projects/${existing.id}/env`, { method: 'PUT', body: { vars } });
+        await api(`/projects/${existing.id}/deploy`, { method: 'POST' });
+        toast('Bot recovered — session updated, redeploying');
+        location.hash = `#/project/${existing.id}?tab=logs`;
+      } else {
+        const tpl = tpls.find(t => t.id === $('#r_tpl').value) || tpls.find(t=>t.published);
+        if (!tpl || !tpl.repo) throw new Error('Template not available');
+        const env = [{key:'SESSION_ID',value:session},{key:'SESSION',value:session},{key:'PREFIX',value:'.'},{key:'MODE',value:'public'},{key:'DEVICE',value:'default'}];
+        if (owner) env.push({key:'OWNER_NUMBER',value:owner});
+        const p = await api('/projects', { method: 'POST', body: { repo: tpl.repo, name, branch: tpl.branch || 'main', framework: tpl.framework, kind: 'service', exposeWeb: false, installCmd: tpl.installCmd, buildCmd: '', startCmd: tpl.startCmd, outputDir: '', templateId: tpl.id, ramMB: tpl.ramMB, nodeVersion: tpl.nodeVersion, env } });
+        toast('Bot recreated — deploying');
+        location.hash = `#/project/${p.id}?tab=logs`;
+      }
+    } catch (err) { toast(err.message, true); if (err.status === 402) location.hash = '#/billing'; b.disabled = false; b.innerHTML = '<i class="fas fa-life-ring"></i> Recover Bot'; }
+  };
 }
 async function referralView() {
   if (!(await requireAuth())) return;
@@ -1631,7 +1741,7 @@ function route() {
     else toast('Payment not confirmed yet. If you have paid, refresh in a minute.', true);
   }
   if (token && (path === '#/login' || path === '#/signup')) { location.hash = '#/dashboard'; return; }
-  const R = { '': landing, login: () => authView('login'), signup: () => authView('signup'), verify: verifyView, oauth: oauthView, dashboard: dashboardView, new: () => parts[1] === 'configure' ? configureView() : newView(), project: () => projectView(), recovery: recoveryView, referral: referralView, billing: billingView, settings: settingsView, admin: adminView };
+  const R = { '': landing, login: () => authView('login'), signup: () => authView('signup'), verify: verifyView, oauth: oauthView, dashboard: dashboardView, new: () => parts[1] === 'configure' ? configureView() : newView(), templates: templatesView, support: () => requireAuth().then(ok => ok && supportView()), project: () => projectView(), recovery: recoveryView, referral: referralView, billing: billingView, settings: settingsView, admin: adminView };
   (R[parts[0] || ''] || landing)();
 }
 addEventListener('hashchange', route);
@@ -1641,7 +1751,7 @@ setInterval(checkHealth, 60000);
 </script>
 <script>
   // Build stamp: change this text every time you push. Open apps compare it with the server and reload themselves.
-  const BUILD = '2026-12-27-adezhost-six';
+  const BUILD = '2026-12-27-adezhost-botonly-admin';
 
   // Makes the site installable (Chrome menu: Install app / Add to Home screen) and keeps the shell available offline.
   if ('serviceWorker' in navigator && location.protocol === 'https:') {

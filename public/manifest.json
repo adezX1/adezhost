@@ -1,7 +1,7 @@
 {
   "name": "ADEZ HOST",
   "short_name": "ADEZ HOST",
-  "description": "ADEZ HOST PRO \u2014 run your bots and websites from one wallet. Built in Kenya, paid with M-Pesa.",
+  "description": "ADEZ HOST \u2014 WhatsApp bot deploy only, by ADEZ Tech Nexus. Built in Kenya, paid with M-Pesa.",
   "start_url": "/#/dashboard",
   "scope": "/",
   "display": "standalone",

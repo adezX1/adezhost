@@ -75,9 +75,34 @@ const userStatus = u => u.blocked ? 'blocked' : !u.verified ? 'unverified' : (u.
 const publicUser = u => ({
   id: u.id, email: u.email, displayName: u.displayName || u.email.split('@')[0], status: userStatus(u), active: isActive(u), daysLeft: daysLeft(u),
   trialEndsAt: u.trialEndsAt, paidUntil: u.paidUntil || 0, price: E.getPrice(), hasPassword: !!u.passHash,
+  role: u.role || 'user', planId: u.planId || 'free',
   github: { connected: !!u.ghToken, login: u.githubLogin || null },
   storage: { usedBytes: E.usageBytes(u.id), quotaBytes: E.quotaBytes(u) }
 });
+const SEED_PLANS = [
+  { id: 'free', name: 'Free', price: 0, days: 35, maxBots: 1, ramMB: 256, storageGB: 1 },
+  { id: 'starter', name: 'Starter', price: 70, days: 35, maxBots: 3, ramMB: 512, storageGB: 5 },
+  { id: 'pro', name: 'Pro', price: 210, days: 90, maxBots: 10, ramMB: 1024, storageGB: 10 },
+  { id: 'business', name: 'Business', price: 840, days: 365, maxBots: 25, ramMB: 2048, storageGB: 25 }
+];
+const SEED_TEMPLATES = [
+  { id: 'adez-xmd', name: 'ADEZ XMD', description: 'WhatsApp MD bot by ADEZ Tech Nexus. 400+ commands, group tools, downloaders, pair site SESSION_ID.', imageUrl: '', repo: 'adeztech2/baileys', repoUrl: 'https://github.com/adeztech2/baileys', branch: 'main', framework: 'Baileys (WhatsApp)', nodeVersion: '22.x', installCmd: 'npm install', startCmd: 'npm start', requiredEnv: ['SESSION_ID','OWNER_NUMBER','PREFIX','MODE'], ramMB: 512, storageGB: 2, category: 'WhatsApp MD', version: '2.0.0', featured: true, published: true },
+  ...['KEITH-MD','WOLFBOT','Toxic-MD','ULTRA GURU','BLACK PANTHER MD','Atassa-md','JuneX Ultra','MaloneX','richk-md','FOXY BOT'].map(n => ({ id: n.toLowerCase().replace(/[^a-z0-9]+/g,'-'), name: n, description: 'Coming soon on ADEZ HOST.', imageUrl: '', repo: '', repoUrl: '', branch: 'main', framework: 'Baileys (WhatsApp)', nodeVersion: '22.x', installCmd: 'npm install', startCmd: 'npm start', requiredEnv: ['SESSION_ID'], ramMB: 512, storageGB: 2, category: 'WhatsApp MD', version: '—', featured: false, published: false }))
+];
+function migrate() {
+  if (!Array.isArray(db.templates)) db.templates = [];
+  if (!Array.isArray(db.plans)) db.plans = [];
+  for (const t of SEED_TEMPLATES) if (!db.templates.find(x => x.id === t.id)) db.templates.push({ ...t, createdAt: now(), updatedAt: now() });
+  for (const pl of SEED_PLANS) if (!db.plans.find(x => x.id === pl.id)) db.plans.push({ ...pl });
+  // First registered account = Super Admin; mechanism closes after (only earliest user, only if none exists)
+  if (db.users.length && !db.users.some(u => u.role === 'superadmin')) {
+    const first = [...db.users].sort((a,b) => (a.createdAt||0)-(b.createdAt||0))[0];
+    first.role = 'superadmin';
+  }
+  for (const u of db.users) { if (!u.role) u.role = 'user'; if (!u.planId) u.planId = 'free'; }
+  save();
+}
+const planFor = u => (db.plans || []).find(p => p.id === (u && u.planId)) || SEED_PLANS[0];
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const hmac = t => crypto.createHmac('sha256', JWT_SECRET).update(t).digest('base64url');
 const hits = new Map();
@@ -224,7 +249,7 @@ app.post('/api/paystack/webhook', express.raw({ type: '*/*' }), async (req, res)
   } catch (e) { console.error('webhook', e); res.sendStatus(500); }
 });
 
-app.use(express.json({ limit: '200kb', verify: (req, res, buf) => { req.rawBody = buf; } }));
+app.use(express.json({ limit: '1mb', verify: (req, res, buf) => { req.rawBody = buf; } }));
 
 /* ---------- public config ---------- */
 app.get('/api/health', (req, res) => res.json({ ok: true, mail: mailMode, requireVerify: requireVerify(), baseUrlSet: !!process.env.BASE_URL, githubCallback: `${baseOf(req)}/api/github/callback`, adminConfigured: !!ADMIN_ENV || !!db.settings.adminHash, githubConfigured: !!(GH_ID && GH_SECRET), storage: E.storeMode(), persistentDb: mode() !== 'json', baseDomain: BASE_DOMAIN || null }));
@@ -245,8 +270,13 @@ function auth(req, res, next) {
   } catch { res.status(401).json({ error: 'Please log in again' }); }
 }
 function adminAuth(req, res, next) {
-  try { if (jwt.verify((req.headers.authorization || '').replace('Bearer ', ''), JWT_SECRET).role !== 'admin') throw new Error(); next(); }
-  catch { res.status(401).json({ error: 'Admin only' }); }
+  try {
+    const d = jwt.verify((req.headers.authorization || '').replace('Bearer ', ''), JWT_SECRET);
+    if (d.role === 'admin') return next();
+    const u = db.users.find(x => x.id === d.id);
+    if (d.role === 'user' && u && u.role === 'superadmin') { req.user = u; return next(); }
+    throw new Error();
+  } catch { res.status(401).json({ error: 'Super Admin only' }); }
 }
 const authLimit = limiter(20, 15 * 60000);
 const tokenFor = u => jwt.sign({ id: u.id, role: 'user' }, JWT_SECRET, { expiresIn: '30d' });
@@ -261,7 +291,7 @@ app.post('/api/auth/signup', authLimit, async (req, res) => {
   let u = db.users.find(x => x.email === email);
   if (u && u.verified) throw new HttpError(409, 'This email already has an account. Please log in.');
   const code = String(crypto.randomInt(100000, 1000000)), passHash = await bcrypt.hash(password, 10);
-  if (!u) { u = { id: uid(), email, verified: false, trialEndsAt: 0, paidUntil: 0, blocked: false, createdAt: now() }; db.users.push(u); }
+  if (!u) { u = { id: uid(), email, verified: false, trialEndsAt: 0, paidUntil: 0, blocked: false, createdAt: now(), role: db.users.length === 0 ? 'superadmin' : 'user', planId: 'free' }; db.users.push(u); }
   Object.assign(u, { passHash, code, codeExp: now() + 15 * 60000, codeTries: 0 });
   if (!requireVerify()) { activate(u); save(); return res.json({ ok: true, verified: true, token: tokenFor(u), user: publicUser(u) }); }
   save();
@@ -327,7 +357,7 @@ app.get('/api/github/callback', async (req, res) => {
     const email = best.email.toLowerCase();
     let u = db.users.find(x => x.githubId === me.json.id) || db.users.find(x => x.email === email);
     if (!u && !SIGNUP_OPEN) return fail('Sign-up is closed for now. Contact us to get an account.');
-    if (!u) { u = { id: uid(), email, verified: true, trialEndsAt: now() + E.getTrialDays() * DAY, paidUntil: 0, blocked: false, createdAt: now(), displayName: me.json.name || me.json.login }; db.users.push(u); }
+    if (!u) { u = { id: uid(), email, verified: true, trialEndsAt: now() + E.getTrialDays() * DAY, paidUntil: 0, blocked: false, createdAt: now(), displayName: me.json.name || me.json.login, role: db.users.length === 0 ? 'superadmin' : 'user', planId: 'free' }; db.users.push(u); }
     if (!u.githubId) { u.githubId = me.json.id; u.githubLogin = me.json.login; }
     activate(u); save();
     if (u.blocked) return fail('Your account has been blocked. Please contact the admin.');
@@ -409,7 +439,7 @@ function projectView(p) {
     lastError: p.lastError || null, lastDeployAt: p.lastDeployAt || null, sizeBytes: p.sizeBytes || 0, files: p.files || 0, restarts: p.restarts || 0, createdAt: p.createdAt,
     running: E.isRunning(p.id), uptimeSec: E.startedAt(p.id) ? Math.floor((now() - E.startedAt(p.id)) / 1000) : 0,
     domains: (p.domains || []).map(d => ({ host: d.host, verified: !!d.verifiedAt, attached: !!d.attached })),
-    autoDeploy: p.autoDeploy !== false, hook: p.hook || null
+    autoDeploy: p.autoDeploy !== false, hook: p.hook || null, templateId: p.templateId || '', runtimePlan: p.runtimePlan || '', ramMB: p.ramMB || null, nodeVersion: p.nodeVersion || ''
   };
 }
 const cmd = v => String(v ?? '').trim().slice(0, 500);
@@ -434,7 +464,7 @@ function cleanEnv(list, old = []) {
     let value = v.value;
     if (value === null || value === undefined) value = prev.has(key) ? prev.get(key) : ''; // null = keep the saved value
     value = String(value);
-    if (value.length > 4000) throw bad(`${key} is too long`);
+    if (value.length > 30000) throw bad(`${key} is too long`);
     out.push({ key, value });
   }
   return out;
@@ -449,7 +479,10 @@ app.get('/api/projects', auth, (req, res) => res.json(db.projects.filter(p => p.
 app.post('/api/projects', auth, (req, res) => {
   const b = req.body || {};
   canDeploy(req.user);
-  if (db.projects.filter(p => p.userId === req.user.id).length >= MAX_PROJECTS) throw bad(`Maximum projects: ${MAX_PROJECTS}`);
+  const mine = db.projects.filter(p => p.userId === req.user.id).length;
+  const plan = planFor(req.user);
+  const limit = req.user.role === 'superadmin' ? MAX_PROJECTS : Math.min(MAX_PROJECTS, plan.maxBots || 1);
+  if (mine >= limit) throw new HttpError(402, `Your ${plan.name} plan allows ${limit} bot(s). Top up / upgrade in Billing to deploy more.`);
   let repo = String(b.repo || '').trim();
   const m = String(b.githubUrl || '').trim().match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/);
   if (!repo && m) repo = `${m[1]}/${m[2]}`;
@@ -462,7 +495,7 @@ app.post('/api/projects', auth, (req, res) => {
   const p = {
     id: uid(), userId: req.user.id, name, slug: slugify(b.slug || name), kind, repo, branch, framework: String(b.framework || '').slice(0, 40),
     installCmd: cmd(b.installCmd), buildCmd: cmd(b.buildCmd), startCmd: cmd(b.startCmd), outputDir: cmd(b.outputDir), exposeWeb: kind === 'service' ? b.exposeWeb !== false : false,
-    env: cleanEnv(b.env || []), status: 'queued', desired: 'running', createdAt: now()
+    env: cleanEnv(b.env || []), status: 'queued', desired: 'running', createdAt: now(), templateId: String(b.templateId || '').slice(0,60), runtimePlan: String(b.runtimePlan || '').slice(0,60), ramMB: Math.min(8192, Math.max(64, Number(b.ramMB) || plan.ramMB || 512)), nodeVersion: String(b.nodeVersion || '22.x').slice(0,20)
   };
   if (kind === 'service' && !p.startCmd) throw bad('A start command is required for services');
   p.hookSecret = crypto.randomBytes(20).toString('hex'); p.autoDeploy = true; p.hook = 'pending';
@@ -633,12 +666,18 @@ app.post('/api/admin/setup', limiter(5, 15 * 60000), async (req, res) => {
   res.json({ token: jwt.sign({ role: 'admin' }, JWT_SECRET, { expiresIn: '12h' }) });
 });
 app.get('/api/admin/overview', adminAuth, (req, res) => {
-  const users = db.users.map(u => ({ id: u.id, email: u.email, status: userStatus(u), daysLeft: daysLeft(u), blocked: !!u.blocked, github: u.githubLogin || null, createdAt: u.createdAt, projects: db.projects.filter(p => p.userId === u.id).length, usedBytes: E.usageBytes(u.id), quotaBytes: E.quotaBytes(u) }));
+  migrate(); const users = db.users.map(u => ({ id: u.id, email: u.email, displayName: u.displayName || '', role: u.role || 'user', planId: u.planId || 'free', status: userStatus(u), daysLeft: daysLeft(u), blocked: !!u.blocked, github: u.githubLogin || null, createdAt: u.createdAt, paidUntil: u.paidUntil || 0, trialEndsAt: u.trialEndsAt || 0, projects: db.projects.filter(p => p.userId === u.id).length, usedBytes: E.usageBytes(u.id), quotaBytes: E.quotaBytes(u) }));
   const projects = db.projects.map(p => ({ ...projectView(p), owner: (db.users.find(u => u.id === p.userId) || {}).email }));
   const c = s => users.filter(u => u.status === s).length;
   res.json({
     settings: { price: E.getPrice(), trialDays: E.getTrialDays(), storageGB: E.getStorageGB(), requireVerify: requireVerify() },
-    stats: { users: users.length, trial: c('trial'), paid: c('paid'), expired: c('expired'), blocked: c('blocked'), projects: projects.length, live: projects.filter(p => p.status === 'live').length, usedBytes: users.reduce((s, u) => s + u.usedBytes, 0), revenue: db.payments.reduce((s, p) => s + p.amount, 0) },
+    stats: { users: users.length, trial: c('trial'), paid: c('paid'), expired: c('expired'), blocked: c('blocked'), projects: projects.length, bots: projects.length,
+      running: projects.filter(p => p.running).length, stopped: projects.filter(p => p.status === 'stopped' || p.desired === 'stopped').length,
+      failed: projects.filter(p => ['failed','crashed'].includes(p.status)).length, live: projects.filter(p => p.status === 'live').length,
+      subscriptions: c('paid') + c('trial'), templates: db.templates.length, publishedTemplates: db.templates.filter(t => t.published).length,
+      usedBytes: users.reduce((s, u) => s + u.usedBytes, 0), revenue: db.payments.reduce((s, p) => s + p.amount, 0) },
+    recent: [...projects].sort((a,b) => (b.lastDeployAt||b.createdAt||0)-(a.lastDeployAt||a.createdAt||0)).slice(0,10),
+    templates: db.templates, plans: db.plans,
     users, projects, payments: [...db.payments].reverse().slice(0, 200)
   });
 });
@@ -663,7 +702,7 @@ app.post('/api/admin/users/create', adminAuth, async (req, res) => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw bad('Invalid email');
   if (password.length < 8) throw bad('Password must be at least 8 characters');
   if (db.users.find(x => x.email === email)) throw new HttpError(409, 'This email already has an account');
-  const u = { id: uid(), email, verified: true, trialEndsAt: now() + E.getTrialDays() * DAY, paidUntil: 0, blocked: false, createdAt: now(), passHash: await bcrypt.hash(password, 10) };
+  const u = { id: uid(), email, verified: true, trialEndsAt: now() + E.getTrialDays() * DAY, paidUntil: 0, blocked: false, createdAt: now(), role: db.users.length === 0 ? 'superadmin' : 'user', planId: 'free', passHash: await bcrypt.hash(password, 10) };
   db.users.push(u); save();
   res.json({ ok: true, id: u.id });
 });
@@ -687,6 +726,56 @@ app.post('/api/admin/projects/:id/suspend', adminAuth, (req, res) => { // suspen
 app.delete('/api/admin/projects/:id', adminAuth, async (req, res) => {
   const p = anyProject(req); await E.removeProject(p); db.projects = db.projects.filter(x => x.id !== p.id); save(); res.json({ ok: true });
 });
+
+/* ---------- bot templates & plans ---------- */
+const tplView = t => ({ ...t });
+app.get('/api/templates', (req, res) => { migrate(); res.json(db.templates.filter(t => t.published).map(tplView)); });
+app.get('/api/templates/all', auth, (req, res) => { migrate(); res.json(db.templates.map(t => t.published ? tplView(t) : { id: t.id, name: t.name, description: t.description, framework: t.framework, version: t.version, ramMB: t.ramMB, category: t.category, published: false, featured: !!t.featured, imageUrl: t.imageUrl || '' })); });
+app.get('/api/plans', (req, res) => { migrate(); res.json(db.plans); });
+function cleanTemplate(b, old = {}) {
+  const repoUrl = String(b.repoUrl ?? old.repoUrl ?? '').trim();
+  let repo = String(b.repo ?? old.repo ?? '').trim();
+  const m = repoUrl.match(/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/); if (m) repo = m[1] + '/' + m[2];
+  const name = String(b.name ?? old.name ?? '').trim().slice(0, 60); if (!name) throw bad('Template name is required');
+  const reqEnv = Array.isArray(b.requiredEnv) ? b.requiredEnv : String(b.requiredEnv ?? (old.requiredEnv || []).join(',')).split(',');
+  return { name, description: String(b.description ?? old.description ?? '').slice(0, 500), imageUrl: String(b.imageUrl ?? old.imageUrl ?? '').slice(0, 500),
+    repo, repoUrl: repoUrl || (repo ? 'https://github.com/' + repo : ''), branch: String(b.branch ?? old.branch ?? 'main').slice(0, 60),
+    framework: String(b.framework ?? old.framework ?? 'Baileys (WhatsApp)').slice(0, 60), nodeVersion: String(b.nodeVersion ?? old.nodeVersion ?? '22.x').slice(0, 20),
+    installCmd: cmd(b.installCmd ?? old.installCmd ?? 'npm install'), startCmd: cmd(b.startCmd ?? old.startCmd ?? 'npm start'),
+    requiredEnv: reqEnv.map(x => String(x).trim().toUpperCase()).filter(x => /^[A-Z_][A-Z0-9_]*$/.test(x)).slice(0, 30),
+    ramMB: Math.min(8192, Math.max(64, Number(b.ramMB ?? old.ramMB) || 512)), storageGB: Math.min(1000, Math.max(0.1, Number(b.storageGB ?? old.storageGB) || 2)),
+    category: String(b.category ?? old.category ?? 'WhatsApp MD').slice(0, 60), version: String(b.version ?? old.version ?? '1.0.0').slice(0, 30),
+    featured: !!(b.featured ?? old.featured), published: !!(b.published ?? old.published) };
+}
+app.get('/api/admin/templates', adminAuth, (req, res) => { migrate(); res.json(db.templates); });
+app.post('/api/admin/templates', adminAuth, (req, res) => { const t = { id: uid(), ...cleanTemplate(req.body || {}), createdAt: now(), updatedAt: now() }; db.templates.push(t); save(); res.json(t); });
+app.put('/api/admin/templates/:id', adminAuth, (req, res) => { const t = db.templates.find(x => x.id === req.params.id); if (!t) throw new HttpError(404, 'Template not found'); Object.assign(t, cleanTemplate(req.body || {}, t), { updatedAt: now() }); save(); res.json(t); });
+app.delete('/api/admin/templates/:id', adminAuth, (req, res) => { db.templates = db.templates.filter(x => x.id !== req.params.id); save(); res.json({ ok: true }); });
+app.get('/api/admin/plans', adminAuth, (req, res) => { migrate(); res.json(db.plans); });
+function cleanPlan(b, old = {}) {
+  const name = String(b.name ?? old.name ?? '').trim().slice(0, 40); if (!name) throw bad('Plan name is required');
+  return { name, price: Math.max(0, Math.round(Number(b.price ?? old.price) || 0)), days: Math.min(3650, Math.max(1, Math.round(Number(b.days ?? old.days) || 35))),
+    maxBots: Math.min(1000, Math.max(1, Math.round(Number(b.maxBots ?? old.maxBots) || 1))), ramMB: Math.min(16384, Math.max(64, Math.round(Number(b.ramMB ?? old.ramMB) || 256))),
+    storageGB: Math.min(10000, Math.max(0.1, Number(b.storageGB ?? old.storageGB) || 1)) };
+}
+app.post('/api/admin/plans', adminAuth, (req, res) => { const p = { id: uid(), ...cleanPlan(req.body || {}) }; db.plans.push(p); save(); res.json(p); });
+app.put('/api/admin/plans/:id', adminAuth, (req, res) => { const p = db.plans.find(x => x.id === req.params.id); if (!p) throw new HttpError(404, 'Plan not found'); Object.assign(p, cleanPlan(req.body || {}, p)); save(); res.json(p); });
+app.delete('/api/admin/plans/:id', adminAuth, (req, res) => { if (db.users.some(u => u.planId === req.params.id)) throw bad('Users are on this plan — move them first'); db.plans = db.plans.filter(x => x.id !== req.params.id); save(); res.json({ ok: true }); });
+app.post('/api/admin/users/:id/plan', adminAuth, (req, res) => { const u = userById(req); if (!db.plans.find(p => p.id === req.body.planId)) throw bad('Unknown plan'); u.planId = req.body.planId; save(); res.json({ ok: true }); });
+app.delete('/api/admin/users/:id', adminAuth, async (req, res) => {
+  const u = userById(req); if (u.role === 'superadmin') throw bad('Super Admin cannot be deleted');
+  for (const p of db.projects.filter(x => x.userId === u.id)) await E.removeProject(p);
+  db.projects = db.projects.filter(p => p.userId !== u.id); db.users = db.users.filter(x => x.id !== u.id); save(); res.json({ ok: true });
+});
+app.post('/api/admin/projects/:id/action', adminAuth, (req, res) => {
+  const p = anyProject(req), a = String(req.body.action || '');
+  if (a === 'stop') { p.desired = 'stopped'; E.stopService(p.id); E.setStatus(p, 'stopped'); }
+  else if (a === 'start') { p.desired = 'running'; save(); if (!E.isRunning(p.id)) E.resumeProject(p); }
+  else if (a === 'deploy' || a === 'restart') { p.desired = 'running'; E.enqueueDeploy(p); }
+  else throw bad('Unknown action');
+  save(); res.json(projectView(p));
+});
+app.get('/api/admin/projects/:id/logs', adminAuth, (req, res) => { const p = anyProject(req); res.json({ lines: E.getLogs(p), status: projectView(p).status }); });
 
 /* ---------- announcement popup ---------- */
 // Visitors see the active announcement once. Publishing a new one (new id) shows it again to everyone.
@@ -731,6 +820,7 @@ function keepAlive() {
 /* ---------- start ---------- */
 (async () => {
   try { await init(); } catch (e) { console.error('Could not connect to the database:', e.message); process.exit(1); }
+  migrate();
   console.log('Database: ' + (mode() === 'postgres' ? 'Postgres (Render)' : 'local JSON file (NOT persistent on Render free - set DATABASE_URL)'));
   console.log('Mail: ' + mailMode + ' | email verification: ' + (requireVerify() ? 'REQUIRED' : 'off') + ' | human check: ' + (TURNSTILE_ON ? 'Turnstile' : 'math') + ' | GitHub OAuth: ' + (GH_ID && GH_SECRET ? 'configured' : 'NOT configured') + ' | static storage: ' + E.storeMode());
   if (ADMIN_ENV) console.log('Admin password: set via ADMIN_PASSWORD'); else console.log('Admin password: not set. Open /admin and choose one with the "Set the admin password" form (it asks for JWT_SECRET).');
