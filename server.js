@@ -148,8 +148,8 @@ function txTitle(x, boostByRef) {
   const t = x.type || "topup";
   if (t === "boosting") { const o = boostByRef[x.ref]; return "SMM Boost: " + (o?.serviceName || "Social boosting order"); }
   if (t === "mpesa-code") return "M-Pesa top-up (" + String(x.ref||"").replace(/^mpesa-/,"") + ")";
-  if (t === "share-out") return "Share KSh to " + (x.to || "user");
-  if (t === "share-in") return "Share KSh from " + (x.from || "user");
+  if (t === "share-out") return "KSh sent to " + (x.to || "user");
+  if (t === "share-in") return "KSh received from " + (x.from || "user");
   if (t === "coupon") return "Coupon redeemed";
   if (t === "bot-deploy") return "Bot deploy";
   if (t === "bot-renew") return "Bot renew";
@@ -391,17 +391,6 @@ app.put("/api/deployments/:id/env", auth(), wrap(async (req, res) => {
   engineDb.save(); res.json({ ok: 1, count: proj.env.length, note: "Restart or redeploy the bot to apply env changes." });
 }));
 
-app.post("/api/share",auth(),wrap(async(req,res)=>{
-  const amt=Math.trunc(+req.body.amount); if(!(amt>=1))throw new Error("Enter KSh amount to share");
-  const toId=String(req.body.to||"").toLowerCase().trim();
-  const to=await findOne("users",u=>u.email===toId||(u.username||"")===toId||u._id===req.body.to);
-  if(!to)throw new Error("Receiver not found (email or username)"); if(to._id===req.user._id)throw new Error("Cannot share to yourself");
-  const me=await getById("users",req.user._id); if((me.coins||0)<amt)throw new Error("Not enough KSh balance");
-  await incCoins(req.user._id,-amt); await incCoins(to._id,amt);
-  await create("pays",{user:req.user._id,ref:"share-"+newId().slice(0,8),coins:-amt,amount:0,status:"success",type:"share-out",title:"Share KSh to "+to.email,to:to.email});
-  await create("pays",{user:to._id,ref:"share-"+newId().slice(0,8),coins:amt,amount:0,status:"success",type:"share-in",title:"Share KSh from "+req.user.email,from:req.user.email});
-  res.json({ok:1,coins:(await getById("users",req.user._id)).coins});
-}));
 app.post("/api/coupon/redeem",auth(),wrap(async(req,res)=>{
   const code=String(req.body.code||"").trim().toUpperCase(); const c=await findOne("coupons",x=>x.code===code);
   if(!c||(c.usedBy||[]).includes(req.user._id)||(c.usedBy||[]).length>=(c.maxUses||1))throw new Error("Coupon invalid or already used");

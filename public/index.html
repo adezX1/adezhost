@@ -218,7 +218,7 @@ const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#dra
 const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open"));
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
-const NAV=[["dashboard","grid","Dashboard"],["deploy","bolt","Bots"],["mybots","bot","My Bots"],["recovery","refresh","Recovery"],["topup","wallet","Top Up"],["share","send","Share KSh"],["history","clock","History"]];
+const NAV=[["dashboard","grid","Dashboard"],["deploy","bolt","Bots"],["mybots","bot","My Bots"],["recovery","refresh","Recovery"],["topup","wallet","Top Up"],["history","clock","History"]];
 const NAV2=[["referral","users","Referral"],["coupon","ticket","Coupon"],["support","ring","Support"],["profile","user","Profile & Account"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();tab="dashboard";draw()}catch(x){$("#ae").textContent=x.message}}
 async function loginLink(e){e.preventDefault();try{await api("/auth/login-link","POST",Object.fromEntries(new FormData(e.target)))}catch(x){$("#ae").textContent=x.message}}
@@ -258,9 +258,9 @@ function recentActivity(rows){
  ${rows&&rows.length?rows.map(actRow).join(""):'<p class=mu style="padding:4px 6px 12px">No activity yet. Top up, deploy a bot or place a boost order and it will show here.</p>'}</div>`;
 }
 function renderHistory(){
- const cats=[["All","All"],["topup","Top Up"],["bots","Bots"],["boosting","SMM Boosting"],["share","Share"],["refund","Refunds"],["other","Other"]];
+ const cats=[["All","All"],["topup","Top Up"],["bots","Bots"],["boosting","SMM Boosting"],["refund","Refunds"],["other","Other"]];
  const ch=$("#histchips");if(ch)ch.innerHTML=cats.map(c=>`<span class="chip ${histFilter==c[0]?"on":""}" onclick="histFilter='${c[0]}';renderHistory()">${c[1]}</span>`).join("");
- const list=hist.filter(x=>(histFilter=="All"||x.category==histFilter||(histFilter=="other"&&!["topup","bots","boosting","share","refund"].includes(x.category)))
+ const list=hist.filter(x=>(histFilter=="All"||x.category==histFilter||(histFilter=="other"&&!["topup","bots","boosting","refund"].includes(x.category)))
    &&((x.title||"")+" "+(x.ref||"")+" "+(x.type||"")+" "+(x.status||"")).toLowerCase().includes(histQuery.toLowerCase()));
  const el=$("#histlist");if(el)el.innerHTML=list.length?list.map(actRow).join(""):'<p class=mu style="padding:14px 6px">No transactions match.</p>';
  const c=$("#histcount");if(c)c.textContent=list.length+" transaction"+(list.length==1?"":"s");
@@ -293,7 +293,7 @@ const V={
   const featured=[...bl].sort((a,b)=>(b.deployCount||0)-(a.deployCount||0)).slice(0,4);
   return `<h1 style="margin-bottom:4px">Welcome back, ${esc(me.name||me.username)}</h1><p class=mu style="margin-top:0">@${esc(me.username||"")} · ADEZ HOSTING dashboard</p>
   <div class=balance><div><div class=mu style="color:#bfdbfe">TOTAL BALANCE</div><div class=big>${kes(me.coins)}</div><div class=mu style="color:#bfdbfe">KSh wallet</div></div>
-  <div style="display:flex;gap:9px;flex-wrap:wrap"><button onclick="go('topup')">${ic("wallet",15)} Top Up</button> <button class=g onclick="go('share')">${ic("send",15)} Share</button></div></div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap"><button onclick="go('topup')">${ic("wallet",15)} Top Up</button></div></div>
   <div class=qgrid style="margin-top:14px">
   <div class=qcard onclick="go('deploy')"><span class=qic>${ic("bot",20)}</span><b>Deploy Bots</b><span class=mu>WhatsApp bot templates, from KSh 70/mo, run 24/7</span><span class=arr>Browse bots →</span></div>
   <div class=qcard onclick="go('boosting')"><span class=qic>${ic("chart",20)}</span><b>SMM Boost</b><span class=mu>Grow followers, likes and views, pay in KSh</span><span class=arr>Boost now →</span></div></div>
@@ -313,8 +313,6 @@ const V={
   <p class=err id=pe></p><button onclick="buy()">Pay with Paystack (M-Pesa/card)</button>
   <hr style="border-color:var(--bd);margin:20px 0"><h3>Paid by M-Pesa manually?</h3><label>M-Pesa transaction code</label><input id=mpcode placeholder="e.g. QK12ABC345">
   <p class=mu>Submit code + amount above. Admin verifies, then KSh is credited — not instant.</p><p class=ok id=mpo></p><button class=g onclick="mpesaCode()">Submit M-Pesa code for verification</button></div>`},
- share(){return `<h2>Share KSh</h2><form class=card style="max-width:480px" onsubmit="shareCoins(event)"><p>Your balance <b>${kes(me.coins)}</b></p>
-  <label>Receiver email or username</label><input name=to required><label>Amount (KSh)</label><input name=amount type=number min=1 required><p class=err id=she></p><p class=ok id=sho></p><button>Send KSh</button></form>`},
  async deploy(){bots=await api("/bots");
   return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><span class=mu>Balance ${kes(me.coins)}</span></div>
   <div class=botthero><span class=pill>${ic("bolt",14)} WhatsApp Bot Hosting</span>
@@ -463,7 +461,7 @@ const V={
   <h3>Your session</h3><p>Your WhatsApp SESSION_ID is stored only to run your bot. Never share it with anyone else. Deleting a bot removes it from My Bots; contact support to request account or data deletion.</p>
   <h3>Contact</h3><p>ADEZ HOSTING, Kenya. Support email and phone are below.</p>`)},
  terms(){return legalPage("Terms of Service",`
-  <h3>The service</h3><p>ADEZ HOSTING lets you deploy WhatsApp bots from templates added by admin, manage them from your dashboard, top up a KSh wallet, share KSh with other users, and order SMM boosting services.</p>
+  <h3>The service</h3><p>ADEZ HOSTING lets you deploy WhatsApp bots from templates added by admin, manage them from your dashboard, top up a KSh wallet and order SMM boosting services.</p>
   <h3>Your account</h3><p>Keep your password and SESSION_ID private. You are responsible for activity under your account and for the bot and content you deploy. Do not use the service for spam, fraud, or anything illegal; accounts doing so may be stopped.</p>
   <h3>Wallet and pricing</h3><p>All prices are in Kenya Shillings (KSh). Bot hosting is charged for the duration you choose. SMM boosting is charged per order at the price shown before you confirm. Wallet balance has no cash value outside ADEZ HOSTING.</p>
   <h3>Availability</h3><p>We work to keep bots online 24/7, but hosting, WhatsApp, or provider outages can interrupt service. Bot recovery is available from your dashboard.</p>
@@ -472,7 +470,7 @@ const V={
   <h3>Automatic refunds</h3><ul>
   <li>If your first bot deploy fails before the bot ever goes live, the KSh charged is refunded to your wallet automatically.</li>
   <li>If an SMM boosting order fails to place, or the provider cancels it, the KSh charged is refunded to your wallet.</li></ul>
-  <h3>Not refundable</h3><p>Hosting time already used, bots that went live, delivered or in-progress boosting orders, and KSh already shared to another user cannot be refunded.</p>
+  <h3>Not refundable</h3><p>Hosting time already used, bots that went live, delivered or in-progress boosting orders cannot be refunded.</p>
   <h3>Top-ups</h3><p>Unused wallet balance from a mistaken top-up can be reviewed by support within 7 days, with your M-Pesa transaction code or payment reference.</p>
   <h3>How refunds are paid</h3><p>Refunds go back to your ADEZ HOSTING KSh wallet and show in your History. Contact support with your account email and transaction ref if a refund is missing.</p>`)},
  async admin(){const[u,b,cp,py]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/pays").catch(()=>[])]);bots=b;
@@ -691,7 +689,6 @@ async function submitDeploy(e){e.preventDefault();const d=Object.fromEntries(new
 const updAmt=()=>{$("#amt").textContent=kes(+$("#nc").value||0)};
 async function buy(){try{const j=await api("/pay/init","POST",{coins:$("#nc").value});location.href=j.url}catch(x){$("#pe").textContent=x.message}}
 async function mpesaCode(){try{const j=await api("/pay/mpesa-code","POST",{code:$("#mpcode").value,coins:$("#nc").value});$("#mpo").textContent=j.note}catch(x){$("#pe").textContent=x.message}}
-async function shareCoins(e){e.preventDefault();try{const j=await api("/share","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#sho").textContent="Sent! Balance "+kes(j.coins);setTimeout(draw,700)}catch(x){$("#she").textContent=x.message}}
 async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redeem","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#cpo").textContent="+"+kes(j.coins)+"! Balance "+kes(j.balance);setTimeout(draw,700)}catch(x){$("#cpe").textContent=x.message}}
 function recPair(){const b=bots.find(x=>x._id==($("#recbot")||{}).value),el=$("#recpair");if(!el)return;el.innerHTML=b&&safeUrl(b.pairLink)?`<a href="${safeUrl(b.pairLink)}" target=_blank rel=noopener>Get New Session ID →</a>`:'<span class=mu>No pair link set for this template yet.</span>'}
 async function recover(e){e.preventDefault();try{const d=await api("/recovery","POST",Object.fromEntries(new FormData(e.target)));$("#ro").textContent="Recovery started: "+d.appName+" ("+d.status+")"}catch(x){$("#re").textContent=x.message}}
