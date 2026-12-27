@@ -342,7 +342,7 @@ let hist=[],histFilter="All",histQuery="";let inviter=null;
 const XS_RATE=1.39, XS_USD=0.01022; // 1 XS = KSh 1.39 = USD 0.01022
 const TOPUP_PACKAGES=[{xs:100,bonus:0,ksh:139},{xs:200,bonus:0,ksh:278},{xs:500,bonus:0,ksh:695},{xs:1000,bonus:250,ksh:1390},{xs:2000,bonus:500,ksh:2780},{xs:3000,bonus:750,ksh:4170}];
 const xsForKsh=a=>{const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-Number(a))<0.01);return pk?pk.xs+pk.bonus:Math.floor(Number(a)/XS_RATE)};
-const PLANS=[{label:"1 Month",days:35,coins:50},{label:"2 Months",days:60,coins:100},{label:"3 Months",days:90,coins:150},{label:"5 Months",days:150,coins:250},{label:"6 Months",days:180,coins:300},{label:"12 Months",days:365,coins:600}];
+let PLANS=[{label:"1 Month",days:35,coins:50},{label:"2 Months",days:60,coins:100},{label:"3 Months",days:90,coins:150},{label:"5 Months",days:150,coins:250},{label:"6 Months",days:180,coins:300},{label:"12 Months",days:365,coins:600}];
 const xs=c=>Number(c||0).toLocaleString()+" XS";
 const ksh=c=>"KSh "+Number(c||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const planPills=name=>PLANS.map(p=>`<div class="dur ${p.coins==depPlan?"on":""}" onclick="setPlan(${p.coins}${name?",'"+name+"'":""})"><span class=pl>${xs(p.coins)}</span><span class=pd>${p.label}</span><span class=pk>${ksh(p.coins*XS_RATE)}</span></div>`).join("");
@@ -355,7 +355,7 @@ async function api(p,m="GET",b){const tries=m==="GET"?3:1;let last;
  catch(x){last=x;if(x&&/failed to fetch|networkerror|load failed/i.test(x.message||"")){if(i<tries-1){await new Promise(z=>setTimeout(z,[600,1500,3000][i]));continue}connError=true;throw new Error("Check your connection and try again.")}throw x}}
  throw last}
 addEventListener("online",()=>{if(connError){connError=false;draw()}});
-const refresh=async()=>{me=await api("/me")};
+let notifs=[],unreadNotifs=0;const refresh=async()=>{me=await api("/me");try{const n=await api("/notifications");notifs=n.notifications||[];unreadNotifs=n.unread||0}catch{}};
 const ROUTES={"/":"home","/bots":"deploy","/deploy":"deploy","/deploy-bot":"deploybot","/my-bots":"mybots","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/recovery":"recovery","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund"};
 const PATHS={home:"/",deploy:"/bots",deploybot:"/deploy-bot",mybots:"/my-bots",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/smm-boost",smmorders:"/smm-orders",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/settings",recovery:"/recovery",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund"};
 const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
@@ -777,7 +777,27 @@ const V={
   <h3>How refunds are paid</h3><p>Refunds go back to your ADEZ HOSTING XS wallet and show in your History. Contact support with your account email and transaction ref if a refund is missing.</p>`)},
  async admin(){const[u,b,cp,py,st]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/pays").catch(()=>[]),api("/admin/settings").catch(()=>({mpesaTill:"6669464"}))]);bots=b;
   return `<h2>Admin — Templates / Users / Wallet</h2>
-  <form class=card onsubmit="saveTill(event)"><h3 style="margin-top:0">Payment Settings</h3><label>M-Pesa Till Number (manual top-up)</label><input name=mpesaTill value="${esc(st.mpesaTill||"6669464")}" inputmode="numeric" pattern="[0-9]{5,10}" required><p class=mu>Shown on the Top Up page with a copy button. Users pay to this till, then submit their M-Pesa code for verification.</p><label style="display:flex;gap:8px;align-items:center"><input type=checkbox name=autoRedeploy ${st.autoRedeploy===false?"":"checked"} style="width:auto;margin:0"> Auto redeploy bots when their template repo (main) is updated — checked every 15 minutes, env/session preserved</label><p class=mu>${st.autoRedeployState?.lastCheckedAt?"Last check: "+esc(new Date(st.autoRedeployState.lastCheckedAt).toLocaleString())+" · "+esc(st.autoRedeployState.lastResult||""):"Not checked yet this run."}</p><p class=ok id=tillo></p><button>Save Settings</button> <button type=button class=g onclick="checkAutoNow(this)">Check for repo updates now</button></form>
+  <form class=card onsubmit="saveSettingsAdmin(event)"><h3 style="margin-top:0">Site Settings</h3>
+ <label>Site name</label><input name=siteName value="${esc(st.siteName||"ADEZ HOSTING")}">
+ <label>Support email</label><input name=supportEmail value="${esc(st.supportEmail||"")}">
+ <label>M-Pesa Till Number</label><input name=mpesaTill value="${esc(st.mpesaTill||"6669464")}" inputmode="numeric" pattern="[0-9]{5,10}" required>
+ <h4>SMM Boosting API</h4><label>API URL</label><input name=boostingUrl value="${esc(st.boostingUrl||"")}" placeholder="https://delixgainske.com/api/v2">
+ <label>API Key ${st.boostingKeyMasked?"(saved "+esc(st.boostingKeyMasked)+" — leave blank to keep)":""}</label><input name=boostingKey type=password autocomplete="off" placeholder="Paste new key only">
+ <label>Markup multiplier (1.5 = +50%)</label><input name=boostingMarkup type=number step="0.01" min="1" value="${st.boostingMarkup||1.5}">
+ <label>Coin rate (provider currency to KSh)</label><input name=boostingCoinRate type=number step="0.0001" min="0.0001" value="${st.boostingCoinRate||1}">
+ <h4>Paystack</h4><label>Public key</label><input name=paystackPublic value="${esc(st.paystackPublic||"")}" placeholder="pk_...">
+ <label>Secret key ${st.paystackSecretMasked?"(saved "+esc(st.paystackSecretMasked)+" — leave blank to keep)":""}</label><input name=paystackSecret type=password autocomplete="off" placeholder="Paste new secret only">
+ <h4>Bonuses & Plans</h4><label>Signup bonus XS</label><input name=signupBonus type=number min="0" value="${st.signupBonus??3}">
+ <label>Referral bonus XS</label><input name=referralBonus type=number min="0" value="${st.referralBonus??5}">
+ <label>Plans JSON [{days,coins}]</label><textarea name=plans rows=3>${esc(JSON.stringify(st.plans||[]))}</textarea>
+ <label style="display:flex;gap:8px;align-items:center"><input type=checkbox name=autoRedeploy ${st.autoRedeploy===false?"":"checked"} style="width:auto;margin:0"> Auto redeploy bots when template repo updated</label>
+ <p class=mu>Secrets are encrypted in database and only shown masked. ${st.autoRedeployState?.lastCheckedAt?"Last auto check: "+esc(new Date(st.autoRedeployState.lastCheckedAt).toLocaleString()):""}</p><p class=ok id=tillo></p>
+ <button>Save Settings</button> <button type=button class=g onclick="testSettings(this)">Test SMM / Paystack</button> <button type=button class=g onclick="checkAutoNow(this)">Check repo updates</button></form>
+ <form class=card onsubmit="sendAnnouncement(event)"><h3 style="margin-top:0">Push Notification / Announcement</h3>
+ <label>Send to</label><select name=target><option value="all">All users</option>${u.map(x=>`<option value="${x._id}">${esc(x.name)} (@${esc(x.username||"")})</option>`).join("")}</select>
+ <label>Title</label><input name=title required maxlength="120"><label>Message</label><textarea name=body required maxlength="1000"></textarea>
+ <label>Link (optional)</label><input name=link placeholder="/top-up or https://..."><p class=ok id=anno></p><button>Send Notification</button>
+ <p class=mu>Shows in user bell notifications. Browser web-push needs VAPID keys/service worker — in-app bell is active now.</p></form>
   <form class=card onsubmit="saveBot(event)" id=bf><h3 style="margin-top:0">+ Add Bot Template</h3><p class=mu>Description, branch (main), install/start commands and env vars are fetched automatically from the repo app.json / .env.example / package.json when you save.</p><input type=hidden name=id><label>Name</label><input name=name required><label>Bot pic URL</label><input name=pic placeholder="https://…"><label>Session generate link</label><input name=pairLink placeholder="https://…"><label>Cost (XS/mo)</label><input name=cost type=number min=0 required><label>${ghLogo(14)} GitHub repo URL</label><input name=repo required placeholder="https://github.com/owner/repo"><label style="display:flex;gap:8px;align-items:center"><input type=checkbox name=autoRedeploy checked style="width:auto;margin:0"> Auto redeploy deployed bots when this repo (main) gets a new commit</label><p class=err id=be></p><p class=ok id=bo></p><button id=bfbtn>Add / Save Template</button></form>
   <h3>Templates</h3>${b.length?"":'<div class=card><p class=mu>No bot templates yet — add your first template above.</p></div>'}${b.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.name)}</b> ${xs(x.cost)}/mo <span class=mu>${esc(x.repoSlug||x.repo||"")} · ${x.deployCount||0} deploys${x.envVars?` · ${x.envVars.length} env vars`:""}</span>${x.desc?`<div class=mu>${esc(x.desc)}</div>`:""}<div class=mu>Auto redeploy: <b>${x.autoRedeploy===false?"OFF":"ON"}</b>${x.lastCommit?" · main commit "+esc(String(x.lastCommit).slice(0,7)):""}</div> <button class=g onclick="toggleTemplateAuto('${x._id}',${x.autoRedeploy===false})">${x.autoRedeploy===false?"Turn auto redeploy on":"Turn auto redeploy off"}</button> <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
   <h3>Coupons</h3><form class=card onsubmit="makeCoupon(event)"><label>Code</label><input name=code required><label>Amount (XS)</label><input name=coins type=number required><label>Max uses</label><input name=maxUses type=number value=1><button>Create coupon</button></form>
@@ -940,9 +960,10 @@ function shell(inner){
  <div class=logo><img class=mark src="/logo-icon.png?v=2" alt="ADEZ HOSTING logo"><span class=txt>ADEZ HOSTING</span></div>
  ${me?"":`<nav class=topnav>${[["features","Features"],["how","How it works"],["tutorials","Tutorials"],["testimonials","Testimonials"],["faq","FAQ"]].map(x=>`<a href="#" onclick="homeGo('${x[0]}');return false">${x[1]}</a>`).join("")}</nav>`}
  <span style="margin-left:auto"></span>
- ${me?`<button class=iconbtn data-menu onclick="toggleMenu('bellmenu')" aria-label="Notifications">${ic("bell",20)}</button>
+ ${me?`<button class=iconbtn data-menu onclick="toggleMenu('bellmenu');markNotifs()" aria-label="Notifications" style="position:relative">${ic("bell",20)}${unreadNotifs?`<span style="position:absolute;top:-4px;right:-4px;background:#f87171;color:#fff;border-radius:999px;font-size:10px;padding:1px 5px">${unreadNotifs}</span>`:""}</button>
  ${avatarSrc(me.avatar)?`<img class=avatar data-menu src="${avatarSrc(me.avatar)}" onclick="toggleMenu('profilemenu')">`:`<button class=avatar data-menu onclick="toggleMenu('profilemenu')">${esc((me.name||"A")[0].toUpperCase())}</button>`}
- <div class=menu id=bellmenu><div class=hd><b>Notifications</b><div class=mu>Wallet ${xs(me.coins)}</div></div>
+ <div class=menu id=bellmenu style="max-height:70vh;overflow:auto"><div class=hd><b>Notifications</b><div class=mu>Wallet ${xs(me.coins)}</div></div>
+ ${notifs.map(n=>`<a href="${esc(n.link||"#")}" ${n.link&&n.link.startsWith("http")?'target=_blank rel=noopener':""} style="display:block"><b>${esc(n.title)}</b>${n.read?"":' <span class=pill>NEW</span>'}<div class=mu>${esc(n.body)}</div><div class=mu>${fmtDate(n.createdAt)}</div></a>`).join("")||'<div class=hd><span class=mu>No announcements yet.</span></div>'}
  <a href="#" onclick="go('topup');return false">${ic("wallet")} Top up XS wallet</a>
  <a href="#" onclick="go('deploy');return false">${ic("link")} Get SESSION_ID — pick a bot template</a>
  <a href="#" onclick="go('boosting');return false">${ic("globe")} Social Media Boosting in XS</a>
@@ -1004,7 +1025,10 @@ const calcFromKsh=()=>{const v=+$("#calcKsh").value||0,x=Math.floor(v/XS_RATE);$
 const calcFromUsd=()=>{const v=+$("#calcUsd").value||0,x=Math.floor(v/XS_USD);$("#calcXs").value=x;$("#calcKsh").value=(x*XS_RATE).toFixed(2);calcOut(x)};
 async function buy(){try{const j=await api("/pay/init","POST",{amountKsh:+$("#nc").value});location.href=j.url}catch(x){$("#pe").textContent=x.message}}
 async function copyTill(btn){const t=($("#tillnum")?.textContent||"6669464").trim();try{await navigator.clipboard.writeText(t)}catch{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}const old=btn.innerHTML;btn.innerHTML=ic("check",16)+" Copied";setTimeout(()=>btn.innerHTML=old,1400)}
-async function saveTill(e){e.preventDefault();try{const j=await api("/admin/settings","PUT",{mpesaTill:e.target.mpesaTill.value,autoRedeploy:e.target.autoRedeploy.checked});cfg.mpesaTill=j.mpesaTill;$("#tillo").textContent="Saved. Till: "+j.mpesaTill+" · Auto redeploy: "+(j.autoRedeploy?"ON":"OFF")}catch(x){alert(x.message)}}
+async function saveSettingsAdmin(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.autoRedeploy=e.target.autoRedeploy.checked;try{d.plans=JSON.parse(d.plans)}catch{return alert("Plans JSON invalid")}try{const j=await api("/admin/settings","PUT",d);cfg.mpesaTill=j.mpesaTill;cfg.plans=j.plans;applyCfgPlans();$("#tillo").textContent="Saved. SMM "+(j.boostingConfigured?"configured "+j.boostingKeyMasked:"not configured")+" · Paystack "+(j.paystackConfigured?"configured "+j.paystackSecretMasked:"not configured");e.target.boostingKey.value="";e.target.paystackSecret.value=""}catch(x){alert(x.message)}}
+async function testSettings(btn){btn.disabled=true;btn.textContent="Testing…";try{const j=await api("/admin/settings/test","POST",{});alert("SMM: "+(j.boostingConfigured?(j.boostingOk?"OK balance "+j.boostingBalance:"Error "+j.boostingError):"not configured")+"\nPaystack: "+(j.paystackConfigured?(j.paystackOk?"OK":"Error "+j.paystackError):"not configured"))}catch(x){alert(x.message)}btn.disabled=false;btn.textContent="Test SMM / Paystack"}
+async function sendAnnouncement(e){e.preventDefault();try{await api("/admin/announcements","POST",Object.fromEntries(new FormData(e.target)));$("#anno").textContent="Notification sent.";e.target.reset()}catch(x){alert(x.message)}}
+async function markNotifs(){if(!unreadNotifs)return;try{await api("/notifications/read","POST",{});unreadNotifs=0;notifs=notifs.map(n=>({...n,read:true}))}catch{}}
 async function mpesaCode(){try{const j=await api("/pay/mpesa-code","POST",{code:$("#mpcode").value,amountKsh:+$("#nc").value});$("#mpo").textContent=j.note}catch(x){$("#pe").textContent=x.message}}
 async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redeem","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#cpo").textContent="+"+xs(j.coins)+"! Balance "+xs(j.balance);setTimeout(draw,700)}catch(x){$("#cpe").textContent=x.message}}
 function recPair(){const b=bots.find(x=>x._id==($("#recbot")||{}).value),el=$("#recpair");if(!el)return;el.innerHTML=b&&safeUrl(b.pairLink)?`<a href="${safeUrl(b.pairLink)}" target=_blank rel=noopener>Get New Session ID →</a>`:'<span class=mu>No pair link set for this template yet.</span>'}
@@ -1037,13 +1061,14 @@ function filterUsers(q){q=q.toLowerCase();document.querySelectorAll(".userrow").
 async function addc(id,sign){const amt=Math.abs(Math.trunc(+$("#c"+id).value));if(!amt)return alert("Enter XS amount");try{await api(`/admin/users/${id}/coins`,"POST",{amount:sign*amt,reason:$("#r"+id).value});await refresh();draw()}catch(x){alert(x.message)}}
 async function setRole(id,role){if(!confirm(role==="admin"?"Promote this user to admin?":"Demote this admin to user?"))return;try{await api(`/admin/users/${id}/role`,"POST",{role});draw()}catch(x){alert(x.message)}}
 async function setBan(id,banned){const reason=banned?prompt("Ban reason (optional)")||"":"";if(banned&&!confirm("Ban this user? Login will be blocked."))return;try{await api(`/admin/users/${id}/ban`,"POST",{banned,reason});draw()}catch(x){alert(x.message)}}
+function applyCfgPlans(){if(cfg.plans&&cfg.plans.length)PLANS=cfg.plans.map(p=>({label:p.days>=365?"12 Months":p.days>=180?"6 Months":p.days>=150?"5 Months":p.days>=90?"3 Months":p.days>=60?"2 Months":"1 Month",days:p.days,coins:p.coins}))}
 async function makeCoupon(e){e.preventDefault();try{await api("/admin/coupons","POST",Object.fromEntries(new FormData(e.target)));draw()}catch(x){alert(x.message)}}
 async function approvePay(id){try{await api(`/admin/pays/${id}/approve`,"POST",{});draw()}catch(x){alert(x.message)}}
 (async()=>{const q=new URLSearchParams(location.search);
  if(q.get("ref"))localStorage.ref=q.get("ref");
  if(localStorage.ref){try{const iv=await api("/referral/inviter?ref="+encodeURIComponent(localStorage.ref));if(iv&&iv.found)inviter=iv;else localStorage.removeItem("ref")}catch{}}
  if(q.get("token")){localStorage.t=q.get("token");history.replaceState({},"","/dashboard")}
- cfg=await api("/config").catch(()=>cfg);
+ cfg=await api("/config").catch(()=>cfg);applyCfgPlans();
  if(localStorage.t){try{await refresh()}catch{localStorage.removeItem("t")}}
  routeFromPath();
  if(q.get("auth_error")){tab="auth";mode="login"}
