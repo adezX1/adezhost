@@ -55,6 +55,10 @@ async function seed() {
   // One-time migration: delete the templates earlier versions seeded, then
   // never touch templates again (admin-added ones with same name are kept).
   if (!dbReady) return;
+  if (!(await getById("meta", "soonTemplatesRemoved"))) {
+    for (const b of await all("bots")) if (b.soon) await remove("bots", b._id);
+    await save("meta", { _id: "soonTemplatesRemoved", at: new Date().toISOString() });
+  }
   if (await getById("meta", "seededTemplatesRemoved")) return;
   const seeded = {
     "ADEZ XMD": "https://github.com/adeztech2/baileys",
@@ -153,7 +157,7 @@ app.get("/api/stats", auth(), wrap(async (req, res) => {
 }));
 app.get("/api/referral", auth(), wrap(async (req, res) => {
   const referrals = (await all("users")).filter(u => u.referredBy === req.user._id);
-  res.json({ link: (BASE_URL || "") + "/?ref=" + req.user._id, count: referrals.length, commission: "coming soon" });
+  res.json({ link: (BASE_URL || "") + "/?ref=" + req.user._id, count: referrals.length, commission: 0 });
 }));
 app.get("/api/transactions", auth(), wrap(async (req, res) => res.json((await all("pays")).filter(x => x.user === req.user._id))));
 app.patch("/api/settings", auth(), wrap(async (req, res) => {
@@ -246,7 +250,7 @@ const botFields = b => {
   if (!b.name || !b.repo || !(+b.cost >= 0)) throw new Error("Name, repo and cost required");
   if (!/github\.com\/[^/]+\/[^/]+/.test(b.repo)) throw new Error("Repo must be a GitHub URL");
   if (!okUrl(b.pic) || !okUrl(b.pairLink)) throw new Error("URLs must start with http(s)://");
-  return { name: b.name, desc: b.desc, repo: b.repo.replace(/\.git$/, "").replace(/\/$/, ""), branch: b.branch || "main", pic: b.pic, cost: +b.cost, pairLink: b.pairLink, category: String(b.category||"Multi-Device").slice(0,40), soon: !!b.soon, installCmd: String(b.installCmd || "npm install").slice(0,200), buildCmd: String(b.buildCmd || "").slice(0,200), startCmd: String(b.startCmd || "npm start").slice(0,200) };
+  return { name: b.name, desc: b.desc, repo: b.repo.replace(/\.git$/, "").replace(/\/$/, ""), branch: b.branch || "main", pic: b.pic, cost: +b.cost, pairLink: b.pairLink, category: String(b.category||"Multi-Device").slice(0,40), soon: false, installCmd: String(b.installCmd || "npm install").slice(0,200), buildCmd: String(b.buildCmd || "").slice(0,200), startCmd: String(b.startCmd || "npm start").slice(0,200) };
 };
 app.post("/api/admin/bots", auth(true), wrap(async (req, res) => res.json(await create("bots", botFields(req.body)))));
 app.put("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { const b = await update("bots", req.params.id, botFields(req.body)); if (!b) throw new Error("Bot not found"); res.json(b); }));
@@ -274,7 +278,6 @@ async function fetchEnv(bot) {
 app.get("/api/bots/:id/env", auth(), wrap(async (req, res) => res.json(await fetchEnv(await getById("bots", req.params.id)))));
 app.post("/api/deploy", auth(), wrap(async (req, res) => {
   const bot = await getById("bots", req.body.botId); if (!bot) throw new Error("Bot not found");
-  if (bot.soon) throw new Error(bot.name + " is coming soon — not deployable yet");
   if (!slugOf(bot.repo)) throw new Error("Template repo is not a GitHub repo");
   const plan = PLANS.find(x => x.coins === Math.trunc(+req.body.planCoins)) || { days: 35, coins: bot.cost };
   const charge = plan.coins;

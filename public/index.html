@@ -45,7 +45,7 @@ label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.07
 .botcard h3{margin:2px 2px 5px;font-size:17px}.botcard .desc{color:var(--mu);font-size:13px;margin:0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
 .pricerow{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:14px}.price{font-weight:950;font-size:16px}.price small{color:var(--mu);font-weight:650}
 .sharebtn{margin-left:auto;width:38px;height:38px;border-radius:50%;background:#24211d;border:1px solid var(--bd);color:var(--mu);padding:0;display:grid;place-items:center}
-.deploybtn{padding:10px 18px}.soonbtn{background:transparent;border:1.5px solid #d8b07866;color:var(--gold)}
+.deploybtn{padding:10px 18px}
 /* My bots */
 .pagehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.pagehead h2{margin:0;font-size:21px}
 .ftabs{display:flex;gap:6px;overflow-x:auto;padding:4px;background:#14120f;border:1px solid var(--bd);border-radius:99px}.ftabs button{background:transparent;color:var(--mu);padding:8px 15px;white-space:nowrap}.ftabs button.on{background:#2e2a25;color:#fff}
@@ -109,15 +109,53 @@ footer{border-top:1px solid var(--bd);padding:32px 20px;color:var(--mu);text-ali
 </style></head><body>
 <div id="splash"><div><div class="mark" style="width:74px;height:74px;font-size:36px;margin:auto">A</div><h1>ADEZ <span class="grad">BOT HUB</span></h1><div class="mu">ADEZ TECH · WhatsApp Bot Hosting</div><div class="sq"><i></i><i></i><i></i></div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
-<a id="wa" href="https://wa.me/254111783552" target="_blank" rel="noopener" title="WhatsApp Support">💬</a>
+<a id="wa" href="https://wa.me/254111783552" target="_blank" rel="noopener" title="WhatsApp Support"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></a>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?esc(u):"";
 const PAIR="https://www.adezxmd.nx.kg";
+const I={
+grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+bolt:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/>',
+bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M8 4h8"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/><path d="M9.5 17.5h5"/>',
+refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/>',
+wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16.5 15h.01"/>',
+send:'<path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+chat:'<path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/>',
+bug:'<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8V5M8 5l2 3M16 5l-2 3M4 13H7M17 13h3M5 19l3-2M19 19l-3-2"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5a3.5 3.5 0 0 1 0 6.6M21 20c0-2.8-1.9-4.8-4.5-5.3"/>',
+ticket:'<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/>',
+ring:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.5 5.5 3 3M15.5 15.5l3 3M18.5 5.5l-3 3M8.5 15.5l-3 3"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/>',
+menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15zM10 21a2.2 2.2 0 0 0 4 0"/>',
+home:'<path d="m3 11 9-8 9 8M5.5 9.5V21h13V9.5"/>',
+key:'<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M17 6l3 3M14 9l2.5 2.5"/>',
+gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>',
+power:'<path d="M12 3v8M6.3 6.5a8 8 0 1 0 11.4 0"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+file:'<path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/>',
+trash:'<path d="M4 7h16M9 7V3h6v4M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+warn:'<path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+check:'<path d="m4.5 12.5 5 5 10-11"/>',
+stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+play:'<path d="M7 4.5v15l13-7.5z"/>',
+copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+share:'<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v8h14v-8"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+up:'<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
+x:'<path d="M5 5l14 14M19 5 5 19"/>',
+tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>',
+fork:'<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-7 4-10 6"/>',
+github:'<path d="M12 3a9 9 0 0 0-2.8 17.5c.4.1.6-.2.6-.4v-1.5c-2.5.5-3-1.2-3-1.2-.4-1-1-1.3-1-1.3-.8-.6.1-.6.1-.6.9.1 1.4.9 1.4.9.8 1.4 2.1 1 2.7.8.1-.6.3-1 .6-1.3-2-.2-4.1-1-4.1-4.5 0-1 .4-1.8.9-2.5-.1-.2-.4-1.1.1-2.4 0 0 .8-.2 2.5.9a8.6 8.6 0 0 1 4.6 0c1.7-1.1 2.5-.9 2.5-.9.5 1.3.2 2.2.1 2.4.6.7.9 1.5.9 2.5 0 3.5-2.1 4.3-4.1 4.5.3.3.6.8.6 1.7V20c0 .2.2.5.6.4A9 9 0 0 0 12 3z"/>'};
+const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;flex:none">${I[n]||""}</svg>`;
+
 let me=null,tab="home",bots=[],mode="login",authTab="password",cat="All",query="",cfg={price:1,plans:[]},boostSvcs=[],boostCat="All",boostQuery="";
-let curBot=null,curEnv=[],depPlan=70,myDeps=[],myFilter="All",myQuery="",soonTitle="",soonDesc="";
-const goSoon=(t,d)=>{soonTitle=t;soonDesc=d;go("soon")};
+let curBot=null,curEnv=[],depPlan=70,myDeps=[],myFilter="All",myQuery="";
 const PLANS=[{label:"1 Month",days:35,coins:70},{label:"2 Months",days:60,coins:140},{label:"3 Months",days:90,coins:210},{label:"6 Months",days:180,coins:420},{label:"12 Months",days:365,coins:840}];
 const kes=c=>"KSh "+Number(c||0).toLocaleString();
 async function api(p,m="GET",b){const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Error");return j}
@@ -129,22 +167,23 @@ const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#dra
 const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open"));
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
-const NAV=[["dashboard","▦","Dashboard"],["deploy","⚡","Bots"],["mybots","🤖","My Bots"],["recovery","↩","Recovery"],["topup","◎","Top Up"],["share","🎁","Share KSh"]];
-const SVC=[["boosting","📈","Boosting"],["api","🔌","Developer API"],["docs","📘","Docs"],["tutorials","🎬","Tutorials"],["ai","🤖","AI Assistant"],["chat","💬","Global Chat"],["bug","🐞","Report Bug"]];
-const NAV2=[["referral","👥","Refer & Earn"],["coupon","🎟","Coupon"],["support","🛟","Support"],["profile","👤","Profile & Account"]];
+const NAV=[["dashboard","grid","Dashboard"],["deploy","bolt","Bots"],["mybots","bot","My Bots"],["recovery","refresh","Recovery"],["topup","wallet","Top Up"],["share","send","Share KSh"]];
+const SVC=[["chat","chat","Global Chat"],["bug","bug","Report Bug"]];
+const NAV2=[["referral","users","Referral"],["coupon","ticket","Coupon"],["support","ring","Support"],["profile","user","Profile & Account"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();tab="dashboard";draw()}catch(x){$("#ae").textContent=x.message}}
 async function loginLink(e){e.preventDefault();try{await api("/auth/login-link","POST",Object.fromEntries(new FormData(e.target)))}catch(x){$("#ae").textContent=x.message}}
-const oauthBtns=()=>`<div class=oauth><a href="/api/auth/github">⬛ Continue with GitHub</a><a class=google href="/api/auth/google">G&nbsp; Continue with Google</a></div><p class=mu style="text-align:center">— or with email —</p>`;
+const oauthBtns=()=>`<div class=oauth><a href="/api/auth/github">${ic("github")} Continue with GitHub</a><a class=google href="/api/auth/google">G&nbsp; Continue with Google</a></div><p class=mu style="text-align:center">— or with email —</p>`;
 const initials=n=>esc(String(n||"A").replace(/[^A-Za-z ]/g,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()||"A");
 function botImg(x,cls="botimg"){return `<div class=${cls}>${safeUrl(x.pic)?`<img src="${safeUrl(x.pic)}" alt="" onerror="this.remove()">`:`<span class=init>${initials(x.name)}</span>`}</div>`}
 function botCard(x,i){
- const slug=x.repoSlug||"adeztech2/baileys";
+ const slug=x.repoSlug||"";
  return `<div class=botcard><div style="position:relative">${botImg(x)}
  ${i===0&&(x.deployCount||0)>0?`<span class=most>MOST DEPLOYED</span><span class=rank style="left:auto;right:9px">#1 · ${x.deployCount}</span>`:`<span class=rank>#${i+1} · ${x.deployCount||0}</span>`}</div>
- <div class=repo>⑂ ${esc(slug)}</div><h3>${esc(x.name)}</h3><p class=desc>${esc(x.desc||"")}</p>
+ <div class=repo>${ic("fork",14)} ${esc(slug)}</div><h3>${esc(x.name)}</h3><p class=desc>${esc(x.desc||"")}</p>
  <div class=pricerow><span class=price>${x.cost?kes(x.cost):"FREE"} <small>/mo</small></span>
- <button class=sharebtn title="Share" onclick="shareBot('${esc(x.name)}')">⤴</button>
- ${x.soon?`<button class="deploybtn soonbtn" disabled>Coming Soon</button>`:`<button class=deploybtn onclick="dep('${x._id}')">Deploy →</button>`}</div></div>`;
+ <button class=sharebtn title="Share" onclick="shareBot('${esc(x.name)}')">${ic("share",15)}</button>
+ <button class=deploybtn onclick="dep('${x._id}')">Deploy →</button></div>
+ <div class=mu style="font-size:12px;margin-top:8px">${x.deployCount||0} deploys</div></div>`;
 }
 function shareBot(name){const url=location.origin+"/?bot="+encodeURIComponent(name);
  if(navigator.share)navigator.share({title:name+" on ADEZ BOT HUB",url}).catch(()=>{});
@@ -156,12 +195,11 @@ function renderBotGrid(){
  const ch=$("#botchips");if(ch){const cats=["All",...new Set(bots.map(b=>b.category||"Multi-Device"))];
   ch.innerHTML=cats.map(c=>`<span class="chip ${cat==c?"on":""}" onclick="cat=this.textContent;renderBotGrid()">${esc(c)}</span>`).join("");}}
 const V={
- home(){return `<div class=hero><span class=pill>⚡ WhatsApp Bots · KSh Wallet · M-Pesa</span><h1>Deploy Powerful<br><span class=grad>WhatsApp Bots</span></h1>
+ home(){return `<div class=hero><span class=pill>${ic("bolt",14)} WhatsApp Bots · KSh Wallet · M-Pesa</span><h1>Deploy Powerful<br><span class=grad>WhatsApp Bots</span></h1>
  <p>Pick a bot template, paste your SESSION_ID, choose hosting duration and deploy on the ADEZ engine. Manage, recover and top up in KSh from one dashboard.</p>
  <p style="margin-top:26px"><button onclick="mode='register';go('auth')">Create free account →</button> <button class=g onclick="mode='login';go('auth')">Log in</button></p>
- <div class=stats style="max-width:900px;margin:36px auto"><div class="card stat"><div class=mu>Hosting from</div><div class=big>KSh 70</div><div class=mu>per month</div></div><div class="card stat"><div class=mu>Wallet</div><div class=big>KSh</div><div class=mu>charged in shillings</div></div><div class="card stat"><div class=mu>Uptime</div><div class=big>24/7</div><div class=mu>engine hosting</div></div><div class="card stat"><div class=mu>Deploy</div><div class=big>60s</div><div class=mu>configure & go live</div></div></div></div>
  <div class=wrap>
- <h2 style="margin-top:42px">How it works</h2><div class=grid>${[["1 · Create account","Email, GitHub or Google sign-in."],["2 · Top up KSh","M-Pesa top-up to your KSh wallet."],["3 · Get SESSION_ID","Pair your WhatsApp on the pair site."],["4 · Deploy & run","Bot runs 24/7 with logs and controls."]].map(x=>`<div class=card><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>
+ <h2 style="margin-top:42px">How it works</h2><div class=grid>${[["1 · Create account","Email, GitHub or Google sign-in."],["2 · Top up KSh","M-Pesa top-up to your KSh wallet."],["3 · Get SESSION_ID","Pair your WhatsApp on the pair site."],["4 · Deploy & run","Bot runs on the engine with logs and controls."]].map(x=>`<div class=card><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>
  <h2 style="margin-top:42px">FAQ</h2>
  <details class=card><summary>How much is bot hosting?</summary><p class=mu>KSh 70/month, KSh 840 for 12 months.</p></details>
  <details class=card><summary>Where do I get SESSION_ID?</summary><p class=mu>Pair at <a href="${PAIR}" target=_blank>www.adezxmd.nx.kg</a>, SESSION_ID is sent to your WhatsApp.</p></details>
@@ -179,22 +217,19 @@ const V={
   <p style="text-align:center"><a href="#" onclick="mode=mode=='login'?'register':'login';draw();return false">${mode=="login"?"New here? Create a free account":"Already have an account? Log in"}</a></p>
   <p style="text-align:center"><a href="#" onclick="go('home');return false">← Back to home</a></p></div></div>`},
  async dashboard(){const [s,bl]=await Promise.all([api("/stats"),api("/bots").catch(()=>[])]);bots=bl;
-  const featured=[...bl].sort((a,b)=>((b.soon?0:1)-(a.soon?0:1))||((b.deployCount||0)-(a.deployCount||0))).slice(0,4);
-  return `<h1>Hey @${esc(me.username||me.name)} 👋</h1><p class=mu>Welcome to ADEZ BOT HUB</p>
+  const featured=[...bl].sort((a,b)=>(b.deployCount||0)-(a.deployCount||0)).slice(0,4);
+  return `<h1>Hey @${esc(me.username||me.name)}</h1><p class=mu>Welcome to ADEZ BOT HUB</p>
   <div class=balance><div><div class=mu>BOT WALLET BALANCE</div><div class=big>${kes(me.coins)}</div><div class=mu>KSh wallet</div></div>
   <div><button onclick="go('topup')">Top Up</button> <button class=g onclick="go('share')">Send KSh</button></div></div>
   <div class=stats>
-  <div class="card stat"><div class=mu>Total Instances</div><div class=big>${s.totalBots}</div><span class=ic>🤖</span></div>
-  <div class="card stat"><div class=mu>Online 24/7</div><div class=big>${s.activeBots}</div><span class=ic style="border-color:#34d39988">✓</span></div>
-  <div class="card stat"><div class=mu>Boost Orders</div><div class=big>${s.boostOrders||0}</div><span class=ic>📈</span></div>
-  <div class="card stat"><div class=mu>Referrals</div><div class=big>${s.referrals}</div><span class=ic>👥</span></div></div>
+  <div class="card stat"><div class=mu>Total Instances</div><div class=big>${s.totalBots}</div><span class=ic>${ic("bot",20)}</span></div>
+  <div class="card stat"><div class=mu>Online</div><div class=big>${s.activeBots}</div><span class=ic style="border-color:#34d39988">${ic("check",18)}</span></div>
+  <div class="card stat"><div class=mu>Boost Orders</div><div class=big>${s.boostOrders||0}</div><span class=ic>${ic("chart",20)}</span></div>
+  <div class="card stat"><div class=mu>Referrals</div><div class=big>${s.referrals}</div><span class=ic>${ic("users",20)}</span></div></div>
   <div class=sechead><h3>Bot Templates</h3><a href="#" onclick="go('deploy');return false">View All →</a></div>
   ${featured.length?`<div class=botgrid>${featured.map(botCard).join("")}</div>`:`<div class=card><p class=mu>No bot templates yet.</p>${me.role=="admin"?'<button onclick="go(\'admin\')">+ Add Bot Template</button>':""}</div>`}
   <div class=sechead><h3>My Bots</h3><a href="#" onclick="go('mybots');return false">View All →</a></div>
   ${s.recent.length?s.recent.map(depCard).join(""):'<div class=card><p class=mu>No bots yet.</p><button onclick="go(\'deploy\')">Deploy your first bot</button></div>'}`},
- soon(){return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>${esc(soonTitle)}</h2></div>
-  <div class=card><span class=pill>COMING SOON</span><h3>${esc(soonTitle)} is coming soon</h3><p class=mu>${esc(soonDesc)}</p>
-  <p class=mu>Nothing is sold or charged here yet.</p><button onclick="go('deploy')">Browse Bots →</button> <button class=g onclick="go('boosting')">Boosting</button></div>`},
  async topup(){cfg=await api("/config").catch(()=>cfg);return `<h2>Top Up KSh Wallet</h2><p class=mu>Balance ${kes(me.coins)}</p>
   <div class=durs style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${[70,140,210,420,840,1000].map(c=>`<div class=dur onclick="$('#nc').value=${c};updAmt()">${kes(c)}</div>`).join("")}</div>
   <div class=card style="max-width:520px;margin-top:16px"><h3>Custom amount</h3><label>Amount (KSh)</label><input id=nc type=number min=1 value=70 oninput="updAmt()"><p>Total <b id=amt>${kes(70)}</b></p>
@@ -203,38 +238,28 @@ const V={
   <p class=mu>Submit code + amount above. Admin verifies, then KSh is credited — not instant.</p><p class=ok id=mpo></p><button class=g onclick="mpesaCode()">Submit M-Pesa code for verification</button></div>`},
  share(){return `<h2>Share KSh</h2><form class=card style="max-width:480px" onsubmit="shareCoins(event)"><p>Your balance <b>${kes(me.coins)}</b></p>
   <label>Receiver email or username</label><input name=to required><label>Amount (KSh)</label><input name=amount type=number min=1 required><p class=err id=she></p><p class=ok id=sho></p><button>Send KSh</button></form>`},
- docs(){return `<h2>Docs</h2><div class=grid>${[["Getting started","Create account → top up KSh → get SESSION_ID from pair site → Bots → Deploy → configure → duration → Deploy."],["SESSION_ID","Pair at www.adezxmd.nx.kg. SESSION_ID is sent to your own WhatsApp. Paste it in the deploy form. Never share it."],["Pricing","1 Month KSh 70 · 2 Months KSh 140 · 3 Months KSh 210 · 6 Months KSh 420 · 12 Months KSh 840."],["My Bots","Start, stop, restart, redeploy, logs, vars and renew from My Bots."],["Recovery","Template + old app name + new SESSION_ID. Keeps app name and remaining days, no charge."],["Refunds","If first deploy fails before going live, KSh auto-refunds."]].map(x=>`<div class=card><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>`},
- tutorials(){return `<h2>Tutorials</h2><div class=grid>${[["Deploy a bot","1. Pair & copy SESSION_ID. 2. Top up KSh. 3. Bots → choose template → Deploy. 4. Instance name + duration. 5. Paste SESSION. 6. Deploy, watch logs in My Bots."],["Get SESSION_ID","Open pair site, enter WhatsApp number, enter pairing code in WhatsApp → Linked devices, SESSION_ID arrives on your WhatsApp."],["Recover a bot","Recovery → template → old app name → new SESSION_ID → Recover Bot."],["Top up with M-Pesa","Top Up → choose amount → Paystack → M-Pesa. Or submit manual M-Pesa code for admin verification."]].map(x=>`<div class=card><div style="font-size:28px">🎬</div><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>`},
- ai(){return `<h2>AI Assistant</h2><p class=mu>Instant help assistant (FAQ-based). For human help use WhatsApp support.</p>
-  <div class=card><div class=chatbox id=aibox><div class=msg>Hi @${esc(me.username||me.name)}! Ask about deploy, SESSION_ID, pricing, top up, recovery or plans.</div></div>
-  <form onsubmit="askAI(event)" style="display:flex;gap:8px"><input id=aiq placeholder="How do I deploy?" style="margin:0"><button>Ask</button></form></div>`},
  async chat(){const m=await api("/chat");return `<h2>Global Chat</h2><div class=card><div class=chatbox id=chatbox>${m.map(x=>`<div class="msg ${x.username==(me.username||"")?"me":""}"><b>@${esc(x.username||x.name)}</b><br>${esc(x.text)}<div class=mu>${esc((x.createdAt||"").slice(0,16).replace("T"," "))}</div></div>`).join("")||'<p class=mu>No messages yet. Say hi!</p>'}</div>
   <form onsubmit="sendChat(event)" style="display:flex;gap:8px"><input id=chatq placeholder="Message everyone…" maxlength=500 style="margin:0"><button>Send</button></form></div>`},
  bug(){return `<h2>Report Bug</h2><form class=card style="max-width:540px" onsubmit="reportBug(event)"><label>What went wrong?</label><textarea name=text required rows=5 placeholder="Page, what you did, error shown…"></textarea><p class=err id=bge></p><p class=ok id=bgo></p><button>Submit report</button></form>`},
  async deploy(){bots=await api("/bots");
   return `<div class=pagehead><h2>Bots & Hosting</h2><span class=mu>Balance ${kes(me.coins)}</span></div>
-  <input placeholder="🔍 Search bots by name or repo…" value="${esc(query)}" oninput="query=this.value;renderBotGrid()">
+  <input placeholder="Search bots by name or repo…" value="${esc(query)}" oninput="query=this.value;renderBotGrid()">
   <div class=chips id=botchips></div><div class=botgrid id=botgrid></div>
   <script>renderBotGrid()<\/script>`},
- async freebot(){bots=await api("/bots");const free=bots.filter(b=>!b.cost&&!b.soon);
-  return `<h2>FreeBot</h2><div class=card><h3>🔗 Get SESSION_ID free</h3><p class=mu>Pairing is free on the pair site — SESSION_ID is sent to your WhatsApp.</p>
-  <a href="${PAIR}" target=_blank><button>Open Session Generator ↗</button></a></div>
-  <h3>Free templates</h3>${free.length?`<div class=botgrid>${free.map(botCard).join("")}</div>`
-  :`<div class=card><p class=mu>No free hosting templates right now — hosting starts at <b>KSh 70/month</b>. Admin-added templates are listed under Bots.</p><button onclick="go('deploy')">Browse Bots →</button></div>`}`},
  async deploybot(){const b=curBot;if(!b)return `<p class=mu>No bot selected.</p><button onclick="go('deploy')">Browse Bots</button>`;
   const slug=b.repoSlug||"";
   const tags=["whatsapp-bot","baileys","nodejs",esc((b.category||"Multi-Device").toLowerCase()),esc(b.name.toLowerCase().replace(/\s+/g,"-"))];
   return `<div class=pagehead><button class=g onclick="go('deploy')">← Back</button><h2>Deploy ${esc(b.name)}</h2></div>
   <form id=df onsubmit="submitDeploy(event)">
   <div class=card>${botImg(b,"banner")}
-  <p style="margin:16px 0 6px"><span class=pill>GITHUB VERIFIED · AUTO MODE</span> <a href="https://github.com/${esc(slug)}" target=_blank>⑂ ${esc(slug)} ↗</a></p>
+  <p style="margin:16px 0 6px"><span class=pill>GITHUB VERIFIED · AUTO MODE</span> <a href="https://github.com/${esc(slug)}" target=_blank>${ic("fork",14)} ${esc(slug)}</a></p>
   <h1 style="margin:6px 0">${esc(b.name)}</h1><p class=mu style="font-size:15px">${esc(b.desc||"")}</p>
-  <div class=tags>${tags.map(t=>`<span class=tag>🏷 ${t}</span>`).join("")}</div>
+  <div class=tags>${tags.map(t=>`<span class=tag>${ic("tag",12)} ${t}</span>`).join("")}</div>
   <div style="display:flex;gap:34px;flex-wrap:wrap"><div><div class=mu>DEPLOYMENT COST</div><b style="font-size:19px">${b.cost?kes(b.cost)+" /mo":"FREE"}</b></div>
   <div><div class=mu>BOT WALLET BALANCE</div><b style="font-size:19px">${kes(me.coins)}</b><div class=mu>KSh wallet</div></div></div></div>
   <div class="card step" style="margin-top:14px"><span class=stepn>1</span><div style="flex:1"><h3 style="margin:4px 0">Generate Your WhatsApp Session ID</h3>
   <p class=mu>Link your WhatsApp number via pairing code or QR scanner</p>
-  <a href="${safeUrl(b.pairLink)||PAIR}" target=_blank><button type=button style="width:100%">↗ Open Session Generator</button></a></div></div>
+  <a href="${safeUrl(b.pairLink)||PAIR}" target=_blank><button type=button style="width:100%">${ic("link",15)} Open Session Generator</button></a></div></div>
   <div class="card step"><span class=stepn>2</span><div style="flex:1"><h3 style="margin:4px 0">Bot Instance Name</h3>
   <p class=mu>Choose a unique name for your cloud container</p>
   <label>Bot instance name *</label><input name=__appName required minlength=3 maxlength=32 pattern="[A-Za-z0-9-]+" placeholder="e.g. adezbot or nexusmd">
@@ -242,7 +267,7 @@ const V={
   <p class=mu id=deptotal></p></div></div>
   <div class="card step"><span class=stepn>3</span><div style="flex:1"><h3 style="margin:4px 0">Bot Environment Variables</h3>
   <p class=mu>Configuration synced automatically from ${esc(slug)}</p>
-  ${curEnv.map(e=>`<label>${esc(e.key)}${e.required?" *":""}</label>${e.desc?`<div class=mu style="margin:2px 0 4px">🔑 ${esc(e.desc)}</div>`:""}
+  ${curEnv.map(e=>`<label>${esc(e.key)}${e.required?" *":""}</label>${e.desc?`<div class=mu style="margin:2px 0 4px">${ic("key",13)} ${esc(e.desc)}</div>`:""}
   ${e.key=="SESSION"||e.key=="SESSION_ID"?`<textarea name="${esc(e.key)}" required rows=3 placeholder="Paste your ${esc(e.key)} here…"></textarea>`
   :`<input name="${esc(e.key)}" value="${esc(e.value||"")}" ${e.required?"required":""} placeholder="${e.key=="OWNER_NUMBER"?"254712345678":""}">`}`).join("")}
   </div></div>
@@ -253,28 +278,27 @@ const V={
   const run=myDeps.filter(d=>["running","live","queued","building"].includes(d.status)).length;
   const stopped=myDeps.length-run;
   return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>My Cloud Bots</h2>
-  <span style="margin-left:auto"></span><button class=g onclick="go('tutorials')">📖 Guide</button>
-  <button class=g onclick="draw()" title="Refresh">↻</button><button onclick="go('deploy')">+ Deploy Bot</button></div>
+  <span style="margin-left:auto"></span><button class=g onclick="draw()" title="Refresh">${ic("refresh",16)}</button><button onclick="go('deploy')">+ Deploy Bot</button></div>
   <div class=stats>
-  <div class="card stat"><div class=mu>Total Instances</div><div class=big>${myDeps.length}</div><span class=ic>🤖</span></div>
-  <div class="card stat"><div class=mu>Online 24/7</div><div class=big>${run}</div><span class=ic style="border-color:#34d39988">✓</span></div>
-  <div class="card stat"><div class=mu>Stopped / Expired</div><div class=big>${stopped}</div><span class=ic>!</span></div>
-  <div class="card stat"><div class=mu>Bot Wallet</div><div class=big>${kes(me.coins)}</div><span class=ic>👛</span></div></div>
+  <div class="card stat"><div class=mu>Total Instances</div><div class=big>${myDeps.length}</div><span class=ic>${ic("bot",20)}</span></div>
+  <div class="card stat"><div class=mu>Online</div><div class=big>${run}</div><span class=ic style="border-color:#34d39988">${ic("check",18)}</span></div>
+  <div class="card stat"><div class=mu>Stopped / Expired</div><div class=big>${stopped}</div><span class=ic>${ic("warn",18)}</span></div>
+  <div class="card stat"><div class=mu>Bot Wallet</div><div class=big>${kes(me.coins)}</div><span class=ic>${ic("wallet",20)}</span></div></div>
   <div class=card style="padding:14px"><div class=ftabs id=myftabs></div>
-  <input placeholder="🔍 Search bots by name, platform or status…" value="${esc(myQuery)}" oninput="myQuery=this.value;renderMyList()" style="margin:12px 0 0"></div>
+  <input placeholder="Search bots by name, platform or status…" value="${esc(myQuery)}" oninput="myQuery=this.value;renderMyList()" style="margin:12px 0 0"></div>
   <div id=mylist style="margin-top:14px"></div><script>renderMyList()<\/script>`},
  async recovery(){bots=await api("/bots");return `<h2>Bot Recovery</h2><p class=mu>Recover instantly, keep app name and remaining days. No charge.</p>
-  <form class=card style="max-width:540px" onsubmit="recover(event)"><label>Which bot are you recovering?</label><select name=botId>${bots.filter(b=>!b.soon).map(b=>`<option value="${b._id}">${esc(b.name)}</option>`).join("")}</select>
+  <form class=card style="max-width:540px" onsubmit="recover(event)"><label>Which bot are you recovering?</label><select name=botId>${bots.map(b=>`<option value="${b._id}">${esc(b.name)}</option>`).join("")}</select>
   <label>Old app name</label><input name=appName required placeholder="adez-xmd-abc123"><label>Session ID</label><textarea name=sessionId required></textarea>
   <p><a href="${PAIR}" target=_blank>Get New Session ID →</a></p><label>Owner number (optional)</label><input name=ownerNumber placeholder="254712345678">
   <p class=err id=re></p><p class=ok id=ro></p><button class=em>Recover Bot</button></form>`},
  async boosting(){const j=await api("/boosting/services").catch(e=>({configured:false,services:[],note:e.message}));
   const orders=await api("/boosting/orders").catch(()=>[]);
-  if(!j.configured)return `<h2>Boosting</h2><div class=card><span class=pill>API NOT CONFIGURED</span><h3>Boosting API not connected yet</h3><p class=mu>${esc(j.note||"Admin must add BOOSTING_API_URL and BOOSTING_API_KEY in host env.")}</p><p class=mu>Followers, likes and views will be paid in KSh here. Nothing is charged until the API is connected.</p></div>
+  if(!j.configured)return `<h2>Boosting</h2><div class=card><p class=mu>Boosting is not available right now.</p><button onclick="go('dashboard')">Back to Dashboard</button></div>
   ${orders.length?`<h3>My boost orders</h3>${orders.map(boostCard).join("")}`:""}`;
   boostSvcs=j.services;
   return `<h2>Boosting</h2><p class=mu>Balance ${kes(me.coins)} · prices in KSh per 1,000</p>
-  <input placeholder="🔍 Search services…" value="${esc(boostQuery)}" oninput="boostQuery=this.value;renderBoostSvcs()">
+  <input placeholder="Search boosting services…" value="${esc(boostQuery)}" oninput="boostQuery=this.value;renderBoostSvcs()">
   <div class=chips id=boostchips></div>
   <form class=card onsubmit="boostOrder(event)"><label>Service</label><select id=bsvc onchange="boostTotal()"></select>
   <label>Link / username URL</label><input id=blink required placeholder="https://instagram.com/username or post link">
@@ -282,24 +306,14 @@ const V={
   <p class=err id=boe></p><p class=ok id=boo></p><button>Place boost order</button></form>
   <h3>My boost orders</h3>${orders.map(boostCard).join("")||'<p class=mu>No boost orders yet.</p>'}
   <script>renderBoostSvcs()<\/script>`},
- api(){return `<h2>Developer API</h2><div class=card><p class=mu>Use your login JWT as <code>Authorization: Bearer TOKEN</code>. API keys are not issued yet — do not share your token.</p>
-  <table><tr><th>Endpoint</th><th>Use</th></tr>
-  <tr><td>GET /api/health</td><td>Platform + engine status</td></tr>
-  <tr><td>GET /api/config</td><td>KSh pricing, plans, configured services</td></tr>
-  <tr><td>GET /api/bots</td><td>Bot templates (auth)</td></tr>
-  <tr><td>POST /api/deploy</td><td>Deploy bot {botId, appName, planCoins, env}</td></tr>
-  <tr><td>GET /api/deployments</td><td>My bots + engine status</td></tr>
-  <tr><td>POST /api/deployments/:id/renew</td><td>Renew bot {planCoins}</td></tr>
-  <tr><td>GET /api/boosting/services</td><td>Boosting services + KSh prices</td></tr>
-  <tr><td>POST /api/boosting/order</td><td>Boost order {service, link, quantity}</td></tr></table></div>`},
- async referral(){const r=await api("/referral");const link=location.origin+"/?ref="+(me.username||me._id);return `<h2>Refer & Earn</h2><div class=card style="max-width:580px">
+ async referral(){const r=await api("/referral");const link=location.origin+"/?ref="+(me.username||me._id);return `<h2>Referral</h2><div class=card style="max-width:580px">
   <label>Your referral link</label><input id=rl value="${esc(link)}" readonly><button onclick="navigator.clipboard.writeText($('#rl').value);this.textContent='Copied'">Copy link</button>
-  <div class=stats><div class="card stat"><div class=mu>Referrals</div><div class=big>${r.count}</div></div><div class="card stat"><div class=mu>Commission</div><div class=big>Soon</div><div class=mu>tracking signups now</div></div></div>
+  <div class=stats><div class="card stat"><div class=mu>Referrals</div><div class=big>${r.count}</div></div></div>
   <p><a href="https://wa.me/?text=${encodeURIComponent('Deploy WhatsApp bots on ADEZ BOT HUB '+link)}" target=_blank>Share on WhatsApp</a></p></div>`},
  coupon(){return `<h2>Coupon</h2><form class=card style="max-width:460px" onsubmit="redeem(event)"><label>Coupon code</label><input name=code required placeholder="ADEZ50"><p class=err id=cpe></p><p class=ok id=cpo></p><button>Redeem coupon</button></form>`},
- support(){return `<h2>Support</h2><div class=grid><div class=card><h3>💬 WhatsApp</h3><p class=mu>Fastest support from ADEZ TECH.</p><a href="https://wa.me/254111783552" target=_blank><button>Chat 0111 783 552</button></a></div>
-  <div class=card><h3>🐞 Report a bug</h3><p class=mu>Tell us what broke.</p><button class=g onclick="go('bug')">Report Bug</button></div>
-  <div class=card><h3>🔗 LinkBot / Pair site</h3><p class=mu>Get SESSION_ID for your bot.</p><a href="${PAIR}" target=_blank><button class=g>www.adezxmd.nx.kg</button></a></div></div>`},
+ support(){return `<h2>Support</h2><div class=grid><div class=card><h3>${ic("chat")} WhatsApp</h3><p class=mu>Fastest support from ADEZ TECH.</p><a href="https://wa.me/254111783552" target=_blank><button>Chat 0111 783 552</button></a></div>
+  <div class=card><h3>${ic("bug")} Report a bug</h3><p class=mu>Tell us what broke.</p><button class=g onclick="go('bug')">Report Bug</button></div>
+  <div class=card><h3>${ic("link")} LinkBot / Pair site</h3><p class=mu>Get SESSION_ID for your bot.</p><a href="${PAIR}" target=_blank><button class=g>www.adezxmd.nx.kg</button></a></div></div>`},
  profile(){return `<h2>Profile & Account</h2><form class=card style="max-width:500px" onsubmit="saveSettings(event)">
   <p>${me.avatar?`<img class=avatar src="${safeUrl(me.avatar)}">`:`<span class=avatar>${esc((me.name||"A")[0])}</span>`} <b>${esc(me.name)}</b> <span class=mu>@${esc(me.username||"")}${me.github?" · GitHub @"+esc(me.github):""}</span></p>
   <label>Full name</label><input name=name value="${esc(me.name)}"><label>Username</label><input name=username value="${esc(me.username||"")}">
@@ -313,9 +327,8 @@ const V={
   <form class=card onsubmit="saveBot(event)" id=bf><h3 style="margin-top:0">+ Add Bot Template</h3><p class=mu>Templates you add here appear on the Bots page for users to deploy.</p><input type=hidden name=id><label>Name</label><input name=name required><label>Description</label><input name=desc>
   <label>Category</label><input name=category value="Multi-Device"><label>GitHub repo URL</label><input name=repo required><label>Branch</label><input name=branch value=main>
   <label>Picture URL</label><input name=pic><label>Cost (KSh/mo)</label><input name=cost type=number min=0 required><label>Pair link</label><input name=pairLink>
-  <label style="text-transform:none"><input type=checkbox name=soon style="width:auto"> Coming soon (not deployable)</label><br>
   <label>Install command</label><input name=installCmd value="npm install"><label>Start command</label><input name=startCmd value="npm start"><p class=err id=be></p><button>Add / Save Template</button></form>
-  <h3>Templates</h3>${b.length?"":'<div class=card><p class=mu>No bot templates yet — add your first template above.</p></div>'}${b.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.name)}</b> ${kes(x.cost)}/mo ${x.soon?'<span class=pill>COMING SOON</span>':""} <span class=mu>${esc(x.repoSlug||x.repo||"")} · ${x.deployCount||0} deploys</span> <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
+  <h3>Templates</h3>${b.length?"":'<div class=card><p class=mu>No bot templates yet — add your first template above.</p></div>'}${b.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.name)}</b> ${kes(x.cost)}/mo <span class=mu>${esc(x.repoSlug||x.repo||"")} · ${x.deployCount||0} deploys</span> <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
   <h3>Coupons</h3><form class=card onsubmit="makeCoupon(event)"><label>Code</label><input name=code required><label>Amount (KSh)</label><input name=coins type=number required><label>Max uses</label><input name=maxUses type=number value=1><button>Create coupon</button></form>
   ${cp.map(c=>`<p class=mu>${esc(c.code)} · ${kes(c.coins)} · used ${(c.usedBy||[]).length}/${c.maxUses}</p>`).join("")}
   <h3>Pending payments</h3>${py.filter(p=>p.status!="success").map(p=>`<div class=card style="margin:8px 0">${esc(p.ref)} · ${kes(p.coins)} · ${esc(p.status)} <button onclick="approvePay('${p._id}')">Approve & credit</button></div>`).join("")||'<p class=mu>None.</p>'}
@@ -336,20 +349,20 @@ function depCard(x){
  const st=expired?"EXPIRED":isRun(x)?"RUNNING":String(x.status||"stopped").toUpperCase();
  const monthly=x.planDays?Math.round((x.planCoins||70)*35/x.planDays):70;
  return `<div class="card depcard"><div class=dephead><span class=wa>WA</span><span class=depname>${esc(x.appName)}</span>
- <button class=sharebtn title="Copy app name" onclick="navigator.clipboard?.writeText('${esc(x.appName)}')">⧉</button>
+ <button class=sharebtn title="Copy app name" onclick="navigator.clipboard?.writeText('${esc(x.appName)}')">${ic("copy",14)}</button>
  <span class="status ${st=="RUNNING"?"run":""}">${st=="RUNNING"?"<i></i>":""}${st}</span></div>
  <div class=mu style="margin:7px 0 0">· ${esc(x.botName)} · ${kes(monthly)}/mo${x.restarts?" · "+x.restarts+" restarts":""}</div>
- ${ex?`<div class=expiry><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class=mu>📅 Expires ${esc(ex.when)}</span><b style="color:var(--gold)">${ex.pct}% · ${ex.label}</b></div>
+ ${ex?`<div class=expiry><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class=mu>${ic("cal",14)} Expires ${esc(ex.when)}</span><b style="color:var(--gold)">${ex.pct}% · ${ex.label}</b></div>
  <div class=bar><i style="width:${ex.pct}%"></i></div></div>`:""}
  ${x.error?`<p class=err>${esc(x.error)}</p>`:""}
  <div class=depbtns>
- ${isRun(x)?`<button class=g onclick="botAction('${x._id}','stop')">⏹ Stop</button>`:`<button class=g onclick="botAction('${x._id}','start')">▶ Start</button>`}
- <button class=g onclick="botAction('${x._id}','restart')">↻ Restart</button>
- <button class=g onclick="botLogs('${x._id}','${esc(x.appName)}')">📄 Logs</button>
- <button class=g onclick="botEnv('${x._id}')">⚙ Vars</button>
- <button class=g onclick="botAction('${x._id}','redeploy')">⬆ Redeploy</button>
- <button class=em onclick="renewBot('${x._id}','${esc(x.appName)}')">◷ Renew</button>
- <span style="margin-left:auto"></span><button class=g title="Delete" onclick="botDelete('${x._id}','${esc(x.appName)}')">🗑</button></div>
+ ${isRun(x)?`<button class=g onclick="botAction('${x._id}','stop')">${ic("stop",14)} Stop</button>`:`<button class=g onclick="botAction('${x._id}','start')">${ic("play",14)} Start</button>`}
+ <button class=g onclick="botAction('${x._id}','restart')">${ic("refresh",14)} Restart</button>
+ <button class=g onclick="botLogs('${x._id}','${esc(x.appName)}')">${ic("file",14)} Logs</button>
+ <button class=g onclick="botEnv('${x._id}')">${ic("gear",14)} Vars</button>
+ <button class=g onclick="botAction('${x._id}','redeploy')">${ic("up",14)} Redeploy</button>
+ <button class=em onclick="renewBot('${x._id}','${esc(x.appName)}')">Renew</button>
+ <span style="margin-left:auto"></span><button class=g title="Delete" onclick="botDelete('${x._id}','${esc(x.appName)}')">${ic("trash",15)}</button></div>
  <div id="env-${x._id}"></div></div>`;
 }
 function renderMyList(){
@@ -373,10 +386,10 @@ async function submitRenew(id){try{await api(`/deployments/${id}/renew`,"POST",{
 function setPlan(coins,name){depPlan=coins;const p=PLANS.find(x=>x.coins==coins)||PLANS[0];
  document.querySelectorAll("#durs .dur").forEach((el,i)=>el.classList.toggle("on",PLANS[i].coins==coins));
  const t=$("#deptotal");if(t)t.innerHTML=`Total for ${p.label.toLowerCase()} (${p.days} days): <b style="color:var(--tx)">${kes(p.coins)}</b>`;
- const b=$("#depbtn");if(b)b.textContent=(name?"◷ Renew — ":"🚀 Deploy "+(curBot?curBot.name:"")+" — ")+kes(p.coins);}
+ const b=$("#depbtn");if(b)b.textContent=(name?"Renew — ":"Deploy "+(curBot?curBot.name:"")+" — ")+kes(p.coins);}
 function boostCard(o){return `<div class=card style="margin-bottom:10px"><b>${esc(o.serviceName||o.service)}</b> <span class=pill>${esc(o.status)}</span>
  <div class=mu>${o.quantity} · ${kes(o.coins)} · ${esc(o.link)}${o.remains!=null?" · remains "+esc(o.remains):""}${o.startCount!=null?" · start "+esc(o.startCount):""}</div>
- ${o.error?`<p class=err>${esc(o.error)}</p>`:""}${o.providerOrder?`<button class=g onclick="boostStatus('${o._id}')">↻ Refresh status</button>`:""}</div>`}
+ ${o.error?`<p class=err>${esc(o.error)}</p>`:""}${o.providerOrder?`<button class=g onclick="boostStatus('${o._id}')">${ic("refresh",14)} Refresh status</button>`:""}</div>`}
 function renderBoostSvcs(){
  const cats=["All",...new Set(boostSvcs.map(x=>x.category))];
  const ch=$("#boostchips");if(ch)ch.innerHTML=cats.map(c=>`<span class="chip ${boostCat==c?"on":""}" onclick="boostCat=this.textContent;renderBoostSvcs()">${esc(c)}</span>`).join("");
@@ -390,8 +403,8 @@ let delId=null;
 function botDelete(id,name){
  delId=id;clearInterval(logTimer);
  const d=$("#dlg");d.className="del";
- d.innerHTML=`<div class=delhead><h3>Delete ${esc(name||"bot")}?</h3><button class=delx onclick="$('#dlg').close()" aria-label="Close">✕</button></div>
- <div class=delbody><div class=delicon>⚠️</div>
+ d.innerHTML=`<div class=delhead><h3>Delete ${esc(name||"bot")}?</h3><button class=delx onclick="$('#dlg').close()" aria-label="Close">${ic("x",16)}</button></div>
+ <div class=delbody><div class=delicon>${ic("warn",30)}</div>
  <p style="margin:0">Are you sure you want to permanently delete <b>${esc(name||"this bot")}</b>?</p>
  <p class=mu>This will stop the bot and remove it from My Bots. This action cannot be undone.</p>
  <p class=err id=delerr></p>
@@ -425,23 +438,23 @@ function renderLogs(status){
  body.scrollTop=body.scrollHeight;
 }
 async function refreshLogs(){
- const btn=$("#logrefresh");if(btn){btn.disabled=true;btn.textContent="↻ …"}
+ const btn=$("#logrefresh");if(btn){btn.disabled=true;btn.textContent="Refreshing…"}
  try{const j=await api(`/deployments/${logId}/logs`);logRaw=j.lines||[];renderLogs(j.status)}
  catch(x){logRaw=["[ERROR] "+x.message];renderLogs("error")}
- if(btn){btn.disabled=false;btn.textContent="↻ Refresh"}
+ if(btn){btn.disabled=false;btn.innerHTML=ic("refresh",14)+" Refresh"}
 }
 async function copyLogs(btn){
- try{await navigator.clipboard.writeText(logRaw.join("\n"));btn.textContent="✓ Copied";setTimeout(()=>btn.textContent="⧉ Copy",1400)}
- catch{btn.textContent="Copy failed";setTimeout(()=>btn.textContent="⧉ Copy",1400)}
+ try{await navigator.clipboard.writeText(logRaw.join("\n"));btn.textContent="Copied";setTimeout(()=>btn.innerHTML=ic("copy",14)+" Copy",1400)}
+ catch{btn.textContent="Copy failed";setTimeout(()=>btn.innerHTML=ic("copy",14)+" Copy",1400)}
 }
 async function botLogs(id,name){
  logId=id;logName=name||"bot";logRaw=[];
  const d=$("#dlg");d.className="logdlg";
  d.innerHTML=`<div class=termhead><span class=dots><i></i><i></i><i></i></span>
  <span class=termtitle><b>$</b> ${esc(logName)}</span><span class=mu id=logcount>loading…</span>
- <span class=termbtns><button class=g onclick="copyLogs(this)">⧉ Copy</button>
- <button class=g id=logrefresh onclick="refreshLogs()">↻ Refresh</button>
- <button class=g onclick="$('#dlg').close()">✕</button></span></div>
+ <span class=termbtns><button class=g onclick="copyLogs(this)">${ic("copy",14)} Copy</button>
+ <button class=g id=logrefresh onclick="refreshLogs()">${ic("refresh",14)} Refresh</button>
+ <button class=g onclick="$('#dlg').close()">${ic("x",15)}</button></span></div>
  <div class=termbody id=termbody><div class=logline><span class=logno>1</span><span class=logtx><span class=lg-dim>Loading logs…</span></span></div></div>`;
  d.onclose=()=>{clearInterval(logTimer);logTimer=null};
  if(!d.open)d.showModal();
@@ -451,37 +464,37 @@ async function botLogs(id,name){
 async function botEnv(id){try{const j=await api(`/deployments/${id}/env`);$("#env-"+id).innerHTML=`<form onsubmit="saveEnv(event,'${id}')" style="margin-top:12px">${j.vars.map(v=>`<label>${esc(v.key)}</label><input name="${esc(v.key)}" placeholder="blank = keep current">`).join("")}<label>New key</label><input name=__newkey><label>New value</label><input name=__newval><button>Save vars</button></form>`}catch(x){alert(x.message)}}
 async function saveEnv(e,id){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const vars=Object.entries(d).filter(([k])=>!k.startsWith("__")).map(([key,value])=>({key,value}));if(d.__newkey)vars.push({key:d.__newkey,value:d.__newval});try{await api(`/deployments/${id}/env`,"PUT",{vars});alert("Vars saved — restart/redeploy to apply");draw()}catch(x){alert(x.message)}}
 function bottomNav(){
- const item=(t,ic,label)=>`<a href="#" class="${tab==t||(t=="deploy"&&tab=="deploybot")?"on":""}" onclick="needAuth('${t}');return false"><span>${ic}</span>${label}</a>`;
- return `<nav id=bottomnav><a href="${PAIR}" target=_blank rel=noopener><span>🔗</span>LinkBot</a>
- ${item("freebot","🎁","FreeBot")}${item("deploy","⚡","Bots")}${item("mybots","⚙","My Bots")}${item("boosting","📈","Boosting")}</nav>`;
+ const item=(t,icn,label)=>`<a href="#" class="${tab==t||(t=="deploy"&&tab=="deploybot")?"on":""}" onclick="needAuth('${t}');return false"><span>${ic(icn,20)}</span>${label}</a>`;
+ return `<nav id=bottomnav><a href="${PAIR}" target=_blank rel=noopener><span>${ic("link",20)}</span>LinkBot</a>
+ ${item("deploy","bolt","Bots")}${item("mybots","bot","My Bots")}${item("topup","wallet","Top Up")}${cfg.boostingConfigured?item("boosting","chart","Boosting"):item("dashboard","grid","Dashboard")}</nav>`;
 }
 function shell(inner){
- const navItem=x=>`<a href="#" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${x[1]}</span>${x[2]}</a>`;
- return `<div class=top><button class=iconbtn onclick="openDrawer()">☰</button>
+ const navItem=x=>`<a href="#" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],18)}</span>${x[2]}</a>`;
+ return `<div class=top><button class=iconbtn onclick="openDrawer()" aria-label="Menu">${ic("menu",20)}</button>
  <div class=logo><span class=mark>A</span><span class=txt>ADEZ BOT HUB</span></div>
  <span style="margin-left:auto"></span>
- ${me?`<button class=iconbtn data-menu onclick="toggleMenu('bellmenu')">🔔<span class=badge>9+</span></button>
+ ${me?`<button class=iconbtn data-menu onclick="toggleMenu('bellmenu')" aria-label="Notifications">${ic("bell",20)}</button>
  ${me.avatar?`<img class=avatar data-menu src="${safeUrl(me.avatar)}" onclick="toggleMenu('profilemenu')">`:`<button class=avatar data-menu onclick="toggleMenu('profilemenu')">${esc((me.name||"A")[0].toUpperCase())}</button>`}
  <div class=menu id=bellmenu><div class=hd><b>Notifications</b><div class=mu>Wallet ${kes(me.coins)}</div></div>
- <a href="#" onclick="go('topup');return false">◎ Top up KSh wallet</a>
- <a href="${PAIR}" target=_blank>🔗 LinkBot — get SESSION_ID</a>
- <a href="#" onclick="go('boosting');return false">📈 Boosting in KSh</a>
- <a href="#" onclick="go('support');return false">🛟 Support</a></div>
+ <a href="#" onclick="go('topup');return false">${ic("wallet")} Top up KSh wallet</a>
+ <a href="${PAIR}" target=_blank>${ic("link")} LinkBot — get SESSION_ID</a>
+ ${cfg.boostingConfigured?`<a href="#" onclick="go('boosting');return false">${ic("chart")} Boosting in KSh</a>`:""}
+ <a href="#" onclick="go('support');return false">${ic("ring")} Support</a></div>
  <div class=menu id=profilemenu><div class=hd><b>${esc(me.username||me.name)}</b><div class=mu>${esc(me.email)}</div></div>
- <a href="#" onclick="go('topup');return false">👛 KSh Wallet <b style="margin-left:auto;color:var(--gold)">${kes(me.coins)}</b></a>
- <a href="#" onclick="go('dashboard');return false">▦ Dashboard</a>
- <a href="#" onclick="go('topup');return false">◎ Top Up</a>
- <a href="#" onclick="go('profile');return false">👤 Profile & Account</a>
- <a href="#" onclick="out();return false">⏻ Sign Out</a></div>`
+ <a href="#" onclick="go('topup');return false">${ic("wallet")} KSh Wallet <b style="margin-left:auto;color:var(--gold)">${kes(me.coins)}</b></a>
+ <a href="#" onclick="go('dashboard');return false">${ic("grid")} Dashboard</a>
+ <a href="#" onclick="go('topup');return false">${ic("wallet")} Top Up</a>
+ <a href="#" onclick="go('profile');return false">${ic("user")} Profile & Account</a>
+ <a href="#" onclick="out();return false">${ic("power")} Sign Out</a></div>`
  :`<button class=g onclick="mode='login';go('auth')">Log in</button><button onclick="mode='register';go('auth')">Get started</button>`}</div>
  <div id=drawer><div id=scrim onclick="closeDrawer()"></div><aside class=side>
- <div class=logo><span class=mark>A</span><span>ADEZ BOT HUB</span><button class=iconbtn style="margin-left:auto" onclick="closeDrawer()">✕</button></div>
+ <div class=logo><span class=mark>A</span><span>ADEZ BOT HUB</span><button class=iconbtn style="margin-left:auto" onclick="closeDrawer()" aria-label="Close">${ic("x",18)}</button></div>
  ${me?`<div class=usercard><b>${esc(me.name)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div><div style="margin-top:8px"><span class=pill>${kes(me.coins)}</span> <span class=pill>${esc(me.role)}</span></div></div>
- <nav class=nav>${NAV.map(navItem).join("")}<h4>SERVICES</h4>${SVC.map(navItem).join("")}
- <a href="${PAIR}" target=_blank rel=noopener><span>🔗</span>LinkBot (Pair)</a>
- <h4>ACCOUNT</h4>${NAV2.map(navItem).join("")}${me.role=="admin"?navItem(["admin","🛡","Admin"]):""}
- <a href="#" onclick="out();return false"><span>⏻</span>Sign Out</a></nav>`
- :`<nav class=nav><a href="#" onclick="go('home');return false">🏠 Home</a><a href="#" onclick="mode='login';go('auth');return false">🔑 Log in</a><a href="#" onclick="mode='register';go('auth');return false">✨ Create account</a><a href="${PAIR}" target=_blank>🔗 LinkBot (Pair)</a></nav>`}
+ <nav class=nav>${NAV.map(navItem).join("")}${cfg.boostingConfigured?navItem(["boosting","chart","Boosting"]):""}${SVC.map(navItem).join("")}
+ <a href="${PAIR}" target=_blank rel=noopener><span>${ic("link",18)}</span>LinkBot (Pair)</a>
+ <h4>ACCOUNT</h4>${NAV2.map(navItem).join("")}${me.role=="admin"?navItem(["admin","shield","Admin"]):""}
+ <a href="#" onclick="out();return false"><span>${ic("power",18)}</span>Sign Out</a></nav>`
+ :`<nav class=nav><a href="#" onclick="go('home');return false"><span>${ic("home",18)}</span>Home</a><a href="#" onclick="mode='login';go('auth');return false"><span>${ic("key",18)}</span>Log in</a><a href="#" onclick="mode='register';go('auth');return false"><span>${ic("user",18)}</span>Create account</a><a href="${PAIR}" target=_blank><span>${ic("link",18)}</span>LinkBot (Pair)</a></nav>`}
  </aside></div>${inner}${bottomNav()}`;
 }
 async function draw(){
@@ -497,7 +510,6 @@ async function draw(){
 async function dep(id){try{
  if(!bots.length)bots=await api("/bots");
  curBot=bots.find(b=>b._id==id);if(!curBot)throw new Error("Bot not found");
- if(curBot.soon){alert(curBot.name+" is coming soon");return}
  const f=await api(`/bots/${id}/env`).catch(()=>[]);
  let vars=f.length?f.map(e=>({...e})):[];
  const has=k=>vars.some(e=>e.key==k);
@@ -519,19 +531,10 @@ async function shareCoins(e){e.preventDefault();try{const j=await api("/share","
 async function sendChat(e){e.preventDefault();try{await api("/chat","POST",{text:$("#chatq").value});draw()}catch(x){alert(x.message)}}
 async function reportBug(e){e.preventDefault();try{await api("/bugs","POST",Object.fromEntries(new FormData(e.target)));$("#bgo").textContent="Report sent. Thank you!";e.target.reset()}catch(x){$("#bge").textContent=x.message}}
 async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redeem","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#cpo").textContent="+"+kes(j.coins)+"! Balance "+kes(j.balance);setTimeout(draw,700)}catch(x){$("#cpe").textContent=x.message}}
-function askAI(e){e.preventDefault();const q=$("#aiq").value.toLowerCase(),box=$("#aibox");box.innerHTML+=`<div class="msg me">${esc($("#aiq").value)}</div>`;$("#aiq").value="";
- const a=q.includes("session")?"Pair at www.adezxmd.nx.kg — SESSION_ID is sent to your WhatsApp, paste it in the deploy form."
- :q.includes("ksh")||q.includes("price")||q.includes("top")||q.includes("pay")||q.includes("mpesa")||q.includes("cost")?"Top Up in KSh: 1 Month = KSh 70. Pay via Paystack M-Pesa/card, or submit manual M-Pesa code for admin verification."
- :q.includes("recover")?"Recovery: template + old app name + new SESSION_ID. Keeps app name and remaining days, no charge."
- :q.includes("renew")?"My Bots → Renew → choose duration → pay in KSh. Extends from current expiry."
- :q.includes("github")||q.includes("login")||q.includes("sign")?"Use Continue with GitHub on login page, or email + password. GitHub needs OAuth keys configured by admin."
- :q.includes("deploy")?"Bots → pick template → Deploy → instance name + duration → paste SESSION → Deploy. Watch logs in My Bots."
- :"I can help with deploy, SESSION_ID, KSh top up, pricing, renew, recovery and login. For human help tap WhatsApp support.";
- box.innerHTML+=`<div class=msg>${a}</div>`;box.scrollTop=box.scrollHeight}
 async function recover(e){e.preventDefault();try{const d=await api("/recovery","POST",Object.fromEntries(new FormData(e.target)));$("#ro").textContent="Recovery started: "+d.appName+" ("+d.status+")"}catch(x){$("#re").textContent=x.message}}
 async function saveSettings(e){e.preventDefault();try{me=await api("/settings","PATCH",Object.fromEntries(new FormData(e.target)));$("#so").textContent="Saved"}catch(x){$("#se").textContent=x.message}}
-async function saveBot(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),id=d.id;delete d.id;d.soon=!!d.soon;try{await api(id?"/admin/bots/"+id:"/admin/bots",id?"PUT":"POST",d);draw()}catch(x){$("#be").textContent=x.message}}
-function edit(id){const b=bots.find(b=>b._id==id),f=$("#bf");for(const k of["name","desc","category","repo","branch","pic","cost","pairLink","installCmd","startCmd"])if(f[k])f[k].value=b[k]??"";f.soon.checked=!!b.soon;f.id.value=id;f.scrollIntoView()}
+async function saveBot(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),id=d.id;delete d.id;try{await api(id?"/admin/bots/"+id:"/admin/bots",id?"PUT":"POST",d);draw()}catch(x){$("#be").textContent=x.message}}
+function edit(id){const b=bots.find(b=>b._id==id),f=$("#bf");for(const k of["name","desc","category","repo","branch","pic","cost","pairLink","installCmd","startCmd"])if(f[k])f[k].value=b[k]??"";f.id.value=id;f.scrollIntoView()}
 async function del(id){if(confirm("Delete this template?")){await api("/admin/bots/"+id,"DELETE");draw()}}
 async function addc(id){try{await api(`/admin/users/${id}/coins`,"POST",{amount:$("#c"+id).value});await refresh();draw()}catch(x){alert(x.message)}}
 async function makeCoupon(e){e.preventDefault();try{await api("/admin/coupons","POST",Object.fromEntries(new FormData(e.target)));draw()}catch(x){alert(x.message)}}
