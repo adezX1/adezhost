@@ -927,7 +927,7 @@ const V={
   ${list.length?list.map(c=>`<div class=refrow><div class=grow><b>${esc(c.code)}</b><span class=mu>Claimed ${c.at?fmtDate(c.at):"—"}</span></div><b style="color:#34d399">+${xs(c.coins)}</b></div>`).join(""):'<p class=mu>No coupons claimed yet. Redeem a code above and it will show here.</p>'}
   </form>`},
  support(){return `<h2>Support</h2><div class=grid><div class=card><h3>${ic("chat")} Message Support</h3><p class=mu>Chat with ADEZCLOUD admin here on the website. Replies show in the chat and in your notifications.</p><button onclick="toggleSupport(true)">Open Support Chat</button><p class=mu style="margin-top:12px">Email: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div><div class=card><h3>${waLogo(20)} WhatsApp Group</h3><p class=mu>Join the ADEZCLOUD WhatsApp group for support and updates.</p><a href="${WA_GROUP}" target=_blank rel=noopener><button>Join WhatsApp Group</button></a></div><div class=card><h3>${waLogo(20)} WhatsApp Channel</h3><p class=mu>Follow the ADEZCLOUD WhatsApp channel for updates and announcements.</p><a href="${WA_CHANNEL}" target=_blank rel=noopener><button>Follow WhatsApp Channel</button></a></div>
-  <div class=card><h3>${ic("link")} Pair / Session ID</h3><p class=mu>Each bot template has its own pair link — open it from Step 1 on the template deploy page.</p><button class=g onclick="go('deploy')">Browse Bots</button></div></div>`},
+</div>`},
  profile(){return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>Settings</h2></div>
   <div class=profhead><div class=profava>
   ${avatarSrc(me.avatar)?`<img src="${avatarSrc(me.avatar)}" alt="">`:`<span class=biginit>${esc((me.name||"A")[0].toUpperCase())}</span>`}
