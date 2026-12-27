@@ -1,7 +1,14 @@
 // Shared MongoDB connection for ADEZCLOUD (hub collections + engine collections).
 // Set MONGODB_URI (or MONGO_URI) to enable; database name from the URI path,
 // or MONGODB_DB, defaulting to "adezcloud". Never log the URI (it has credentials).
-const URI = (process.env.MONGODB_URI || process.env.MONGO_URI || "").trim();
+function normalizeUri(raw) {
+  const m = String(raw || "").trim().match(/^(mongodb(?:\+srv)?:\/\/)([^:/?#@]+):(.+)@([^/?#]+)(.*)$/s);
+  if (!m) return String(raw || "").trim();
+  let pass = m[3];
+  try { pass = decodeURIComponent(pass); } catch {}
+  return m[1] + encodeURIComponent(m[2]) + ":" + encodeURIComponent(pass) + "@" + m[4] + m[5];
+}
+const URI = normalizeUri(process.env.MONGODB_URI || process.env.MONGO_URI || "");
 let client = null, db = null, pending = null, failedAt = 0, lastError = null;
 
 const configured = () => !!URI;
