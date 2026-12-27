@@ -232,9 +232,9 @@ app.get("/api/referral/inviter", wrap(async (req, res) => {
 app.get("/api/referral", auth(), wrap(async (req, res) => {
   const referrals = (await all("users")).filter(u => u.referredBy === req.user._id);
   const earned=(await all("pays")).filter(x=>x.user===req.user._id&&x.type==="referral-bonus").reduce((a,x)=>a+(x.coins||0),0);
-  const code = req.user.username || req.user._id;
-  res.json({ link: baseOf(req) + "/?ref=" + encodeURIComponent(code), code, username: req.user.username || "", count: referrals.length, commission: earned, earnedXs: earned, bonusPerReferral: (await siteSettings()).referralBonus,
-    referrals: referrals.map(u=>({ name: u.name || u.username || "User", username: u.username || "", avatar: u.avatar || "", createdAt: u.createdAt || "", earnedXs: (await siteSettings()).referralBonus })) });
+  const code = req.user.username || req.user._id; const refBonus=(await siteSettings()).referralBonus;
+  res.json({ link: baseOf(req) + "/?ref=" + encodeURIComponent(code), code, username: req.user.username || "", count: referrals.length, commission: earned, earnedXs: earned, bonusPerReferral: refBonus,
+    referrals: referrals.map(u=>({ name: u.name || u.username || "User", username: u.username || "", avatar: u.avatar || "", createdAt: u.createdAt || "", earnedXs: refBonus })) });
 }));
 const recordTx = (user, coins, type, title, extra={}) => create("pays", { user, ref: extra.ref || (type + "-" + newId().slice(0,8)), coins, amount: extra.amount ?? +(Math.abs(coins)*XS_RATE).toFixed(2), status: extra.status || "success", type, title, ...extra });
 function txTitle(x, boostByRef) {
