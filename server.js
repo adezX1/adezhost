@@ -54,7 +54,20 @@ async function seed() {
   if (!dbReady) return;
   const bots = await all("bots");
   for (const b of bots) if (b.name === "ADEZ XMD" && b.cost === 50) await update("bots", b._id, { cost: 70 });
-  if (!bots.length) await create("bots", { name: "ADEZ XMD", desc: "WhatsApp MD bot by ADEZ Tech Nexus. 400+ commands, group tools, downloaders. Get SESSION_ID from the pair site.", repo: "https://github.com/adeztech2/baileys", branch: "main", pic: "", category: "Multi-Device", cost: 70, pairLink: "https://www.adezxmd.nx.kg", installCmd: "npm install", startCmd: "npm start" });
+  if (!bots.length) await create("bots", { name: "ADEZ XMD", desc: "⚡ A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys.", repo: "https://github.com/adeztech2/baileys", branch: "main", pic: "https://opengraph.githubassets.com/1/adeztech2/baileys", category: "Multi-Device", cost: 70, pairLink: "https://www.adezxmd.nx.kg", installCmd: "npm install", startCmd: "npm start" });
+  // Coming-soon templates shown in the marketplace (honest: deploy blocked until admin publishes)
+  const soon = [
+    { name: "BWM-XMD", desc: "A simple WhatsApp bot built with Node.js to make your WhatsApp smarter.", repo: "https://github.com/Bwmxmdgo/BWM-XMD-GO-V2", cost: 140 },
+    { name: "FOXY", desc: "FOXY TECH — Smart, cunning WhatsApp bot built on Baileys. Fast and reliable.", repo: "https://github.com/foxy067/foxy", cost: 105 },
+    { name: "BONY-XMD", desc: "BONY-XMD WhatsApp Bot.", repo: "https://github.com/bonyke2-bot/BONY-XMD", cost: 70 },
+    { name: "KEITH-MD", desc: "A simple WhatsApp bot built with Node.js to make your WhatsApp smarter.", repo: "https://github.com/kkeizza/Keith", cost: 70 },
+    { name: "TOXIC MD", desc: "Toxic MD WhatsApp bot. Nice 🙂", repo: "https://github.com/adeztech2/baileys", cost: 70 }
+  ];
+  const names = new Set((await all("bots")).map(b => b.name));
+  for (const t of soon) if (!names.has(t.name)) {
+    const slug = t.repo.replace("https://github.com/", "");
+    await create("bots", { ...t, branch: "main", pic: t.name === "TOXIC MD" ? "" : "https://opengraph.githubassets.com/1/" + slug, category: "Multi-Device", pairLink: "https://www.adezxmd.nx.kg", installCmd: "npm install", startCmd: "npm start", soon: true });
+  }
 }
 const PLANS = [{days:35,coins:70,priceKsh:70},{days:60,coins:140,priceKsh:140},{days:90,coins:210,priceKsh:210},{days:180,coins:420,priceKsh:420},{days:365,coins:840,priceKsh:840}]; // internal coins field = KSh amount (1 unit = KSh 1)
 const app = express();
@@ -223,12 +236,17 @@ const ownDep = async (req) => {
   if (!dep || (dep.user !== req.user._id && req.user.role !== "admin")) throw new Error("Bot not found");
   return dep;
 };
-app.get("/api/bots", auth(), wrap(async (req, res) => { const b = await all("bots"); res.json(req.user.role === "admin" ? b : b.map(({ repo, pairLink, branch, ...r }) => r)); }));
+app.get("/api/bots", auth(), wrap(async (req, res) => {
+  const b = await all("bots"), deps = await all("deps");
+  const counts = {}; for (const d of deps) counts[d.bot] = (counts[d.bot] || 0) + 1;
+  const view = x => ({ ...x, repoSlug: slugOf(x.repo), deployCount: counts[x._id] || 0 });
+  res.json(req.user.role === "admin" ? b.map(view) : b.map(x => { const { repo, branch, ...r } = view(x); return r; }));
+}));
 const botFields = b => {
   if (!b.name || !b.repo || !(+b.cost >= 0)) throw new Error("Name, repo and cost required");
   if (!/github\.com\/[^/]+\/[^/]+/.test(b.repo)) throw new Error("Repo must be a GitHub URL");
   if (!okUrl(b.pic) || !okUrl(b.pairLink)) throw new Error("URLs must start with http(s)://");
-  return { name: b.name, desc: b.desc, repo: b.repo.replace(/\.git$/, "").replace(/\/$/, ""), branch: b.branch || "main", pic: b.pic, cost: +b.cost, pairLink: b.pairLink, category: String(b.category||"Multi-Device").slice(0,40), installCmd: String(b.installCmd || "npm install").slice(0,200), buildCmd: String(b.buildCmd || "").slice(0,200), startCmd: String(b.startCmd || "npm start").slice(0,200) };
+  return { name: b.name, desc: b.desc, repo: b.repo.replace(/\.git$/, "").replace(/\/$/, ""), branch: b.branch || "main", pic: b.pic, cost: +b.cost, pairLink: b.pairLink, category: String(b.category||"Multi-Device").slice(0,40), soon: !!b.soon, installCmd: String(b.installCmd || "npm install").slice(0,200), buildCmd: String(b.buildCmd || "").slice(0,200), startCmd: String(b.startCmd || "npm start").slice(0,200) };
 };
 app.post("/api/admin/bots", auth(true), wrap(async (req, res) => res.json(await create("bots", botFields(req.body)))));
 app.put("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { const b = await update("bots", req.params.id, botFields(req.body)); if (!b) throw new Error("Bot not found"); res.json(b); }));
@@ -256,6 +274,7 @@ async function fetchEnv(bot) {
 app.get("/api/bots/:id/env", auth(), wrap(async (req, res) => res.json(await fetchEnv(await getById("bots", req.params.id)))));
 app.post("/api/deploy", auth(), wrap(async (req, res) => {
   const bot = await getById("bots", req.body.botId); if (!bot) throw new Error("Bot not found");
+  if (bot.soon) throw new Error(bot.name + " is coming soon — not deployable yet");
   if (!slugOf(bot.repo)) throw new Error("Template repo is not a GitHub repo");
   const plan = PLANS.find(x => x.coins === Math.trunc(+req.body.planCoins)) || { days: 35, coins: bot.cost };
   const charge = plan.coins;
@@ -264,7 +283,11 @@ app.post("/api/deploy", auth(), wrap(async (req, res) => {
   await incCoins(req.user._id, -charge);
   const env = {}; for (const [k, v] of Object.entries(req.body.env || {})) if (/^[A-Za-z0-9_]+$/.test(k)) env[k] = String(v);
   if (env.SESSION_ID && !env.SESSION) env.SESSION = env.SESSION_ID;
-  const appName = ("adez-" + bot.name.toLowerCase().replace(/[^a-z0-9]/g, "")).slice(0, 22) + "-" + crypto.randomBytes(3).toString("hex");
+  let appName = String(req.body.appName || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 32);
+  if (appName && appName.length < 3) throw new Error("Bot instance name must be at least 3 characters");
+  if (!appName) appName = ("adez-" + bot.name.toLowerCase().replace(/[^a-z0-9]/g, "")).slice(0, 22) + "-" + crypto.randomBytes(3).toString("hex");
+  else if ((await all("deps")).some(d => d.appName === appName) || edb.projects.some(x => x.slug === appName)) appName = appName.slice(0, 26) + "-" + crypto.randomBytes(2).toString("hex");
+  env.BOT_NAME = env.BOT_NAME || appName;
   const dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "queued", planDays: plan.days, planCoins: charge });
   try {
     const proj = createEngineProject(req.user, bot, dep, env, plan.days);
@@ -276,6 +299,19 @@ app.post("/api/deploy", auth(), wrap(async (req, res) => {
 app.get("/api/deployments", auth(), wrap(async (req, res) => { await syncDeps(); const deps = await all("deps"); res.json(deps.filter(d => d.user === req.user._id || req.user.role === "admin").map(depView)); }));
 app.post("/api/deployments/:id/:action", auth(), wrap(async (req, res) => {
   const dep = await ownDep(req), proj = projOf(dep), action = req.params.action;
+  if (action === "renew") {
+    const plan = PLANS.find(x => x.coins === Math.trunc(+req.body.planCoins));
+    if (!plan) throw new Error("Choose a renewal duration");
+    const me = await getById("users", req.user._id);
+    if (!me || (me.coins || 0) < plan.coins) throw new Error("Not enough KSh balance — top up wallet first");
+    await incCoins(req.user._id, -plan.coins);
+    const base = Math.max(Date.now(), (proj && proj.planEndsAt) || dep.planEndsAt || 0);
+    const ends = base + plan.days * 86400000;
+    if (proj) { proj.planEndsAt = ends; proj.desired = "running"; engineDb.save(); }
+    ensureEngineUser(req.user, Math.ceil((ends - Date.now()) / 86400000));
+    const saved = await update("deps", dep._id, { planEndsAt: ends, planDays: (dep.planDays || 0) + plan.days, planCoins: (dep.planCoins || 0) + plan.coins, status: dep.status === "stopped" ? "stopped" : dep.status });
+    return res.json(depView(saved));
+  }
   if (!proj) throw new Error("Engine project not found for this bot");
   if (action === "stop") { proj.desired = "stopped"; E.stopService(proj.id); E.setStatus(proj, "stopped"); }
   else if (action === "start" || action === "restart") {
