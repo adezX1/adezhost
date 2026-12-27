@@ -121,6 +121,12 @@ button.danger:disabled{opacity:.6}
 @media(max-width:640px){.termbody{font-size:11.5px}.logno{width:40px;padding-right:10px}}
 #wa{position:fixed;right:16px;bottom:104px;z-index:50;width:54px;height:54px;border-radius:50%;background:#25D366;display:grid;place-items:center;font-size:25px;box-shadow:0 12px 30px #25D36655}
 details.card{margin:10px 0}summary{cursor:pointer;font-weight:800}
+.optcfg{margin-top:18px;border-top:1px solid var(--bd);padding-top:14px}
+.optcfg>summary{list-style:none;display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;padding:6px 0;-webkit-tap-highlight-color:transparent}
+.optcfg>summary::-webkit-details-marker{display:none}
+.optcfg>summary .chev{margin-left:auto;flex:none;width:22px;height:22px;color:var(--acc);transition:transform .25s ease}
+.optcfg[open]>summary .chev{transform:rotate(180deg)}
+.optcfg>summary .optcount{font-size:12px;font-weight:700;color:var(--mu);background:#111827;border:1px solid var(--bd);border-radius:9999px;padding:2px 9px}
 /* Deploy page */
 .banner{border-radius:16px;overflow:hidden;aspect-ratio:16/8;background:linear-gradient(135deg,#13234E,#111827);display:grid;place-items:center}.banner img{width:100%;height:100%;object-fit:cover}.banner .init{font-size:64px;font-weight:950;color:var(--acc)}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tag{border:1px solid var(--bd);background:#111827;color:var(--mu);border-radius:9999px;padding:6px 13px;font-size:12.5px;font-weight:650}
@@ -588,7 +594,7 @@ const V={
   ${e.key=="SESSION"||e.key=="SESSION_ID"?`<textarea name="${esc(e.key)}" required rows=3 placeholder="Paste your ${esc(e.key)} here…"></textarea>`
   :e.key=="DEVICE_MODE"?`<select name=DEVICE_MODE required><option ${e.value!="iOS"?"selected":""}>Android</option><option ${e.value=="iOS"?"selected":""}>iOS</option></select>`
   :`<input name="${esc(e.key)}" value="${esc(e.value||"")}" required placeholder="${e.key=="OWNER_NUMBER"?"254712345678":""}">`}`).join("")}
-  ${curEnv.some(e=>!e.required)?`<h3 style="margin:18px 0 4px">Optional Configuration</h3>${curEnv.filter(e=>!e.required).map(e=>`<label>${esc(e.key)}</label>${e.desc?`<div class=mu style="margin:2px 0 4px">${ic("key",13)} ${esc(e.desc)}</div>`:""}<input name="${esc(e.key)}" value="${esc(e.value||"")}">`).join("")}`:""}
+  ${curEnv.some(e=>!e.required)?`<details class=optcfg><summary>Optional Configuration <span class=optcount>${curEnv.filter(e=>!e.required).length} settings</span><svg class=chev viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.5 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="m6 9 6 6 6-6"/></svg></summary>${curEnv.filter(e=>!e.required).map(e=>`<label>${esc(e.key)}</label>${e.desc?`<div class=mu style="margin:2px 0 4px">${ic("key",13)} ${esc(e.desc)}</div>`:""}<input name="${esc(e.key)}" value="${esc(e.value||"")}">`).join("")}</details>`:""}
   </div></div>
   <div class="card step"><span class=stepn>4</span><div style="flex:1"><h3 style="margin:4px 0">Core Plan</h3>
   <label>Hosting duration</label><div class="durs planpills" id=durs>${planPills()}</div>
