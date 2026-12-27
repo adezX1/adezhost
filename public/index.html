@@ -263,7 +263,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid #1B45BD;outline-offset
 #bottomnav{background:#152337;border:1px solid #2C394B;border-radius:16px}
 .side{background:#111827;border-right:1px solid #2C394B}
 #splash{background:#0C0E12}.loadtx{color:#1E51EB;font-family:Inter,sans-serif;font-weight:700}
-</style></head><body>
+.pageloading{min-height:62vh;display:grid;place-items:center;text-align:center}.pageloading img{width:104px;height:104px;aspect-ratio:1/1;border-radius:0;object-fit:cover;background:#fff;margin-bottom:22px}</style></head><body>
 <div id="splash"><div><img class=splashlogo src="/logo-icon.png" alt="ADEZ HOSTING logo"><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
 <a id="wa" href="https://wa.me/254111783552" target="_blank" rel="noopener" title="WhatsApp Support"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></a>
@@ -810,11 +810,11 @@ async function botLogs(id,name){
  logId=id;logName=name||"bot";logRaw=[];
  const d=$("#dlg");d.className="logdlg";
  d.innerHTML=`<div class=termhead><span class=dots><i></i><i></i><i></i></span>
- <span class=termtitle><b>$</b> ${esc(logName)}</span><span class=mu id=logcount>loading…</span>
+ <span class=termtitle><b>$</b> ${esc(logName)}</span><span class=mu id=logcount>LOADING</span>
  <span class=termbtns><button class=g onclick="copyLogs(this)">${ic("copy",14)} Copy</button>
  <button class=g id=logrefresh onclick="refreshLogs()">${ic("refresh",14)} Refresh</button>
  <button class=g onclick="$('#dlg').close()">${ic("x",15)}</button></span></div>
- <div class=termbody id=termbody><div class=logline><span class=logno>1</span><span class=logtx><span class=lg-dim>Loading logs…</span></span></div></div>`;
+ <div class=termbody id=termbody><div class=logline><span class=logno>1</span><span class=logtx><span class=lg-dim>LOADING</span></span></div></div>`;
  d.onclose=()=>{clearInterval(logTimer);logTimer=null};
  if(!d.open)d.showModal();
  await refreshLogs();
@@ -864,7 +864,7 @@ function shell(inner){
 async function draw(){
  if(!me){$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support"].includes(tab)?await V[tab]():V.home());if(tab=="home")loadPublicStats();return}
  if(tab=="home"||tab=="auth")tab="dashboard";
- $("#app").innerHTML=shell(`<div class=wrap id=main>Loading…</div>`);
+ $("#app").innerHTML=shell(`<div class=wrap id=main><div class=pageloading><div><img src="/logo-icon.png" alt="ADEZ HOSTING logo"><div class=loadtx>LOADING</div></div></div></div>`);
  try{$("#main").innerHTML=await V[tab]();
   // run inline render scripts injected by views
   document.querySelectorAll("#main script").forEach(s=>{try{eval(s.textContent)}catch{}});
