@@ -402,10 +402,6 @@ app.post("/api/share",auth(),wrap(async(req,res)=>{
   await create("pays",{user:to._id,ref:"share-"+newId().slice(0,8),coins:amt,amount:0,status:"success",type:"share-in",title:"Share KSh from "+req.user.email,from:req.user.email});
   res.json({ok:1,coins:(await getById("users",req.user._id)).coins});
 }));
-app.get("/api/chat",auth(),wrap(async(req,res)=>res.json((await all("chat")).slice(0,100).reverse().map(m=>({id:m._id,name:m.name,username:m.username,text:m.text,createdAt:m.createdAt})))));
-app.post("/api/chat",auth(),wrap(async(req,res)=>{const text=String(req.body.text||"").trim().slice(0,500);if(!text)throw new Error("Type a message");res.json(await create("chat",{user:req.user._id,name:req.user.name,username:req.user.username||"",text}));}));
-app.post("/api/bugs",auth(),wrap(async(req,res)=>{const text=String(req.body.text||"").trim().slice(0,1000);if(!text)throw new Error("Describe the bug");await create("bugs",{user:req.user._id,email:req.user.email,text,status:"open"});res.json({ok:1});}));
-app.get("/api/admin/bugs",auth(true),wrap(async(req,res)=>res.json(await all("bugs"))));
 app.post("/api/coupon/redeem",auth(),wrap(async(req,res)=>{
   const code=String(req.body.code||"").trim().toUpperCase(); const c=await findOne("coupons",x=>x.code===code);
   if(!c||(c.usedBy||[]).includes(req.user._id)||(c.usedBy||[]).length>=(c.maxUses||1))throw new Error("Coupon invalid or already used");

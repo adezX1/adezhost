@@ -103,7 +103,6 @@ button.danger:disabled{opacity:.6}
 .lg-ok{color:#34d399;font-weight:700}.lg-err{color:#fb7185;font-weight:700}.lg-warn{color:#fbbf24;font-weight:700}
 .lg-info{color:#7dd3fc;font-weight:700}.lg-acc{color:var(--acc);font-weight:700}.lg-dim{color:#7d93b5}
 @media(max-width:640px){.termbody{font-size:11.5px}.logno{width:40px;padding-right:10px}}
-.chatbox{height:380px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px}.msg{background:#1a3050;border:1px solid var(--bd);border-radius:16px;padding:10px 13px;max-width:85%}.msg.me{align-self:flex-end;background:#173763}
 #wa{position:fixed;right:16px;bottom:104px;z-index:50;width:54px;height:54px;border-radius:50%;background:#22c55e;display:grid;place-items:center;font-size:25px;box-shadow:0 12px 30px #22c55e55}
 footer{border-top:1px solid var(--bd);padding:32px 20px;color:var(--mu);text-align:center}details.card{margin:10px 0}summary{cursor:pointer;font-weight:800}
 /* Deploy page */
@@ -173,7 +172,6 @@ wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16.5 
 send:'<path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/>',
 chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
 chat:'<path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/>',
-bug:'<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M12 8V5M8 5l2 3M16 5l-2 3M4 13H7M17 13h3M5 19l3-2M19 19l-3-2"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5a3.5 3.5 0 0 1 0 6.6M21 20c0-2.8-1.9-4.8-4.5-5.3"/>',
 ticket:'<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/>',
 ring:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="m5.5 5.5 3 3M15.5 15.5l3 3M18.5 5.5l-3 3M8.5 15.5l-3 3"/>',
@@ -221,7 +219,6 @@ const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.r
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
 const NAV=[["dashboard","grid","Dashboard"],["deploy","bolt","Bots"],["mybots","bot","My Bots"],["recovery","refresh","Recovery"],["topup","wallet","Top Up"],["share","send","Share KSh"],["history","clock","History"]];
-const SVC=[["chat","chat","Global Chat"],["bug","bug","Report Bug"]];
 const NAV2=[["referral","users","Referral"],["coupon","ticket","Coupon"],["support","ring","Support"],["profile","user","Profile & Account"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();tab="dashboard";draw()}catch(x){$("#ae").textContent=x.message}}
 async function loginLink(e){e.preventDefault();try{await api("/auth/login-link","POST",Object.fromEntries(new FormData(e.target)))}catch(x){$("#ae").textContent=x.message}}
@@ -318,9 +315,6 @@ const V={
   <p class=mu>Submit code + amount above. Admin verifies, then KSh is credited — not instant.</p><p class=ok id=mpo></p><button class=g onclick="mpesaCode()">Submit M-Pesa code for verification</button></div>`},
  share(){return `<h2>Share KSh</h2><form class=card style="max-width:480px" onsubmit="shareCoins(event)"><p>Your balance <b>${kes(me.coins)}</b></p>
   <label>Receiver email or username</label><input name=to required><label>Amount (KSh)</label><input name=amount type=number min=1 required><p class=err id=she></p><p class=ok id=sho></p><button>Send KSh</button></form>`},
- async chat(){const m=await api("/chat");return `<h2>Global Chat</h2><div class=card><div class=chatbox id=chatbox>${m.map(x=>`<div class="msg ${x.username==(me.username||"")?"me":""}"><b>@${esc(x.username||x.name)}</b><br>${esc(x.text)}<div class=mu>${esc((x.createdAt||"").slice(0,16).replace("T"," "))}</div></div>`).join("")||'<p class=mu>No messages yet. Say hi!</p>'}</div>
-  <form onsubmit="sendChat(event)" style="display:flex;gap:8px"><input id=chatq placeholder="Message everyone…" maxlength=500 style="margin:0"><button>Send</button></form></div>`},
- bug(){return `<h2>Report Bug</h2><form class=card style="max-width:540px" onsubmit="reportBug(event)"><label>What went wrong?</label><textarea name=text required rows=5 placeholder="Page, what you did, error shown…"></textarea><p class=err id=bge></p><p class=ok id=bgo></p><button>Submit report</button></form>`},
  async deploy(){bots=await api("/bots");
   return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><span class=mu>Balance ${kes(me.coins)}</span></div>
   <div class=botthero><span class=pill>${ic("bolt",14)} WhatsApp Bot Hosting</span>
@@ -425,7 +419,6 @@ const V={
   <p><a href="https://wa.me/?text=${encodeURIComponent('Deploy WhatsApp bots on ADEZ HOSTING '+link)}" target=_blank>Share on WhatsApp</a></p></div>`},
  coupon(){return `<h2>Coupon</h2><form class=card style="max-width:460px" onsubmit="redeem(event)"><label>Coupon code</label><input name=code required placeholder="ADEZ50"><p class=err id=cpe></p><p class=ok id=cpo></p><button>Redeem coupon</button></form>`},
  support(){return `<h2>Support</h2><div class=grid><div class=card><h3>${ic("chat")} WhatsApp</h3><p class=mu>Fastest support from ADEZ TECH.</p><a href="https://wa.me/254111783552" target=_blank><button>Chat 0111 783 552</button></a></div>
-  <div class=card><h3>${ic("bug")} Report a bug</h3><p class=mu>Tell us what broke.</p><button class=g onclick="go('bug')">Report Bug</button></div>
   <div class=card><h3>${ic("link")} Pair / Session ID</h3><p class=mu>Each bot template has its own pair link — open it from Step 1 on the template deploy page.</p><button class=g onclick="go('deploy')">Browse Bots</button></div></div>`},
  profile(){return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>Settings</h2></div>
   <div class=profhead><div class=profava>
@@ -482,7 +475,7 @@ const V={
   <h3>Not refundable</h3><p>Hosting time already used, bots that went live, delivered or in-progress boosting orders, and KSh already shared to another user cannot be refunded.</p>
   <h3>Top-ups</h3><p>Unused wallet balance from a mistaken top-up can be reviewed by support within 7 days, with your M-Pesa transaction code or payment reference.</p>
   <h3>How refunds are paid</h3><p>Refunds go back to your ADEZ HOSTING KSh wallet and show in your History. Contact support with your account email and transaction ref if a refund is missing.</p>`)},
- async admin(){const[u,b,cp,bg,py]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/bugs").catch(()=>[]),api("/admin/pays").catch(()=>[])]);bots=b;
+ async admin(){const[u,b,cp,py]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/pays").catch(()=>[])]);bots=b;
   return `<h2>Admin — Templates / Users / Wallet</h2>
   <form class=card onsubmit="saveBot(event)" id=bf><h3 style="margin-top:0">+ Add Bot Template</h3><p class=mu>Templates you add here appear on the Bots page for users to deploy.</p><input type=hidden name=id><label>Name</label><input name=name required><label>Description</label><input name=desc>
   <label>Category</label><input name=category value="Multi-Device"><label>GitHub repo URL</label><input name=repo required><label>Branch</label><input name=branch value=main>
@@ -492,7 +485,6 @@ const V={
   <h3>Coupons</h3><form class=card onsubmit="makeCoupon(event)"><label>Code</label><input name=code required><label>Amount (KSh)</label><input name=coins type=number required><label>Max uses</label><input name=maxUses type=number value=1><button>Create coupon</button></form>
   ${cp.map(c=>`<p class=mu>${esc(c.code)} · ${kes(c.coins)} · used ${(c.usedBy||[]).length}/${c.maxUses}</p>`).join("")}
   <h3>Pending payments</h3>${py.filter(p=>p.status!="success").map(p=>`<div class=card style="margin:8px 0">${esc(p.ref)} · ${kes(p.coins)} · ${esc(p.status)} <button onclick="approvePay('${p._id}')">Approve & credit</button></div>`).join("")||'<p class=mu>None.</p>'}
-  <h3>Bug reports</h3>${bg.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.email)}</b><p>${esc(x.text)}</p></div>`).join("")||'<p class=mu>None.</p>'}
   <h3>Users</h3><div class=card><table>${u.map(x=>`<tr><td>${esc(x.name)}<br><span class=mu>@${esc(x.username||"")} · ${esc(x.email)} · ${esc(x.role)}</span></td><td>${kes(x.coins)}</td><td><input id="c${x._id}" type=number placeholder="KSh" style="width:90px;margin:0"> <button onclick="addc('${x._id}')">Add</button></td></tr>`).join("")}</table></div>`}
 };
 const isRun=d=>["running","live"].includes(d.status);
@@ -661,7 +653,7 @@ function shell(inner){
  <div id=drawer><div id=scrim onclick="closeDrawer()"></div><aside class=side>
  <div class=logo><span class=mark>A</span><span>ADEZ HOSTING</span><button class=iconbtn style="margin-left:auto" onclick="closeDrawer()" aria-label="Close">${ic("x",18)}</button></div>
  ${me?`<div class=usercard><b>${esc(me.name)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div><div style="margin-top:8px"><span class=pill>${kes(me.coins)}</span> <span class=pill>${esc(me.role)}</span></div></div>
- <nav class=nav>${NAV.map(navItem).join("")}${navItem(["boosting","chart","SMM Boosting"])}${SVC.map(navItem).join("")}
+ <nav class=nav>${NAV.map(navItem).join("")}${navItem(["boosting","chart","SMM Boosting"])}
  <h4>ACCOUNT</h4>${NAV2.map(navItem).join("")}${me.role=="admin"?navItem(["admin","shield","Admin"]):""}
  <h4>LEGAL</h4>${navItem(["privacy","shield","Privacy Policy"])}${navItem(["terms","file","Terms of Service"])}${navItem(["refund","wallet","Refund Policy"])}
  <a href="#" onclick="out();return false"><span>${ic("power",18)}</span>Logout</a></nav>`
@@ -676,7 +668,7 @@ async function draw(){
  try{$("#main").innerHTML=await V[tab]();
   // run inline render scripts injected by views
   document.querySelectorAll("#main script").forEach(s=>{try{eval(s.textContent)}catch{}});
-  const cb=$("#chatbox");if(cb)cb.scrollTop=cb.scrollHeight}
+}
  catch(x){if(x.message=="Unauthorized")return out();$("#main").innerHTML=`<p class=err>${esc(x.message)}</p>`}
 }
 async function dep(id){try{
@@ -700,8 +692,6 @@ const updAmt=()=>{$("#amt").textContent=kes(+$("#nc").value||0)};
 async function buy(){try{const j=await api("/pay/init","POST",{coins:$("#nc").value});location.href=j.url}catch(x){$("#pe").textContent=x.message}}
 async function mpesaCode(){try{const j=await api("/pay/mpesa-code","POST",{code:$("#mpcode").value,coins:$("#nc").value});$("#mpo").textContent=j.note}catch(x){$("#pe").textContent=x.message}}
 async function shareCoins(e){e.preventDefault();try{const j=await api("/share","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#sho").textContent="Sent! Balance "+kes(j.coins);setTimeout(draw,700)}catch(x){$("#she").textContent=x.message}}
-async function sendChat(e){e.preventDefault();try{await api("/chat","POST",{text:$("#chatq").value});draw()}catch(x){alert(x.message)}}
-async function reportBug(e){e.preventDefault();try{await api("/bugs","POST",Object.fromEntries(new FormData(e.target)));$("#bgo").textContent="Report sent. Thank you!";e.target.reset()}catch(x){$("#bge").textContent=x.message}}
 async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redeem","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#cpo").textContent="+"+kes(j.coins)+"! Balance "+kes(j.balance);setTimeout(draw,700)}catch(x){$("#cpe").textContent=x.message}}
 function recPair(){const b=bots.find(x=>x._id==($("#recbot")||{}).value),el=$("#recpair");if(!el)return;el.innerHTML=b&&safeUrl(b.pairLink)?`<a href="${safeUrl(b.pairLink)}" target=_blank rel=noopener>Get New Session ID →</a>`:'<span class=mu>No pair link set for this template yet.</span>'}
 async function recover(e){e.preventDefault();try{const d=await api("/recovery","POST",Object.fromEntries(new FormData(e.target)));$("#ro").textContent="Recovery started: "+d.appName+" ("+d.status+")"}catch(x){$("#re").textContent=x.message}}
