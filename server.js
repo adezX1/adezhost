@@ -1057,7 +1057,7 @@ app.post("/api/pay/daraja/stk",auth(),wrap(async(req,res)=>{const x=await siteSe
  const amountKsh=Math.round(+req.body.amountKsh||0);const coins=xsForKsh(amountKsh);
  if(!(amountKsh>=2&&coins>=1))throw new Error("Enter at least KSh 2 (1 XS)");
  const ts=darajaStamp(),ref="ADEZ"+Date.now().toString(36).toUpperCase().slice(-8);
- const {ok,j}=await darajaPost(x,"/mpesa/stkpush/v1/processrequest",{BusinessShortCode:x.darajaShortcode,Password:darajaPw(x,ts),Timestamp:ts,TransactionType:x.darajaTxType,Amount:amountKsh,PartyA:phone,PartyB:x.darajaShortcode,PhoneNumber:phone,CallBackURL:baseOf(req)+"/api/pay/daraja/callback",AccountReference:ref,TransactionDesc:"ADEZCLOUD XS top-up"});
+ const {ok,j}=await darajaPost(x,"/mpesa/stkpush/v1/processrequest",{BusinessShortCode:x.darajaShortcode,Password:darajaPw(x,ts),Timestamp:ts,TransactionType:x.darajaTxType,Amount:amountKsh,PartyA:phone,PartyB:x.darajaShortcode,PhoneNumber:phone,CallBackURL:baseOf(req)+"/api/pay/daraja/callback",AccountReference:ref,TransactionDesc:"ADEZCLOUD XS"});
  if(!ok||String(j.ResponseCode)!=="0"||!j.CheckoutRequestID)throw new Error(j.errorMessage||j.ResponseDescription||j.CustomerMessage||"STK Push failed — try manual M-Pesa");
  const p=await create("pays",{user:req.user._id,ref,coins,amount:amountKsh,status:"pending",type:"daraja",title:"M-Pesa STK top-up",phone,checkoutRequestId:j.CheckoutRequestID,merchantRequestId:j.MerchantRequestID||""});
  res.json({ok:1,id:p._id,ref,status:"pending",coins,amountKsh,message:j.CustomerMessage||"Check your phone and enter M-Pesa PIN to complete payment."})}));
