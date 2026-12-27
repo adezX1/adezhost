@@ -125,7 +125,7 @@ details.card{margin:10px 0}summary{cursor:pointer;font-weight:800}
 .banner{border-radius:16px;overflow:hidden;aspect-ratio:16/8;background:linear-gradient(135deg,#13234E,#111827);display:grid;place-items:center}.banner img{width:100%;height:100%;object-fit:cover}.banner .init{font-size:64px;font-weight:950;color:var(--acc)}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tag{border:1px solid var(--bd);background:#111827;color:var(--mu);border-radius:9999px;padding:6px 13px;font-size:12.5px;font-weight:650}
 .step{display:flex;gap:14px;margin-bottom:14px}.stepn{flex:none;width:38px;height:38px;border-radius:50%;background:#1E51EB;color:#ffffff;font-weight:950;display:grid;place-items:center}
-.durs{display:grid;grid-template-columns:1fr 1fr;gap:11px}.dur{border:1px solid var(--bd);border-radius:9999px;padding:14px;text-align:center;cursor:pointer;background:#111827;font-weight:800}.dur.on{background:#1E51EB;color:#ffffff;border-color:#1E51EB}
+.durs{display:grid;grid-template-columns:1fr 1fr;gap:11px}.durs.planpills{grid-template-columns:repeat(3,1fr)}.dur .pl{display:block;font-size:15px}.dur .pd{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}.dur .pk{display:block;font-size:12px;font-weight:700;opacity:.75;margin-top:1px}.dur{border:1px solid var(--bd);border-radius:9999px;padding:14px;text-align:center;cursor:pointer;background:#111827;font-weight:800}.dur.on{background:#1E51EB;color:#ffffff;border-color:#1E51EB}
 /* Bottom nav */
 #bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:55;width:min(560px,calc(100vw - 20px));background:#111827f2;backdrop-filter:blur(14px);border:1px solid var(--bd);border-radius:16px;display:flex;padding:8px;box-shadow:0 18px 44px #000a}
 #bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mu);font-size:11.5px;font-weight:750;padding:8px 2px;border-radius:12px}
@@ -329,6 +329,7 @@ const xsForKsh=a=>{const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-Number(a))<0.0
 const PLANS=[{label:"1 Month",days:35,coins:50},{label:"2 Months",days:60,coins:100},{label:"3 Months",days:90,coins:150},{label:"5 Months",days:150,coins:250},{label:"6 Months",days:180,coins:300},{label:"12 Months",days:365,coins:600}];
 const xs=c=>Number(c||0).toLocaleString()+" XS";
 const ksh=c=>"KSh "+Number(c||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const planPills=name=>PLANS.map(p=>`<div class="dur ${p.coins==depPlan?"on":""}" onclick="setPlan(${p.coins}${name?",'"+name+"'":""})"><span class=pl>${xs(p.coins)}</span><span class=pd>${p.label}</span><span class=pk>${ksh(p.coins*XS_RATE)}</span></div>`).join("");
 async function api(p,m="GET",b){const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Error");return j}
 const refresh=async()=>{me=await api("/me")};
 const ROUTES={"/":"home","/bots":"deploy","/deploy":"deploy","/deploy-bot":"deploybot","/my-bots":"mybots","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/recovery":"recovery","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund"};
@@ -552,7 +553,7 @@ const V={
   <div class="card step"><span class=stepn>2</span><div style="flex:1"><h3 style="margin:4px 0">Bot Instance Name</h3>
   <p class=mu>Choose a unique name for your cloud container</p>
   <label>Bot instance name *</label><input name=__appName required minlength=3 maxlength=32 pattern="[A-Za-z0-9-]+" placeholder="e.g. adezbot or nexusmd">
-  <label>Hosting duration</label><div class=durs id=durs>${PLANS.map(p=>`<div class="dur ${p.coins==depPlan?"on":""}" onclick="setPlan(${p.coins})">${p.label}</div>`).join("")}</div>
+  <label>Hosting duration</label><div class="durs planpills" id=durs>${planPills()}</div>
   <p class=mu id=deptotal></p></div></div>
   <div class="card step"><span class=stepn>3</span><div style="flex:1"><h3 style="margin:4px 0">Bot Environment Variables</h3>
   <p class=mu>Configuration synced automatically from ${esc(slug)}</p>
@@ -766,7 +767,7 @@ function renderMyList(){
 }
 function renewBot(id,name){const d=$("#dlg");d.className="";clearInterval(logTimer);depPlan=50;
  d.innerHTML=`<h3>Renew ${esc(name)}</h3><p class=mu>Balance ${xs(me.coins)} · extends from current expiry</p>
- <div class=durs id=durs>${PLANS.map(p=>`<div class="dur ${p.coins==depPlan?"on":""}" onclick="setPlan(${p.coins},'${esc(name)}')">${p.label}</div>`).join("")}</div>
+ <div class="durs planpills" id=durs>${planPills(esc(name))}</div>
  <p class=mu id=deptotal></p><p class=err id=de></p>
  <button id=depbtn style="width:100%;padding:15px" onclick="submitRenew('${id}')"></button>
  <p style="text-align:center"><button class=g onclick="$('#dlg').close()">Cancel</button></p>`;
