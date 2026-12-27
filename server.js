@@ -12,7 +12,8 @@ const GH_ID=(process.env.GITHUB_CLIENT_ID||"").trim(), GH_SECRET=(process.env.GI
 const GO_ID=(process.env.GOOGLE_CLIENT_ID||"").trim(), GO_SECRET=(process.env.GOOGLE_CLIENT_SECRET||"").trim();
 const MAIL_OK=!!(process.env.BREVO_API_KEY||process.env.SMTP_USER||process.env.GMAIL_USER);
 const BOOST_URL=(process.env.BOOSTING_API_URL||"").trim(), BOOST_KEY=(process.env.BOOSTING_API_KEY||"").trim();
-const BOOST_MARKUP=Math.max(1,Number(process.env.BOOSTING_MARKUP)||1.5); // multiplier on provider cost, e.g. 1.5 = +50%
+const BOOST_MARKUP=Math.max(1,Number(process.env.BOOSTING_MARKUP)||1.5); // legacy multiplier, e.g. 1.5 = +50%
+const BOOST_PROFIT_PERCENT=Math.min(1000,Math.max(0,process.env.BOOSTING_PROFIT_PERCENT!==undefined?Number(process.env.BOOSTING_PROFIT_PERCENT)||0:(BOOST_MARKUP-1)*100)); // admin profit %, default 50
 const BOOST_COIN_RATE=Math.max(0.0001,Number(process.env.BOOSTING_COIN_RATE)||1); // provider-currency units -> KSh
 const XS_RATE=1.39, XS_USD=0.01022; // 1 XS = KSh 1.39 = USD 0.01022 (BWM XD-style)
 const TOPUP_PACKAGES=[{xs:100,bonus:0,ksh:139},{xs:200,bonus:0,ksh:278},{xs:500,bonus:0,ksh:695},{xs:1000,bonus:250,ksh:1390},{xs:2000,bonus:500,ksh:2780},{xs:3000,bonus:750,ksh:4170}];
@@ -175,7 +176,8 @@ const mask=v=>v?("••••"+String(v).slice(-4)):"";
 async function siteSettings(){const d=await getById("settings","site").catch(()=>null)||{};
  const plans=(Array.isArray(d.plans)&&d.plans.length?d.plans:PLANS).map(x=>({days:Math.max(1,Math.trunc(+x.days)||35),coins:Math.max(0,Math.trunc(+x.coins)||0)})).map(x=>({...x,priceKsh:+(x.coins*XS_RATE).toFixed(2)}));
  return {mpesaTill:String(d.mpesaTill||process.env.MPESA_TILL_NUMBER||DEFAULT_TILL),autoRedeploy:d.autoRedeploy!==false,autoRedeployMinutes:AUTO_REDEPLOY_MINUTES,
-  boostingUrl:String(d.boostingUrl||BOOST_URL||""),boostingKey:decSecret(d.boostingKeyEnc)||BOOST_KEY,boostingMarkup:Math.max(1,Number(d.boostingMarkup)||BOOST_MARKUP),boostingCoinRate:Math.max(0.0001,Number(d.boostingCoinRate)||BOOST_COIN_RATE),
+  boostingUrl:String(d.boostingUrl||BOOST_URL||""),boostingKey:decSecret(d.boostingKeyEnc)||BOOST_KEY,boostingProfitPercent:(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})(),
+  boostingMarkup:1+(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})()/100,boostingCoinRate:Math.max(0.0001,Number(d.boostingCoinRate)||BOOST_COIN_RATE),
   paystackSecret:decSecret(d.paystackSecretEnc)||PAYSTACK_KEY,paystackPublic:String(d.paystackPublic||process.env.PAYSTACK_PUBLIC||""),
   signupBonus:Math.max(0,Math.trunc(d.signupBonus??3)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??5)||0),plans,siteName:String(d.siteName||"ADEZ HOSTING"),supportEmail:String(d.supportEmail||"adezx80@gmail.com")}}
 const adminSettingsView=async()=>{const x=await siteSettings();const{boostingKey,paystackSecret,...rest}=x;return {...rest,boostingKeyMasked:mask(boostingKey),boostingConfigured:!!(x.boostingUrl&&boostingKey),paystackSecretMasked:mask(paystackSecret),paystackConfigured:!!paystackSecret,autoRedeployState}};
@@ -187,7 +189,8 @@ app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   if(b.boostingUrl!==undefined){const u=String(b.boostingUrl||"").trim();if(u&&!/^https?:\/\//i.test(u))throw new Error("SMM API URL must start http(s)://");patch.boostingUrl=u;}
   if(b.boostingKey)patch.boostingKeyEnc=encSecret(String(b.boostingKey).trim());
   if(b.clearBoostingKey)patch.boostingKeyEnc="";
-  if(b.boostingMarkup!==undefined)patch.boostingMarkup=Math.max(1,Number(b.boostingMarkup)||1.5);
+  if(b.boostingProfitPercent!==undefined){const pct=Number(b.boostingProfitPercent);if(!Number.isFinite(pct)||pct<0||pct>1000)throw new Error("SMM profit markup must be 0-1000%");patch.boostingProfitPercent=Math.round(pct*100)/100;patch.boostingMarkup=1+patch.boostingProfitPercent/100;}
+  else if(b.boostingMarkup!==undefined){patch.boostingMarkup=Math.max(1,Number(b.boostingMarkup)||1.5);patch.boostingProfitPercent=Math.round((patch.boostingMarkup-1)*10000)/100;}
   if(b.boostingCoinRate!==undefined)patch.boostingCoinRate=Math.max(0.0001,Number(b.boostingCoinRate)||1);
   if(b.paystackSecret)patch.paystackSecretEnc=encSecret(String(b.paystackSecret).trim());
   if(b.clearPaystackSecret)patch.paystackSecretEnc="";
@@ -212,7 +215,7 @@ app.get("/api/admin/announcements",auth(true),wrap(async(_,res)=>res.json(await 
 app.delete("/api/admin/announcements/:id",auth(true),wrap(async(req,res)=>{await remove("notifications",req.params.id);res.json({ok:1})}));
 app.get("/api/notifications",auth(),wrap(async(req,res)=>{const list=(await all("notifications")).filter(n=>n.target==="all"||n.userId===req.user._id).slice(0,50).map(n=>({...n,read:(n.readBy||[]).includes(req.user._id)}));res.json({notifications:list,unread:list.filter(n=>!n.read).length})}));
 app.post("/api/notifications/read",auth(),wrap(async(req,res)=>{for(const n of await all("notifications")){if((n.target==="all"||n.userId===req.user._id)&&!(n.readBy||[]).includes(req.user._id))await update("notifications",n._id,{readBy:[...(n.readBy||[]),req.user._id]})}res.json({ok:1})}));
-app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ mpesaTill:x.mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, plans: x.plans, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, paystackPublic:x.paystackPublic, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!x.paystackSecret, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup })}));
+app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ mpesaTill:x.mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, plans: x.plans, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, paystackPublic:x.paystackPublic, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!x.paystackSecret, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup, boostingProfitPercent: x.boostingProfitPercent })}));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
   res.json({ users: users.length, templates: bots.length, deployments: deps.length, boostOrders: orders.length });
@@ -721,7 +724,7 @@ app.post("/api/admin/pays/:id/approve",auth(true),wrap(async(req,res)=>{const p=
 /* ---------- Boosting (SMM panel API v2 style, adaptable) ----------
    Provider API: POST BOOSTING_API_URL form-encoded key + action=services|add|status|balance.
    Set BOOSTING_API_URL + BOOSTING_API_KEY in host env only — never in repo/chat.
-   XS charged = ceil(rate * quantity/1000 * BOOSTING_MARKUP * BOOSTING_COIN_RATE / XS_RATE).
+   XS charged = ceil(rate * quantity/1000 * (1 + adminProfitPercent/100) * BOOSTING_COIN_RATE / XS_RATE).
    BOOSTING_COIN_RATE converts provider currency to KSh (default 1). */
 let boostCache={at:0,services:[]};
 async function boostApi(params){
@@ -743,12 +746,12 @@ app.get("/api/boosting/config",auth(),wrap(async(req,res)=>{
   const orders=await all("boostOrders");
   const mine=orders.filter(o=>o.user===req.user._id);
   const totalSpentXs=mine.filter(o=>!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
-  const bc=await siteSettings();res.json({configured:!!(bc.boostingUrl&&bc.boostingKey),markup:bc.boostingMarkup,coinRate:bc.boostingCoinRate,
+  const bc=await siteSettings();res.json({configured:!!(bc.boostingUrl&&bc.boostingKey),markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,coinRate:bc.boostingCoinRate,
     ordersHandled:orders.filter(o=>o.status!=="failed").length,myOrders:mine.length,totalSpentXs,totalSpentKsh:totalSpentXs});
 }));
 app.get("/api/boosting/services",auth(),wrap(async(req,res)=>{
   const bc=await siteSettings();if(!(bc.boostingUrl&&bc.boostingKey)) return res.json({configured:false,services:[],note:"Boosting API not configured yet — admin must add SMM API URL/key in Admin Settings."});
-  res.json({configured:true,markup:bc.boostingMarkup,services:await boostServices(req.query.refresh==="1")});
+  res.json({configured:true,markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,services:await boostServices(req.query.refresh==="1")});
 }));
 app.get("/api/boosting/orders",auth(),wrap(async(req,res)=>res.json((await all("boostOrders")).filter(o=>o.user===req.user._id))));
 app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
@@ -761,7 +764,7 @@ app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
   const me=await getById("users",req.user._id);
   if(!me||(me.coins||0)<coins) throw new Error(`Not enough XS balance — need ${coins} XS, top up wallet first`);
   await incCoins(req.user._id,-coins);
-  const order=await create("boostOrders",{user:req.user._id,service:svc.id,serviceName:svc.name,category:svc.category,link,quantity:qty,rate:svc.rate,coins,status:"placing"});
+  const bcfg=await siteSettings();const order=await create("boostOrders",{user:req.user._id,service:svc.id,serviceName:svc.name,category:svc.category,link,quantity:qty,rate:svc.rate,coins,profitPercent:bcfg.boostingProfitPercent,markup:bcfg.boostingMarkup,status:"placing"});
   try{
     const j=await boostApi({action:"add",service:svc.id,link,quantity:String(qty)});
     const pid=j.order??j.id; if(!pid) throw new Error("Provider did not return an order id");
