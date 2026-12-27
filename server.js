@@ -59,6 +59,13 @@ app.use(express.json({ limit: "7mb", verify: (req, _, buf) => (req.raw = buf) })
 const ogImage = require("./og-image"); // link-preview banner, embedded base64
 app.get("/og.jpg", (_, res) => res.set({ "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=604800, immutable" }).send(ogImage.jpg));
 app.get("/og.webp", (_, res) => res.set({ "Content-Type": "image/webp", "Cache-Control": "public, max-age=604800, immutable" }).send(ogImage.webp));
+const logoImage = require("./logo-image"); // ADEZ HOSTING logo, embedded base64
+const imgCache = { "Cache-Control": "public, max-age=604800, immutable" };
+app.get("/logo.jpg", (_, res) => res.set({ "Content-Type": "image/jpeg", ...imgCache }).send(logoImage.full));
+app.get("/logo-icon.png", (_, res) => res.set({ "Content-Type": "image/png", ...imgCache }).send(logoImage.icon));
+app.get("/favicon.png", (_, res) => res.set({ "Content-Type": "image/png", ...imgCache }).send(logoImage.icon));
+app.get("/favicon.ico", (_, res) => res.set({ "Content-Type": "image/png", ...imgCache }).send(logoImage.icon));
+app.get("/manifest.webmanifest", (_, res) => res.set({ "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" }).send(JSON.stringify({ name: "ADEZ HOSTING", short_name: "ADEZ HOSTING", start_url: "/", display: "standalone", background_color: "#0a1628", theme_color: "#0a1628", icons: [{ src: "/logo-icon.png", sizes: "512x512", type: "image/png", purpose: "any" }] })));
 app.use(express.static("public"));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };

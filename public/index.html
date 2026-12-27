@@ -16,6 +16,9 @@
 <meta name="twitter:description" content="Deploy powerful WhatsApp bots in minutes, pay in KSh, run 24/7 with full control. Plus SMM Boosting, all in one dashboard.">
 <meta name="twitter:image" content="https://adezhost.indevs.in/og.jpg">
 <meta name="theme-color" content="#0a1628">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/logo-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <style>
 :root{--bg:#0a1628;--bg2:#0d1d33;--card:#12233d;--card2:#16294a;--tx:#eaf2ff;--mu:#93a7c4;--acc:#60a5fa;--acc2:#2563eb;--bd:#1e3a5f;--em:#34d399;--rd:#fb7185}
 *{box-sizing:border-box}body{margin:0;font:15px Inter,system-ui,sans-serif;background:radial-gradient(800px 420px at 85% -10%,#3b82f622,transparent),var(--bg);color:var(--tx);min-height:100vh;padding-bottom:92px}
@@ -31,7 +34,7 @@ label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.07
 @keyframes spin{to{transform:rotate(360deg)}}
 .top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:12px 16px;background:#0a1628e8;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff10}
 .logo{display:flex;gap:10px;align-items:center;font-weight:900;letter-spacing:.05em;color:var(--acc)}
-.mark{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#60a5fa,#2563eb);color:#ffffff;display:grid;place-items:center;font-size:19px;font-weight:950;border:2px solid #3b82f666}
+.mark{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #3b82f666}.fulllogo{width:min(320px,82vw);border-radius:22px;display:block;margin:0 auto 14px;background:#fff}.splashlogo{width:104px;height:104px;border-radius:50%;object-fit:cover;background:#fff;margin-bottom:22px;border:2px solid #2563eb66}
 .iconbtn{width:42px;height:42px;border-radius:50%;background:#12233d;border:1px solid var(--bd);color:var(--tx);display:grid;place-items:center;padding:0;position:relative;font-size:17px}
 .badge{position:absolute;top:-4px;right:-4px;background:#2563eb;color:#ffffff;font-size:10px;font-weight:900;border-radius:99px;padding:1px 6px}
 .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#ffffff;display:grid;place-items:center;font-weight:900;object-fit:cover;border:2px solid #3b82f688;cursor:pointer;padding:0}
@@ -155,7 +158,7 @@ button.orange{background:linear-gradient(180deg,#fb923c,#f97316);color:#fff}
 .legal{max-width:760px}.legal h3{margin:24px 0 6px}.legal p,.legal li{color:var(--mu);line-height:1.65}
 @media(max-width:640px){.wrap{padding:18px 13px 34px}.logo span.txt{font-size:14px}}
 </style></head><body>
-<div id="splash"><div><div class="loadspin"><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="52" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-dasharray="180 147"/><circle cx="60" cy="60" r="40" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-dasharray="120 132" opacity=".8"/><circle cx="60" cy="60" r="28" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-dasharray="70 106" opacity=".65"/></svg><div class="dot"></div></div><div class="loadtx">LOADING</div></div></div>
+<div id="splash"><div><img class=splashlogo src="/logo-icon.png" alt="ADEZ HOSTING logo"><div class="loadspin"><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="52" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-dasharray="180 147"/><circle cx="60" cy="60" r="40" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-dasharray="120 132" opacity=".8"/><circle cx="60" cy="60" r="28" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-dasharray="70 106" opacity=".65"/></svg><div class="dot"></div></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
 <a id="wa" href="https://wa.me/254111783552" target="_blank" rel="noopener" title="WhatsApp Support"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></a>
 <script>
@@ -268,7 +271,7 @@ function renderHistory(){
 const legalPage=(title,body)=>`<div class="wrap legal"><button class=g onclick="go(me?'dashboard':'home')">← Back</button><h1>${title}</h1><p class=mu>ADEZ HOSTING · ADEZ TECH · Kenya · Last updated 27 December 2026</p>${body}
 <p>Questions? Email <a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a>, call or WhatsApp <a href="https://wa.me/254111783552">+254 111 783 552</a>.</p></div>`;
 const V={
- home(){return `<div class=hero><span class=pill>${ic("bolt",14)} WhatsApp Bots · KSh Wallet · M-Pesa</span><h1>Deploy Powerful<br><span class=grad>WhatsApp Bots</span></h1>
+ home(){return `<div class=hero><img class=fulllogo src="/logo.jpg" alt="ADEZ HOSTING — WhatsApp Bot Hosting"><span class=pill>${ic("bolt",14)} WhatsApp Bots · KSh Wallet · M-Pesa</span><h1>Deploy Powerful<br><span class=grad>WhatsApp Bots</span></h1>
  <p>Pick a bot template, paste your SESSION_ID, choose hosting duration and deploy on the ADEZ engine. Manage, recover and top up in KSh from one dashboard.</p>
  <p style="margin-top:26px"><button onclick="mode='register';go('auth')">Create free account →</button> <button class=g onclick="mode='login';go('auth')">Log in</button></p>
  <div class=wrap>
@@ -279,8 +282,8 @@ const V={
  <details class=card><summary>What if deploy fails?</summary><p class=mu>KSh is auto-refunded if the first deploy fails before going live.</p></details>
  <div class=card style="text-align:center;margin-top:34px"><h2>Ready to deploy your bot?</h2><button onclick="mode='register';go('auth')">Get started free</button></div></div>
  `},
- auth(){const err=new URLSearchParams(location.search).get("auth_error")||"";return `<div class=wrap><div class="card auth">
-  <div class=logo><span class=mark>A</span><div>ADEZ HOSTING<div class=mu>ADEZ TECH</div></div></div>
+ auth(){const err=new URLSearchParams(location.search).get("auth_error")||"";return `<div class=wrap><div class="card auth"><img class=fulllogo src="/logo.jpg" alt="ADEZ HOSTING — WhatsApp Bot Hosting">
+  <div class=logo><img class=mark src="/logo-icon.png" alt="ADEZ HOSTING logo"><div>ADEZ HOSTING<div class=mu>ADEZ TECH</div></div></div>
   <h2>${mode=="login"?"Welcome back":"Create your account"}</h2><p class=mu>${mode=="login"?"Log in to deploy bots and manage your KSh wallet.":"Join ADEZ HOSTING and deploy your first WhatsApp bot."}</p>
   ${err?`<p class=err>${esc(err)}</p>`:""}${oauthBtns()}
   ${mode=="login"?`<div class=tabs><button class="${authTab=="password"?"on":""}" onclick="authTab='password';draw()">Password</button><button class="${authTab=="link"?"on":""}" onclick="authTab='link';draw()">Login Link</button></div>
@@ -631,7 +634,7 @@ function bottomNav(){
 function shell(inner){
  const navItem=x=>`<a href="#" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],18)}</span>${x[2]}</a>`;
  return `<div class=top><button class=iconbtn onclick="openDrawer()" aria-label="Menu">${ic("menu",20)}</button>
- <div class=logo><span class=mark>A</span><span class=txt>ADEZ HOSTING</span></div>
+ <div class=logo><img class=mark src="/logo-icon.png" alt="ADEZ HOSTING logo"><span class=txt>ADEZ HOSTING</span></div>
  <span style="margin-left:auto"></span>
  ${me?`<button class=iconbtn data-menu onclick="toggleMenu('bellmenu')" aria-label="Notifications">${ic("bell",20)}</button>
  ${avatarSrc(me.avatar)?`<img class=avatar data-menu src="${avatarSrc(me.avatar)}" onclick="toggleMenu('profilemenu')">`:`<button class=avatar data-menu onclick="toggleMenu('profilemenu')">${esc((me.name||"A")[0].toUpperCase())}</button>`}
@@ -649,7 +652,7 @@ function shell(inner){
  <a href="#" onclick="out();return false">${ic("power")} Logout</a></div>`
  :`<button class=g onclick="mode='login';go('auth')">Log in</button><button onclick="mode='register';go('auth')">Get started</button>`}</div>
  <div id=drawer><div id=scrim onclick="closeDrawer()"></div><aside class=side>
- <div class=logo><span class=mark>A</span><span>ADEZ HOSTING</span><button class=iconbtn style="margin-left:auto" onclick="closeDrawer()" aria-label="Close">${ic("x",18)}</button></div>
+ <div class=logo><img class=mark src="/logo-icon.png" alt="ADEZ HOSTING logo"><span>ADEZ HOSTING</span><button class=iconbtn style="margin-left:auto" onclick="closeDrawer()" aria-label="Close">${ic("x",18)}</button></div>
  ${me?`<div class=usercard><b>${esc(me.name)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div><div style="margin-top:8px"><span class=pill>${kes(me.coins)}</span> <span class=pill>${esc(me.role)}</span></div></div>
  <nav class=nav>${NAV.map(navItem).join("")}${navItem(["boosting","chart","SMM Boosting"])}
  <h4>ACCOUNT</h4>${NAV2.map(navItem).join("")}${me.role=="admin"?navItem(["admin","shield","Admin"]):""}
