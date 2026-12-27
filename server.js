@@ -97,7 +97,7 @@ app.post("/api/auth/register", wrap(async (req, res) => {
   const un = String(username || e.split("@")[0]).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30);
   if (await findOne("users", u => u.email === e)) throw new Error("Email already registered");
   if (un && await findOne("users", u => (u.username||"") === un)) throw new Error("Username taken");
-  const u = await create("users", { name, username: un, email: e, hash: await bcrypt.hash(password, 10), coins: 3, referredBy: ref ? ((await findOne("users", u => u._id === String(ref) || u.email === String(ref).toLowerCase() || (u.username||"")===String(ref).toLowerCase()))?._id || null) : null, role: e === String(ADMIN_EMAIL).toLowerCase() ? "admin" : "user" });
+  const u = await create("users", { name, username: un, email: e, hash: await bcrypt.hash(password, 10), coins: 3, referredBy: ref ? ((await findRefUser(ref))?._id || null) : null, role: e === String(ADMIN_EMAIL).toLowerCase() ? "admin" : "user" });
   await recordTx(u._id, 3, "signup-bonus", "Signup bonus: 3 XS", { amount: 0 });
   if (u.referredBy && u.referredBy !== u._id) { await incCoins(u.referredBy, 5); await recordTx(u.referredBy, 5, "referral-bonus", "Referral bonus: 5 XS (@" + (u.username || "new user") + " signed up)", { amount: 0 }); }
   res.json({ token: token(u), user: pub(u) });
@@ -172,9 +172,18 @@ app.get("/api/stats", auth(), wrap(async (req, res) => {
   const referrals = (await all("users")).filter(u => u.referredBy === req.user._id).length;
   res.json({ recentActivity: (await historyFor(req.user._id)).slice(0,5), coins: req.user.coins || 0, boostOrders: (await all("boostOrders")).filter(o=>o.user===req.user._id).length, totalBots: deps.length, activeBots: deps.filter(d => ["queued","building","live","running"].includes(d.status)).length, referrals, recent: deps.slice(0,5) });
 }));
+const findRefUser = async ref => { const r=String(ref||"").trim(); if(!r) return null; const rl=r.toLowerCase(); return findOne("users", u => u._id===r || (u.username||"")===rl || u.email===rl); };
+app.get("/api/referral/inviter", wrap(async (req, res) => {
+  const u = await findRefUser(req.query.ref);
+  if (!u) return res.json({ found: false });
+  res.json({ found: true, name: u.name || u.username || "ADEZ HOSTING user", username: u.username || "", avatar: u.avatar || "" });
+}));
 app.get("/api/referral", auth(), wrap(async (req, res) => {
   const referrals = (await all("users")).filter(u => u.referredBy === req.user._id);
-  const earned=(await all("pays")).filter(x=>x.user===req.user._id&&x.type==="referral-bonus").reduce((a,x)=>a+(x.coins||0),0); res.json({ link: (BASE_URL || "") + "/?ref=" + req.user._id, count: referrals.length, commission: earned, earnedXs: earned, bonusPerReferral: 5 });
+  const earned=(await all("pays")).filter(x=>x.user===req.user._id&&x.type==="referral-bonus").reduce((a,x)=>a+(x.coins||0),0);
+  const code = req.user.username || req.user._id;
+  res.json({ link: baseOf(req) + "/?ref=" + encodeURIComponent(code), code, username: req.user.username || "", count: referrals.length, commission: earned, earnedXs: earned, bonusPerReferral: 5,
+    referrals: referrals.map(u=>({ name: u.name || u.username || "User", username: u.username || "", avatar: u.avatar || "", createdAt: u.createdAt || "", earnedXs: 5 })) });
 }));
 const recordTx = (user, coins, type, title, extra={}) => create("pays", { user, ref: extra.ref || (type + "-" + newId().slice(0,8)), coins, amount: extra.amount ?? +(Math.abs(coins)*XS_RATE).toFixed(2), status: extra.status || "success", type, title, ...extra });
 function txTitle(x, boostByRef) {

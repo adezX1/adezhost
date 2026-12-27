@@ -266,6 +266,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid #1B45BD;outline-offset
 #bottomnav{background:#152337;border:1px solid #2C394B;border-radius:16px}
 .side{background:#111827;border-right:1px solid #2C394B}
 #splash{background:#0C0E12}.loadtx{color:#1E51EB;font-family:Inter,sans-serif;font-weight:700}
+.inviter{display:flex;align-items:center;gap:13px;background:#152337;border:1px solid #1E51EB66;border-radius:16px;padding:14px 16px;margin:0 0 20px;text-align:left}
+.inviter img,.inviter .invinit{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;background:#13234E;border:2px solid #1E51EB;display:grid;place-items:center;font-weight:800;font-size:19px;color:#E7EBEF}
+.inviter b{font-size:16.5px}.inviter .mu{font-size:13.5px}
+.refrow{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid #ffffff10}
+.refrow img,.refrow .invinit{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:#13234E;border:1px solid #2C394B;display:grid;place-items:center;font-weight:800;color:#E7EBEF}
+.refrow .grow{flex:1;min-width:0}.refrow .grow b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pageloading{min-height:62vh;display:grid;place-items:center;text-align:center}.pageloading img{width:92px;height:92px;aspect-ratio:1/1;border-radius:22%;object-fit:cover;background:#111827}</style></head><body>
 <div id="splash"><div><div class=loadwrap><img class=splashlogo src="/logo-icon.png?v=2" alt="ADEZ HOSTING logo"></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
@@ -324,7 +330,7 @@ const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 
 let me=null,tab="home",bots=[],mode="login",cat="All",query="",cfg={price:1,plans:[]},boostSvcs=[],boostCat="All",boostQuery="";
 let curBot=null,curEnv=[],depPlan=50,myDeps=[],myFilter="All",myQuery="";
-let hist=[],histFilter="All",histQuery="";
+let hist=[],histFilter="All",histQuery="";let inviter=null;
 const XS_RATE=1.39, XS_USD=0.01022; // 1 XS = KSh 1.39 = USD 0.01022
 const TOPUP_PACKAGES=[{xs:100,bonus:0,ksh:139},{xs:200,bonus:0,ksh:278},{xs:500,bonus:0,ksh:695},{xs:1000,bonus:250,ksh:1390},{xs:2000,bonus:500,ksh:2780},{xs:3000,bonus:750,ksh:4170}];
 const xsForKsh=a=>{const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-Number(a))<0.01);return pk?pk.xs+pk.bonus:Math.floor(Number(a)/XS_RATE)};
@@ -350,11 +356,14 @@ const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMe
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
 const NAV=[["dashboard","grid","Dashboard"],["topup","wallet","Top Up Wallet"],["deploy","cloud","Deploy Bot"],["mybots","chip","My Bots"],["boosting","globe","Social Media Boosting"],["smmorders","clock","My SMM Orders"],["recovery","key","Recovery"],["referral","users","Referral"],["transactions","clock","Transactions"],["history","clock","History"],["calculator","chart","Calculator"]];
 const NAV2=[["coupon","ticket","Coupon"],["support","ring","Support"],["profile","gear","Settings"]];
-async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();go("dashboard")}catch(x){$("#ae").textContent=x.message}}
+async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;if(mode==="register"){localStorage.removeItem("ref");inviter=null}await refresh();go("dashboard")}catch(x){$("#ae").textContent=x.message}}
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
 function togglePw(b){const i=b.parentElement.querySelector("input"),show=i.type=="password";i.type=show?"text":"password";b.innerHTML=ic(show?"eyeOff":"eye",20);b.setAttribute("aria-label",show?"Hide password":"Show password");b.title=show?"Hide password":"Show password";i.focus()}
 function forgotPassword(){const m=$("#fm");if(m)m.innerHTML='Password reset by email is not available yet. Contact support on <a href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a> to reset your password.';return false}
 const initials=n=>esc(String(n||"A").replace(/[^A-Za-z ]/g,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()||"A");
+const personAva=(p,cls="invinit")=>avatarSrc(p&&p.avatar)?`<img src="${avatarSrc(p.avatar)}" alt="">`:`<span class=${cls}>${esc(((p&&p.name)||"A").trim()[0]?.toUpperCase()||"A")}</span>`;
+const inviterBanner=()=>inviter?`<div class=inviter>${personAva(inviter)}<div><div class=mu>You were invited by</div><b>Invited by ${esc(inviter.name)}</b>${inviter.username?`<div class=mu>@${esc(inviter.username)}</div>`:""}<div class=mu>Sign up and get 3 XS free. ${esc(inviter.name)} earns 5 XS.</div></div></div>`:"";
+async function copyRef(btn){const v=$("#rl")?.value||"";try{await navigator.clipboard.writeText(v)}catch{const t=$("#rl");t?.select();document.execCommand("copy")}const o=btn.innerHTML;btn.innerHTML=ic("check",15)+" Copied";setTimeout(()=>btn.innerHTML=o,1400)}
 function botImg(x,cls="botimg"){return `<div class=${cls}>${safeUrl(x.pic)?`<img src="${safeUrl(x.pic)}" alt="" onerror="this.remove()">`:`<span class=init>${initials(x.name)}</span>`}</div>`}
 function botCard(x,i){
  const slug=x.repoSlug||"", author=slug.split("/")[0]||"ADEZ HOSTING";
@@ -400,7 +409,7 @@ const legalPage=(title,body)=>`<div class="wrap legal"><button class=g onclick="
 <p>Questions? Email <a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a>, call or WhatsApp <a href="https://wa.me/254111783552">+254 111 783 552</a>.</p></div>`;
 const V={
  home(){return `<div class=homewrap>
- <section class=homehero><img class=heroimg src="/hero.webp" alt="ADEZ HOSTING — WhatsApp bot hosting and SMM boosting"><h1>Your all in one workspace.<br><span class=grad>For work, life, and digital assets.</span></h1>
+ <section class=homehero>${inviterBanner()}<img class=heroimg src="/hero.webp" alt="ADEZ HOSTING — WhatsApp bot hosting and SMM boosting"><h1>Your all in one workspace.<br><span class=grad>For work, life, and digital assets.</span></h1>
  <p>ADEZ HOSTING is an all-in-one platform for WhatsApp Bot Hosting and SMM Services. Deploy your WhatsApp bot in seconds and keep it online 24/7, plus grow your social media with cheap and fast followers, likes, views, and subscribers for TikTok, Instagram, YouTube, Facebook, Telegram, and WhatsApp. One account, one wallet, everything you need.</p>
  <div class=herobtns><button onclick="mode='register';go('auth')">Create free account \u2192</button><button class=g onclick="mode='login';go('auth')">Log in</button></div>
  <div class=herocards>
@@ -487,7 +496,7 @@ const V={
   <div class=authhead><img class=authmark src="/logo-icon.png?v=2" alt="ADEZ HOSTING logo">
   <p class=authtag>Bots . Boosting</p>
   <h2>${login?"Let's Login":"Let's Sign Up"}</h2>
-  <p class=authsub>${login?"Login to your account to continue":"Create your account to continue"}</p></div>
+  <p class=authsub>${login?"Login to your account to continue":"Create your account to continue"}</p></div>${inviterBanner()}
   ${err?`<p class=err style="text-align:center">${esc(err)}</p>`:""}
   ${login?`<form onsubmit="authSubmit(event)">
   <label>Email or Username</label><input name=email required placeholder="Enter your email or username" autocomplete="username">
@@ -661,10 +670,14 @@ const V={
   <p class=mu id=calcOut>50 XS = KSh 69.50 = USD 0.5110</p>
   <div class=durs style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr))">${PLANS.map(p=>`<div class=dur onclick="$('#calcXs').value=${p.coins};calcFromXs()"><b>${xs(p.coins)}</b><br><small class=mu>${p.label} · ${ksh(p.coins*XS_RATE)}</small></div>`).join("")}</div>
   <p style="margin-top:16px"><button onclick="go('topup')">Top Up XS</button></p></div>`},
- async referral(){const r=await api("/referral");const link=location.origin+"/?ref="+(me.username||me._id);return `<h2>Referral</h2><p class=mu>New users get <b style="color:var(--tx)">3 XS</b> signup bonus. You get <b style="color:var(--tx)">5 XS</b> for every friend who signs up with your link.</p><div class=card style="max-width:580px">
-  <label>Your referral link</label><input id=rl value="${esc(link)}" readonly><button onclick="navigator.clipboard.writeText($('#rl').value);this.textContent='Copied'">Copy link</button>
-  <div class=stats><div class="card stat"><div class=mu>Referrals</div><div class=big>${r.count}</div></div><div class="card stat"><div class=mu>Referral bonus earned</div><div class=big>${xs(r.earnedXs||0)}</div></div></div>
-  <p><a href="https://wa.me/?text=${encodeURIComponent('Deploy WhatsApp bots on ADEZ HOSTING '+link)}" target=_blank>Share on WhatsApp</a></p></div>`},
+ async referral(){const r=await api("/referral");const link=r.link||(location.origin+"/?ref="+encodeURIComponent(me.username||me._id));const list=r.referrals||[];return `<h2>Referral</h2><p class=mu>New users get <b style="color:var(--tx)">3 XS</b> signup bonus. You get <b style="color:var(--tx)">5 XS</b> for every friend who signs up with your link. They will see <b style="color:var(--tx)">Invited by ${esc(me.name||me.username)}</b> on the landing and signup pages.</p><div class=card style="max-width:640px">
+  <label>Your referral link${r.code?` · code @${esc(r.code)}`:""}</label><input id=rl value="${esc(link)}" readonly>
+  <div style="display:flex;gap:9px;flex-wrap:wrap"><button onclick="copyRef(this)">${ic("copy",15)} Copy link</button>
+  <a href="https://wa.me/?text=${encodeURIComponent('Join ADEZ HOSTING with my link and get 3 XS free: '+link)}" target=_blank rel=noopener><button class=g>${ic("chat",15)} Share on WhatsApp</button></a></div>
+  <div class=stats><div class="card stat"><div class=mu>People invited</div><div class=big>${r.count}</div></div><div class="card stat"><div class=mu>Referral bonus earned</div><div class=big>${xs(r.earnedXs||0)}</div></div></div>
+  <h3 style="margin:18px 0 4px">Your referrals</h3>
+  ${list.length?list.map(u=>`<div class=refrow>${personAva(u)}<div class=grow><b>${esc(u.name)}</b><span class=mu>${u.username?"@"+esc(u.username)+" · ":""}Joined ${fmtDate(u.createdAt)}</span></div><b style="color:#34d399">+${xs(u.earnedXs??5)}</b></div>`).join(""):'<p class=mu>No referrals yet. Share your link above — when a friend signs up, their name will show here and you earn 5 XS.</p>'}
+  </div>`},
  coupon(){return `<h2>Coupon</h2><form class=card style="max-width:460px" onsubmit="redeem(event)"><label>Coupon code</label><input name=code required placeholder="ADEZ50"><p class=err id=cpe></p><p class=ok id=cpo></p><button>Redeem coupon</button></form>`},
  support(){return `<h2>Support</h2><div class=grid><div class=card><h3>${ic("chat")} WhatsApp</h3><p class=mu>Fastest support from ADEZ TECH.</p><a href="https://wa.me/254111783552" target=_blank><button>Chat 0111 783 552</button></a></div>
   <div class=card><h3>${ic("link")} Pair / Session ID</h3><p class=mu>Each bot template has its own pair link — open it from Step 1 on the template deploy page.</p><button class=g onclick="go('deploy')">Browse Bots</button></div></div>`},
@@ -980,6 +993,7 @@ async function makeCoupon(e){e.preventDefault();try{await api("/admin/coupons","
 async function approvePay(id){try{await api(`/admin/pays/${id}/approve`,"POST",{});draw()}catch(x){alert(x.message)}}
 (async()=>{const q=new URLSearchParams(location.search);
  if(q.get("ref"))localStorage.ref=q.get("ref");
+ if(localStorage.ref){try{const iv=await api("/referral/inviter?ref="+encodeURIComponent(localStorage.ref));if(iv&&iv.found)inviter=iv;else localStorage.removeItem("ref")}catch{}}
  if(q.get("token")){localStorage.t=q.get("token");history.replaceState({},"","/dashboard")}
  cfg=await api("/config").catch(()=>cfg);
  if(localStorage.t){try{await refresh()}catch{localStorage.removeItem("t")}}
