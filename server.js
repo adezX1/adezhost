@@ -303,25 +303,31 @@ app.patch("/api/settings", auth(), wrap(async (req, res) => {
   res.json(pub(await update("users", req.user._id, patch)));
 }));
 app.post("/api/recovery", auth(), wrap(async (req, res) => {
-  const bot = await getById("bots", req.body.botId);
   const appName = String(req.body.appName || "").trim().toLowerCase(), session = String(req.body.sessionId || "").trim();
-  if (!bot || !appName || !session) throw new Error("Template, old app name and Session ID required");
+  if (!appName || !session) throw new Error("Exact bot app name and Session ID required");
+  const mine = d => d.user === req.user._id || req.user.role === "admin";
+  let dep = (await all("deps")).find(d => mine(d) && (String(d.appName || "").toLowerCase() === appName || String(d.slug || "").toLowerCase() === appName));
+  const proj = dep ? projOf(dep) : edb.projects.find(x => x.slug === appName && x.hubManaged && (x.userId === req.user._id || req.user.role === "admin"));
+  if (!dep && !proj) throw new Error("Wrong recovery bot name — no deployed bot with that exact name on your account. Check My Bots for the exact name, e.g. adez-keithmd-d06d28");
+  const bot = dep && dep.bot ? await getById("bots", dep.bot) : (await all("bots")).find(b => proj && b.repo && proj.repoUrl && b.repo.replace(/\.git$/, "") === proj.repoUrl.replace(/\.git$/, ""));
   const envObj = { SESSION_ID: session, SESSION: session };
   if (req.body.ownerNumber) envObj.OWNER_NUMBER = String(req.body.ownerNumber).replace(/[^0-9]/g, "");
-  let dep = (await all("deps")).find(d => d.appName === appName && (d.user === req.user._id || req.user.role === "admin"));
-  const proj = dep ? projOf(dep) : edb.projects.find(x => x.slug === appName && x.hubManaged && (x.userId === req.user._id || req.user.role === "admin"));
   if (proj) { // update session env + redeploy on the engine, keep app name and remaining days
     ensureEngineUser(req.user, 1);
     for (const [k, v] of Object.entries(envObj)) { const cur = (proj.env = proj.env || []).find(x => x.key === k); if (cur) cur.value = v; else proj.env.push({ key: k, value: v }); }
-    proj.desired = "running"; proj.repo = slugOf(bot.repo); proj.repoUrl = bot.repo; proj.branch = bot.branch || "main";
-    proj.installCmd = bot.installCmd || proj.installCmd || "npm install"; proj.startCmd = bot.startCmd || proj.startCmd || "npm start";
+    proj.desired = "running";
+    if (bot) { proj.repo = slugOf(bot.repo); proj.repoUrl = bot.repo; proj.branch = bot.branch || "main"; proj.installCmd = bot.installCmd || proj.installCmd || "npm install"; proj.startCmd = bot.startCmd || proj.startCmd || "npm start"; }
     engineDb.save(); E.enqueueDeploy(proj);
-    if (!dep) dep = await create("deps", { user: proj.userId, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, recovery: true, autoRedeploy: true, lastCommit: bot.lastCommit || "", engineProjectId: proj.id, slug: proj.slug, planEndsAt: proj.planEndsAt });
+    if (!dep) dep = await create("deps", { user: proj.userId, bot: bot ? bot._id : "", botName: bot ? bot.name : appName, appName, pairLink: bot ? bot.pairLink : "", recovery: true, autoRedeploy: true, lastCommit: bot ? (bot.lastCommit || "") : "", engineProjectId: proj.id, slug: proj.slug, planEndsAt: proj.planEndsAt });
     else dep = await update("deps", dep._id, { recovery: true, engineProjectId: proj.id, slug: proj.slug, status: "queued", error: "" });
     return res.json(depView(dep));
   }
-  dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "queued", recovery: true, autoRedeploy: true, lastCommit: bot.lastCommit || "", ownerNumber: envObj.OWNER_NUMBER || "" });
-  const created = createEngineProject(req.user, bot, dep, envObj, 35);
+  // Deployment record exists but its engine project is gone (e.g. disk wiped): recreate it
+  // under the SAME exact app name/template — never a new generic bot.
+  if (!bot) throw new Error("Wrong recovery bot name — that bot template is no longer available. Contact support.");
+  dep = await update("deps", dep._id, { status: "queued", recovery: true, error: "" });
+  const daysLeft = dep.planEndsAt ? Math.max(1, Math.ceil((dep.planEndsAt - Date.now()) / 86400000)) : 35;
+  const created = createEngineProject(req.user, bot, dep, envObj, daysLeft);
   dep = await update("deps", dep._id, { engineProjectId: created.id, slug: created.slug, planEndsAt: created.planEndsAt });
   E.enqueueDeploy(created);
   res.json(depView(dep));

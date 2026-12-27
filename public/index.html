@@ -504,7 +504,7 @@ const V={
   <div class="featcard tutcard"><h3>Deploy a WhatsApp bot</h3><ol><li>Create your free account and top up your XS wallet.</li><li>Open Bots and choose a template, then tap Deploy.</li><li>In Step 1, open the session generator and link your WhatsApp.</li><li>Name your bot, choose a hosting duration and paste the SESSION_ID in Step 3.</li><li>Tap Deploy \u2014 watch it start in My Bots and check the logs.</li></ol></div>
   <div class="featcard tutcard"><h3>Get your SESSION_ID</h3><ol><li>Open the deploy page of the bot you want.</li><li>Tap Open Session Generator to open that bot\u2019s pair site.</li><li>Enter your WhatsApp number and approve the pairing code or scan the QR.</li><li>Copy the SESSION_ID sent to you and paste it back in Step 3.</li></ol></div>
   <div class="featcard tutcard"><h3>Order SMM boosting</h3><ol><li>Top up your XS wallet first.</li><li>Open SMM Boosting and search for a service, for example followers or views.</li><li>Paste the link to your profile or post and enter the quantity.</li><li>Check the total in XS, confirm, and track the order status on the same page.</li></ol></div>
-  <div class="featcard tutcard"><h3>Recover a logged-out bot</h3><ol><li>Generate a fresh SESSION_ID from the bot\u2019s pair link.</li><li>Open Recovery and select your bot template.</li><li>Enter your old bot name and the new SESSION_ID.</li><li>Submit \u2014 the bot restarts with the same name and remaining days.</li></ol></div>
+  <div class="featcard tutcard"><h3>Recover a logged-out bot</h3><ol><li>Generate a fresh SESSION_ID from the bot\u2019s pair link.</li><li>Open Recovery and enter the exact bot app name from My Bots.</li><li>Enter your old bot name and the new SESSION_ID.</li><li>Submit \u2014 the bot restarts with the same name and remaining days.</li></ol></div>
  </div></section>
  <section class=homesec id=testimonials><h2>Testimonials</h2><p class=sub>Why users choose ADEZ HOSTING.</p>
  <div class=featgrid>${[
@@ -653,10 +653,10 @@ const V={
   <div class=card style="padding:14px"><div class=ftabs id=myftabs></div>
   <input placeholder="Search bots by name, platform or status…" value="${esc(myQuery)}" oninput="myQuery=this.value;renderMyList()" style="margin:12px 0 0"></div>
   <div id=mylist style="margin-top:14px"></div><script>renderMyList()<\/script>`},
- async recovery(){bots=await api("/bots");return `<h2>Bot Recovery</h2><p class=mu>Recover instantly, keep app name and remaining days. No charge.</p>
-  <form class=card style="max-width:540px" onsubmit="recover(event)"><label>Which bot are you recovering?</label><select name=botId id=recbot onchange="recPair()">${bots.map(b=>`<option value="${b._id}">${esc(b.name)}</option>`).join("")}</select>
-  <label>Old app name</label><input name=appName required placeholder="my-bot-abc123"><label>Session ID</label><textarea name=sessionId required></textarea>
-  <p id=recpair></p><script>recPair()<\/script><label>Owner number (optional)</label><input name=ownerNumber placeholder="254712345678">
+ async recovery(){recDeps=await api("/deployments").catch(()=>[]);return `<h2>Bot Recovery</h2><p class=mu>Enter the exact bot app name from My Bots, e.g. adez-keithmd-d06d28. Recovery keeps the same name and remaining days. No charge.</p>
+  <form class=card style="max-width:540px" onsubmit="recover(event)"><label>Bot app name (exact)</label><input name=appName id=recname required placeholder="adez-keithmd-d06d28" list=recnames autocomplete=off oninput="recPair()"><datalist id=recnames>${recDeps.map(d=>`<option value="${esc(d.appName||d.slug||"")}">${esc(d.botName||"")}</option>`).join("")}</datalist>
+  <p id=recpair></p><label>New Session ID</label><textarea name=sessionId required placeholder="Paste your new SESSION_ID here"></textarea>
+  <label>Owner number (optional)</label><input name=ownerNumber placeholder="254712345678">
   <p class=err id=re></p><p class=ok id=ro></p><button class=em>Recover Bot</button></form>`},
  async boosting(){
   const [j,cfgB,orders]=await Promise.all([
@@ -1093,7 +1093,8 @@ async function sendAnnouncement(e){e.preventDefault();try{await api("/admin/anno
 async function markNotifs(){if(!unreadNotifs)return;try{await api("/notifications/read","POST",{});unreadNotifs=0;notifs=notifs.map(n=>({...n,read:true}))}catch{}}
 async function mpesaCode(){try{const j=await api("/pay/mpesa-code","POST",{code:$("#mpcode").value,amountKsh:+$("#nc").value});$("#mpo").textContent=j.note}catch(x){$("#pe").textContent=x.message}}
 async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redeem","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#cpo").textContent="+"+xs(j.coins)+"! Balance "+xs(j.balance);setTimeout(draw,700)}catch(x){$("#cpe").textContent=x.message}}
-function recPair(){const b=bots.find(x=>x._id==($("#recbot")||{}).value),el=$("#recpair");if(!el)return;el.innerHTML=b&&safeUrl(b.pairLink)?`<a href="${safeUrl(b.pairLink)}" target=_blank rel=noopener>Get New Session ID →</a>`:'<span class=mu>No pair link set for this template yet.</span>'}
+let recDeps=[];
+function recPair(){const el=$("#recpair");if(!el)return;const name=(($("#recname")||{}).value||"").trim().toLowerCase();if(!name){el.innerHTML='<span class=mu>Type your exact bot app name to see its pair link.</span>';return}const d=recDeps.find(x=>String(x.appName||x.slug||"").toLowerCase()===name);if(!d){el.innerHTML='<span class=err>Wrong recovery bot name \u2014 no deployed bot with that exact name on your account.</span>';return}el.innerHTML=`<span class=ok>${esc(d.botName||"Bot")} found.</span> `+(safeUrl(d.pairLink)?`<a href="${safeUrl(d.pairLink)}" target=_blank rel=noopener>Get New Session ID \u2192</a>`:'<span class=mu>No pair link set for this bot yet.</span>')}
 async function recover(e){e.preventDefault();try{const d=await api("/recovery","POST",Object.fromEntries(new FormData(e.target)));$("#ro").textContent="Recovery started: "+d.appName+" ("+d.status+")"}catch(x){$("#re").textContent=x.message}}
 async function saveSettings(e){e.preventDefault();const btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="Saving…";
  try{me=await api("/settings","PATCH",Object.fromEntries(new FormData(e.target)));draw()}
