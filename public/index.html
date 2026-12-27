@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta name="theme-color" content="#0b1220" />
+<meta name="theme-color" content="#050B14" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="ADEZ HOST" />
 <link rel="manifest" href="/manifest.json" />
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
 <link rel="apple-touch-icon" href="/icon-192.png" />
-<title>ADEZ HOST — Deploy websites & bots from GitHub</title>
-<meta name="description" content="Host your website, web app or bot from GitHub. Free for 14 days, then KES 70 per month. Pay with M-Pesa.">
+<title>ADEZ HOST — Run your bots & websites from one wallet</title>
+<meta name="description" content="ADEZ HOST: deploy WhatsApp bots and websites from GitHub, pair ADEZ XMD, top up with M-Pesa. Free trial, then KES 70/month.">
 <script>
   tailwind = { config: { darkMode: 'class' } };
-  try { if (JSON.parse(localStorage.getItem('adez_style') || '{}').mode === 'dark') document.documentElement.classList.add('dark'); } catch {} // light by default, Render-style
+  try { if (JSON.parse(localStorage.getItem('adez_style_v2') || '{}').mode !== 'light') document.documentElement.classList.add('dark'); } catch { document.documentElement.classList.add('dark'); } // dark navy by default, BWM-style
 </script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -116,6 +116,24 @@
   .log-row{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
   table{font-size:14px}
   code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  /* ===== ADEZ HOST — BWM XMD PRO style: dark navy + royal blue ===== */
+  :root{--a:#2563eb;--b:#1d4ed8;--soft:rgba(37,99,235,.14)}
+  html.dark body.aurora{background-color:#050B14;color:#f8fafc;background-image:radial-gradient(52rem 32rem at 0% 0%,rgba(37,99,235,.22),transparent 60%),radial-gradient(44rem 28rem at 100% 6%,rgba(37,99,235,.12),transparent 60%)}
+  html.dark .glass{background:linear-gradient(165deg,#0B1B2E,#071426);border:1px solid #1e3a5f;border-radius:18px;box-shadow:0 18px 44px -22px rgba(0,0,0,.85)}
+  .btn-grad,.cta{background:#2563eb;color:#fff;font-weight:700;border-radius:12px}
+  .btn-grad:hover,.cta:hover{background:#1d4ed8;filter:brightness(1.08)}
+  .brand-grad{background:none;-webkit-background-clip:initial;background-clip:initial;color:#3b82f6}
+  .brand-bg{background:#2563eb}
+  .glow{box-shadow:0 0 90px -25px rgba(37,99,235,.65)}
+  .lift{border-radius:18px}.lift:hover{border-color:#2563eb;transform:translateY(-3px);box-shadow:0 16px 36px -18px rgba(37,99,235,.55)}
+  header.sticky{background:rgba(5,11,20,.92)!important;border-bottom:1px solid #1e3a5f!important}
+  html:not(.dark) header.sticky{background:rgba(255,255,255,.95)!important}
+  .term{background:#050B14!important;border:1px solid #1e3a5f;border-radius:16px}
+  html.dark input,html.dark select,html.dark textarea{background:#071426!important;border-color:#1e3a5f!important;color:#f8fafc!important}
+  html.dark input:focus,html.dark select:focus,html.dark textarea:focus{border-color:#2563eb!important;box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+  .eyebrow{color:#60a5fa;text-transform:uppercase;letter-spacing:.18em;font-size:11px;font-weight:700}
+  .soon{opacity:.65}
 </style>
 </head>
 <body class="aurora text-zinc-100 min-h-screen flex flex-col">
@@ -133,14 +151,14 @@ let pendingEmail = localStorage.getItem('mh_pending') || '';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const inp = 'w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2.5 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 placeholder:text-zinc-400';
+const inp = 'w-full rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/25 placeholder:text-zinc-400';
 const btn = 'inline-flex items-center justify-center gap-2 rounded-md btn-grad px-4 py-2 text-sm font-medium whitespace-nowrap hover:opacity-95 disabled:opacity-50 shadow-sm';
 const btn2 = 'inline-flex items-center justify-center gap-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 dark:hover:bg-zinc-800 whitespace-nowrap';
 const btnDanger = 'inline-flex items-center justify-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 text-red-400 px-3 py-1.5 text-sm hover:bg-red-500/20 whitespace-nowrap';
-const card = 'glass rounded-lg';
+const card = 'glass rounded-2xl';
 const lbl = 'block text-xs font-medium text-zinc-500 mb-1';
 const logo = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2 22 20H2L12 2Z" fill="currentColor"/></svg>`;
-const domain = () => cfg.baseDomain || 'adezhost.example'; // placeholder until Arnold sets BASE_DOMAIN to his real ADEZ HOST domain
+const domain = () => cfg.baseDomain || 'adezhost.indevs.in';
 
 function toast(msg, bad) {
   const box = $('#toast-container'); if (!box) return;
@@ -185,9 +203,9 @@ const AB_EMAIL = '';      // optional: support email shown on the About page
 const AB_WHATSAPP = '254111783552';   // optional: WhatsApp number in international format, e.g. '254700000000'
 const TEAM = [{ name: 'Arnold Adez', role: 'CEO & Founder', initials: 'AA' }];
 /* ---------- appearance: light/dark mode and accent color (saved on this device) ---------- */
-const ACCENTS = { green: ['#10b981', '#059669', '#d1fae5'], blue: ['#3b82f6', '#1d4ed8', '#dbeafe'], orange: ['#f97316', '#ea580c', '#ffedd5'], purple: ['#8b5cf6', '#6d28d9', '#ede9fe'], pink: ['#ec4899', '#be185d', '#fce7f3'] };
-const STYLE_KEY = 'adez_style';
-let style = { mode: 'light', accent: 'purple' };
+const ACCENTS = { green: ['#10b981', '#059669', '#d1fae5'], blue: ['#2563eb', '#1d4ed8', 'rgba(37,99,235,.14)'], orange: ['#f97316', '#ea580c', '#ffedd5'], purple: ['#8b5cf6', '#6d28d9', '#ede9fe'], pink: ['#ec4899', '#be185d', '#fce7f3'] };
+const STYLE_KEY = 'adez_style_v2';
+let style = { mode: 'dark', accent: 'blue' };
 try { style = { ...style, ...JSON.parse(localStorage.getItem(STYLE_KEY) || '{}') }; } catch {}
 function applyStyle() {
   const root = document.documentElement, a = ACCENTS[style.accent] || ACCENTS.green;
@@ -233,16 +251,16 @@ function headerHtml(mode) {
   const lk = 'hidden md:inline-block px-3 py-1.5 rounded-full text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 cursor-pointer';
   let right = '', nav = '';
   if (mode === 'app') {
-    nav = `<a class="${lk}" href="#/dashboard">Dashboard</a><a class="${lk}" href="#/domains">Domains</a><a class="${lk}" href="#/billing">Billing</a>`;
-    right = `<a class="${btn} hidden sm:inline-flex" href="#/new">New <i class="fas fa-plus"></i></a>${themeBtn}${menuBtn()}`;
+    nav = `<a class="${lk}" href="#/dashboard">Dashboard</a><a class="${lk}" href="#/new">Deploy Bot</a><a class="${lk}" href="#/dashboard">My Bots</a><a class="${lk}" href="#/domains">Domains</a><a class="${lk}" href="#/billing">Top Up Wallet</a>`;
+    right = `<a class="${btn} hidden sm:inline-flex" href="#/new">Deploy Bot <i class="fas fa-plus"></i></a>${themeBtn}${menuBtn()}`;
   } else if (mode === 'admin') {
     right = `${themeBtn}${atoken ? `<button class="${btn2}" onclick="adminLogout()">Admin log out</button>` : ''}<a class="${btn2}" href="#/">Home</a>`;
   } else {
-    nav = `<a class="${lk}" onclick="goTo('features')">Features</a><a class="${lk}" onclick="goTo('gallery')">Gallery</a><a class="${lk}" href="#/about">About</a><a class="${lk}" href="#/templates">Templates</a><a class="${lk}" href="#/docs">Docs</a><a class="${lk}" onclick="goTo('pricing')">Pricing</a><a class="${lk}" onclick="goTo('faq')">FAQ</a>`;
-    right = `${themeBtn}${token ? `<a class="${btn} hidden sm:inline-flex" href="#/dashboard">Dashboard</a>` : `<a class="${btn2} hidden sm:inline-flex" href="#/login">Log in</a><a class="${btn} hidden sm:inline-flex" href="#/signup">Sign up</a>`}${menuBtn()}`;
+    nav = `<a class="${lk}" onclick="goTo('features')">Features</a><a class="${lk}" onclick="goTo('how')">How it works</a><a class="${lk}" href="#/templates">Templates</a><a class="${lk}" href="https://www.adezxmd.nx.kg" target="_blank" rel="noopener">Pair Bot</a><a class="${lk}" onclick="goTo('pricing')">Pricing</a><a class="${lk}" onclick="goTo('faq')">FAQ</a>`;
+    right = `${themeBtn}${token ? `<a class="${btn} hidden sm:inline-flex" href="#/dashboard">Dashboard</a>` : `<a class="${btn2} hidden sm:inline-flex" href="#/login">Log in</a><a class="${btn} hidden sm:inline-flex" href="#/signup">Get started</a>`}${menuBtn()}`;
   }
   return `<header class="sticky top-0 z-40 backdrop-blur-md border-b border-zinc-200/70 dark:border-zinc-800/70 bg-white/80 dark:bg-zinc-950/80"><div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-6"><a href="#/" class="flex items-center gap-2 font-bold text-lg"><span class="h-8 w-8 rounded-md brand-bg grid place-items-center text-white font-extrabold text-sm">A</span><span>ADEZ <span class="brand-grad">HOST</span></span></a><nav class="flex items-center gap-1">${nav}</nav></div>
+    <div class="flex items-center gap-6"><a href="#/" class="flex items-center gap-2 font-bold text-lg"><span class="h-9 w-9 rounded-xl brand-bg grid place-items-center text-white font-extrabold text-sm">A</span><span>ADEZ HOST <span class="brand-grad">PRO</span></span></a><nav class="flex items-center gap-1">${nav}</nav></div>
     <div class="flex items-center gap-2">${right}</div></div></header>`;
 }
 function footerHtml() {
@@ -250,10 +268,10 @@ function footerHtml() {
     <div class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
       <div class="col-span-2 md:col-span-1">
         <div class="flex items-center gap-2 font-bold text-base"><span class="h-8 w-8 rounded-md brand-bg grid place-items-center text-white font-extrabold text-sm">A</span>ADEZ HOST</div>
-        <p class="mt-3 text-zinc-500 leading-relaxed">Hosting for websites and bots, built in Kenya and priced in shillings.</p>
+        <p class="mt-3 text-zinc-500 leading-relaxed">WhatsApp bots, websites and servers from one wallet. Built in Kenya, priced in shillings, paid with M-Pesa.</p>
       </div>
       <div><h4 class="font-semibold mb-3">Product</h4><ul class="space-y-2 text-zinc-500"><li><a class="hover:text-emerald-500 cursor-pointer" onclick="goTo('features')">Features</a></li><li><a class="hover:text-emerald-500 cursor-pointer" onclick="goTo('gallery')">Gallery</a></li><li><a class="hover:text-emerald-500 cursor-pointer" onclick="goTo('pricing')">Pricing</a></li></ul></div>
-      <div><h4 class="font-semibold mb-3">Company</h4><ul class="space-y-2 text-zinc-500"><li><a class="hover:text-emerald-500" href="#/about">About us</a></li><li><a class="hover:text-emerald-500" href="#/templates">Templates</a></li><li><a class="hover:text-emerald-500" href="#/docs">Documentation</a></li><li><a class="hover:text-emerald-500" href="#/status">System status</a></li><li><a class="hover:text-emerald-500 cursor-pointer" onclick="goTo('faq')">FAQ</a></li><li><a class="hover:text-emerald-500" href="#/billing">Billing</a></li></ul></div>
+      <div><h4 class="font-semibold mb-3">Company</h4><ul class="space-y-2 text-zinc-500"><li><a class="hover:text-emerald-500" href="#/about">About us</a></li><li><a class="hover:text-emerald-500" href="#/templates">Templates</a></li><li><a class="hover:text-emerald-500" href="#/docs">Documentation</a></li><li><a class="hover:text-emerald-500" href="#/status">System status</a></li><li><a class="hover:text-emerald-500 cursor-pointer" onclick="goTo('faq')">FAQ</a></li><li><a class="hover:text-blue-500" href="#/billing">Top Up Wallet</a></li><li><a class="hover:text-blue-500" href="https://www.adezxmd.nx.kg" target="_blank" rel="noopener">Pair ADEZ XMD</a></li><li><a class="hover:text-blue-500" href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp support</a></li></ul></div>
       <div><h4 class="font-semibold mb-3">Account</h4><ul class="space-y-2 text-zinc-500"><li><a class="hover:text-emerald-500" href="#/login">Log in</a></li><li><a class="hover:text-emerald-500" href="#/signup">Sign up</a></li><li><a class="hover:text-emerald-500" href="#/admin">Admin</a></li></ul></div>
     </div>
     <div class="border-t border-zinc-200 dark:border-zinc-800 py-5 text-center text-xs text-zinc-500">© ${new Date().getFullYear()} ADEZ HOST · ADEZ Tech Nexus · Nairobi, Kenya · <span id="apiStatus">${statusHtml()}</span></div>
@@ -261,7 +279,7 @@ function footerHtml() {
 }
 const publicShell = inner => { $('#root').innerHTML = `${headerHtml('public')}<main class="flex-1 fadein">${inner}</main>${footerHtml()}`; };
 const sideLink = (href, icon, label) => `<a href="${href}" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10 hover:text-white ${location.hash.startsWith(href) ? 'bg-white/10 text-white font-medium' : ''}"><i class="${icon} w-4 text-center"></i>${label}</a>`;
-const appShell = inner => { $('#root').innerHTML = `${headerHtml('app')}<div class="flex-1 flex w-full"><aside class="hidden lg:flex w-60 shrink-0 flex-col bg-[#0b1220] text-white px-4 py-6 gap-1 sticky top-16 self-start min-h-[calc(100vh-4rem)]"><p class="px-3 text-[11px] font-semibold uppercase tracking-widest text-zinc-500 mb-2">ADEZ HOST</p>${sideLink('#/dashboard','fas fa-gauge-high','Dashboard')}${sideLink('#/new','fas fa-plus','New service')}${sideLink('#/domains','fas fa-globe','Domains')}${sideLink('#/billing','fas fa-credit-card','Billing')}${sideLink('#/settings','fas fa-gear','Settings')}<p class="px-3 text-[11px] font-semibold uppercase tracking-widest text-zinc-500 mt-6 mb-2">Resources</p>${sideLink('#/templates','fas fa-layer-group','Templates')}${sideLink('#/docs','fas fa-book-open','Docs')}${sideLink('#/status','fas fa-signal','Status')}<div class="mt-auto rounded-md bg-white/5 border border-white/10 p-3 text-xs text-zinc-400"><span class="text-emerald-400">●</span> <span id="apiStatus">${statusHtml()}</span></div></aside><main class="flex-1 min-w-0 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 fadein">${inner}</main></div>${footerHtml()}`; };
+const appShell = inner => { $('#root').innerHTML = `${headerHtml('app')}<div class="flex-1 flex w-full"><aside class="hidden lg:flex w-64 shrink-0 flex-col bg-[#050B14] border-r border-[#1e3a5f] text-white px-4 py-6 gap-1 sticky top-16 self-start min-h-[calc(100vh-4rem)]"><p class="px-3 text-[11px] font-semibold uppercase tracking-widest text-blue-400 mb-2">ADEZ HOST PRO</p>${sideLink('#/dashboard','fas fa-gauge-high','Dashboard')}${sideLink('#/new','fas fa-robot','Deploy Bot')}${sideLink('#/dashboard','fas fa-server','My Bots')}${sideLink('#/domains','fas fa-globe','Domains')}${sideLink('#/billing','fas fa-wallet','Top Up Wallet')}${sideLink('#/settings','fas fa-gear','Settings')}<p class="px-3 text-[11px] font-semibold uppercase tracking-widest text-blue-400 mt-6 mb-2">Tools</p><a href="https://www.adezxmd.nx.kg" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10 hover:text-white"><i class="fas fa-qrcode w-4 text-center"></i>Pair ADEZ XMD</a>${sideLink('#/templates','fas fa-layer-group','Templates')}${sideLink('#/docs','fas fa-book-open','Docs')}${sideLink('#/status','fas fa-signal','Status')}<span class="soon flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-500"><i class="fas fa-chart-line w-4 text-center"></i>SMM Boosting <em class="ml-auto not-italic text-[10px] uppercase">Soon</em></span><span class="soon flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-500"><i class="fas fa-hard-drive w-4 text-center"></i>VPS &amp; Servers <em class="ml-auto not-italic text-[10px] uppercase">Soon</em></span><span class="soon flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-500"><i class="fas fa-crown w-4 text-center"></i>Premier Accounts <em class="ml-auto not-italic text-[10px] uppercase">Soon</em></span><a href="https://wa.me/254111783552" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10 hover:text-white"><i class="fab fa-whatsapp w-4 text-center"></i>WhatsApp support</a><div class="mt-auto rounded-xl bg-white/5 border border-[#1e3a5f] p-3 text-xs text-zinc-400"><span class="text-emerald-400">●</span> <span id="apiStatus">${statusHtml()}</span></div></aside><main class="flex-1 min-w-0 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 fadein">${inner}</main></div>${footerHtml()}`; };
 const adminShell = inner => { $('#root').innerHTML = `${headerHtml('admin')}<main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 fadein">${inner}</main>${footerHtml()}`; };
 function toggleMenu(e) { e?.stopPropagation(); $('#menu')?.classList.toggle('hidden'); }
 document.addEventListener('click', e => { const m = $('#menu'); if (m && !e.target.closest('#menu') && !e.target.closest('#menuBtn')) m.classList.add('hidden'); });
@@ -321,14 +339,12 @@ function landing() {
   ];
   const frameworks = ['React', 'Vite', 'Vue', 'Astro', 'Next.js', 'Express', 'Node.js', 'Baileys (WhatsApp)', 'Telegram', 'Discord', 'Svelte', 'Gatsby'];
   const features = [
-    ['fab fa-github', 'Import from GitHub', 'Connect once and pick any repository. Private repositories work too.', 'text-emerald-400 bg-emerald-500/10'],
-    ['fas fa-bolt', 'Auto-detected setup', 'We read package.json and fill in the install, build and start commands for you.', 'text-amber-400 bg-amber-500/10'],
-    ['fas fa-terminal', 'Live build logs', 'Every line as it happens. Search, copy and follow the output in real time.', 'text-cyan-400 bg-cyan-500/10'],
-    ['fas fa-link', 'Your own address', `Every site gets a link on ${D} the moment it is live. No DNS work.`, 'text-pink-400 bg-pink-500/10'],
-    ['fas fa-key', 'Secret variables', 'Add keys one by one or paste a .env file. Values stay hidden after you save.', 'text-violet-400 bg-violet-500/10'],
-    ['fas fa-robot', 'Bots that stay online', 'WhatsApp, Telegram and Discord bots restart on their own if they crash.', 'text-lime-400 bg-lime-500/10'],
-    ['fas fa-chart-simple', 'Usage dashboard', 'Days left, storage used, live sites and uptime in one place.', 'text-orange-400 bg-orange-500/10'],
-    ['fas fa-mobile-screen', 'Pay with M-Pesa', `KES ${P} a month through Paystack. Your sites come back the moment payment clears.`, 'text-emerald-400 bg-emerald-500/10']
+    ['fas fa-robot', 'Bots live in minutes', 'Deploy WhatsApp, Telegram and Discord bots from GitHub. They restart on their own if they crash.', 'text-blue-400 bg-blue-500/10'],
+    ['fas fa-qrcode', 'Pair ADEZ XMD', 'Get your SESSION_ID by QR or pairing code on the ADEZ XMD pair site, sent to your own WhatsApp.', 'text-cyan-400 bg-cyan-500/10'],
+    ['fas fa-wallet', 'One wallet, M-Pesa', `Top up and pay KES ${P}/month with M-Pesa or card. Sites come back the moment payment clears.`, 'text-emerald-400 bg-emerald-500/10'],
+    ['fab fa-github', 'Import from GitHub', 'Connect once and pick any repository. Private repositories work too, setup auto-detected.', 'text-blue-400 bg-blue-500/10'],
+    ['fas fa-terminal', 'Live build logs', 'Every line as it happens. Search, copy and follow the output in real time.', 'text-amber-400 bg-amber-500/10'],
+    ['fas fa-link', 'Your own subdomain', `Every bot and site gets name.${D} the moment it is live. Custom domains supported too.`, 'text-pink-400 bg-pink-500/10']
   ];
   const gallery = [
     ['web', '#22c55e', 'Websites', 'Portfolios, landing pages and business sites. Upload a build or import from GitHub.', 'Static site'],
@@ -337,10 +353,10 @@ function landing() {
     ['portfolio', '#22d3ee', 'Portfolios', 'Show your work to clients and lecturers with one link you can share anywhere.', 'Static site']
   ];
   const steps = [
-    ['1', 'Sign up', 'Create an account with your email or with GitHub. No card needed.'],
-    ['2', 'Pick a repository', 'Choose a repo. We detect the framework and fill in the commands.'],
-    ['3', 'Watch it build', 'Follow the live logs. When it says Ready, your site is online.'],
-    ['4', 'Share your link', 'Send your address to customers. Pay with M-Pesa to keep it online after the trial.']
+    ['1', 'Create your account', 'Sign up with email or GitHub. No card needed, free trial included.'],
+    ['2', 'Top up your wallet', `Pay with M-Pesa or card — KES ${P}/month after your free trial.`],
+    ['3', 'Pick a service', 'Deploy a bot or website from GitHub, or pair ADEZ XMD for a SESSION_ID.'],
+    ['4', 'Deploy and run', 'Watch live logs. When it says Ready, your bot or site is online 24/7.']
   ];
   const faqs = [
     ['What can I deploy?', 'Static websites (HTML, Vite, React, Vue, Astro and more), Node.js web apps (Express, Next.js) and Node.js bots (WhatsApp, Telegram, Discord) from a GitHub repository.'],
@@ -357,11 +373,11 @@ function landing() {
     <div class="absolute inset-0 grid-bg opacity-60"></div>
     <div class="relative max-w-6xl mx-auto px-4 pt-16 pb-20 grid lg:grid-cols-2 gap-12 items-center">
       <div class="text-center lg:text-left">
-        <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-400 mb-6"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400 pulse"></span>Made in Kenya · ${esc(T)} days free · KES ${esc(P)}/month</span>
-        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]">Build, deploy and scale<br><span class="brand-grad">on ADEZ HOST.</span></h1>
-        <p class="mt-6 text-lg text-zinc-400 max-w-xl mx-auto lg:mx-0">Deploy websites, web apps and WhatsApp, Telegram or Discord bots straight from GitHub. Push your code, watch the build logs live, and get a public URL in minutes — priced in KES, paid with M-Pesa.</p>
-        <div class="mt-9 flex flex-wrap gap-3 justify-center lg:justify-start"><a href="#/signup" class="${ctaBtn}"><i class="fas fa-arrow-right"></i> Start for free</a><a href="#/login" class="${ghBtn}"><i class="fab fa-github"></i> Import from GitHub</a></div>
-        <p class="mt-4 text-xs text-zinc-500">No card needed · Nothing is deleted when a trial ends</p>
+        <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-400 mb-6"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400 pulse"></span>WhatsApp bots • Websites • Wallet • Pairing</span>
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.05]">Run your bots, websites and servers <span class="brand-grad">from one wallet.</span></h1>
+        <p class="mt-6 text-lg text-zinc-400 max-w-xl mx-auto lg:mx-0">Deploy WhatsApp bots and websites straight from GitHub, pair ADEZ XMD by QR or code, and keep everything online 24/7 — priced in KES, paid with M-Pesa.</p>
+        <div class="mt-9 flex flex-wrap gap-3 justify-center lg:justify-start"><a href="#/signup" class="${ctaBtn}">Create free account <i class="fas fa-arrow-right"></i></a><a href="#/login" class="${ghBtn}">Log in</a></div>
+        <p class="mt-4 text-xs text-zinc-400">● Instant deployment &nbsp; ● Encrypted sessions &nbsp; ● M-Pesa &amp; card top-ups &nbsp; ● Human support on WhatsApp</p>
         <div class="mt-10 grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 text-center lg:text-left">
           <div><div class="text-2xl font-bold brand-grad">${esc(T)} days</div><div class="text-xs text-zinc-500">free trial</div></div>
           <div><div class="text-2xl font-bold brand-grad">${esc(S)} GB</div><div class="text-xs text-zinc-500">storage</div></div>
@@ -383,6 +399,32 @@ function landing() {
     </div>
   </section>
 
+  <!-- WHAT YOU CAN RUN -->
+  <section class="max-w-6xl mx-auto px-4 py-20">
+    ${head('Services', 'What you can run here')}
+    <div class="space-y-4">
+      ${[
+        ['01','WhatsApp bots, hosted for you','Deploy from GitHub, add your SESSION_ID as a secret variable, and your bot stays online with auto-restart and live logs.','#/new','Deploy Bot'],
+        ['02','Websites & web apps','Static sites, shops, portfolios and Node apps on your own subdomain, with custom domains supported.','#/templates','Browse templates'],
+        ['03','Pair ADEZ XMD','Scan QR or use a pairing code — your SESSION_ID is sent to your own WhatsApp.','https://www.adezxmd.nx.kg','Open pair site'],
+        ['04','SMM, VPS & Premier accounts','Boosting, VPS/panel servers and premier accounts are coming soon to ADEZ HOST.','#/billing','Top Up Wallet']
+      ].map(r=>`<div class="${card} lift p-6 flex flex-wrap items-center gap-5"><span class="text-blue-400 font-bold">${r[0]}</span><div class="flex-1 min-w-[220px]"><h3 class="font-semibold">${r[1]}</h3><p class="text-sm text-zinc-500 mt-1">${r[2]}</p></div><a class="text-blue-400 text-sm font-medium hover:underline" href="${r[3]}" ${r[3].startsWith('http')?'target="_blank" rel="noopener"':''}>${r[4]} →</a></div>`).join('')}
+    </div>
+  </section>
+
+  <!-- DASHBOARD TOOLS -->
+  <section class="max-w-6xl mx-auto px-4 pb-20">
+    ${head('Inside the Dashboard', 'Your tools, one login')}
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      ${[
+        ['fas fa-gauge-high','Dashboard','#/dashboard'],['fas fa-robot','Deploy Bot','#/new'],['fas fa-server','My Bots','#/dashboard'],
+        ['fas fa-globe','Domains','#/domains'],['fas fa-wallet','Top Up Wallet','#/billing'],['fas fa-qrcode','Pair ADEZ XMD','https://www.adezxmd.nx.kg'],
+        ['fas fa-layer-group','Templates','#/templates'],['fas fa-book-open','Docs','#/docs'],['fas fa-signal','Status','#/status'],
+        ['fas fa-chart-line','SMM Boosting · Soon','#/billing'],['fas fa-hard-drive','VPS & Servers · Soon','#/billing'],['fas fa-gear','Settings','#/settings']
+      ].map(t=>`<a href="${t[2]}" ${t[2].startsWith('http')?'target="_blank" rel="noopener"':''} class="${card} lift p-5"><span class="h-10 w-10 rounded-xl bg-blue-500/10 text-blue-400 grid place-items-center mb-3"><i class="${t[0]}"></i></span><span class="block font-medium text-sm">${t[1]}</span></a>`).join('')}
+    </div>
+  </section>
+
   <!-- GALLERY -->
   <section id="gallery" class="max-w-6xl mx-auto px-4 py-20">
     ${head('Gallery', 'What people deploy on ADEZ HOST', 'Sites, shops and bots, all deployed the same way. Here are some of the things you can build.')}
@@ -401,8 +443,8 @@ function landing() {
 
   <!-- FEATURES -->
   <section id="features" class="max-w-6xl mx-auto px-4 py-20">
-    ${head('Features', 'Everything you need to ship', 'Simple enough for a first website, solid enough for a real product.')}
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    ${head('Features', 'Everything you run online, in one wallet', 'Simple enough for a first bot, solid enough for a real product.')}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
       ${features.map(f => `
         <div class="${card} lift p-6">
           <div class="h-11 w-11 rounded-xl ${f[3]} grid place-items-center mb-4"><i class="${f[0]}"></i></div>
@@ -440,7 +482,7 @@ function landing() {
   </section>
 
   <!-- HOW IT WORKS -->
-  <section class="border-y border-zinc-800/80 py-20">
+  <section id="how" class="border-y border-zinc-800/80 py-20">
     <div class="max-w-6xl mx-auto px-4">
       ${head('How it works', 'From sign-up to live in four steps')}
       <div class="grid md:grid-cols-4 gap-5">
@@ -814,9 +856,9 @@ async function renderDashboard() {
   </div>
 
   <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
-    ${tile('#/new', 'fas fa-plus', 'New service', 'Deploy from a repository', 'bg-emerald-500/15 text-emerald-400')}
+    ${tile('#/new', 'fas fa-robot', 'Deploy Bot', 'Deploy from a repository', 'bg-emerald-500/15 text-emerald-400')}
     ${tile('#/github', 'fab fa-github', 'Import from GitHub', 'Pick a private or public repo', 'bg-violet-500/15 text-violet-400')}
-    ${tile('#/billing', 'fas fa-credit-card', 'Billing', 'Plan, payments and renewals', 'bg-amber-500/15 text-amber-400')}
+    ${tile('#/billing', 'fas fa-wallet', 'Top Up Wallet', 'M-Pesa, plan and renewals', 'bg-amber-500/15 text-amber-400')}
     ${tile('#/settings', 'fas fa-user-gear', 'Settings', 'Profile, password and GitHub', 'bg-cyan-500/15 text-cyan-400')}
     ${tile('#/domains', 'fas fa-globe', 'Domains & DNS', 'Connect your own domain', 'bg-lime-500/15 text-lime-500')}
   </div>
@@ -825,7 +867,7 @@ async function renderDashboard() {
 
   <div class="grid lg:grid-cols-3 gap-6">
     <section class="lg:col-span-2">
-      <div class="flex items-center justify-between mb-4"><h2 class="font-medium">Services</h2><span class="text-xs text-zinc-500">${list.length} of 10 used</span></div>
+      <div class="flex items-center justify-between mb-4"><h2 class="font-medium">My Bots &amp; Services</h2><span class="text-xs text-zinc-500">${list.length} of 10 used</span></div>
       ${list.length ? `<div class="grid md:grid-cols-2 gap-4">${list.map(projectCard).join('')}</div>` : `<div class="${card} p-14 text-center"><div class="text-4xl mb-3">🚀</div><h3 class="text-lg font-semibold mb-1">Deploy your first project</h3><p class="text-sm text-zinc-500 mb-6">Import a repository from GitHub and go live in minutes.</p><a class="${btn}" href="#/new"><i class="fab fa-github"></i> Import from GitHub</a></div>`}
     </section>
 
@@ -1383,9 +1425,9 @@ function openMenu() {
   const signedIn = !!(token && me);
   const account = signedIn ? [
     item('#/dashboard', 'fas fa-house', 'Dashboard', 'Your sites and usage'),
-    item('#/new', 'fas fa-plus', 'New project', 'Import from GitHub'),
+    item('#/new', 'fas fa-robot', 'Deploy Bot', 'Import from GitHub'),
     item('#/domains', 'fas fa-globe', 'Domains & DNS', 'Connect your own domain'),
-    item('#/billing', 'fas fa-credit-card', 'Billing', 'Plan and payments'),
+    item('#/billing', 'fas fa-wallet', 'Top Up Wallet', 'M-Pesa, plan and payments'),
     item('#/settings', 'fas fa-user-gear', 'Edit account', 'Name, password, GitHub'),
     item('#/settings?danger=1', 'fas fa-user-xmark', 'Delete account', 'Permanently remove your account')
   ] : [
@@ -1547,7 +1589,7 @@ setInterval(checkHealth, 60000);
 </script>
 <script>
   // Build stamp: change this text every time you push. Open apps compare it with the server and reload themselves.
-  const BUILD = '2026-12-27-adezhost';
+  const BUILD = '2026-12-27-adezhost-bwm';
 
   // Makes the site installable (Chrome menu: Install app / Add to Home screen) and keeps the shell available offline.
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
