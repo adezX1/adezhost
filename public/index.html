@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ADEZCLOUD — Deploy Powerful WhatsApp Bots</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ADEZCLOUD — Deploy Powerful WhatsApp Bots</title>
 <meta name="description" content="ADEZCLOUD is an all-in-one platform for WhatsApp Bot Hosting and SMM Services. Deploy your WhatsApp bot in seconds and keep it online 24/7, plus grow your social media with cheap and fast followers, likes, views, and subscribers for TikTok, Instagram, YouTube, Facebook, Telegram, and WhatsApp. One account, one wallet, everything you need.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ADEZCLOUD">
@@ -329,6 +329,107 @@ body.guest #suppanel{bottom:82px;height:min(580px,calc(100dvh - 100px))}
 .supform input,.supform textarea{margin:0 0 9px;padding:11px 13px}
 .suprow{display:flex;gap:9px}.suprow textarea{flex:1;resize:none;margin:0}.suprow button{flex:none;align-self:flex-end}
 .adminchat{margin:8px 0}.adminchat .supmsgs2{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0}
+/* Responsive: Android / iPhone / tablet / laptop */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overflow-x:clip;max-width:100%}
+img,svg,video,canvas{max-width:100%}
+svg{flex:none}
+.wrap,.homewrap,.card,.botcard,.qcard,.featcard,.herocard,.svccard,.actmain,.qtext,.dephead,.pagehead{min-width:0}
+p,h1,h2,h3,h4,b,span,a,button{overflow-wrap:break-word}
+input,select,textarea{font-size:16px} /* stops iPhone auto-zoom on focus */
+@media(min-width:1024px){.wrap,.homewrap{max-width:1120px}.homehero h1{font-size:64px}}
+@media(max-width:768px){
+ body{font-size:14px;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ .wrap{padding:16px 12px 32px}.homewrap{padding:6px 12px 44px}
+ .top{padding:9px 12px;gap:9px}.mark{width:36px;height:36px}.logo{font-size:14px;gap:8px;min-width:0}
+ .logo span.txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .iconbtn,.avatar{width:38px;height:38px}.iconbtn svg,.avatar svg{width:19px;height:19px}
+ .menu{right:12px;top:58px;width:min(270px,calc(100vw - 24px))}
+ .side{width:min(280px,86vw);padding:14px 12px}
+ .nav a{font-size:14px;padding:10px 12px;gap:11px}.nav a svg{width:20px;height:20px}
+ .guestlinks a{font-size:15px;padding:13px 12px}.guestbtns button{padding:13px 8px;font-size:14.5px}
+ .card{padding:16px}.balance{padding:18px}.big{font-size:27px}.stat .big{font-size:25px}
+ .stat .ic{width:36px;height:36px;right:12px}.stat .ic svg{width:18px;height:18px}
+ .hero{padding:34px 8px 20px}.hero h1{font-size:clamp(30px,9vw,42px)}.hero p{font-size:15px;line-height:1.55}
+ .homehero{padding:28px 2px 4px}.homehero h1{font-size:clamp(31px,9.5vw,44px);line-height:1.1;margin-bottom:14px}
+ .homehero p{font-size:15px;line-height:1.6}
+ .herobtns{gap:10px;margin:22px 0 18px}.herobtns button{min-width:0;flex:1 1 140px;padding:14px 12px;font-size:14.5px}
+ .herocards{gap:10px}.herocard{padding:18px 10px;font-size:13.5px}.herocard .hic{margin-bottom:9px}.herocard svg{width:26px;height:26px}
+ .homesec{margin-top:40px}.homesec>h2{font-size:26px}.homesec>.sub{font-size:14.5px}
+ .runhere{padding:22px 18px}.runhere h2{font-size:20px}.rungrid{gap:13px}.rungrid div{font-size:14.5px}
+ .featgrid,.pricegrid{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+ .featcard{padding:18px}.featcard h3{font-size:15.5px}.featcard p,.tutcard ol{font-size:13.5px}
+ .qic{width:38px;height:38px}.qic svg{width:20px;height:20px}
+ .pricecard .amt{font-size:26px}.faq summary{font-size:14.5px}.faq details{padding:15px 16px}
+ .homecta{padding:30px 16px;margin-top:40px}.homecta h2{font-size:25px}
+ .trustcount{padding:18px 8px}.trustcount .n{font-size:27px}.trustcount .l{font-size:12px}
+ .homebottom{padding:26px 18px 20px;margin-top:40px}.homebottom .social a{width:40px;height:40px}
+ .botthero h1,.smmhero h1{font-size:clamp(25px,7.5vw,34px)}
+ .botgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .botcard{padding:10px}.botcard h3{font-size:15px}.botcard .desc{font-size:12.5px}
+ .grid,.svc{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+ .qgrid{gap:10px}.qcard{padding:14px;gap:11px;min-height:78px}
+ .qcard .qic{width:44px;height:44px;border-radius:12px}.qcard .qic svg{width:22px;height:22px}
+ .qcard b{font-size:14.5px}.qcard .mu{font-size:12px}
+ .sechead h3{font-size:17px}.pagehead h2{font-size:19px}
+ .auth{margin:14px auto;padding:26px 18px 22px}.authmark{width:72px;height:72px}
+ .auth h2{font-size:25px}.authsub{font-size:14px;margin-bottom:20px}.authtag{font-size:14px}
+ .auth input{padding:13px 14px;margin:6px 0 13px}
+ .authactions{gap:12px}.authactions .switch{font-size:14.5px}.authactions button{padding:14px 12px;font-size:14.5px}
+ button{padding:10px 16px;font-size:14px}
+ input,select,textarea{padding:11px 13px}
+ .durs.planpills{gap:8px}.dur{padding:11px 6px}.dur .pl{font-size:13.5px}.dur .pd,.dur .pk{font-size:11px}
+ .smmplats .plat{font-size:13px;padding:6px 12px 6px 6px;gap:7px}.smmplats .pic{width:28px;height:28px}
+ .svccard{padding:12px;gap:10px}.svcprice b{font-size:14.5px}
+ #bottomnav{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100vw - 16px);padding:6px}
+ #bottomnav a{font-size:10px;padding:7px 1px;gap:2px;min-width:0}
+ #bottomnav a span{font-size:17px}#bottomnav svg{width:20px;height:20px}
+ #wa,#supbtn{width:47px;height:47px;bottom:calc(92px + env(safe-area-inset-bottom))}
+ #wa{right:12px}#supbtn{left:12px}#wa svg,#supbtn svg{width:23px;height:23px}
+ body.guest #wa,body.guest #supbtn{bottom:calc(14px + env(safe-area-inset-bottom))}
+ #suppanel{left:10px;right:10px;width:auto;bottom:calc(148px + env(safe-area-inset-bottom));height:min(560px,calc(100dvh - 165px))}
+ body.guest #suppanel{bottom:calc(72px + env(safe-area-inset-bottom));height:min(560px,calc(100dvh - 90px))}
+ .supmsg{font-size:13.5px}
+ .actrow{gap:10px;padding:11px 2px}.actic{width:38px;height:38px}.actic svg{width:18px;height:18px}
+ .profava,.profava img,.profava .biginit{width:96px;height:96px}.profava .biginit{font-size:36px}
+ .emptychip{width:70px;height:70px}.emptychip svg{width:34px;height:34px}
+ .loadwrap{width:118px;height:118px}.splashlogo,.pageloading img{width:76px;height:76px}.loadtx{font-size:17px}
+ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ #tillnum{font-size:22px!important}
+ .optcfg>summary{font-size:16.5px}
+}
+@media(max-width:480px){
+ .stats,.trustcounts{gap:10px}.stat.card{padding:14px}
+ .herocards{grid-template-columns:1fr 1fr}
+ .rungrid{grid-template-columns:1fr}
+ .durs{grid-template-columns:1fr 1fr}
+ .depbtns button{padding:8px 12px;font-size:12.5px}
+ .status{padding:4px 9px;font-size:10.5px}
+ .sharebtn{height:34px;padding:0 11px;font-size:13px}
+ .price{font-size:14.5px}
+}
+@media(max-width:380px){
+ body{font-size:13.5px}
+ .wrap{padding:14px 10px 30px}.homewrap{padding:4px 10px 40px}
+ .logo{font-size:12.5px;letter-spacing:.02em}.mark{width:33px;height:33px}
+ .iconbtn,.avatar{width:35px;height:35px}
+ .homehero h1{font-size:30px}.hero h1{font-size:29px}
+ .qgrid{grid-template-columns:1fr 1fr}.qcard{padding:12px;gap:9px;min-height:72px}
+ .qcard .qic{width:39px;height:39px}.qcard b{font-size:13.5px}.qcard .mu{font-size:11.5px}
+ .botgrid{gap:8px}.botcard h3{font-size:14px}
+ .durs.topuppills{gap:6px}.topuppill{height:92px;padding:8px 3px}.topuppill b{font-size:13.5px}
+ #bottomnav a{font-size:9.5px}#bottomnav svg{width:19px;height:19px}
+ .authactions .switch{font-size:13.5px}
+}
+@media(max-width:340px){
+ .qgrid,.herocards{grid-template-columns:1fr}
+ .botgrid{grid-template-columns:1fr}
+ .stats,.trustcounts{grid-template-columns:1fr 1fr}
+ .herobtns button{flex-basis:100%}
+ #bottomnav a{font-size:9px}
+}
+@media(max-width:768px){.top>button:not(.iconbtn):not(.avatar){white-space:nowrap;padding:8px 13px;font-size:13px;flex:none}.top .logo{flex:1}}
+@media(max-width:400px){.top{gap:7px;padding:8px 10px}.top>button:not(.iconbtn):not(.avatar){padding:7px 10px;font-size:12px}.logo{font-size:11.5px;gap:6px}.mark{width:30px;height:30px}}
 </style></head><body>
 <div id="splash"><div><div class=loadwrap><img class=splashlogo src="/logo-icon.png?v=2" alt="ADEZCLOUD logo"></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
