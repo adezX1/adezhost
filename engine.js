@@ -346,7 +346,7 @@ function resumeProject(p) { // start a service again after payment / admin resum
   if (p.dir && fs.existsSync(p.dir)) startService(p).then(() => setStatus(p, 'live')).catch(e => { log(p.id, '✖ ' + e.message); setStatus(p, 'failed'); });
   else enqueueDeploy(p);
 }
-function boot() { // ADEZ BOT HUB: only resume hub-managed bots (old ADEZ HOST projects stay untouched)
+function boot() { // ADEZ HOSTING: only resume hosting-managed bots (old ADEZ HOST projects stay untouched)
   for (const p of db.projects) {
     if (!p.hubManaged || !hubActive(p) || p.adminSuspended) continue;
     if (['queued', 'building'].includes(p.status)) { enqueueDeploy(p); continue; }
