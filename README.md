@@ -11,3 +11,12 @@ WhatsApp bot hosting. Deploys run on the existing ADEZ HOST engine (`engine.js` 
 8. Health: `GET /api/health` (shows `engine: true`), config: `GET /api/config`.
 
 Hosting: Render (Postgres `DATABASE_URL`, disk work dir; free disk is wiped on restart so bots rebuild from GitHub on boot) or Pxxl (JSON file fallback for hub + engine data in `DATA_DIR`; set `DATA_DIR` to a persistent volume if available, otherwise data/bots reset on redeploy). Long-running Node host required.
+
+## GitHub / Google sign-in
+Create a GitHub OAuth App (Settings → Developer settings → OAuth Apps):
+- Homepage URL: `https://adezhost.indevs.in`
+- Authorization callback URL: `https://adezhost.indevs.in/api/auth/github/callback`
+Set `GITHUB_CLIENT_ID` + `GITHUB_CLIENT_SECRET` in host env (Render/Pxxl), never in repo.
+For adezhost.ryzn.pro add a second OAuth app with callback `https://adezhost.ryzn.pro/api/auth/github/callback` (GitHub allows one callback per app).
+Google: OAuth client with redirect `https://adezhost.indevs.in/api/auth/google/callback`, set `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`.
+Without keys, buttons show an honest "not configured" message; email/password still works.

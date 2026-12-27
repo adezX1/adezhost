@@ -5,6 +5,11 @@ require("dotenv").config();
 const express = require("express"), fs = require("fs"), path = require("path"), bcrypt = require("bcryptjs"), jwt = require("jsonwebtoken"), crypto = require("crypto");
 const { DATABASE_URL, JWT_SECRET, GITHUB_TOKEN, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 1.39, CURRENCY = "KES" } = process.env;
 const PAYSTACK_KEY = process.env.PAYSTACK_SECRET || process.env.PAYSTACK_SECRET_KEY || "";
+const GH_ID=(process.env.GITHUB_CLIENT_ID||"").trim(), GH_SECRET=(process.env.GITHUB_CLIENT_SECRET||"").trim();
+const GO_ID=(process.env.GOOGLE_CLIENT_ID||"").trim(), GO_SECRET=(process.env.GOOGLE_CLIENT_SECRET||"").trim();
+const MAIL_OK=!!(process.env.BREVO_API_KEY||process.env.SMTP_USER||process.env.GMAIL_USER);
+const oauthStates=new Map();
+const baseOf=req=>(BASE_URL||`${req.protocol}://${req.get("host")}`).replace(/\/$/,"");
 const engineDb = require("./db");            // existing ADEZ HOST engine data layer (mh_docs / data/db.json)
 const E = require("./engine");               // existing ADEZ HOST deployment engine
 const edb = engineDb.db;
@@ -44,7 +49,7 @@ async function incCoins(uid, d) { const u = await getById("users", uid); return 
 async function seed() {
   if (!dbReady) return;
   const bots = await all("bots");
-  if (!bots.length) await create("bots", { name: "ADEZ XMD", desc: "WhatsApp MD bot by ADEZ Tech Nexus. 400+ commands, group tools, downloaders. Get SESSION_ID from the pair site.", repo: "https://github.com/adeztech2/baileys", branch: "main", pic: "", cost: 50, pairLink: "https://www.adezxmd.nx.kg", installCmd: "npm install", startCmd: "npm start" });
+  if (!bots.length) await create("bots", { name: "ADEZ XMD", desc: "WhatsApp MD bot by ADEZ Tech Nexus. 400+ commands, group tools, downloaders. Get SESSION_ID from the pair site.", repo: "https://github.com/adeztech2/baileys", branch: "main", pic: "", category: "Multi-Device", cost: 50, pairLink: "https://www.adezxmd.nx.kg", installCmd: "npm install", startCmd: "npm start" });
 }
 const PLANS = [{days:35,coins:50},{days:60,coins:100},{days:90,coins:150},{days:180,coins:300},{days:365,coins:600}];
 const app = express();
@@ -53,24 +58,75 @@ app.use(express.static("public"));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
-const pub = u => ({ id: u._id, _id: u._id, name: u.name, email: u.email, role: u.role, coins: u.coins || 0 });
+const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, role: u.role, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ BOT HUB", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: CURRENCY, paystackConfigured: !!PAYSTACK_KEY, engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode() }));
+app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ BOT HUB", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: CURRENCY, paystackConfigured: !!PAYSTACK_KEY, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode() }));
 app.post("/api/auth/register", wrap(async (req, res) => {
-  const { name, email, password, ref } = req.body || {};
-  if (!name || !email || (password || "").length < 6) throw new Error("Name, email and 6+ char password required");
+  const { name, username, email, password, ref } = req.body || {};
+  if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");
   const e = String(email).toLowerCase().trim();
+  const un = String(username || e.split("@")[0]).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30);
   if (await findOne("users", u => u.email === e)) throw new Error("Email already registered");
-  const u = await create("users", { name, email: e, hash: await bcrypt.hash(password, 10), coins: 0, referredBy: ref ? ((await findOne("users", u => u._id === String(ref) || u.email === String(ref).toLowerCase()))?._id || null) : null, role: e === String(ADMIN_EMAIL).toLowerCase() ? "admin" : "user" });
-  res.json({ token: token(u) });
+  if (un && await findOne("users", u => (u.username||"") === un)) throw new Error("Username taken");
+  const u = await create("users", { name, username: un, email: e, hash: await bcrypt.hash(password, 10), coins: 0, referredBy: ref ? ((await findOne("users", u => u._id === String(ref) || u.email === String(ref).toLowerCase() || (u.username||"")===String(ref).toLowerCase()))?._id || null) : null, role: e === String(ADMIN_EMAIL).toLowerCase() ? "admin" : "user" });
+  res.json({ token: token(u), user: pub(u) });
 }));
 app.post("/api/auth/login", wrap(async (req, res) => {
-  const u = await findOne("users", x => x.email === String(req.body?.email || "").toLowerCase().trim());
-  if (!u || !(await bcrypt.compare(req.body?.password || "", u.hash))) throw new Error("Invalid email or password");
-  res.json({ token: token(u) });
+  const idf = String(req.body?.email || req.body?.username || "").toLowerCase().trim();
+  const u = await findOne("users", x => x.email === idf || (x.username||"") === idf);
+  if (!u || !u.hash || !(await bcrypt.compare(req.body?.password || "", u.hash))) throw new Error("Invalid email/username or password");
+  res.json({ token: token(u), user: pub(u) });
+}));
+app.post("/api/auth/login-link", wrap(async (req,res)=>{ if(!MAIL_OK) throw new Error("Login link unavailable — email provider not configured. Use password or GitHub."); throw new Error("Login link sending not enabled yet."); }));
+async function oauthUser(profile){
+  let u = profile.githubId ? await findOne("users",x=>String(x.githubId||"")===String(profile.githubId)) : null;
+  if(!u && profile.googleId) u = await findOne("users",x=>String(x.googleId||"")===String(profile.googleId));
+  if(!u && profile.email) u = await findOne("users",x=>x.email===profile.email);
+  if(u){ const patch={}; if(profile.githubId)patch.githubId=String(profile.githubId); if(profile.githubLogin)patch.githubLogin=profile.githubLogin; if(profile.googleId)patch.googleId=String(profile.googleId); if(profile.avatar&&!u.avatar)patch.avatar=profile.avatar; if(!u.username&&profile.username)patch.username=profile.username; return Object.keys(patch).length?update("users",u._id,patch):u; }
+  let un=String(profile.username||profile.email.split("@")[0]).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30);
+  if(await findOne("users",x=>(x.username||"")===un)) un=un+"-"+crypto.randomBytes(2).toString("hex");
+  return create("users",{name:profile.name||un,username:un,email:profile.email,hash:"",coins:0,avatar:profile.avatar||"",githubId:profile.githubId?String(profile.githubId):"",githubLogin:profile.githubLogin||"",googleId:profile.googleId?String(profile.googleId):"",role:profile.email===String(ADMIN_EMAIL).toLowerCase()?"admin":"user"});
+}
+function oauthStart(provider,req,res){
+  const ok=provider==="github"?(GH_ID&&GH_SECRET):(GO_ID&&GO_SECRET);
+  if(!ok) return res.redirect("/?auth_error="+encodeURIComponent((provider==="github"?"GitHub":"Google")+" sign-in not configured yet — admin must add OAuth keys."));
+  const state=crypto.randomBytes(16).toString("hex"); oauthStates.set(state,Date.now()+10*60000);
+  const cb=baseOf(req)+"/api/auth/"+provider+"/callback";
+  const url=provider==="github"
+    ? "https://github.com/login/oauth/authorize?"+new URLSearchParams({client_id:GH_ID,redirect_uri:cb,scope:"read:user user:email",state})
+    : "https://accounts.google.com/o/oauth2/v2/auth?"+new URLSearchParams({client_id:GO_ID,redirect_uri:cb,response_type:"code",scope:"openid email profile",state});
+  res.redirect(url);
+}
+const oauthDone=(res,u)=>res.redirect("/?token="+encodeURIComponent(token(u)));
+app.get("/api/auth/github",(req,res)=>oauthStart("github",req,res));
+app.get("/api/auth/google",(req,res)=>oauthStart("google",req,res));
+app.get("/api/auth/github/callback",wrap(async(req,res)=>{
+  if(!GH_ID||!GH_SECRET) return res.redirect("/?auth_error="+encodeURIComponent("GitHub sign-in not configured yet."));
+  if(!oauthStates.has(req.query.state)||oauthStates.get(req.query.state)<Date.now()) return res.redirect("/?auth_error="+encodeURIComponent("GitHub sign-in expired, try again."));
+  oauthStates.delete(req.query.state);
+  const cb=baseOf(req)+"/api/auth/github/callback";
+  const tr=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({client_id:GH_ID,client_secret:GH_SECRET,code:req.query.code,redirect_uri:cb})}).then(r=>r.json());
+  if(!tr.access_token) return res.redirect("/?auth_error="+encodeURIComponent("GitHub sign-in failed."));
+  const h={Authorization:"Bearer "+tr.access_token,Accept:"application/vnd.github+json","User-Agent":"ADEZ-BOT-HUB"};
+  const me=await fetch("https://api.github.com/user",{headers:h}).then(r=>r.json());
+  let email=me.email;
+  if(!email){const em=await fetch("https://api.github.com/user/emails",{headers:h}).then(r=>r.json()).catch(()=>[]); email=(Array.isArray(em)?(em.find(x=>x.primary&&x.verified)||em.find(x=>x.verified)||em[0]):null)?.email;}
+  if(!email) return res.redirect("/?auth_error="+encodeURIComponent("GitHub account has no verified email."));
+  oauthDone(res,await oauthUser({githubId:me.id,githubLogin:me.login,username:me.login,name:me.name||me.login,email:String(email).toLowerCase(),avatar:me.avatar_url}));
+}));
+app.get("/api/auth/google/callback",wrap(async(req,res)=>{
+  if(!GO_ID||!GO_SECRET) return res.redirect("/?auth_error="+encodeURIComponent("Google sign-in not configured yet."));
+  if(!oauthStates.has(req.query.state)||oauthStates.get(req.query.state)<Date.now()) return res.redirect("/?auth_error="+encodeURIComponent("Google sign-in expired, try again."));
+  oauthStates.delete(req.query.state);
+  const cb=baseOf(req)+"/api/auth/google/callback";
+  const tr=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:GO_ID,client_secret:GO_SECRET,code:req.query.code,redirect_uri:cb,grant_type:"authorization_code"})}).then(r=>r.json());
+  if(!tr.access_token) return res.redirect("/?auth_error="+encodeURIComponent("Google sign-in failed."));
+  const me=await fetch("https://openidconnect.googleapis.com/v1/userinfo",{headers:{Authorization:"Bearer "+tr.access_token}}).then(r=>r.json());
+  if(!me.email) return res.redirect("/?auth_error="+encodeURIComponent("Google account has no email."));
+  oauthDone(res,await oauthUser({googleId:me.sub,username:String(me.email).split("@")[0],name:me.name,email:String(me.email).toLowerCase(),avatar:me.picture}));
 }));
 app.get("/api/me", auth(), (req, res) => res.json(pub(req.user)));
-app.get("/api/config", (_, res) => res.json({ price: +COIN_PRICE, currency: CURRENCY, plans: PLANS }));
+app.get("/api/config", (_, res) => res.json({ price: +COIN_PRICE, currency: CURRENCY, plans: PLANS, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!PAYSTACK_KEY }));
 app.get("/api/stats", auth(), wrap(async (req, res) => {
   await syncDeps();
   const deps = (await all("deps")).filter(d => d.user === req.user._id).map(depView);
@@ -85,6 +141,7 @@ app.get("/api/transactions", auth(), wrap(async (req, res) => res.json((await al
 app.patch("/api/settings", auth(), wrap(async (req, res) => {
   const patch = {};
   if (req.body.name) patch.name = String(req.body.name).slice(0,80);
+  if (req.body.username) { const un=String(req.body.username).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30); if(await findOne("users",u=>u._id!==req.user._id&&(u.username||"")===un)) throw new Error("Username taken"); patch.username=un; }
   if (req.body.password) { if (String(req.body.password).length < 6) throw new Error("Password 6+ chars"); patch.hash = await bcrypt.hash(String(req.body.password), 10); }
   res.json(pub(await update("users", req.user._id, patch)));
 }));
@@ -166,7 +223,7 @@ const botFields = b => {
   if (!b.name || !b.repo || !(+b.cost >= 0)) throw new Error("Name, repo and cost required");
   if (!/github\.com\/[^/]+\/[^/]+/.test(b.repo)) throw new Error("Repo must be a GitHub URL");
   if (!okUrl(b.pic) || !okUrl(b.pairLink)) throw new Error("URLs must start with http(s)://");
-  return { name: b.name, desc: b.desc, repo: b.repo.replace(/\.git$/, "").replace(/\/$/, ""), branch: b.branch || "main", pic: b.pic, cost: +b.cost, pairLink: b.pairLink, installCmd: String(b.installCmd || "npm install").slice(0,200), buildCmd: String(b.buildCmd || "").slice(0,200), startCmd: String(b.startCmd || "npm start").slice(0,200) };
+  return { name: b.name, desc: b.desc, repo: b.repo.replace(/\.git$/, "").replace(/\/$/, ""), branch: b.branch || "main", pic: b.pic, cost: +b.cost, pairLink: b.pairLink, category: String(b.category||"Multi-Device").slice(0,40), installCmd: String(b.installCmd || "npm install").slice(0,200), buildCmd: String(b.buildCmd || "").slice(0,200), startCmd: String(b.startCmd || "npm start").slice(0,200) };
 };
 app.post("/api/admin/bots", auth(true), wrap(async (req, res) => res.json(await create("bots", botFields(req.body)))));
 app.put("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { const b = await update("bots", req.params.id, botFields(req.body)); if (!b) throw new Error("Bot not found"); res.json(b); }));
@@ -246,6 +303,34 @@ app.put("/api/deployments/:id/env", auth(), wrap(async (req, res) => {
   proj.env = vars.filter(v => /^[A-Za-z0-9_]+$/.test(v.key || "")).map(v => ({ key: v.key, value: v.value === "" || v.value === undefined ? (old.get(v.key) ?? "") : String(v.value) }));
   engineDb.save(); res.json({ ok: 1, count: proj.env.length, note: "Restart or redeploy the bot to apply env changes." });
 }));
+
+app.post("/api/share",auth(),wrap(async(req,res)=>{
+  const amt=Math.trunc(+req.body.amount); if(!(amt>=1))throw new Error("Enter coins to share");
+  const toId=String(req.body.to||"").toLowerCase().trim();
+  const to=await findOne("users",u=>u.email===toId||(u.username||"")===toId||u._id===req.body.to);
+  if(!to)throw new Error("Receiver not found (email or username)"); if(to._id===req.user._id)throw new Error("Cannot share to yourself");
+  const me=await getById("users",req.user._id); if((me.coins||0)<amt)throw new Error("Not enough coins");
+  await incCoins(req.user._id,-amt); await incCoins(to._id,amt);
+  await create("pays",{user:req.user._id,ref:"share-"+newId().slice(0,8),coins:-amt,amount:0,status:"success",type:"share-out",to:to.email});
+  await create("pays",{user:to._id,ref:"share-"+newId().slice(0,8),coins:amt,amount:0,status:"success",type:"share-in",from:req.user.email});
+  res.json({ok:1,coins:(await getById("users",req.user._id)).coins});
+}));
+app.get("/api/chat",auth(),wrap(async(req,res)=>res.json((await all("chat")).slice(0,100).reverse().map(m=>({id:m._id,name:m.name,username:m.username,text:m.text,createdAt:m.createdAt})))));
+app.post("/api/chat",auth(),wrap(async(req,res)=>{const text=String(req.body.text||"").trim().slice(0,500);if(!text)throw new Error("Type a message");res.json(await create("chat",{user:req.user._id,name:req.user.name,username:req.user.username||"",text}));}));
+app.post("/api/bugs",auth(),wrap(async(req,res)=>{const text=String(req.body.text||"").trim().slice(0,1000);if(!text)throw new Error("Describe the bug");await create("bugs",{user:req.user._id,email:req.user.email,text,status:"open"});res.json({ok:1});}));
+app.get("/api/admin/bugs",auth(true),wrap(async(req,res)=>res.json(await all("bugs"))));
+app.post("/api/coupon/redeem",auth(),wrap(async(req,res)=>{
+  const code=String(req.body.code||"").trim().toUpperCase(); const c=await findOne("coupons",x=>x.code===code);
+  if(!c||(c.usedBy||[]).includes(req.user._id)||(c.usedBy||[]).length>=(c.maxUses||1))throw new Error("Coupon invalid or already used");
+  await update("coupons",c._id,{usedBy:[...(c.usedBy||[]),req.user._id]}); await incCoins(req.user._id,c.coins);
+  await create("pays",{user:req.user._id,ref:"coupon-"+code,coins:c.coins,amount:0,status:"success",type:"coupon"});
+  res.json({ok:1,coins:c.coins,balance:(await getById("users",req.user._id)).coins});
+}));
+app.get("/api/admin/coupons",auth(true),wrap(async(req,res)=>res.json(await all("coupons"))));
+app.post("/api/admin/coupons",auth(true),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const coins=Math.trunc(+req.body.coins);if(!code||!(coins>=1))throw new Error("Code and coins required");if(await findOne("coupons",x=>x.code===code))throw new Error("Code exists");res.json(await create("coupons",{code,coins,maxUses:Math.max(1,Math.trunc(+req.body.maxUses)||1),usedBy:[]}));}));
+app.post("/api/pay/mpesa-code",auth(),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const coins=Math.floor(+req.body.coins);if(!code||!(coins>=1))throw new Error("M-Pesa code and coins required");await create("pays",{user:req.user._id,ref:"mpesa-"+code,coins,amount:coins*COIN_PRICE,status:"pending-verification",type:"mpesa-code"});res.json({ok:1,status:"pending-verification",note:"Admin will verify your M-Pesa code and credit coins."});}));
+app.get("/api/admin/pays",auth(true),wrap(async(req,res)=>res.json(await all("pays"))));
+app.post("/api/admin/pays/:id/approve",auth(true),wrap(async(req,res)=>{const p=await getById("pays",req.params.id);if(!p||p.status==="success")throw new Error("Payment not pending");await incCoins(p.user,p.coins);res.json(await update("pays",p._id,{status:"success"}));}));
 const PS = () => ({ Authorization: "Bearer " + PAYSTACK_KEY, "Content-Type": "application/json" });
 app.post("/api/pay/init", auth(), wrap(async (req, res) => {
   if (!PAYSTACK_KEY) throw new Error("Payments not configured — set PAYSTACK_SECRET");
