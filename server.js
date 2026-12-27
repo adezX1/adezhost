@@ -10,7 +10,8 @@ const GO_ID=(process.env.GOOGLE_CLIENT_ID||"").trim(), GO_SECRET=(process.env.GO
 const MAIL_OK=!!(process.env.BREVO_API_KEY||process.env.SMTP_USER||process.env.GMAIL_USER);
 const BOOST_URL=(process.env.BOOSTING_API_URL||"").trim(), BOOST_KEY=(process.env.BOOSTING_API_KEY||"").trim();
 const BOOST_MARKUP=Math.max(1,Number(process.env.BOOSTING_MARKUP)||1.5); // multiplier on provider cost, e.g. 1.5 = +50%
-const BOOST_COIN_RATE=Math.max(0.0001,Number(process.env.BOOSTING_COIN_RATE)||1); // provider-currency units -> KSh, set when API currency known
+const BOOST_COIN_RATE=Math.max(0.0001,Number(process.env.BOOSTING_COIN_RATE)||1); // provider-currency units -> KSh
+const XS_RATE=1.39; // 1 XS = KSh 1.39 (BWM XD-style)
 const boostConfigured=()=>!!(BOOST_URL&&BOOST_KEY);
 const oauthStates=new Map();
 const baseOf=req=>(BASE_URL||`${req.protocol}://${req.get("host")}`).replace(/\/$/,"");
@@ -46,14 +47,23 @@ async function save(c, doc) {
   else { memColl(c).set(doc._id, doc); persistFile(); }
   return doc;
 }
-const create = (c, o) => save(c, { _id: newId(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), ...o });
+const XS_COLLS=["users","bots","coupons","pays","deps","boostOrders"];
+const create = (c, o) => save(c, { _id: newId(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), ...(XS_COLLS.includes(c)?{xsV1:true}:{}), ...o });
 async function update(c, id, patch) { const cur = await getById(c, id); return cur ? save(c, { ...cur, ...patch, _id: cur._id, updatedAt: new Date().toISOString() }) : null; }
 async function remove(c, id) { if (pool && dbReady) await pool.query("DELETE FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)]); else { memColl(c).delete(String(id)); persistFile(); } }
 async function incCoins(uid, d) { const u = await getById("users", uid); return u ? update("users", uid, { coins: (u.coins || 0) + d }) : null; }
 async function seed() {
   // No pre-seeded templates: admin adds bot templates in Admin (with Pair Link).
+  // One-time KSh -> XS migration (per-doc xsV1 flag; new docs are born XS).
+  const conv=v=>Math.round((Number(v)||0)/XS_RATE);
+  for(const c of XS_COLLS){ for(const d of await all(c)){ if(d.xsV1) continue;
+    const patch={xsV1:true};
+    if(c==="bots") patch.cost=conv(d.cost);
+    else if(c==="deps") patch.planCoins=conv(d.planCoins);
+    else patch.coins=conv(d.coins);
+    await update(c,d._id,patch); } }
 }
-const PLANS = [{days:35,coins:70,priceKsh:70},{days:60,coins:140,priceKsh:140},{days:90,coins:210,priceKsh:210},{days:180,coins:420,priceKsh:420},{days:365,coins:840,priceKsh:840}]; // internal coins field = KSh amount (1 unit = KSh 1)
+const PLANS = [{days:35,coins:50},{days:60,coins:100},{days:90,coins:150},{days:150,coins:250},{days:180,coins:300},{days:365,coins:600}].map(p=>({...p,priceKsh:+(p.coins*XS_RATE).toFixed(2)})); // internal coins field = XS (1 XS = KSh 1.39)
 const app = express();
 app.use(express.json({ limit: "7mb", verify: (req, _, buf) => (req.raw = buf) }));
 const ogImage = require("./og-image"); // link-preview banner, embedded base64
@@ -70,14 +80,14 @@ const heroImage = require("./hero-image"); // homepage hero banner, embedded bas
 app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
 app.use(express.static("public"));
 // Real page URLs (SPA routes): serve the app shell, client opens the page from pathname
-const PAGE_ROUTES=["/","/bots","/deploy","/deploy-bot","/my-bots","/dashboard","/admin","/top-up","/smm-boost","/boosting","/smm-orders","/login","/signup","/register","/history","/transactions","/settings","/profile","/recovery","/referral","/coupon","/support","/privacy","/terms","/refund"];
+const PAGE_ROUTES=["/","/bots","/deploy","/deploy-bot","/my-bots","/dashboard","/admin","/top-up","/smm-boost","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/recovery","/referral","/coupon","/support","/privacy","/terms","/refund"];
 app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ HOSTING", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: CURRENCY, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode() }));
+app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ HOSTING", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", xsRate: XS_RATE, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode() }));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, username, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");
@@ -85,7 +95,9 @@ app.post("/api/auth/register", wrap(async (req, res) => {
   const un = String(username || e.split("@")[0]).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30);
   if (await findOne("users", u => u.email === e)) throw new Error("Email already registered");
   if (un && await findOne("users", u => (u.username||"") === un)) throw new Error("Username taken");
-  const u = await create("users", { name, username: un, email: e, hash: await bcrypt.hash(password, 10), coins: 0, referredBy: ref ? ((await findOne("users", u => u._id === String(ref) || u.email === String(ref).toLowerCase() || (u.username||"")===String(ref).toLowerCase()))?._id || null) : null, role: e === String(ADMIN_EMAIL).toLowerCase() ? "admin" : "user" });
+  const u = await create("users", { name, username: un, email: e, hash: await bcrypt.hash(password, 10), coins: 3, referredBy: ref ? ((await findOne("users", u => u._id === String(ref) || u.email === String(ref).toLowerCase() || (u.username||"")===String(ref).toLowerCase()))?._id || null) : null, role: e === String(ADMIN_EMAIL).toLowerCase() ? "admin" : "user" });
+  await recordTx(u._id, 3, "signup-bonus", "Signup bonus: 3 XS", { amount: 0 });
+  if (u.referredBy && u.referredBy !== u._id) { await incCoins(u.referredBy, 5); await recordTx(u.referredBy, 5, "referral-bonus", "Referral bonus: 5 XS (@" + (u.username || "new user") + " signed up)", { amount: 0 }); }
   res.json({ token: token(u), user: pub(u) });
 }));
 app.post("/api/auth/login", wrap(async (req, res) => {
@@ -102,7 +114,7 @@ async function oauthUser(profile){
   if(u){ const patch={}; if(profile.githubId)patch.githubId=String(profile.githubId); if(profile.githubLogin)patch.githubLogin=profile.githubLogin; if(profile.googleId)patch.googleId=String(profile.googleId); if(profile.avatar&&!u.avatar)patch.avatar=profile.avatar; if(!u.username&&profile.username)patch.username=profile.username; return Object.keys(patch).length?update("users",u._id,patch):u; }
   let un=String(profile.username||profile.email.split("@")[0]).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30);
   if(await findOne("users",x=>(x.username||"")===un)) un=un+"-"+crypto.randomBytes(2).toString("hex");
-  return create("users",{name:profile.name||un,username:un,email:profile.email,hash:"",coins:0,avatar:profile.avatar||"",githubId:profile.githubId?String(profile.githubId):"",githubLogin:profile.githubLogin||"",googleId:profile.googleId?String(profile.googleId):"",role:profile.email===String(ADMIN_EMAIL).toLowerCase()?"admin":"user"});
+  const nu=await create("users",{name:profile.name||un,username:un,email:profile.email,hash:"",coins:3,avatar:profile.avatar||"",githubId:profile.githubId?String(profile.githubId):"",githubLogin:profile.githubLogin||"",googleId:profile.googleId?String(profile.googleId):"",role:profile.email===String(ADMIN_EMAIL).toLowerCase()?"admin":"user"}); await recordTx(nu._id,3,"signup-bonus","Signup bonus: 3 XS",{amount:0}); return nu;
 }
 function oauthStart(provider,req,res){
   const ok=provider==="github"?(GH_ID&&GH_SECRET):(GO_ID&&GO_SECRET);
@@ -143,7 +155,7 @@ app.get("/api/auth/google/callback",wrap(async(req,res)=>{
   oauthDone(res,await oauthUser({googleId:me.sub,username:String(me.email).split("@")[0],name:me.name,email:String(me.email).toLowerCase(),avatar:me.picture}));
 }));
 app.get("/api/me", auth(), (req, res) => res.json(pub(req.user)));
-app.get("/api/config", (_, res) => res.json({ price: +COIN_PRICE, currency: CURRENCY, plans: PLANS, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), boostingMarkup: BOOST_MARKUP }));
+app.get("/api/config", (_, res) => res.json({ price: XS_RATE, xsRate: XS_RATE, currency: "XS", plans: PLANS, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), boostingMarkup: BOOST_MARKUP }));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
   res.json({ users: users.length, templates: bots.length, deployments: deps.length, boostOrders: orders.length });
@@ -156,17 +168,19 @@ app.get("/api/stats", auth(), wrap(async (req, res) => {
 }));
 app.get("/api/referral", auth(), wrap(async (req, res) => {
   const referrals = (await all("users")).filter(u => u.referredBy === req.user._id);
-  res.json({ link: (BASE_URL || "") + "/?ref=" + req.user._id, count: referrals.length, commission: 0 });
+  const earned=(await all("pays")).filter(x=>x.user===req.user._id&&x.type==="referral-bonus").reduce((a,x)=>a+(x.coins||0),0); res.json({ link: (BASE_URL || "") + "/?ref=" + req.user._id, count: referrals.length, commission: earned, earnedXs: earned, bonusPerReferral: 5 });
 }));
-const recordTx = (user, coins, type, title, extra={}) => create("pays", { user, ref: extra.ref || (type + "-" + newId().slice(0,8)), coins, amount: extra.amount ?? Math.abs(coins), status: extra.status || "success", type, title, ...extra });
+const recordTx = (user, coins, type, title, extra={}) => create("pays", { user, ref: extra.ref || (type + "-" + newId().slice(0,8)), coins, amount: extra.amount ?? +(Math.abs(coins)*XS_RATE).toFixed(2), status: extra.status || "success", type, title, ...extra });
 function txTitle(x, boostByRef) {
   if (x.title) return x.title;
   const t = x.type || "topup";
   if (t === "boosting") { const o = boostByRef[x.ref]; return "SMM Boost: " + (o?.serviceName || "Social boosting order"); }
   if (t === "mpesa-code") return "M-Pesa top-up (" + String(x.ref||"").replace(/^mpesa-/,"") + ")";
-  if (t === "share-out") return "KSh sent to " + (x.to || "user");
-  if (t === "share-in") return "KSh received from " + (x.from || "user");
+  if (t === "share-out") return "XS sent to " + (x.to || "user");
+  if (t === "share-in") return "XS received from " + (x.from || "user");
   if (t === "coupon") return "Coupon redeemed";
+  if (t === "signup-bonus") return "Signup bonus: 3 XS";
+  if (t === "referral-bonus") return "Referral bonus: 5 XS";
   if (t === "bot-deploy") return "Bot deploy";
   if (t === "bot-renew") return "Bot renew";
   if (t === "refund") return "Refund";
@@ -286,7 +300,7 @@ async function syncDeps() { // refund coins once if the first engine deploy fail
     else if (proj.status === "failed" && !dep.everLive && !dep.refunded && dep.planCoins) {
       await incCoins(dep.user, dep.planCoins);
       await recordTx(dep.user, dep.planCoins, "refund", "Refund: bot deploy " + (dep.appName||dep.botName||""), { depId: dep._id });
-      await update("deps", dep._id, { refunded: true, status: "failed", error: (proj.lastError || "Deploy failed") + " — KSh refunded." });
+      await update("deps", dep._id, { refunded: true, status: "failed", error: (proj.lastError || "Deploy failed") + " — XS refunded." });
     }
   }
 }
@@ -339,7 +353,7 @@ app.post("/api/deploy", auth(), wrap(async (req, res) => {
   const plan = PLANS.find(x => x.coins === Math.trunc(+req.body.planCoins)) || { days: 35, coins: bot.cost };
   const charge = plan.coins;
   const me = await getById("users", req.user._id);
-  if (!me || (me.coins || 0) < charge) throw new Error("Not enough KSh balance — top up wallet first");
+  if (!me || (me.coins || 0) < charge) throw new Error("Not enough XS balance — top up wallet first");
   await incCoins(req.user._id, -charge);
   const env = {}; for (const [k, v] of Object.entries(req.body.env || {})) if (/^[A-Za-z0-9_]+$/.test(k)) env[k] = String(v);
   if (env.SESSION_ID && !env.SESSION) env.SESSION = env.SESSION_ID;
@@ -355,7 +369,7 @@ app.post("/api/deploy", auth(), wrap(async (req, res) => {
     const saved = await update("deps", dep._id, { engineProjectId: proj.id, slug: proj.slug, planEndsAt: proj.planEndsAt });
     if (!E.enqueueDeploy(proj)) throw new Error("Deploy already queued");
     res.json(depView(saved));
-  } catch (e) { await incCoins(req.user._id, charge); if (charge > 0) await recordTx(req.user._id, charge, "refund", "Refund: bot deploy " + appName, { depId: dep._id }); await update("deps", dep._id, { status: "failed", refunded: true, error: e.message + " — KSh refunded." }); throw e; }
+  } catch (e) { await incCoins(req.user._id, charge); if (charge > 0) await recordTx(req.user._id, charge, "refund", "Refund: bot deploy " + appName, { depId: dep._id }); await update("deps", dep._id, { status: "failed", refunded: true, error: e.message + " — XS refunded." }); throw e; }
 }));
 app.get("/api/deployments", auth(), wrap(async (req, res) => { await syncDeps(); const deps = await all("deps"); res.json(deps.filter(d => d.user === req.user._id || req.user.role === "admin").map(depView)); }));
 app.post("/api/deployments/:id/:action", auth(), wrap(async (req, res) => {
@@ -364,7 +378,7 @@ app.post("/api/deployments/:id/:action", auth(), wrap(async (req, res) => {
     const plan = PLANS.find(x => x.coins === Math.trunc(+req.body.planCoins));
     if (!plan) throw new Error("Choose a renewal duration");
     const me = await getById("users", req.user._id);
-    if (!me || (me.coins || 0) < plan.coins) throw new Error("Not enough KSh balance — top up wallet first");
+    if (!me || (me.coins || 0) < plan.coins) throw new Error("Not enough XS balance — top up wallet first");
     await incCoins(req.user._id, -plan.coins);
     await recordTx(req.user._id, -plan.coins, "bot-renew", "Bot renew: " + (dep.botName||"Bot") + " (" + dep.appName + ", " + plan.days + " days)", { depId: dep._id });
     const base = Math.max(Date.now(), (proj && proj.planEndsAt) || dep.planEndsAt || 0);
@@ -415,16 +429,16 @@ app.post("/api/coupon/redeem",auth(),wrap(async(req,res)=>{
   res.json({ok:1,coins:c.coins,balance:(await getById("users",req.user._id)).coins});
 }));
 app.get("/api/admin/coupons",auth(true),wrap(async(req,res)=>res.json(await all("coupons"))));
-app.post("/api/admin/coupons",auth(true),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const coins=Math.trunc(+req.body.coins);if(!code||!(coins>=1))throw new Error("Code and KSh amount required");if(await findOne("coupons",x=>x.code===code))throw new Error("Code exists");res.json(await create("coupons",{code,coins,maxUses:Math.max(1,Math.trunc(+req.body.maxUses)||1),usedBy:[]}));}));
-app.post("/api/pay/mpesa-code",auth(),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const coins=Math.floor(+req.body.coins);if(!code||!(coins>=1))throw new Error("M-Pesa code and KSh amount required");await create("pays",{user:req.user._id,ref:"mpesa-"+code,coins,amount:coins*COIN_PRICE,status:"pending-verification",type:"mpesa-code",title:"M-Pesa top-up ("+code+")"});res.json({ok:1,status:"pending-verification",note:"Admin will verify your M-Pesa code and credit your KSh balance."});}));
+app.post("/api/admin/coupons",auth(true),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const coins=Math.trunc(+req.body.coins);if(!code||!(coins>=1))throw new Error("Code and XS amount required");if(await findOne("coupons",x=>x.code===code))throw new Error("Code exists");res.json(await create("coupons",{code,coins,maxUses:Math.max(1,Math.trunc(+req.body.maxUses)||1),usedBy:[]}));}));
+app.post("/api/pay/mpesa-code",auth(),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const amountKsh=+req.body.amountKsh||0;const coins=amountKsh?Math.floor(amountKsh/XS_RATE):Math.floor(+req.body.coins);if(!code||!(coins>=1))throw new Error("M-Pesa code and amount required (minimum KSh 2 = 1 XS)");const amount=amountKsh||+(coins*XS_RATE).toFixed(2);await create("pays",{user:req.user._id,ref:"mpesa-"+code,coins,amount,status:"pending-verification",type:"mpesa-code",title:"M-Pesa top-up ("+code+")"});res.json({ok:1,status:"pending-verification",coins,amountKsh:amount,note:"Admin will verify your M-Pesa code and credit "+coins+" XS to your wallet."});}));
 app.get("/api/admin/pays",auth(true),wrap(async(req,res)=>res.json(await all("pays"))));
 app.post("/api/admin/pays/:id/approve",auth(true),wrap(async(req,res)=>{const p=await getById("pays",req.params.id);if(!p||p.status==="success")throw new Error("Payment not pending");await incCoins(p.user,p.coins);res.json(await update("pays",p._id,{status:"success"}));}));
 
 /* ---------- Boosting (SMM panel API v2 style, adaptable) ----------
    Provider API: POST BOOSTING_API_URL form-encoded key + action=services|add|status|balance.
    Set BOOSTING_API_URL + BOOSTING_API_KEY in host env only — never in repo/chat.
-   KSh charged = ceil(rate * quantity/1000 * BOOSTING_MARKUP * BOOSTING_COIN_RATE).
-   BOOSTING_COIN_RATE converts provider currency to KSh (default 1; tune when API known). */
+   XS charged = ceil(rate * quantity/1000 * BOOSTING_MARKUP * BOOSTING_COIN_RATE / XS_RATE).
+   BOOSTING_COIN_RATE converts provider currency to KSh (default 1). */
 let boostCache={at:0,services:[]};
 async function boostApi(params){
   if(!boostConfigured()) throw new Error("Boosting API not configured yet — admin must set BOOSTING_API_URL and BOOSTING_API_KEY.");
@@ -433,7 +447,7 @@ async function boostApi(params){
   if(j&&j.error) throw new Error(String(j.error));
   return j;
 }
-const boostCoins=(rate,qty)=>Math.max(1,Math.ceil(Number(rate)*Number(qty)/1000*BOOST_MARKUP*BOOST_COIN_RATE));
+const boostCoins=(rate,qty)=>Math.max(1,Math.ceil(Number(rate)*Number(qty)/1000*BOOST_MARKUP*BOOST_COIN_RATE/XS_RATE));
 async function boostServices(force){
   if(!force&&Date.now()-boostCache.at<5*60000&&boostCache.services.length) return boostCache.services;
   const j=await boostApi({action:"services"});
@@ -444,9 +458,9 @@ async function boostServices(force){
 app.get("/api/boosting/config",auth(),wrap(async(req,res)=>{
   const orders=await all("boostOrders");
   const mine=orders.filter(o=>o.user===req.user._id);
-  const totalSpentKsh=mine.filter(o=>!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
+  const totalSpentXs=mine.filter(o=>!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
   res.json({configured:boostConfigured(),markup:BOOST_MARKUP,coinRate:BOOST_COIN_RATE,
-    ordersHandled:orders.filter(o=>o.status!=="failed").length,myOrders:mine.length,totalSpentKsh});
+    ordersHandled:orders.filter(o=>o.status!=="failed").length,myOrders:mine.length,totalSpentXs,totalSpentKsh:totalSpentXs});
 }));
 app.get("/api/boosting/services",auth(),wrap(async(req,res)=>{
   if(!boostConfigured()) return res.json({configured:false,services:[],note:"Boosting API not configured yet — admin must add BOOSTING_API_URL and BOOSTING_API_KEY in host env."});
@@ -461,20 +475,20 @@ app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
   if(qty<svc.min||qty>svc.max) throw new Error(`Quantity must be ${svc.min}–${svc.max} for this service`);
   const coins=boostCoins(svc.rate,qty);
   const me=await getById("users",req.user._id);
-  if(!me||(me.coins||0)<coins) throw new Error(`Not enough KSh balance — need KSh ${coins}, top up wallet first`);
+  if(!me||(me.coins||0)<coins) throw new Error(`Not enough XS balance — need ${coins} XS, top up wallet first`);
   await incCoins(req.user._id,-coins);
   const order=await create("boostOrders",{user:req.user._id,service:svc.id,serviceName:svc.name,category:svc.category,link,quantity:qty,rate:svc.rate,coins,status:"placing"});
   try{
     const j=await boostApi({action:"add",service:svc.id,link,quantity:String(qty)});
     const pid=j.order??j.id; if(!pid) throw new Error("Provider did not return an order id");
     const saved=await update("boostOrders",order._id,{providerOrder:String(pid),status:"pending"});
-    await create("pays",{user:req.user._id,ref:"boost-"+saved._id.slice(0,8),coins:-coins,amount:coins,status:"success",type:"boosting",title:"SMM Boost: "+svc.name,orderId:saved._id});
+    await create("pays",{user:req.user._id,ref:"boost-"+saved._id.slice(0,8),coins:-coins,amount:+(coins*XS_RATE).toFixed(2),status:"success",type:"boosting",title:"SMM Boost: "+svc.name,orderId:saved._id});
     res.json(saved);
   }catch(e){
     await incCoins(req.user._id,coins);
-    await update("boostOrders",order._id,{status:"failed",refunded:true,error:e.message+" — KSh refunded."});
+    await update("boostOrders",order._id,{status:"failed",refunded:true,error:e.message+" — XS refunded."});
     await recordTx(req.user._id,0,"boosting","SMM Boost failed (refunded): "+svc.name,{status:"failed",orderId:order._id});
-    throw new Error(e.message+" — KSh refunded.");
+    throw new Error(e.message+" — XS refunded.");
   }
 }));
 app.post("/api/boosting/orders/:id/status",auth(),wrap(async(req,res)=>{
@@ -484,7 +498,7 @@ app.post("/api/boosting/orders/:id/status",auth(),wrap(async(req,res)=>{
   const j=await boostApi({action:"status",order:o.providerOrder});
   const status=String(j.status||o.status);
   const patch={status,startCount:j.start_count??o.startCount??null,remains:j.remains??o.remains??null,providerCharge:j.charge??o.providerCharge??null};
-  if(/cancel/i.test(status)&&!o.refunded){await incCoins(o.user,o.coins);await recordTx(o.user,o.coins,"refund","Refund: SMM Boost "+(o.serviceName||""),{orderId:o._id});patch.refunded=true;patch.error="Provider canceled — KSh refunded.";}
+  if(/cancel/i.test(status)&&!o.refunded){await incCoins(o.user,o.coins);await recordTx(o.user,o.coins,"refund","Refund: SMM Boost "+(o.serviceName||""),{orderId:o._id});patch.refunded=true;patch.error="Provider canceled — XS refunded.";}
   res.json(await update("boostOrders",o._id,patch));
 }));
 app.get("/api/admin/boosting/balance",auth(true),wrap(async(req,res)=>res.json(await boostApi({action:"balance"}))));
@@ -492,8 +506,10 @@ app.get("/api/admin/boosting/balance",auth(true),wrap(async(req,res)=>res.json(a
 const PS = () => ({ Authorization: "Bearer " + PAYSTACK_KEY, "Content-Type": "application/json" });
 app.post("/api/pay/init", auth(), wrap(async (req, res) => {
   if (!PAYSTACK_KEY) throw new Error("Payments not configured — set PAYSTACK_SECRET");
-  const coins = Math.floor(+req.body.coins); if (!(coins >= 1)) throw new Error("Enter at least KSh 1");
-  const amount = coins * COIN_PRICE;
+  const amountKsh = +req.body.amountKsh || 0;
+  const coins = amountKsh ? Math.floor(amountKsh / XS_RATE) : Math.floor(+req.body.coins);
+  if (!(coins >= 1)) throw new Error("Enter at least KSh 2 (1 XS)");
+  const amount = amountKsh || +(coins * XS_RATE).toFixed(2);
   const r = await fetch("https://api.paystack.co/transaction/initialize", { method: "POST", headers: PS(), body: JSON.stringify({ email: req.user.email, amount: Math.round(amount * 100), currency: CURRENCY, callback_url: BASE_URL + "/top-up" }) }).then(r => r.json());
   if (!r.status) throw new Error(r.message);
   await create("pays", { user: req.user._id, ref: r.data.reference, coins, amount, status: "pending", type: "topup", title: "M-Pesa / card top-up" });
