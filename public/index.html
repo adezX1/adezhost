@@ -1,77 +1,125 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ADEZ BOT HUB</title>
 <style>
-:root{--bg:#0b0f1a;--card:#141b2d;--tx:#e8ecf6;--mu:#8b95b0;--ac:#25d366;--bd:#242e47}
+:root{--bg:#050b14;--side:#071426;--card:#0b1b2e;--card2:#0e2240;--tx:#eef4ff;--mu:#8fa3bf;--ac:#2563eb;--ac2:#1d9bf0;--bd:#1b3357;--gr:#22c55e;--rd:#f87171}
 *{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
-header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--bd)}
-h1{font-size:18px;margin:0;color:var(--ac);letter-spacing:1px}nav{display:flex;gap:6px;flex-wrap:wrap}
-button{background:var(--ac);color:#04210f;border:0;border-radius:8px;padding:8px 12px;font-weight:600;cursor:pointer}
-button.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
-main{max-width:900px;margin:0 auto;padding:16px}a{color:var(--ac)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
-.card img{width:100%;height:140px;object-fit:cover;border-radius:8px;background:#0003}
-input{width:100%;padding:9px;margin:4px 0 10px;background:#0b1224;color:var(--tx);border:1px solid var(--bd);border-radius:8px}
-label{font-size:12px;color:var(--mu)}.mu{color:var(--mu);font-size:13px}.err{color:#ff6b6b}
-footer{text-align:center;color:var(--mu);padding:24px;font-size:13px}
-dialog{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:12px;max-width:520px;width:92%}
-table{width:100%;border-collapse:collapse}td{padding:6px;border-bottom:1px solid var(--bd);font-size:13px}
-</style></head><body>
-<div id="top"></div><main id="main"></main><dialog id="dlg"></dialog>
-<footer>© ADEZ BOT HUB · Built by Arnold Adez</footer>
+a{color:var(--ac2)}button{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+button.g{background:transparent;color:var(--tx);border:1px solid var(--bd)}button:hover{filter:brightness(1.15)}
+input,select,textarea{width:100%;padding:10px;margin:4px 0 12px;background:#071426;color:var(--tx);border:1px solid var(--bd);border-radius:10px}
+label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}.mu{color:var(--mu);font-size:13px}.err{color:var(--rd)}.ok{color:var(--gr)}
+.layout{display:flex;min-height:100vh}.side{width:240px;background:var(--side);border-right:1px solid var(--bd);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;gap:10px;align-items:center;padding:4px 8px 18px}.logo b{letter-spacing:.08em}.mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:grid;place-items:center;font-weight:900}
+.nav a{display:flex;gap:10px;padding:11px 12px;border-radius:10px;color:var(--mu);text-decoration:none;font-weight:600;margin:2px 0}
+.nav a.on,.nav a:hover{background:var(--card2);color:#fff}.nav h4{color:#5b7295;font-size:11px;letter-spacing:.12em;margin:18px 12px 6px}
+.main{flex:1;min-width:0}.top{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--bd);background:rgba(5,11,20,.85);position:sticky;top:0;z-index:5}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);display:grid;place-items:center;font-weight:900}
+.wrap{max-width:1100px;margin:0 auto;padding:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px}.card img{width:100%;height:140px;object-fit:cover;border-radius:12px;background:#0006}
+.balance{background:linear-gradient(120deg,#123a8f,#0b1b2e);border:1px solid #2b5cff55;border-radius:18px;padding:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.big{font-size:34px;font-weight:900}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;background:#12325f;color:#9ec5ff;font-size:12px;font-weight:700}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.plan{border:1px solid var(--bd);border-radius:12px;padding:12px;cursor:pointer;background:#071426}.plan.on{border-color:var(--ac2);background:#0e2a52}
+table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid var(--bd);font-size:13px;text-align:left}
+dialog{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;max-width:560px;width:94%;max-height:90vh;overflow:auto}
+.hero{max-width:520px;margin:6vh auto}.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+@media(max-width:760px){.side{width:64px;padding:14px 8px}.side .lbl,.logo div{display:none}.nav a{justify-content:center}.wrap{padding:14px}}
+</style></head><body><div id="app"></div><dialog id="dlg"></dialog>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?esc(u):"";
-let me=null,tab="bots",bots=[],mode="login";
-async function api(p,m="GET",b){
-  const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Error");return j}
+let me=null,tab="dashboard",bots=[],mode="login",planCoins=50;
+const PLANS=[{label:"35 days",coins:50},{label:"2 months",coins:100},{label:"3 months",coins:150},{label:"6 months",coins:300},{label:"1 year",coins:600}];
+const RATE=1.39, kes=c=>"KSh "+(c*RATE).toFixed(2);
+async function api(p,m="GET",b){const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Error");return j}
 const refresh=async()=>{me=await api("/me")};
-const go=t=>{tab=t;draw()};
-const out=()=>{localStorage.removeItem("t");me=null;draw()};
-
-async function authSubmit(e){e.preventDefault();
-  try{const j=await api("/auth/"+mode,"POST",Object.fromEntries(new FormData(e.target)));localStorage.t=j.token;await refresh();draw()}
-  catch(x){$("#ae").textContent=x.message}}
-
+const go=t=>{tab=t;draw()};const out=()=>{localStorage.removeItem("t");me=null;draw()};
+async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();draw()}catch(x){$("#ae").textContent=x.message}}
+const NAV=[["dashboard","▦","Dashboard"],["wallet","◎","Top Up Wallet"],["deploy","🚀","Deploy Bot"],["mybots","🤖","My Bots"],["recovery","↩","Recovery"],["referral","👥","Referral"],["transactions","🧾","Transactions"],["calculator","🧮","Calculator"],["settings","⚙","Settings"],["support","💬","Support"]];
 const V={
- auth(){return `<form class=card onsubmit="authSubmit(event)" style="max-width:380px;margin:30px auto"><h3>${mode=="login"?"Log in":"Create account"}</h3>
-  ${mode=="register"?'<label>Name</label><input name=name required>':""}<label>Email</label><input name=email type=email required>
-  <label>Password</label><input name=password type=password required><p class=err id=ae></p>
-  <button>${mode=="login"?"Log in":"Register"}</button> <button type=button class=g onclick="mode=mode=='login'?'register':'login';draw()">${mode=="login"?"Need an account?":"Have an account?"}</button></form>`},
- async bots(){bots=await api("/bots");
-  return `<div class=grid>${bots.map(x=>`<div class=card>${safeUrl(x.pic)?`<img src="${safeUrl(x.pic)}" alt="">`:""}<h3>${esc(x.name)}</h3><p class=mu>${esc(x.desc)}</p><p>🪙 ${x.cost} coins</p><button onclick="dep('${x._id}')">Deploy</button></div>`).join("")||"<p class=mu>No bots yet.</p>"}</div>`},
- async deps(){const d=await api("/deployments");
-  return d.map(x=>`<div class=card style="margin-bottom:10px"><b>${esc(x.botName)}</b> <span class=mu>${esc(x.appName)}</span><p>Status: ${esc(x.status)} ${x.error?`<span class=err>${esc(x.error)}</span>`:""}</p>${safeUrl(x.pairLink)?`<a href="${safeUrl(x.pairLink)}" target=_blank rel=noopener>🔗 Pair your device</a>`:""}</div>`).join("")||"<p class=mu>You haven't deployed anything yet.</p>"},
- async buy(){const c=await api("/config");
-  return `<div class=card style="max-width:380px"><h3>Buy coins</h3><p class=mu>1 coin = ${c.price} ${c.currency}</p><input id=nc type=number min=1 value=10><p class=err id=pe></p><button onclick="buy()">Pay with Paystack</button></div>`},
- async admin(){const[u,b]=await Promise.all([api("/admin/users"),api("/bots")]);bots=b;
-  return `<h3>Bot configuration</h3><form class=card onsubmit="saveBot(event)" id=bf><input type=hidden name=id>
+ auth(){return `<div class=hero><div class=logo><span class=mark>A</span><div><b>ADEZ BOT HUB</b><div class=mu>WhatsApp bot hosting · ADEZ TECH</div></div></div>
+ <form class=card onsubmit="authSubmit(event)"><h2>${mode=="login"?"Welcome back":"Create account"}</h2><p class=mu>Log in to deploy WhatsApp bots and manage your wallet.</p>
+ ${mode=="register"?'<label>Name</label><input name=name required>':""}<label>Email</label><input name=email type=email required>
+ <label>Password</label><input name=password type=password required><p class=err id=ae></p>
+ <button style="width:100%">${mode=="login"?"Log in":"Register"}</button><p><button type=button class=g onclick="mode=mode=='login'?'register':'login';draw()">${mode=="login"?"New here? Create a free account":"Have an account? Log in"}</button></p></form></div>`},
+ async dashboard(){const s=await api("/stats");return `
+  <div class=balance><div><div class=mu>Wallet balance</div><div class=big>🪙 ${me.coins} coins</div><div class=mu>≈ ${kes(me.coins)} · 1 coin = KSh 1.39</div></div>
+  <div><button onclick="go('wallet')">Top Up Wallet</button> <button class=g onclick="go('deploy')">Deploy Bot</button></div></div>
+  <div class=stats>
+   <div class=card><div class=mu>Total bots</div><div class=big>${s.totalBots}</div></div>
+   <div class=card><div class=mu>Active bots</div><div class=big>${s.activeBots}</div></div>
+   <div class=card><div class=mu>Referrals</div><div class=big>${s.referrals}</div></div>
+   <div class=card><div class=mu>Balance (KES)</div><div class=big>${kes(me.coins)}</div></div></div>
+  <h3>Quick access</h3><div class=quick>${[["deploy","🚀 Deploy Bot"],["mybots","🤖 My Bots"],["recovery","↩ Recovery"],["wallet","◎ Top Up"],["referral","👥 Referral"],["calculator","🧮 Calculator"]].map(([t,l])=>`<button class=g onclick="go('${t}')">${l}</button>`).join("")}</div>
+  <h3>Recent deployments</h3>${s.recent.length?s.recent.map(depCard).join(""):'<p class=mu>No deployments yet. Deploy your first bot.</p>'}`},
+ async wallet(){const c=await api("/config");return `<h2>Top Up Wallet</h2><div class=card style="max-width:460px">
+  <p>Balance: <b>🪙 ${me.coins}</b> ≈ ${kes(me.coins)}</p><p class=mu>1 coin = KSh ${c.price} · Paystack M-Pesa/card</p>
+  <label>Coins</label><input id=nc type=number min=1 value=50 oninput="$('#amt').textContent='KSh '+($('#nc').value*${c.price}).toFixed(2)">
+  <p>Total: <b id=amt>KSh ${(50*c.price).toFixed(2)}</b></p><p class=mu>Bonus tiers: coming soon (not applied yet).</p>
+  <p class=err id=pe></p><button onclick="buy()">Pay with Paystack</button></div>`},
+ async deploy(){bots=await api("/bots");return `<h2>DEPLOY YOUR WHATSAPP BOT</h2><p class=mu>Pick a template, configure session, choose runtime.</p>
+  <div class=grid>${bots.map(x=>`<div class=card>${safeUrl(x.pic)?`<img src="${safeUrl(x.pic)}">`:`<div style="height:140px;border-radius:12px;background:linear-gradient(135deg,#123a8f,#071426);display:grid;place-items:center;font-size:44px">🤖</div>`}
+  <h3>${esc(x.name)}</h3><p class=mu>${esc(x.desc)}</p><p><span class=pill>from 50 coins / ${kes(50)}</span></p>
+  <button onclick="dep('${x._id}')">Deploy</button></div>`).join("")||'<p class=mu>No templates yet.</p>'}</div>`},
+ async mybots(){const d=await api("/deployments");return `<h2>My Bots</h2>${d.map(depCard).join("")||'<p class=mu>No bots yet.</p><button onclick="go(\'deploy\')">Deploy Bot</button>'}`},
+ async recovery(){bots=await api("/bots");return `<h2>BOT RECOVERY</h2><p class=mu>Recover your bot and keep your app name. No coins charged for recording recovery.</p>
+  <form class=card style="max-width:520px" onsubmit="recover(event)"><label>Which bot are you recovering?</label>
+  <select name=botId>${bots.map(b=>`<option value="${b._id}">${esc(b.name)}</option>`).join("")}</select>
+  <label>Old app name</label><input name=appName required placeholder="e.g. adez-xmd-abc123">
+  <label>Session ID</label><textarea name=sessionId required placeholder="Paste new or old SESSION_ID"></textarea>
+  <p><a href="https://www.adezxmd.nx.kg" target=_blank rel=noopener>Get New Session ID →</a></p>
+  <label>Owner number (optional)</label><input name=ownerNumber placeholder="254712345678">
+  <p class=err id=re></p><p class=ok id=ro></p><button>Recover Bot</button></form>`},
+ async referral(){const r=await api("/referral");const link=location.origin+"/?ref="+me._id;return `<h2>Referral</h2><div class=card style="max-width:560px">
+  <p>Your referral link</p><input id=rl value="${esc(link)}" readonly><button onclick="navigator.clipboard.writeText($('#rl').value);this.textContent='Copied'">Copy link</button>
+  <p>Referrals: <b>${r.count}</b></p><p class=mu>Commission on deposits: coming soon. Referral signups are tracked now.</p>
+  <p><a href="https://wa.me/?text=${encodeURIComponent('Join ADEZ BOT HUB '+link)}" target=_blank>Share on WhatsApp</a></p></div>`},
+ async transactions(){const t=await api("/transactions");return `<h2>Transactions</h2><div class=card>${t.length?`<table><tr><th>Ref</th><th>Coins</th><th>Amount</th><th>Status</th><th>Date</th></tr>${t.map(x=>`<tr><td>${esc(x.ref)}</td><td>${x.coins}</td><td>KSh ${x.amount}</td><td>${esc(x.status)}</td><td>${esc((x.createdAt||"").slice(0,10))}</td></tr>`).join("")}</table>`:'<p class=mu>No transactions yet.</p>'}</div>`},
+ calculator(){return `<h2>Calculator</h2><div class=card style="max-width:460px"><label>Coins</label><input id=cc type=number value=50 oninput="$('#ck').value=($('#cc').value*1.39).toFixed(2)">
+  <label>KES</label><input id=ck type=number value="69.50" oninput="$('#cc').value=Math.floor($('#ck').value/1.39)">
+  <p class=mu>1 coin = KSh 1.39 · 35 days = 50 coins · 1 year = 600 coins (${kes(600)})</p></div>`},
+ settings(){return `<h2>Settings</h2><form class=card style="max-width:460px" onsubmit="saveSettings(event)">
+  <label>Name</label><input name=name value="${esc(me.name)}"><label>Email</label><input value="${esc(me.email)}" disabled>
+  <label>New password (leave blank to keep)</label><input name=password type=password><p class=err id=se></p><p class=ok id=so></p><button>Save</button></form>`},
+ support(){return `<h2>Support</h2><div class=card><p>WhatsApp support: <a href="https://wa.me/254111783552" target=_blank>0111 783 552</a></p><p class=mu>ADEZ BOT HUB · ADEZ TECH · Pair site: <a href="https://www.adezxmd.nx.kg" target=_blank>www.adezxmd.nx.kg</a></p></div>`},
+ async admin(){const[u,b]=await Promise.all([api("/admin/users"),api("/bots")]);bots=b;return `<h2>Admin — Bot Templates / Users / Coins</h2>
+  <form class=card onsubmit="saveBot(event)" id=bf><input type=hidden name=id>
   <label>Name</label><input name=name required><label>Description</label><input name=desc>
   <label>GitHub repo URL</label><input name=repo required placeholder="https://github.com/user/repo"><label>Branch</label><input name=branch value=main>
-  <label>Bot picture URL</label><input name=pic><label>Cost (coins)</label><input name=cost type=number min=0 required>
-  <label>Pair link</label><input name=pairLink><p class=err id=be></p><button>Save bot</button></form>
-  <h3>Bots</h3>${b.map(x=>`<div class=card style="margin-bottom:8px">${esc(x.name)} — ${x.cost}🪙 <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
-  <h3>Users</h3><table>${u.map(x=>`<tr><td>${esc(x.name)}<br><span class=mu>${esc(x.email)}</span></td><td>🪙 ${x.coins}</td><td><input id="c${x._id}" type=number placeholder="coins" style="width:90px;margin:0"> <button onclick="addc('${x._id}')">Add</button></td></tr>`).join("")}</table>`}
+  <label>Picture URL</label><input name=pic><label>Cost (coins)</label><input name=cost type=number min=0 required>
+  <label>Pair link</label><input name=pairLink><p class=err id=be></p><button>Save template</button></form>
+  <h3>Templates</h3>${b.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.name)}</b> — ${x.cost}🪙 <span class=mu>${esc(x.repo)}</span> <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
+  <h3>Users</h3><div class=card><table>${u.map(x=>`<tr><td>${esc(x.name)}<br><span class=mu>${esc(x.email)} · ${esc(x.role)}</span></td><td>🪙 ${x.coins}</td><td><input id="c${x._id}" type=number placeholder="coins" style="width:90px;margin:0"> <button onclick="addc('${x._id}')">Add</button></td></tr>`).join("")}</table></div>`}
 };
+function depCard(x){return `<div class=card style="margin-bottom:10px"><b>${esc(x.botName)}</b> <span class=mu>${esc(x.appName)}</span> <span class=pill>${esc(x.status)}</span>
+ ${x.planDays?`<span class=mu>${x.planDays} days · ${x.planCoins} coins</span>`:""}${x.error?`<p class=err>${esc(x.error)}</p>`:""}
+ ${safeUrl(x.pairLink)?`<p><a href="${safeUrl(x.pairLink)}" target=_blank rel=noopener>🔗 Pair your device</a></p>`:""}</div>`}
 async function draw(){
-  $("#top").innerHTML=`<header><h1>ADEZ BOT HUB</h1>${me?`<nav>${[["bots","Bots"],["deps","My Bots"],["buy","Buy Coins"],...(me.role=="admin"?[["admin","Admin"]]:[])].map(([k,l])=>`<button class=g onclick="go('${k}')">${l}</button>`).join("")}<button class=g onclick="out()">Logout</button></nav><span>🪙 ${me.coins}</span>`:""}</header>`;
-  try{$("#main").innerHTML=await V[me?tab:"auth"]()}catch(x){if(x.message=="Unauthorized")return out();$("#main").innerHTML=`<p class=err>${esc(x.message)}</p>`}}
-
-async function dep(id){try{const f=await api(`/bots/${id}/env`),d=$("#dlg"),b=bots.find(b=>b._id==id);
-  d.innerHTML=`<form id=df><h3>Deploy ${esc(b.name)}</h3>${f.length?"":"<p class=mu>No env variables found in repo.</p>"}${f.map(e=>`<label>${esc(e.key)}${e.required?" *":""} <span class=mu>${esc(e.desc)}</span></label><input name="${esc(e.key)}" value="${esc(e.value)}" ${e.required?"required":""}>`).join("")}<p class=err id=de></p><button>Deploy (🪙 ${b.cost})</button> <button type=button class=g onclick="$('#dlg').close()">Cancel</button></form>`;
-  $("#df").onsubmit=async e=>{e.preventDefault();try{await api("/deploy","POST",{botId:id,env:Object.fromEntries(new FormData(e.target))});d.close();await refresh();go("deps")}catch(x){$("#de").textContent=x.message}};
-  d.showModal()}catch(x){alert(x.message)}}
+ if(!me){$("#app").innerHTML=await V.auth();return}
+ const nav=[...NAV,...(me.role=="admin"?[["admin","🛡","Admin"]]:[])];
+ $("#app").innerHTML=`<div class=layout><aside class=side><div class=logo><span class=mark>A</span><div><b>ADEZ BOT HUB</b><div class=mu>ADEZ TECH</div></div></div>
+ <nav class=nav>${nav.map(([t,i,l])=>`<a href="#" class="${tab==t?"on":""}" onclick="go('${t}');return false"><span>${i}</span><span class=lbl>${l}</span></a>`).join("")}
+ <h4 class=lbl>ACCOUNT</h4><a href="#" onclick="out();return false"><span>⏻</span><span class=lbl>Logout</span></a></nav></aside>
+ <div class=main><div class=top><b>${esc((NAV.find(n=>n[0]==tab)||["","",tab])[2])}</b><div style="display:flex;gap:10px;align-items:center"><span class=pill>🪙 ${me.coins}</span><span class=mu>${esc(me.name)}</span><span class=avatar>${esc((me.name||"A")[0].toUpperCase())}</span></div></div>
+ <div class=wrap id=main>Loading…</div></div></div>`;
+ try{$("#main").innerHTML=await V[tab]()}catch(x){if(x.message=="Unauthorized")return out();$("#main").innerHTML=`<p class=err>${esc(x.message)}</p>`}
+}
+async function dep(id){try{const f=await api(`/bots/${id}/env`),d=$("#dlg"),b=bots.find(b=>b._id==id);planCoins=50;
+ const vars=f.length?f:[{key:"SESSION_ID",desc:"From pair site",value:"",required:true},{key:"OWNER_NUMBER",desc:"2547...",value:"",required:false},{key:"PREFIX",desc:"Command prefix",value:".",required:false},{key:"MODE",desc:"public/private",value:"public",required:false}];
+ d.innerHTML=`<form id=df><h3>Configure ${esc(b.name)}</h3><p><a href="https://www.adezxmd.nx.kg" target=_blank>Get New Session ID →</a></p>
+ ${vars.map(e=>`<label>${esc(e.key)}${e.required?" *":""} <span class=mu>${esc(e.desc)}</span></label><input name="${esc(e.key)}" value="${esc(e.value)}" ${e.required?"required":""}>`).join("")}
+ <label>Runtime plan</label><div class=plans>${PLANS.map(p=>`<div class="plan ${p.coins==50?"on":""}" onclick="planCoins=${p.coins};document.querySelectorAll('.plan').forEach(x=>x.classList.remove('on'));this.classList.add('on');$('#depbtn').textContent='Deploy · '+${p.coins}+' coins'"><b>${p.label}</b><br>${p.coins} coins<br><span class=mu>${kes(p.coins)}</span></div>`).join("")}</div>
+ <p class=mu>Balance 🪙 ${me.coins}</p><p class=err id=de></p><button id=depbtn>Deploy · 50 coins</button> <button type=button class=g onclick="$('#dlg').close()">Cancel</button></form>`;
+ $("#df").onsubmit=async e=>{e.preventDefault();try{await api("/deploy","POST",{botId:id,planCoins,env:Object.fromEntries(new FormData(e.target))});d.close();await refresh();go("mybots")}catch(x){$("#de").textContent=x.message}};
+ d.showModal()}catch(x){alert(x.message)}}
 async function buy(){try{const j=await api("/pay/init","POST",{coins:$("#nc").value});location.href=j.url}catch(x){$("#pe").textContent=x.message}}
-async function saveBot(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),id=d.id;delete d.id;
-  try{await api(id?"/admin/bots/"+id:"/admin/bots",id?"PUT":"POST",d);draw()}catch(x){$("#be").textContent=x.message}}
+async function recover(e){e.preventDefault();try{const d=await api("/recovery","POST",Object.fromEntries(new FormData(e.target)));$("#ro").textContent="Recovery recorded: "+d.appName+" ("+d.status+")"+(d.error?" — "+d.error:"")}catch(x){$("#re").textContent=x.message}}
+async function saveSettings(e){e.preventDefault();try{me=await api("/settings","PATCH",Object.fromEntries(new FormData(e.target)));$("#so").textContent="Saved"}catch(x){$("#se").textContent=x.message}}
+async function saveBot(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),id=d.id;delete d.id;try{await api(id?"/admin/bots/"+id:"/admin/bots",id?"PUT":"POST",d);draw()}catch(x){$("#be").textContent=x.message}}
 function edit(id){const b=bots.find(b=>b._id==id),f=$("#bf");for(const k of["name","desc","repo","branch","pic","cost","pairLink"])f[k].value=b[k]??"";f.id.value=id;f.scrollIntoView()}
-async function del(id){if(confirm("Delete this bot?")){await api("/admin/bots/"+id,"DELETE");draw()}}
+async function del(id){if(confirm("Delete this template?")){await api("/admin/bots/"+id,"DELETE");draw()}}
 async function addc(id){try{await api(`/admin/users/${id}/coins`,"POST",{amount:$("#c"+id).value});await refresh();draw()}catch(x){alert(x.message)}}
-
-(async()=>{
-  if(localStorage.t){try{await refresh()}catch{}}
-  const ref=new URLSearchParams(location.search).get("reference");
-  if(me&&ref){try{await api("/pay/verify?reference="+encodeURIComponent(ref));await refresh()}catch{}history.replaceState({},"","/")}
-  draw()})();
+(async()=>{const q=new URLSearchParams(location.search);if(q.get("ref"))localStorage.ref=q.get("ref");
+ if(localStorage.t){try{await refresh()}catch{}}
+ const ref=q.get("reference");if(me&&ref){try{await api("/pay/verify?reference="+encodeURIComponent(ref));await refresh()}catch{}history.replaceState({},"","/")}
+ draw()})();
 </script></body></html>

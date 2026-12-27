@@ -2,7 +2,7 @@
 // Adapted for Render: Postgres (DATABASE_URL) JSONB store instead of MongoDB.
 require("dotenv").config();
 const express = require("express"), bcrypt = require("bcryptjs"), jwt = require("jsonwebtoken"), crypto = require("crypto");
-const { DATABASE_URL, JWT_SECRET, HEROKU_API_KEY, GITHUB_TOKEN, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 10, CURRENCY = "KES" } = process.env;
+const { DATABASE_URL, JWT_SECRET, HEROKU_API_KEY, GITHUB_TOKEN, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 1.39, CURRENCY = "KES" } = process.env;
 const PAYSTACK_KEY = process.env.PAYSTACK_SECRET || process.env.PAYSTACK_SECRET_KEY || "";
 let pool = null, dbReady = false, dbError = null;
 const mem = new Map(), memColl = c => { if (!mem.has(c)) mem.set(c, new Map()); return mem.get(c); };
@@ -34,6 +34,12 @@ const create = (c, o) => save(c, { _id: newId(), createdAt: new Date().toISOStri
 async function update(c, id, patch) { const cur = await getById(c, id); return cur ? save(c, { ...cur, ...patch, _id: cur._id, updatedAt: new Date().toISOString() }) : null; }
 async function remove(c, id) { if (pool && dbReady) await pool.query("DELETE FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)]); else memColl(c).delete(String(id)); }
 async function incCoins(uid, d) { const u = await getById("users", uid); return u ? update("users", uid, { coins: (u.coins || 0) + d }) : null; }
+async function seed() {
+  if (!dbReady) return;
+  const bots = await all("bots");
+  if (!bots.length) await create("bots", { name: "ADEZ XMD", desc: "WhatsApp MD bot by ADEZ Tech Nexus. 400+ commands, group tools, downloaders. Get SESSION_ID from the pair site.", repo: "https://github.com/adeztech2/baileys", branch: "main", pic: "", cost: 50, pairLink: "https://www.adezxmd.nx.kg" });
+}
+const PLANS = [{days:35,coins:50},{days:60,coins:100},{days:90,coins:150},{days:180,coins:300},{days:365,coins:600}];
 const app = express();
 app.use(express.json({ verify: (req, _, buf) => (req.raw = buf) }));
 app.use(express.static("public"));
@@ -44,11 +50,11 @@ const pub = u => ({ id: u._id, _id: u._id, name: u.name, email: u.email, role: u
 const okUrl = s => !s || /^https?:\/\//i.test(s);
 app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ BOT HUB", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "memory", dbError, currency: CURRENCY, paystackConfigured: !!PAYSTACK_KEY, herokuConfigured: !!HEROKU_API_KEY }));
 app.post("/api/auth/register", wrap(async (req, res) => {
-  const { name, email, password } = req.body || {};
+  const { name, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Name, email and 6+ char password required");
   const e = String(email).toLowerCase().trim();
   if (await findOne("users", u => u.email === e)) throw new Error("Email already registered");
-  const u = await create("users", { name, email: e, hash: await bcrypt.hash(password, 10), coins: 0, role: e === String(ADMIN_EMAIL).toLowerCase() ? "admin" : "user" });
+  const u = await create("users", { name, email: e, hash: await bcrypt.hash(password, 10), coins: 0, referredBy: ref ? ((await findOne("users", u => u._id === String(ref) || u.email === String(ref).toLowerCase()))?._id || null) : null, role: e === String(ADMIN_EMAIL).toLowerCase() ? "admin" : "user" });
   res.json({ token: token(u) });
 }));
 app.post("/api/auth/login", wrap(async (req, res) => {
@@ -57,7 +63,30 @@ app.post("/api/auth/login", wrap(async (req, res) => {
   res.json({ token: token(u) });
 }));
 app.get("/api/me", auth(), (req, res) => res.json(pub(req.user)));
-app.get("/api/config", (_, res) => res.json({ price: +COIN_PRICE, currency: CURRENCY }));
+app.get("/api/config", (_, res) => res.json({ price: +COIN_PRICE, currency: CURRENCY, plans: PLANS }));
+app.get("/api/stats", auth(), wrap(async (req, res) => {
+  const deps = (await all("deps")).filter(d => d.user === req.user._id);
+  const referrals = (await all("users")).filter(u => u.referredBy === req.user._id).length;
+  res.json({ coins: req.user.coins || 0, totalBots: deps.length, activeBots: deps.filter(d => ["deploying","active","running"].includes(d.status)).length, referrals, recent: deps.slice(0,5) });
+}));
+app.get("/api/referral", auth(), wrap(async (req, res) => {
+  const referrals = (await all("users")).filter(u => u.referredBy === req.user._id);
+  res.json({ link: (BASE_URL || "") + "/?ref=" + req.user._id, count: referrals.length, commission: "coming soon" });
+}));
+app.get("/api/transactions", auth(), wrap(async (req, res) => res.json((await all("pays")).filter(x => x.user === req.user._id))));
+app.patch("/api/settings", auth(), wrap(async (req, res) => {
+  const patch = {};
+  if (req.body.name) patch.name = String(req.body.name).slice(0,80);
+  if (req.body.password) { if (String(req.body.password).length < 6) throw new Error("Password 6+ chars"); patch.hash = await bcrypt.hash(String(req.body.password), 10); }
+  res.json(pub(await update("users", req.user._id, patch)));
+}));
+app.post("/api/recovery", auth(), wrap(async (req, res) => {
+  const bot = await getById("bots", req.body.botId);
+  const appName = String(req.body.appName || "").trim(), session = String(req.body.sessionId || "").trim();
+  if (!bot || !appName || !session) throw new Error("Template, old app name and Session ID required");
+  const dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: HEROKU_API_KEY ? "recovering" : "pending-config", error: HEROKU_API_KEY ? "" : "Deployment target not configured — set HEROKU_API_KEY. Recovery recorded, no coins charged.", recovery: true, ownerNumber: String(req.body.ownerNumber || "") });
+  res.json(dep);
+}));
 app.get("/api/bots", auth(), wrap(async (req, res) => { const b = await all("bots"); res.json(req.user.role === "admin" ? b : b.map(({ repo, pairLink, branch, ...r }) => r)); }));
 const botFields = b => {
   if (!b.name || !b.repo || !(+b.cost >= 0)) throw new Error("Name, repo and cost required");
@@ -91,19 +120,21 @@ async function fetchEnv(bot) {
 app.get("/api/bots/:id/env", auth(), wrap(async (req, res) => res.json(await fetchEnv(await getById("bots", req.params.id)))));
 app.post("/api/deploy", auth(), wrap(async (req, res) => {
   const bot = await getById("bots", req.body.botId); if (!bot) throw new Error("Bot not found");
+  const plan = PLANS.find(x => x.coins === Math.trunc(+req.body.planCoins)) || { days: 35, coins: bot.cost };
+  const charge = plan.coins;
   const me = await getById("users", req.user._id);
-  if (!me || (me.coins || 0) < bot.cost) throw new Error("Not enough coins — buy more first");
-  await incCoins(req.user._id, -bot.cost);
+  if (!me || (me.coins || 0) < charge) throw new Error("Not enough coins — top up wallet first");
+  await incCoins(req.user._id, -charge);
   const env = {}; for (const [k, v] of Object.entries(req.body.env || {})) if (/^[A-Za-z0-9_]+$/.test(k)) env[k] = String(v);
   const appName = ("adez-" + bot.name.toLowerCase().replace(/[^a-z0-9]/g, "")).slice(0, 22) + "-" + crypto.randomBytes(3).toString("hex");
-  const dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "deploying" });
+  const dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "deploying", planDays: plan.days, planCoins: charge });
   try {
     if (!HEROKU_API_KEY) throw new Error("Deployment target not configured — set HEROKU_API_KEY");
     const slug = bot.repo.match(/github\.com\/([^/]+\/[^/]+)/)[1];
     const r = await fetch("https://api.heroku.com/app-setups", { method: "POST", headers: { Authorization: "Bearer " + HEROKU_API_KEY, Accept: "application/vnd.heroku+json; version=3", "Content-Type": "application/json" }, body: JSON.stringify({ app: { name: appName }, source_blob: { url: `https://github.com/${slug}/tarball/${bot.branch || "main"}` }, overrides: { env } }) });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || "Deploy failed");
     res.json(dep);
-  } catch (e) { await incCoins(req.user._id, bot.cost); await update("deps", dep._id, { status: "failed", error: e.message }); throw e; }
+  } catch (e) { await incCoins(req.user._id, charge); await update("deps", dep._id, { status: "failed", error: e.message }); throw e; }
 }));
 app.get("/api/deployments", auth(), wrap(async (req, res) => res.json((await all("deps")).filter(d => d.user === req.user._id))));
 const PS = () => ({ Authorization: "Bearer " + PAYSTACK_KEY, "Content-Type": "application/json" });
@@ -132,5 +163,5 @@ app.post("/api/pay/webhook", (req, res) => {
   if (req.body.event === "charge.success") settle(req.body.data.reference);
   res.sendStatus(200);
 });
-initDb().catch(e => console.error(e));
+initDb().then(seed).catch(e => console.error(e));
 app.listen(PORT, () => console.log("ADEZ BOT HUB on :" + PORT));
