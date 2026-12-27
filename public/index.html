@@ -133,6 +133,18 @@ footer{border-top:1px solid var(--bd);padding:32px 20px;color:var(--mu);text-ali
 .actdate{color:var(--mu);font-size:12.5px;margin-top:2px}
 .actamt{font-weight:950;white-space:nowrap;text-align:right}.actamt.out{color:#f87171}.actamt.in{color:#60a5fa}
 .actamt small{display:block;color:var(--mu);font-weight:650;font-size:11px;text-transform:capitalize}
+/* SMM / Bots hero / empty state */
+button.orange{background:linear-gradient(180deg,#fb923c,#f97316);color:#fff}
+.smmhero{text-align:center;padding:26px 10px 6px}.smmhero h1{font-size:clamp(28px,6vw,44px);margin:8px 0;line-height:1.08}
+.notice{margin:16px 0}.notice summary{display:flex;align-items:center;gap:10px}
+.svcrow{display:flex;gap:11px;align-items:center;padding:12px 6px;border-top:1px solid #ffffff0d;cursor:pointer}
+.svcrow:hover{background:#2563eb14}.svcid{flex:none;background:#2563eb26;color:#93c5fd;border:1px solid #2563eb55;border-radius:9px;padding:3px 9px;font-family:ui-monospace,monospace;font-size:12px;font-weight:800}
+.botthero{text-align:center;padding:20px 8px 4px}.botthero h1{font-size:clamp(27px,6vw,42px);margin:10px 0;line-height:1.08;letter-spacing:.01em}
+.heropills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.mostbar{background:linear-gradient(90deg,#2563eb,#1d4ed8);color:#fff;font-size:11px;font-weight:950;letter-spacing:.09em;text-align:center;padding:6px;border-radius:10px;margin-top:10px}
+.author{color:#93c5fd;font-size:12.5px;font-weight:700;margin:0 2px}
+.emptybots{text-align:center;padding:52px 22px;margin-top:16px}
+.emptychip{width:86px;height:86px;margin:auto;border-radius:26px;background:linear-gradient(150deg,#1d4ed8,#12233d);border:1.5px solid #2563eb66;display:grid;place-items:center;color:#93c5fd;box-shadow:0 16px 38px #2563eb33}
 /* Footer */
 footer.site{border-top:1px solid var(--bd);margin-top:44px;padding:38px 20px 26px;text-align:left;background:#0a1628}
 .footgrid{max-width:1080px;margin:auto;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:26px}
@@ -215,14 +227,15 @@ const oauthBtns=()=>`<div class=oauth><a href="/api/auth/github">${ic("github")}
 const initials=n=>esc(String(n||"A").replace(/[^A-Za-z ]/g,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()||"A");
 function botImg(x,cls="botimg"){return `<div class=${cls}>${safeUrl(x.pic)?`<img src="${safeUrl(x.pic)}" alt="" onerror="this.remove()">`:`<span class=init>${initials(x.name)}</span>`}</div>`}
 function botCard(x,i){
- const slug=x.repoSlug||"";
+ const slug=x.repoSlug||"", author=slug.split("/")[0]||"ADEZ HOSTING";
  return `<div class=botcard><div style="position:relative">${botImg(x)}
- ${i===0&&(x.deployCount||0)>0?`<span class=most>MOST DEPLOYED</span><span class=rank style="left:auto;right:9px">#1 · ${x.deployCount}</span>`:`<span class=rank>#${i+1} · ${x.deployCount||0}</span>`}</div>
- <div class=repo>${ic("fork",14)} ${esc(slug)}</div><h3>${esc(x.name)}</h3><p class=desc>${esc(x.desc||"")}</p>
- <div class=pricerow><span class=price>${x.cost?kes(x.cost):"FREE"} <small>/mo</small></span>
+ <span class=rank>#${i+1} · ${x.deployCount||0} deploys</span></div>
+ ${i===0&&(x.deployCount||0)>0?`<div class=mostbar>MOST DEPLOYED</div>`:""}
+ <div class=repo>${ic("fork",14)} ${esc(slug)}</div><h3>${esc(x.name)}</h3>
+ <p class=author>by ${esc(author)}</p><p class=desc>${esc(x.desc||"")}</p>
+ <div class=pricerow><span class=price><small>from</small> ${x.cost?kes(x.cost):"FREE"} <small>/mo</small></span>
  <button class=sharebtn title="Share" onclick="shareBot('${esc(x.name)}')">${ic("share",15)}</button>
- <button class=deploybtn onclick="dep('${x._id}')">Deploy →</button></div>
- <div class=mu style="font-size:12px;margin-top:8px">${x.deployCount||0} deploys</div></div>`;
+ <button class=deploybtn onclick="dep('${x._id}')">Deploy</button></div></div>`;
 }
 function shareBot(name){const url=location.origin+"/?bot="+encodeURIComponent(name);
  if(navigator.share)navigator.share({title:name+" on ADEZ HOSTING",url}).catch(()=>{});
@@ -307,7 +320,11 @@ const V={
   <form onsubmit="sendChat(event)" style="display:flex;gap:8px"><input id=chatq placeholder="Message everyone…" maxlength=500 style="margin:0"><button>Send</button></form></div>`},
  bug(){return `<h2>Report Bug</h2><form class=card style="max-width:540px" onsubmit="reportBug(event)"><label>What went wrong?</label><textarea name=text required rows=5 placeholder="Page, what you did, error shown…"></textarea><p class=err id=bge></p><p class=ok id=bgo></p><button>Submit report</button></form>`},
  async deploy(){bots=await api("/bots");
-  return `<div class=pagehead><h2>Bots & Hosting</h2><span class=mu>Balance ${kes(me.coins)}</span></div>
+  return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><span class=mu>Balance ${kes(me.coins)}</span></div>
+  <div class=botthero><span class=pill>${ic("bolt",14)} WhatsApp Bot Hosting</span>
+  <h1>DEPLOY YOUR<br><span class=grad>WHATSAPP BOT</span></h1>
+  <p class=mu>Pick a template, link your session, pay in KSh — your bot runs 24/7.</p>
+  <div class=heropills><span class=pill>${ic("bolt",13)} Instant Deployment</span><span class=pill>${ic("gear",13)} Auto Configuration</span><span class=pill>${ic("ring",13)} 24/7 Support</span></div></div>
   <input placeholder="Search bots by name or repo…" value="${esc(query)}" oninput="query=this.value;renderBotGrid()">
   <div class=chips id=botchips></div><div class=botgrid id=botgrid></div>
   <script>renderBotGrid()<\/script>`},
@@ -342,8 +359,13 @@ const V={
  async mybots(){myDeps=await api("/deployments");
   const run=myDeps.filter(d=>["running","live","queued","building"].includes(d.status)).length;
   const stopped=myDeps.length-run;
-  return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>My Cloud Bots</h2>
-  <span style="margin-left:auto"></span><button class=g onclick="draw()" title="Refresh">${ic("refresh",16)}</button><button onclick="go('deploy')">+ Deploy Bot</button></div>
+  const head=`<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>My Cloud Bots</h2>
+  <span style="margin-left:auto"></span><button class=g onclick="draw()" title="Refresh">${ic("refresh",16)}</button><button onclick="go('deploy')">+ Deploy Bot</button></div>`;
+  if(!myDeps.length)return head+`<div class="card emptybots"><div class=emptychip>${ic("bot",40)}</div>
+  <h2 style="margin:20px 0 6px">No Bots Deployed Yet</h2>
+  <p class=mu>Deploy your first WhatsApp bot and it will appear here with controls, logs and expiry.</p>
+  <p style="margin-top:20px"><button onclick="go('deploy')" style="padding:14px 30px">${ic("bolt",15)} Deploy Bot</button></p></div>`;
+  return head+`
   <div class=stats>
   <div class="card stat"><div class=mu>Total Instances</div><div class=big>${myDeps.length}</div><span class=ic>${ic("bot",20)}</span></div>
   <div class="card stat"><div class=mu>Online</div><div class=big>${run}</div><span class=ic style="border-color:#34d39988">${ic("check",18)}</span></div>
@@ -357,18 +379,42 @@ const V={
   <label>Old app name</label><input name=appName required placeholder="my-bot-abc123"><label>Session ID</label><textarea name=sessionId required></textarea>
   <p id=recpair></p><script>recPair()<\/script><label>Owner number (optional)</label><input name=ownerNumber placeholder="254712345678">
   <p class=err id=re></p><p class=ok id=ro></p><button class=em>Recover Bot</button></form>`},
- async boosting(){const j=await api("/boosting/services").catch(e=>({configured:false,services:[],note:e.message}));
-  const orders=await api("/boosting/orders").catch(()=>[]);
-  if(!j.configured)return `<h2>SMM Boosting</h2><div class=card><p class=mu>SMM Boosting is not available right now — it opens once the boosting API is configured.</p><button onclick="go('dashboard')">Back to Dashboard</button></div>
+ async boosting(){
+  const [j,cfgB,orders]=await Promise.all([
+    api("/boosting/services").catch(e=>({configured:false,services:[],note:e.message})),
+    api("/boosting/config").catch(()=>({})),
+    api("/boosting/orders").catch(()=>[])]);
+  const head=`<div class=smmhero><span class=pill>${ic("chart",14)} ADEZ HOSTING</span>
+  <h1>SOCIAL MEDIA<br><span class=grad>BOOSTER</span></h1>
+  <p class=mu>Boost followers, likes, views and more across social media. Pay in KSh from your wallet — no card needed.</p></div>
+  <div class=stats style="grid-template-columns:repeat(3,1fr)">
+  <div class="card stat"><div class=mu>Orders handled</div><div class=big>${(cfgB.ordersHandled||0).toLocaleString()}</div></div>
+  <div class="card stat"><div class=mu>Your total spent</div><div class=big>${kes(cfgB.totalSpentKsh||0)}</div></div>
+  <div class="card stat"><div class=mu>Balance</div><div class=big>${kes(me.coins)}</div></div></div>
+  <details class="card notice"><summary>${ic("warn",17)} Important Notice — read before ordering</summary>
+  <ul style="margin:12px 0 2px;padding-left:19px">
+  <li class=mu>Your account or post must be <b style="color:var(--tx)">public</b> while the order runs.</li>
+  <li class=mu>Double-check the link or username — orders sent to a wrong link cannot be moved.</li>
+  <li class=mu>Do not change your username or delete the post during an order.</li>
+  <li class=mu>Delivery time varies by service; some orders start in minutes, others take longer.</li>
+  <li class=mu>Delivered or in-progress orders are not refundable. Failed or provider-cancelled orders refund to your KSh wallet automatically.</li></ul></details>
+  <button class=orange style="width:100%;padding:16px;font-size:16px" onclick="go('topup')">${ic("wallet",16)} Top Up to Get Started</button>`;
+  if(!j.configured)return head+`
+  <div class="card emptybots" style="padding:40px 22px"><div class=emptychip>${ic("chart",38)}</div>
+  <h2 style="margin:18px 0 6px">Services Temporarily Unavailable</h2>
+  <p class=mu>SMM boosting services are being set up and will open here soon. Your KSh balance stays safe in your wallet.</p>
+  <p style="margin-top:18px"><button class=g onclick="go('dashboard')">Back to Dashboard</button></p></div>
   ${orders.length?`<h3>My boost orders</h3>${orders.map(boostCard).join("")}`:""}`;
   boostSvcs=j.services;
-  return `<h2>SMM Boosting</h2><p class=mu>Balance ${kes(me.coins)} · prices in KSh per 1,000</p>
-  <input placeholder="Search boosting services…" value="${esc(boostQuery)}" oninput="boostQuery=this.value;renderBoostSvcs()">
+  return head+`
+  <div class=sechead><h3>Services</h3><span class=mu id=boostcount></span></div>
+  <input placeholder="Search services by ID, category or name…" value="${esc(boostQuery)}" oninput="boostQuery=this.value;renderBoostSvcs()">
   <div class=chips id=boostchips></div>
   <form class=card onsubmit="boostOrder(event)"><label>Service</label><select id=bsvc onchange="boostTotal()"></select>
   <label>Link / username URL</label><input id=blink required placeholder="https://instagram.com/username or post link">
   <label>Quantity</label><input id=bqty type=number min=1 value=1000 oninput="boostTotal()"><p>Total <b id=btotal>—</b></p>
-  <p class=err id=boe></p><p class=ok id=boo></p><button>Place boost order</button></form>
+  <p class=err id=boe></p><p class=ok id=boo></p><button style="width:100%;padding:15px">Place boost order</button></form>
+  <div class="card actcard" style="margin-top:16px"><div id=boostlist></div></div>
   <h3>My boost orders</h3>${orders.map(boostCard).join("")||'<p class=mu>No boost orders yet.</p>'}
   <script>renderBoostSvcs()<\/script>`},
  async referral(){const r=await api("/referral");const link=location.origin+"/?ref="+(me.username||me._id);return `<h2>Referral</h2><div class=card style="max-width:580px">
@@ -489,8 +535,18 @@ function boostCard(o){return `<div class=card style="margin-bottom:10px"><b>${es
 function renderBoostSvcs(){
  const cats=["All",...new Set(boostSvcs.map(x=>x.category))];
  const ch=$("#boostchips");if(ch)ch.innerHTML=cats.map(c=>`<span class="chip ${boostCat==c?"on":""}" onclick="boostCat=this.textContent;renderBoostSvcs()">${esc(c)}</span>`).join("");
- const list=boostSvcs.filter(x=>(boostCat=="All"||x.category==boostCat)&&(x.name+" "+x.category).toLowerCase().includes(boostQuery.toLowerCase()));
- const sel=$("#bsvc");if(sel){sel.innerHTML=list.map(x=>`<option value="${esc(x.id)}">${esc(x.category)} — ${esc(x.name)} · ${kes(x.coinsPer1000)}/1000 · min ${x.min} max ${x.max}</option>`).join("");boostTotal();}}
+ const q=boostQuery.toLowerCase();
+ const list=boostSvcs.filter(x=>(boostCat=="All"||x.category==boostCat)
+   &&(String(x.id)+" "+x.name+" "+x.category).toLowerCase().includes(q));
+ const sel=$("#bsvc");if(sel){sel.innerHTML=list.map(x=>`<option value="${esc(x.id)}">#${esc(x.id)} ${esc(x.category)} — ${esc(x.name)} · ${kes(x.coinsPer1000)}/1000 · min ${x.min} max ${x.max}</option>`).join("");boostTotal();}
+ const el=$("#boostlist");if(el)el.innerHTML=list.slice(0,60).map(x=>`<div class=svcrow onclick="pickBoostSvc('${esc(x.id)}')">
+  <span class=svcid>#${esc(x.id)}</span><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><div class=mu>${esc(x.category)} · min ${x.min} · max ${x.max}</div></div>
+  <b>${kes(x.coinsPer1000)}<span class=mu>/1000</span></b></div>`).join("")
+  ||'<p class=mu style="padding:12px 6px">No services match your search.</p>'
+  +(list.length>60?`<p class=mu>Showing 60 of ${list.length} — search by ID or category to narrow down.</p>`:"");
+ const c=$("#boostcount");if(c)c.textContent=list.length+" services";
+}
+function pickBoostSvc(id){const sel=$("#bsvc");if(sel){sel.value=id;boostTotal();sel.scrollIntoView({behavior:"smooth",block:"center"})}}
 function boostTotal(){const s=boostSvcs.find(x=>x.id==$("#bsvc")?.value),q=+$("#bqty")?.value||0;if(s&&$("#btotal"))$("#btotal").textContent=kes(Math.max(1,Math.ceil(s.coinsPer1000*q/1000)))+" · min "+s.min+" max "+s.max}
 async function boostOrder(e){e.preventDefault();try{const o=await api("/boosting/order","POST",{service:$("#bsvc").value,link:$("#blink").value,quantity:+$("#bqty").value});await refresh();$("#boo").textContent="Order placed: "+o.serviceName+" ("+o.status+")";setTimeout(draw,800)}catch(x){$("#boe").textContent=x.message}}
 async function boostStatus(id){try{await api(`/boosting/orders/${id}/status`,"POST",{});draw()}catch(x){alert(x.message)}}

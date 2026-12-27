@@ -421,7 +421,13 @@ async function boostServices(force){
   boostCache={at:Date.now(),services:list.map(x=>({id:String(x.service??x.id),name:String(x.name||"Service "+(x.service??x.id)),category:String(x.category||"General"),rate:Number(x.rate)||0,min:Number(x.min)||1,max:Number(x.max)||1000000,type:String(x.type||"Default"),coinsPer1000:boostCoins(x.rate,1000)}))};
   return boostCache.services;
 }
-app.get("/api/boosting/config",auth(),(req,res)=>res.json({configured:boostConfigured(),markup:BOOST_MARKUP,coinRate:BOOST_COIN_RATE}));
+app.get("/api/boosting/config",auth(),wrap(async(req,res)=>{
+  const orders=await all("boostOrders");
+  const mine=orders.filter(o=>o.user===req.user._id);
+  const totalSpentKsh=mine.filter(o=>!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
+  res.json({configured:boostConfigured(),markup:BOOST_MARKUP,coinRate:BOOST_COIN_RATE,
+    ordersHandled:orders.filter(o=>o.status!=="failed").length,myOrders:mine.length,totalSpentKsh});
+}));
 app.get("/api/boosting/services",auth(),wrap(async(req,res)=>{
   if(!boostConfigured()) return res.json({configured:false,services:[],note:"Boosting API not configured yet — admin must add BOOSTING_API_URL and BOOSTING_API_KEY in host env."});
   res.json({configured:true,markup:BOOST_MARKUP,services:await boostServices(req.query.refresh==="1")});
