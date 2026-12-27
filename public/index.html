@@ -373,7 +373,7 @@ const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 const ghLogo=(s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;flex:none"><path d="M12 3a9 9 0 0 0-2.8 17.5c.4.1.6-.2.6-.4v-1.5c-2.5.5-3-1.2-3-1.2-.4-1-1-1.3-1-1.3-.8-.6.1-.6.1-.6.9.1 1.4.9 1.4.9.8 1.4 2.1 1 2.7.8.1-.6.3-1 .6-1.3-2-.2-4.1-1-4.1-4.5 0-1 .4-1.8.9-2.5-.1-.2-.4-1.1.1-2.4 0 0 .8-.2 2.5.9a8.6 8.6 0 0 1 4.6 0c1.7-1.1 2.5-.9 2.5-.9.5 1.3.2 2.2.1 2.4.6.7.9 1.5.9 2.5 0 3.5-2.1 4.3-4.1 4.5.3.3.6.8.6 1.7V20c0 .2.2.5.6.4A9 9 0 0 0 12 3z"/></svg>`;
 const WA_GROUP="https://chat.whatsapp.com/H0Zfu0iqVFK8oQjG9W3KTf?s=cl&p=a&iam=2";const waLogo=(s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 512 512" fill="#25D366" aria-hidden="true" style="vertical-align:-3px;flex:none"><path d="M414.73 97.1A222.14 222.14 0 0 0 256.94 32C134 32 33.92 131.58 33.87 254a220.6 220.6 0 0 0 29.78 111L32 480l118.25-30.87a223.6 223.6 0 0 0 106.6 27h.09c122.93 0 223-99.59 223.06-222A220.18 220.18 0 0 0 414.73 97.1M256.94 438.66h-.08a185.75 185.75 0 0 1-94.36-25.72l-6.77-4-70.17 18.32 18.73-68.09-4.41-7A183.46 183.46 0 0 1 71.53 254c0-101.73 83.21-184.5 185.48-184.5a185 185 0 0 1 185.33 184.64c-.04 101.74-83.21 184.52-185.4 184.52m101.69-138.19c-5.57-2.78-33-16.2-38.08-18.05s-8.83-2.78-12.54 2.78-14.4 18-17.65 21.75-6.5 4.16-12.07 1.38-23.54-8.63-44.83-27.53c-16.57-14.71-27.75-32.87-31-38.42s-.35-8.56 2.44-11.32c2.51-2.49 5.57-6.48 8.36-9.72s3.72-5.56 5.57-9.26.93-6.94-.46-9.71-12.54-30.08-17.18-41.19c-4.53-10.82-9.12-9.35-12.54-9.52-3.25-.16-7-.2-10.69-.2a20.53 20.53 0 0 0-14.86 6.94c-5.11 5.56-19.51 19-19.51 46.28s20 53.68 22.76 57.38 39.3 59.73 95.21 83.76a323 323 0 0 0 31.78 11.68c13.35 4.22 25.5 3.63 35.1 2.2 10.71-1.59 33-13.42 37.63-26.38s4.64-24.06 3.25-26.37-5.11-3.71-10.69-6.48z"/></svg>`;
 
-let me=null,tab="home",bots=[],mode="login",cat="All",query="",cfg={price:1,plans:[]},boostSvcs=[],boostCat="All",boostQuery="",boostSel="",boostPlatform="All",boostMarkup=1.3,boostCoinRate=1,boostShow=80;
+let me=null,tab="home",bots=[],mode="login",cat="All",query="",cfg={price:1,plans:[]},boostSvcs=[],boostCat="All",boostQuery="",boostSel="",boostPlatform="All",boostMarkup=1.3,boostCoinRate=1,boostShow=80,smmOrderOpen=false;
 let curBot=null,curEnv=[],depPlan=50,myDeps=[],myFilter="All",myQuery="";
 let hist=[],histFilter="All",histQuery="";let inviter=null;
 const XS_RATE=1.39, XS_USD=0.01022; // 1 XS = KSh 1.39 = USD 0.01022
@@ -393,13 +393,14 @@ async function api(p,m="GET",b){const tries=m==="GET"?3:1;let last;
  throw last}
 addEventListener("online",()=>{if(connError){connError=false;draw()}});
 let notifs=[],unreadNotifs=0;const refresh=async()=>{me=await api("/me");try{const n=await api("/notifications");notifs=n.notifications||[];unreadNotifs=n.unread||0}catch{}};
-const ROUTES={"/":"home","/bots":"deploy","/deploy":"deploy","/deploy-bot":"deploybot","/my-bots":"mybots","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/recovery":"recovery","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs"};
+const ROUTES={"/":"home","/bots":"deploy","/deploy":"deploy","/deploy-bot":"deploybot","/my-bots":"mybots","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/recovery":"recovery","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs"};
 const PATHS={home:"/",deploy:"/bots",deploybot:"/deploy-bot",mybots:"/my-bots",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/smm-boost",smmorders:"/smm-orders",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/settings",recovery:"/recovery",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/api-docs"};
 const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
-function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const t=ROUTES[p];if(!t)return false;tab=t;if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
-const go=(t,push=true)=>{tab=t;closeDrawer();closeMenus();if(push&&location.pathname!==pathFor(t))history.pushState({tab:t},"",pathFor(t));draw();scrollTo(0,0)};
+function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const t=ROUTES[p];if(!t)return false;tab=t;smmOrderOpen=(p==="/smm-boost/order"||p==="/smm-order");if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
+function focusSmmOrder(){if(!smmOrderOpen)return;setTimeout(()=>{const f=document.getElementById("smmform");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("blink")?.focus({preventScroll:true})}},80)}
+const go=(t,push=true)=>{tab=t;smmOrderOpen=false;closeDrawer();closeMenus();if(push&&location.pathname!==pathFor(t))history.pushState({tab:t},"",pathFor(t));draw();scrollTo(0,0)};
 const needAuth=t=>{if(me)go(t);else{mode="login";go("auth")}};
-addEventListener("popstate",()=>{if(routeFromPath()){closeDrawer();closeMenus();draw();scrollTo(0,0)}});
+addEventListener("popstate",()=>{if(routeFromPath()){closeDrawer();closeMenus();draw();if(!smmOrderOpen)scrollTo(0,0)}});
 async function loadPublicStats(){try{const j=await api("/public-stats");for(const k of["users","templates","deployments","orders"]){const el=document.getElementById("ps-"+k);if(el)el.textContent=Number(j[k==="orders"?"boostOrders":k]||0).toLocaleString()}}catch{}}
 const homeGo=id=>{closeDrawer();if(tab!=="home"){tab="home";if(location.pathname!=="/")history.pushState({tab:"home"},"","/");draw()}setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"}),60)};
 const out=()=>{localStorage.removeItem("t");me=null;tab="home";closeMenus();if(location.pathname!=="/")history.pushState({tab:"home"},"","/");draw()};
@@ -731,7 +732,7 @@ const V={
    </form>
   </div>
   <div class=sechead><h3>My boost orders</h3><a href="/smm-orders" onclick="go('smmorders');return false">View all</a></div>${orders.slice(0,5).map(boostCard).join("")||'<p class=mu>No boost orders yet.</p>'}
-  <script>renderBoostSvcs()<\/script>`},
+  <script>renderBoostSvcs();focusSmmOrder()<\/script>`},
  async smmorders(){
   const orders=(await api("/boosting/orders").catch(()=>[])).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
   const spent=orders.filter(o=>!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
