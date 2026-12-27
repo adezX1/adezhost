@@ -1,4 +1,4 @@
-// ADEZ HOSTING — built by Arnold Adez
+// ADEZCLOUD — built by Arnold Adez
 // Deploys run on the existing ADEZ HOST engine (engine.js).
 // Hosting data: Postgres (DATABASE_URL) JSONB, or JSON file fallback (Pxxl).
 require("dotenv").config();
@@ -27,14 +27,14 @@ const edb = engineDb.db;
 let pool = null, dbReady = false, dbError = null;
 const mem = new Map(), memColl = c => { if (!mem.has(c)) mem.set(c, new Map()); return mem.get(c); };
 const DATA_FILE = process.env.DATA_FILE || path.join(process.env.DATA_DIR || __dirname, "data.json");
-if (!DATABASE_URL) { try { const j = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); for (const [c, docs] of Object.entries(j)) for (const d of docs) memColl(c).set(d._id, d); console.log("ADEZ HOSTING json store", DATA_FILE); } catch {} }
+if (!DATABASE_URL) { try { const j = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); for (const [c, docs] of Object.entries(j)) for (const d of docs) memColl(c).set(d._id, d); console.log("ADEZCLOUD json store", DATA_FILE); } catch {} }
 function persistFile() { if (DATABASE_URL) return; try { const o = {}; for (const [c, m] of mem) o[c] = [...m.values()]; fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); fs.writeFileSync(DATA_FILE, JSON.stringify(o)); } catch (e) { console.error("json persist", e.message); } }
 if (DATABASE_URL) { const { Pool } = require("pg"); pool = new Pool({ connectionString: DATABASE_URL, ssl: /localhost|127\.0\.0\.1/.test(DATABASE_URL) ? false : { rejectUnauthorized: false } }); }
 async function initDb() {
   if (!pool) { dbReady = true; return; }
   for (let i = 0; i < 10; i++) try {
     await pool.query("CREATE TABLE IF NOT EXISTS adez_bot_hub_store(collection text NOT NULL,id text NOT NULL,data jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(collection,id))");
-    dbReady = true; dbError = null; console.log("ADEZ HOSTING db ready"); return;
+    dbReady = true; dbError = null; console.log("ADEZCLOUD db ready"); return;
   } catch (e) { dbError = e.message; console.error("db init retry", e.message); await new Promise(r => setTimeout(r, 3000)); }
 }
 const newId = () => crypto.randomBytes(12).toString("hex");
@@ -60,7 +60,7 @@ async function remove(c, id) { if (pool && dbReady) await pool.query("DELETE FRO
 async function incCoins(uid, d) { const u = await getById("users", uid); return u ? update("users", uid, { coins: (u.coins || 0) + d }) : null; }
 async function seed() {
   // Promote existing super-admin accounts in DB on every boot.
-  for (const u of await all("users")) if (isSuperAdminEmail(u.email) && (u.role !== "admin" || !u.superAdmin)) { await update("users", u._id, { role: "admin", superAdmin: true }); console.log("ADEZ HOSTING super admin promoted:", u.email); }
+  for (const u of await all("users")) if (isSuperAdminEmail(u.email) && (u.role !== "admin" || !u.superAdmin)) { await update("users", u._id, { role: "admin", superAdmin: true }); console.log("ADEZCLOUD super admin promoted:", u.email); }
   // No pre-seeded templates: admin adds bot templates in Admin (with Pair Link).
   // One-time KSh -> XS migration (per-doc xsV1 flag; new docs are born XS).
   const conv=v=>Math.round((Number(v)||0)/XS_RATE);
@@ -77,14 +77,14 @@ app.use(express.json({ limit: "7mb", verify: (req, _, buf) => (req.raw = buf) })
 const ogImage = require("./og-image"); // link-preview banner, embedded base64
 app.get("/og.jpg", (_, res) => res.set({ "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=604800, immutable" }).send(ogImage.jpg));
 app.get("/og.webp", (_, res) => res.set({ "Content-Type": "image/webp", "Cache-Control": "public, max-age=604800, immutable" }).send(ogImage.webp));
-const logoImage = require("./logo-image"); // ADEZ HOSTING logo, embedded base64
+const logoImage = require("./logo-image"); // ADEZCLOUD logo, embedded base64
 const imgCache = { "Cache-Control": "public, max-age=604800, immutable" };
 app.get("/logo.jpg", (_, res) => res.set({ "Content-Type": "image/jpeg", ...imgCache }).send(logoImage.full));
 const iconHandler=async(_,res)=>{try{const x=await siteSettings();if(x.iconUrl)return res.redirect(302,x.iconUrl)}catch{}res.set({"Content-Type":"image/png","Cache-Control":"public, max-age=300"}).send(logoImage.icon)};
 app.get("/logo-icon.png", iconHandler);
 app.get("/favicon.png", iconHandler);
 app.get("/favicon.ico", iconHandler);
-app.get("/manifest.webmanifest", (_, res) => res.set({ "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" }).send(JSON.stringify({ name: "ADEZ HOSTING", short_name: "ADEZ HOSTING", start_url: "/", display: "standalone", background_color: "#0a1628", theme_color: "#0a1628", icons: [{ src: "/logo-icon.png", sizes: "512x512", type: "image/png", purpose: "any" }] })));
+app.get("/manifest.webmanifest", (_, res) => res.set({ "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" }).send(JSON.stringify({ name: "ADEZCLOUD", short_name: "ADEZCLOUD", start_url: "/", display: "standalone", background_color: "#0a1628", theme_color: "#0a1628", icons: [{ src: "/logo-icon.png", sizes: "512x512", type: "image/png", purpose: "any" }] })));
 const heroImage = require("./hero-image"); // homepage hero banner, embedded base64
 app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
 app.use(express.static("public"));
@@ -123,7 +123,7 @@ app.delete("/api/settings/api-key",auth(),jwtOnly,wrap(async(req,res)=>{await up
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), banned: !!u.banned, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZ HOSTING", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, xsRate: XS_RATE, xsUsd: XS_USD, paystackConfigured: !!(await siteSettings()).paystackSecret, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, deploySpeed:{buildConcurrency:E.BUILD_CONCURRENCY,...E.deployStats}, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
+app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZCLOUD", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, xsRate: XS_RATE, xsUsd: XS_USD, paystackConfigured: !!(await siteSettings()).paystackSecret, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, deploySpeed:{buildConcurrency:E.BUILD_CONCURRENCY,...E.deployStats}, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, username, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");
@@ -174,7 +174,7 @@ app.get("/api/auth/github/callback",wrap(async(req,res)=>{
   const cb=baseOf(req)+"/api/auth/github/callback";
   const tr=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({client_id:GH_ID,client_secret:GH_SECRET,code:req.query.code,redirect_uri:cb})}).then(r=>r.json());
   if(!tr.access_token) return res.redirect("/?auth_error="+encodeURIComponent("GitHub sign-in failed."));
-  const h={Authorization:"Bearer "+tr.access_token,Accept:"application/vnd.github+json","User-Agent":"ADEZ-HOSTING"};
+  const h={Authorization:"Bearer "+tr.access_token,Accept:"application/vnd.github+json","User-Agent":"ADEZCLOUD"};
   const me=await fetch("https://api.github.com/user",{headers:h}).then(r=>r.json());
   let email=me.email;
   if(!email){const em=await fetch("https://api.github.com/user/emails",{headers:h}).then(r=>r.json()).catch(()=>[]); email=(Array.isArray(em)?(em.find(x=>x.primary&&x.verified)||em.find(x=>x.verified)||em[0]):null)?.email;}
@@ -206,7 +206,7 @@ async function siteSettings(){const d=await getById("settings","site").catch(()=
   boostingUrl:String(d.boostingUrl||BOOST_URL||""),boostingKey:decSecret(d.boostingKeyEnc)||BOOST_KEY,boostingProfitPercent:(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})(),
   boostingMarkup:1+(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})()/100,boostingCoinRate:Math.max(0.0001,Number(d.boostingCoinRate)||BOOST_COIN_RATE),
   paystackSecret:decSecret(d.paystackSecretEnc)||PAYSTACK_KEY,paystackPublic:String(d.paystackPublic||process.env.PAYSTACK_PUBLIC||""),
-  signupBonus:Math.max(0,Math.trunc(d.signupBonus??3)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??5)||0),plans,siteName:String(d.siteName||"ADEZ HOSTING"),supportEmail:String(d.supportEmail||"adezx80@gmail.com"),iconUrl:String(d.iconUrl||"").trim()}}
+  signupBonus:Math.max(0,Math.trunc(d.signupBonus??3)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??5)||0),plans,siteName:String(!d.siteName||d.siteName==="ADEZ HOSTING"||d.siteName==="ADEZ XMD"?"ADEZCLOUD":d.siteName),supportEmail:String(d.supportEmail||"adezx80@gmail.com"),iconUrl:String(d.iconUrl||"").trim()}}
 const adminSettingsView=async()=>{const x=await siteSettings();const{boostingKey,paystackSecret,...rest}=x;return {...rest,boostingKeyMasked:mask(boostingKey),boostingConfigured:!!(x.boostingUrl&&boostingKey),paystackSecretMasked:mask(paystackSecret),paystackConfigured:!!paystackSecret,autoRedeployState}};
 app.get("/api/admin/settings",auth(true),wrap(async(_,res)=>res.json(await adminSettingsView())));
 app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
@@ -225,7 +225,7 @@ app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   if(b.paystackPublic!==undefined)patch.paystackPublic=String(b.paystackPublic||"").trim();
   if(b.signupBonus!==undefined)patch.signupBonus=Math.max(0,Math.trunc(+b.signupBonus)||0);
   if(b.referralBonus!==undefined)patch.referralBonus=Math.max(0,Math.trunc(+b.referralBonus)||0);
-  if(b.siteName!==undefined)patch.siteName=String(b.siteName||"ADEZ HOSTING").slice(0,60);
+  if(b.siteName!==undefined)patch.siteName=String(b.siteName||"ADEZCLOUD").slice(0,60);
   if(b.supportEmail!==undefined)patch.supportEmail=String(b.supportEmail||"").trim().slice(0,120);
   if(b.iconUrl!==undefined){const u=String(b.iconUrl||"").trim().slice(0,500);if(u&&!/^https?:\/\/[^\s"'<>]+$/i.test(u)&&!/^\/[^\s"'<>]*$/.test(u))throw new Error("Website icon must be a valid http(s):// link, or blank for default");patch.iconUrl=u;}
   if(b.plans!==undefined){const arr=typeof b.plans==="string"?JSON.parse(b.plans):b.plans;if(!Array.isArray(arr)||!arr.length)throw new Error("Plans required");patch.plans=arr.map(x=>({days:Math.max(1,Math.trunc(+x.days)||35),coins:Math.max(0,Math.trunc(+x.coins)||0)}));}
@@ -259,7 +259,7 @@ const findRefUser = async ref => { const r=String(ref||"").trim(); if(!r) return
 app.get("/api/referral/inviter", wrap(async (req, res) => {
   const u = await findRefUser(req.query.ref);
   if (!u) return res.json({ found: false });
-  res.json({ found: true, name: u.name || u.username || "ADEZ HOSTING user", username: u.username || "", avatar: u.avatar || "" });
+  res.json({ found: true, name: u.name || u.username || "ADEZCLOUD user", username: u.username || "", avatar: u.avatar || "" });
 }));
 app.get("/api/referral", auth(), wrap(async (req, res) => {
   const referrals = (await all("users")).filter(u => u.referredBy === req.user._id);
@@ -438,7 +438,7 @@ const normEnv = list => {
 };
 async function fetchRepoMeta(repo) {
   const slug = repo.match(/github\.com\/([^/]+\/[^/]+)/)[1].replace(/\.git$/, "");
-  const headers = { "User-Agent": "ADEZ-HOSTING", ...(GITHUB_TOKEN ? { Authorization: "Bearer " + GITHUB_TOKEN } : {}) };
+  const headers = { "User-Agent": "ADEZCLOUD", ...(GITHUB_TOKEN ? { Authorization: "Bearer " + GITHUB_TOKEN } : {}) };
   const raw = async f => { const r = await fetch(`https://raw.githubusercontent.com/${slug}/main/${f}`, { headers }).catch(() => null); return r && r.ok ? r.text() : null; };
   let desc = "", env = [], installCmd = "npm install", startCmd = "npm start";
   const appTxt = await raw("app.json");
@@ -460,7 +460,7 @@ async function fetchRepoMeta(repo) {
 }
 async function fetchLatestCommit(slug, branch) {
   if (!slug) return null;
-  const headers = { "User-Agent": "ADEZ-HOSTING", Accept: "application/vnd.github+json", ...(GITHUB_TOKEN ? { Authorization: "Bearer " + GITHUB_TOKEN } : {}) };
+  const headers = { "User-Agent": "ADEZCLOUD", Accept: "application/vnd.github+json", ...(GITHUB_TOKEN ? { Authorization: "Bearer " + GITHUB_TOKEN } : {}) };
   const r = await fetch(`https://api.github.com/repos/${slug}/commits/${encodeURIComponent(branch || "main")}`, { headers }).catch(() => null);
   if (!r || !r.ok) return null;
   const j = await r.json().catch(() => ({}));
@@ -904,4 +904,4 @@ initDb().then(async () => { await engineDb.init(); await seed(); E.boot(); setIn
   setTimeout(() => checkAutoRedeploy().catch(() => {}), 2 * 60000);
   setInterval(() => checkAutoRedeploy().catch(() => {}), AUTO_REDEPLOY_MINUTES * 60000);
   console.log("ADEZ HOST engine ready, db:", engineDb.mode(), "auto-redeploy every", AUTO_REDEPLOY_MINUTES, "min"); }).catch(e => console.error(e));
-app.listen(PORT, () => console.log("ADEZ HOSTING on :" + PORT));
+app.listen(PORT, () => console.log("ADEZCLOUD on :" + PORT));

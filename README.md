@@ -1,4 +1,4 @@
-# ADEZ HOSTING — built by Arnold Adez
+# ADEZCLOUD — built by Arnold Adez
 WhatsApp bot hosting. Deploys run on the existing ADEZ HOST engine (`engine.js` + `db.js` + `sandbox.js`): git clone, install, run as isolated child process, live logs, start/stop/restart/redeploy/delete, env vars.
 
 1. `npm install`

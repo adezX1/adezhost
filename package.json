@@ -1,7 +1,7 @@
 {
   "name": "adez-hosting",
   "version": "1.0.0",
-  "description": "ADEZ HOSTING - built by Arnold Adez",
+  "description": "ADEZCLOUD - built by Arnold Adez",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
