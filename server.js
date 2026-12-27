@@ -1,9 +1,13 @@
 // ADEZ BOT HUB — built by Arnold Adez
-// Adapted for Render: Postgres (DATABASE_URL) JSONB store instead of MongoDB.
+// Deploys run on the existing ADEZ HOST engine (engine.js).
+// Hub data: Postgres (DATABASE_URL) JSONB, or JSON file fallback (Pxxl).
 require("dotenv").config();
 const express = require("express"), fs = require("fs"), path = require("path"), bcrypt = require("bcryptjs"), jwt = require("jsonwebtoken"), crypto = require("crypto");
-const { DATABASE_URL, JWT_SECRET, HEROKU_API_KEY, GITHUB_TOKEN, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 1.39, CURRENCY = "KES" } = process.env;
+const { DATABASE_URL, JWT_SECRET, GITHUB_TOKEN, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 1.39, CURRENCY = "KES" } = process.env;
 const PAYSTACK_KEY = process.env.PAYSTACK_SECRET || process.env.PAYSTACK_SECRET_KEY || "";
+const engineDb = require("./db");            // existing ADEZ HOST engine data layer (mh_docs / data/db.json)
+const E = require("./engine");               // existing ADEZ HOST deployment engine
+const edb = engineDb.db;
 let pool = null, dbReady = false, dbError = null;
 const mem = new Map(), memColl = c => { if (!mem.has(c)) mem.set(c, new Map()); return mem.get(c); };
 const DATA_FILE = process.env.DATA_FILE || path.join(process.env.DATA_DIR || __dirname, "data.json");
@@ -40,7 +44,7 @@ async function incCoins(uid, d) { const u = await getById("users", uid); return 
 async function seed() {
   if (!dbReady) return;
   const bots = await all("bots");
-  if (!bots.length) await create("bots", { name: "ADEZ XMD", desc: "WhatsApp MD bot by ADEZ Tech Nexus. 400+ commands, group tools, downloaders. Get SESSION_ID from the pair site.", repo: "https://github.com/adeztech2/baileys", branch: "main", pic: "", cost: 50, pairLink: "https://www.adezxmd.nx.kg" });
+  if (!bots.length) await create("bots", { name: "ADEZ XMD", desc: "WhatsApp MD bot by ADEZ Tech Nexus. 400+ commands, group tools, downloaders. Get SESSION_ID from the pair site.", repo: "https://github.com/adeztech2/baileys", branch: "main", pic: "", cost: 50, pairLink: "https://www.adezxmd.nx.kg", installCmd: "npm install", startCmd: "npm start" });
 }
 const PLANS = [{days:35,coins:50},{days:60,coins:100},{days:90,coins:150},{days:180,coins:300},{days:365,coins:600}];
 const app = express();
@@ -51,7 +55,7 @@ const auth = admin => async (req, res, next) => { try { const { id } = jwt.verif
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, email: u.email, role: u.role, coins: u.coins || 0 });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ BOT HUB", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: CURRENCY, paystackConfigured: !!PAYSTACK_KEY, herokuConfigured: !!HEROKU_API_KEY }));
+app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ BOT HUB", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: CURRENCY, paystackConfigured: !!PAYSTACK_KEY, engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode() }));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Name, email and 6+ char password required");
@@ -68,9 +72,10 @@ app.post("/api/auth/login", wrap(async (req, res) => {
 app.get("/api/me", auth(), (req, res) => res.json(pub(req.user)));
 app.get("/api/config", (_, res) => res.json({ price: +COIN_PRICE, currency: CURRENCY, plans: PLANS }));
 app.get("/api/stats", auth(), wrap(async (req, res) => {
-  const deps = (await all("deps")).filter(d => d.user === req.user._id);
+  await syncDeps();
+  const deps = (await all("deps")).filter(d => d.user === req.user._id).map(depView);
   const referrals = (await all("users")).filter(u => u.referredBy === req.user._id).length;
-  res.json({ coins: req.user.coins || 0, totalBots: deps.length, activeBots: deps.filter(d => ["deploying","active","running"].includes(d.status)).length, referrals, recent: deps.slice(0,5) });
+  res.json({ coins: req.user.coins || 0, totalBots: deps.length, activeBots: deps.filter(d => ["queued","building","live","running"].includes(d.status)).length, referrals, recent: deps.slice(0,5) });
 }));
 app.get("/api/referral", auth(), wrap(async (req, res) => {
   const referrals = (await all("users")).filter(u => u.referredBy === req.user._id);
@@ -85,17 +90,83 @@ app.patch("/api/settings", auth(), wrap(async (req, res) => {
 }));
 app.post("/api/recovery", auth(), wrap(async (req, res) => {
   const bot = await getById("bots", req.body.botId);
-  const appName = String(req.body.appName || "").trim(), session = String(req.body.sessionId || "").trim();
+  const appName = String(req.body.appName || "").trim().toLowerCase(), session = String(req.body.sessionId || "").trim();
   if (!bot || !appName || !session) throw new Error("Template, old app name and Session ID required");
-  const dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: HEROKU_API_KEY ? "recovering" : "pending-config", error: HEROKU_API_KEY ? "" : "Deployment target not configured — set HEROKU_API_KEY. Recovery recorded, no coins charged.", recovery: true, ownerNumber: String(req.body.ownerNumber || "") });
-  res.json(dep);
+  const envObj = { SESSION_ID: session, SESSION: session };
+  if (req.body.ownerNumber) envObj.OWNER_NUMBER = String(req.body.ownerNumber).replace(/[^0-9]/g, "");
+  let dep = (await all("deps")).find(d => d.appName === appName && (d.user === req.user._id || req.user.role === "admin"));
+  const proj = dep ? projOf(dep) : edb.projects.find(x => x.slug === appName && x.hubManaged && (x.userId === req.user._id || req.user.role === "admin"));
+  if (proj) { // update session env + redeploy on the engine, keep app name and remaining days
+    ensureEngineUser(req.user, 1);
+    for (const [k, v] of Object.entries(envObj)) { const cur = (proj.env = proj.env || []).find(x => x.key === k); if (cur) cur.value = v; else proj.env.push({ key: k, value: v }); }
+    proj.desired = "running"; proj.repo = slugOf(bot.repo); proj.repoUrl = bot.repo; proj.branch = bot.branch || "main";
+    proj.installCmd = bot.installCmd || proj.installCmd || "npm install"; proj.startCmd = bot.startCmd || proj.startCmd || "npm start";
+    engineDb.save(); E.enqueueDeploy(proj);
+    if (!dep) dep = await create("deps", { user: proj.userId, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, recovery: true, engineProjectId: proj.id, slug: proj.slug, planEndsAt: proj.planEndsAt });
+    else dep = await update("deps", dep._id, { recovery: true, engineProjectId: proj.id, slug: proj.slug, status: "queued", error: "" });
+    return res.json(depView(dep));
+  }
+  dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "queued", recovery: true, ownerNumber: envObj.OWNER_NUMBER || "" });
+  const created = createEngineProject(req.user, bot, dep, envObj, 35);
+  dep = await update("deps", dep._id, { engineProjectId: created.id, slug: created.slug, planEndsAt: created.planEndsAt });
+  E.enqueueDeploy(created);
+  res.json(depView(dep));
 }));
+
+/* ---------- ADEZ HOST engine integration (bot deploy / My Bots / recovery) ---------- */
+const slugOf = repo => (String(repo).match(/github\.com\/([^/]+\/[^/]+)/) || [])[1] || "";
+function ensureEngineUser(u, planDays) {
+  const until = Date.now() + (planDays || 35) * 86400000;
+  let eu = edb.users.find(x => x.id === u._id);
+  if (!eu) { eu = { id: u._id, email: u.email, verified: true, blocked: false, trialEndsAt: until, paidUntil: until, storageGB: 8, hubManaged: true }; edb.users.push(eu); }
+  else { eu.verified = true; eu.blocked = false; eu.trialEndsAt = Math.max(eu.trialEndsAt || 0, until); eu.paidUntil = Math.max(eu.paidUntil || 0, until); if (!eu.storageGB) eu.storageGB = 8; }
+  engineDb.save(); return eu;
+}
+function createEngineProject(user, bot, dep, envObj, planDays) {
+  ensureEngineUser(user, planDays);
+  const proj = {
+    id: newId(), userId: user._id, name: dep.appName, slug: dep.appName,
+    kind: "service", exposeWeb: false,
+    repo: slugOf(bot.repo), repoUrl: bot.repo, branch: bot.branch || "main",
+    framework: "WhatsApp Bot (Baileys)",
+    installCmd: bot.installCmd || "npm install", buildCmd: bot.buildCmd || "", startCmd: bot.startCmd || "npm start",
+    env: Object.entries(envObj || {}).filter(([k]) => /^[A-Za-z0-9_]+$/.test(k)).map(([key, value]) => ({ key, value: String(value) })),
+    status: "queued", desired: "running", createdAt: Date.now(),
+    hubManaged: true, hubDepId: dep._id, planEndsAt: Date.now() + (planDays || 35) * 86400000, restarts: 0
+  };
+  edb.projects.push(proj); engineDb.save();
+  return proj;
+}
+const projOf = dep => edb.projects.find(x => x.id === dep.engineProjectId) || edb.projects.find(x => x.hubDepId === dep._id) || null;
+function depView(dep) {
+  const proj = projOf(dep);
+  if (!proj) return { ...dep };
+  const status = proj.desired === "stopped" ? "stopped" : (E.isRunning(proj.id) ? "running" : proj.status);
+  return { ...dep, status, engineProjectId: proj.id, slug: proj.slug, restarts: proj.restarts || 0,
+    startedAt: E.startedAt(proj.id), planEndsAt: proj.planEndsAt || dep.planEndsAt || null,
+    error: proj.status === "failed" ? (proj.lastError || dep.error || "") : (dep.refunded ? dep.error : "") };
+}
+async function syncDeps() { // refund coins once if the first engine deploy fails before ever going live
+  for (const dep of await all("deps")) {
+    const proj = projOf(dep); if (!proj) continue;
+    if (proj.status === "live" && !dep.everLive) await update("deps", dep._id, { everLive: true, status: "running" });
+    else if (proj.status === "failed" && !dep.everLive && !dep.refunded && dep.planCoins) {
+      await incCoins(dep.user, dep.planCoins);
+      await update("deps", dep._id, { refunded: true, status: "failed", error: (proj.lastError || "Deploy failed") + " — coins refunded." });
+    }
+  }
+}
+const ownDep = async (req) => {
+  const dep = await getById("deps", req.params.id);
+  if (!dep || (dep.user !== req.user._id && req.user.role !== "admin")) throw new Error("Bot not found");
+  return dep;
+};
 app.get("/api/bots", auth(), wrap(async (req, res) => { const b = await all("bots"); res.json(req.user.role === "admin" ? b : b.map(({ repo, pairLink, branch, ...r }) => r)); }));
 const botFields = b => {
   if (!b.name || !b.repo || !(+b.cost >= 0)) throw new Error("Name, repo and cost required");
   if (!/github\.com\/[^/]+\/[^/]+/.test(b.repo)) throw new Error("Repo must be a GitHub URL");
   if (!okUrl(b.pic) || !okUrl(b.pairLink)) throw new Error("URLs must start with http(s)://");
-  return { name: b.name, desc: b.desc, repo: b.repo.replace(/\.git$/, "").replace(/\/$/, ""), branch: b.branch || "main", pic: b.pic, cost: +b.cost, pairLink: b.pairLink };
+  return { name: b.name, desc: b.desc, repo: b.repo.replace(/\.git$/, "").replace(/\/$/, ""), branch: b.branch || "main", pic: b.pic, cost: +b.cost, pairLink: b.pairLink, installCmd: String(b.installCmd || "npm install").slice(0,200), buildCmd: String(b.buildCmd || "").slice(0,200), startCmd: String(b.startCmd || "npm start").slice(0,200) };
 };
 app.post("/api/admin/bots", auth(true), wrap(async (req, res) => res.json(await create("bots", botFields(req.body)))));
 app.put("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { const b = await update("bots", req.params.id, botFields(req.body)); if (!b) throw new Error("Bot not found"); res.json(b); }));
@@ -123,23 +194,58 @@ async function fetchEnv(bot) {
 app.get("/api/bots/:id/env", auth(), wrap(async (req, res) => res.json(await fetchEnv(await getById("bots", req.params.id)))));
 app.post("/api/deploy", auth(), wrap(async (req, res) => {
   const bot = await getById("bots", req.body.botId); if (!bot) throw new Error("Bot not found");
+  if (!slugOf(bot.repo)) throw new Error("Template repo is not a GitHub repo");
   const plan = PLANS.find(x => x.coins === Math.trunc(+req.body.planCoins)) || { days: 35, coins: bot.cost };
   const charge = plan.coins;
   const me = await getById("users", req.user._id);
   if (!me || (me.coins || 0) < charge) throw new Error("Not enough coins — top up wallet first");
   await incCoins(req.user._id, -charge);
   const env = {}; for (const [k, v] of Object.entries(req.body.env || {})) if (/^[A-Za-z0-9_]+$/.test(k)) env[k] = String(v);
+  if (env.SESSION_ID && !env.SESSION) env.SESSION = env.SESSION_ID;
   const appName = ("adez-" + bot.name.toLowerCase().replace(/[^a-z0-9]/g, "")).slice(0, 22) + "-" + crypto.randomBytes(3).toString("hex");
-  const dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "deploying", planDays: plan.days, planCoins: charge });
+  const dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "queued", planDays: plan.days, planCoins: charge });
   try {
-    if (!HEROKU_API_KEY) throw new Error("Deployment target not configured — set HEROKU_API_KEY");
-    const slug = bot.repo.match(/github\.com\/([^/]+\/[^/]+)/)[1];
-    const r = await fetch("https://api.heroku.com/app-setups", { method: "POST", headers: { Authorization: "Bearer " + HEROKU_API_KEY, Accept: "application/vnd.heroku+json; version=3", "Content-Type": "application/json" }, body: JSON.stringify({ app: { name: appName }, source_blob: { url: `https://github.com/${slug}/tarball/${bot.branch || "main"}` }, overrides: { env } }) });
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).message || "Deploy failed");
-    res.json(dep);
-  } catch (e) { await incCoins(req.user._id, charge); await update("deps", dep._id, { status: "failed", error: e.message }); throw e; }
+    const proj = createEngineProject(req.user, bot, dep, env, plan.days);
+    const saved = await update("deps", dep._id, { engineProjectId: proj.id, slug: proj.slug, planEndsAt: proj.planEndsAt });
+    if (!E.enqueueDeploy(proj)) throw new Error("Deploy already queued");
+    res.json(depView(saved));
+  } catch (e) { await incCoins(req.user._id, charge); await update("deps", dep._id, { status: "failed", refunded: true, error: e.message + " — coins refunded." }); throw e; }
 }));
-app.get("/api/deployments", auth(), wrap(async (req, res) => res.json((await all("deps")).filter(d => d.user === req.user._id))));
+app.get("/api/deployments", auth(), wrap(async (req, res) => { await syncDeps(); const deps = await all("deps"); res.json(deps.filter(d => d.user === req.user._id || req.user.role === "admin").map(depView)); }));
+app.post("/api/deployments/:id/:action", auth(), wrap(async (req, res) => {
+  const dep = await ownDep(req), proj = projOf(dep), action = req.params.action;
+  if (!proj) throw new Error("Engine project not found for this bot");
+  if (action === "stop") { proj.desired = "stopped"; E.stopService(proj.id); E.setStatus(proj, "stopped"); }
+  else if (action === "start" || action === "restart") {
+    proj.desired = "running"; engineDb.save();
+    if (proj.dir && fs.existsSync(proj.dir)) { await E.startService(proj); E.setStatus(proj, "live"); }
+    else E.enqueueDeploy(proj);
+  }
+  else if (action === "redeploy") { proj.desired = "running"; engineDb.save(); if (!E.enqueueDeploy(proj)) throw new Error("Deploy already queued/building"); }
+  else throw new Error("Unknown action");
+  engineDb.save(); res.json(depView(dep));
+}));
+app.delete("/api/deployments/:id", auth(), wrap(async (req, res) => {
+  const dep = await ownDep(req), proj = projOf(dep);
+  if (proj) { await E.removeProject(proj); edb.projects = edb.projects.filter(x => x.id !== proj.id); engineDb.save(); }
+  await remove("deps", dep._id); res.json({ ok: 1 });
+}));
+app.get("/api/deployments/:id/logs", auth(), wrap(async (req, res) => {
+  const dep = await ownDep(req), proj = projOf(dep);
+  res.json({ lines: proj ? E.getLogs(proj) : [], status: depView(dep).status });
+}));
+app.get("/api/deployments/:id/env", auth(), wrap(async (req, res) => {
+  const dep = await ownDep(req), proj = projOf(dep);
+  res.json({ vars: ((proj && proj.env) || []).map(v => ({ key: v.key })) }); // values never sent back
+}));
+app.put("/api/deployments/:id/env", auth(), wrap(async (req, res) => {
+  const dep = await ownDep(req), proj = projOf(dep);
+  if (!proj) throw new Error("Engine project not found for this bot");
+  const old = new Map((proj.env || []).map(v => [v.key, v.value]));
+  const vars = Array.isArray(req.body.vars) ? req.body.vars : Object.entries(req.body.env || {}).map(([key, value]) => ({ key, value }));
+  proj.env = vars.filter(v => /^[A-Za-z0-9_]+$/.test(v.key || "")).map(v => ({ key: v.key, value: v.value === "" || v.value === undefined ? (old.get(v.key) ?? "") : String(v.value) }));
+  engineDb.save(); res.json({ ok: 1, count: proj.env.length, note: "Restart or redeploy the bot to apply env changes." });
+}));
 const PS = () => ({ Authorization: "Bearer " + PAYSTACK_KEY, "Content-Type": "application/json" });
 app.post("/api/pay/init", auth(), wrap(async (req, res) => {
   if (!PAYSTACK_KEY) throw new Error("Payments not configured — set PAYSTACK_SECRET");
@@ -166,5 +272,5 @@ app.post("/api/pay/webhook", (req, res) => {
   if (req.body.event === "charge.success") settle(req.body.data.reference);
   res.sendStatus(200);
 });
-initDb().then(seed).catch(e => console.error(e));
+initDb().then(async () => { await engineDb.init(); await seed(); E.boot(); setInterval(() => { E.enforce(); syncDeps().catch(() => {}); }, 60000); console.log("ADEZ HOST engine ready, db:", engineDb.mode()); }).catch(e => console.error(e));
 app.listen(PORT, () => console.log("ADEZ BOT HUB on :" + PORT));

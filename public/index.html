@@ -61,7 +61,7 @@ const V={
   <h3>${esc(x.name)}</h3><p class=mu>${esc(x.desc)}</p><p><span class=pill>from 50 coins / ${kes(50)}</span></p>
   <button onclick="dep('${x._id}')">Deploy</button></div>`).join("")||'<p class=mu>No templates yet.</p>'}</div>`},
  async mybots(){const d=await api("/deployments");return `<h2>My Bots</h2>${d.map(depCard).join("")||'<p class=mu>No bots yet.</p><button onclick="go(\'deploy\')">Deploy Bot</button>'}`},
- async recovery(){bots=await api("/bots");return `<h2>BOT RECOVERY</h2><p class=mu>Recover your bot and keep your app name. No coins charged for recording recovery.</p>
+ async recovery(){bots=await api("/bots");return `<h2>BOT RECOVERY</h2><p class=mu>Recover your bot and keep your app name. No coins charged. Redeploys on ADEZ HOST engine with new SESSION_ID, keeps app name and remaining days.</p>
   <form class=card style="max-width:520px" onsubmit="recover(event)"><label>Which bot are you recovering?</label>
   <select name=botId>${bots.map(b=>`<option value="${b._id}">${esc(b.name)}</option>`).join("")}</select>
   <label>Old app name</label><input name=appName required placeholder="e.g. adez-xmd-abc123">
@@ -86,13 +86,28 @@ const V={
   <label>Name</label><input name=name required><label>Description</label><input name=desc>
   <label>GitHub repo URL</label><input name=repo required placeholder="https://github.com/user/repo"><label>Branch</label><input name=branch value=main>
   <label>Picture URL</label><input name=pic><label>Cost (coins)</label><input name=cost type=number min=0 required>
-  <label>Pair link</label><input name=pairLink><p class=err id=be></p><button>Save template</button></form>
+  <label>Pair link</label><input name=pairLink><label>Install command</label><input name=installCmd value="npm install"><label>Start command</label><input name=startCmd value="npm start"><p class=err id=be></p><button>Save template</button></form>
   <h3>Templates</h3>${b.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.name)}</b> — ${x.cost}🪙 <span class=mu>${esc(x.repo)}</span> <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
   <h3>Users</h3><div class=card><table>${u.map(x=>`<tr><td>${esc(x.name)}<br><span class=mu>${esc(x.email)} · ${esc(x.role)}</span></td><td>🪙 ${x.coins}</td><td><input id="c${x._id}" type=number placeholder="coins" style="width:90px;margin:0"> <button onclick="addc('${x._id}')">Add</button></td></tr>`).join("")}</table></div>`}
 };
 function depCard(x){return `<div class=card style="margin-bottom:10px"><b>${esc(x.botName)}</b> <span class=mu>${esc(x.appName)}</span> <span class=pill>${esc(x.status)}</span>
- ${x.planDays?`<span class=mu>${x.planDays} days · ${x.planCoins} coins</span>`:""}${x.error?`<p class=err>${esc(x.error)}</p>`:""}
- ${safeUrl(x.pairLink)?`<p><a href="${safeUrl(x.pairLink)}" target=_blank rel=noopener>🔗 Pair your device</a></p>`:""}</div>`}
+ ${x.planDays?`<span class=mu>${x.planDays} days · ${x.planCoins} coins</span>`:""}${x.restarts?`<span class=mu>restarts ${x.restarts}</span>`:""}${x.error?`<p class=err>${esc(x.error)}</p>`:""}
+ ${safeUrl(x.pairLink)?`<p><a href="${safeUrl(x.pairLink)}" target=_blank rel=noopener>🔗 Pair your device</a></p>`:""}
+ <div style="display:flex;gap:6px;flex-wrap:wrap">
+ <button class=g onclick="botAction('${x._id}','start')">▶ Start</button>
+ <button class=g onclick="botAction('${x._id}','stop')">⏸ Stop</button>
+ <button class=g onclick="botAction('${x._id}','restart')">↻ Restart</button>
+ <button class=g onclick="botAction('${x._id}','redeploy')">⬆ Redeploy</button>
+ <button class=g onclick="botLogs('${x._id}')">📜 Logs</button>
+ <button class=g onclick="botEnv('${x._id}')">🔑 Env</button>
+ <button class=g onclick="botDelete('${x._id}')">🗑 Delete</button></div>
+ <pre id="log-${x._id}" style="display:none;white-space:pre-wrap;max-height:300px;overflow:auto;background:#050b14;padding:10px;border-radius:10px;font-size:12px"></pre>
+ <div id="env-${x._id}"></div></div>`}
+async function botAction(id,a){try{await api(`/deployments/${id}/${a}`,"POST",{});draw()}catch(x){alert(x.message)}}
+async function botDelete(id){if(confirm("Delete this bot?")){try{await api(`/deployments/${id}`,"DELETE");draw()}catch(x){alert(x.message)}}}
+async function botLogs(id){const el=$("#log-"+id);el.style.display="block";el.textContent="Loading logs…";try{const j=await api(`/deployments/${id}/logs`);el.textContent=(j.lines||[]).join("\n")||"No logs yet."}catch(x){el.textContent=x.message}}
+async function botEnv(id){const el=$("#env-"+id);try{const j=await api(`/deployments/${id}/env`);el.innerHTML=`<form onsubmit="saveEnv(event,'${id}')">${j.vars.map(v=>`<label>${esc(v.key)}</label><input name="${esc(v.key)}" placeholder="leave blank to keep current">`).join("")}<label>New key</label><input name="__newkey" placeholder="KEY"><label>New value</label><input name="__newval"><p class=mu>Blank keeps current value. Restart/redeploy to apply.</p><button>Save env</button></form>`}catch(x){alert(x.message)}}
+async function saveEnv(e,id){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const vars=Object.entries(d).filter(([k])=>!k.startsWith("__")).map(([key,value])=>({key,value}));if(d.__newkey)vars.push({key:d.__newkey,value:d.__newval});try{await api(`/deployments/${id}/env`,"PUT",{vars});alert("Env saved. Restart or redeploy to apply.");draw()}catch(x){alert(x.message)}}
 async function draw(){
  if(!me){$("#app").innerHTML=await V.auth();return}
  const nav=[...NAV,...(me.role=="admin"?[["admin","🛡","Admin"]]:[])];
@@ -112,10 +127,10 @@ async function dep(id){try{const f=await api(`/bots/${id}/env`),d=$("#dlg"),b=bo
  $("#df").onsubmit=async e=>{e.preventDefault();try{await api("/deploy","POST",{botId:id,planCoins,env:Object.fromEntries(new FormData(e.target))});d.close();await refresh();go("mybots")}catch(x){$("#de").textContent=x.message}};
  d.showModal()}catch(x){alert(x.message)}}
 async function buy(){try{const j=await api("/pay/init","POST",{coins:$("#nc").value});location.href=j.url}catch(x){$("#pe").textContent=x.message}}
-async function recover(e){e.preventDefault();try{const d=await api("/recovery","POST",Object.fromEntries(new FormData(e.target)));$("#ro").textContent="Recovery recorded: "+d.appName+" ("+d.status+")"+(d.error?" — "+d.error:"")}catch(x){$("#re").textContent=x.message}}
+async function recover(e){e.preventDefault();try{const d=await api("/recovery","POST",Object.fromEntries(new FormData(e.target)));$("#ro").textContent="Recovery started: "+d.appName+" ("+d.status+")"+(d.error?" — "+d.error:"")}catch(x){$("#re").textContent=x.message}}
 async function saveSettings(e){e.preventDefault();try{me=await api("/settings","PATCH",Object.fromEntries(new FormData(e.target)));$("#so").textContent="Saved"}catch(x){$("#se").textContent=x.message}}
 async function saveBot(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),id=d.id;delete d.id;try{await api(id?"/admin/bots/"+id:"/admin/bots",id?"PUT":"POST",d);draw()}catch(x){$("#be").textContent=x.message}}
-function edit(id){const b=bots.find(b=>b._id==id),f=$("#bf");for(const k of["name","desc","repo","branch","pic","cost","pairLink"])f[k].value=b[k]??"";f.id.value=id;f.scrollIntoView()}
+function edit(id){const b=bots.find(b=>b._id==id),f=$("#bf");for(const k of["name","desc","repo","branch","pic","cost","pairLink","installCmd","startCmd"])f[k].value=b[k]??"";f.id.value=id;f.scrollIntoView()}
 async function del(id){if(confirm("Delete this template?")){await api("/admin/bots/"+id,"DELETE");draw()}}
 async function addc(id){try{await api(`/admin/users/${id}/coins`,"POST",{amount:$("#c"+id).value});await refresh();draw()}catch(x){alert(x.message)}}
 (async()=>{const q=new URLSearchParams(location.search);if(q.get("ref"))localStorage.ref=q.get("ref");
