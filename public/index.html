@@ -44,7 +44,7 @@ footer{border-top:1px solid var(--bd);padding:34px 20px;color:var(--mu);text-ali
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?esc(u):"";
-let me=null,tab="home",bots=[],mode="login",authTab="password",planCoins=50,cat="All",query="",cfg={price:1.39,plans:[]};
+let me=null,tab="home",bots=[],mode="login",authTab="password",planCoins=50,cat="All",query="",cfg={price:1.39,plans:[]},boostSvcs=[],boostCat="All",boostQuery="";
 const PLANS=[{label:"35 days",coins:50},{label:"2 months",coins:100},{label:"3 months",coins:150},{label:"6 months",coins:300},{label:"1 year",coins:600}];
 const RATE=1.39,kes=c=>"KSh "+(c*RATE).toFixed(2);
 async function api(p,m="GET",b){const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Error");return j}
@@ -53,7 +53,7 @@ const go=t=>{tab=t;closeDrawer();draw();scrollTo(0,0)};
 const out=()=>{localStorage.removeItem("t");me=null;tab="home";draw()};
 const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#drawer")?.classList.remove("open");
 const NAV=[["dashboard","▦","Dashboard"],["topup","◎","Top Up"],["share","🎁","Share"],["calculator","🧮","Calculator"],["docs","📘","Docs"],["tutorials","🎬","Tutorials"],["ai","🤖","AI Assistant"],["chat","💬","Global Chat"],["bug","🐞","Report Bug"]];
-const SVC=[["deploy","🚀","Bot Deployment"],["panels","🖥","Panels"],["boosting","📈","Boosting"],["api","🔌","Developer API"],["webhosting","🌐","Web Hosting"]];
+const SVC=[["deploy","🚀","Bot Deployment"],["boosting","📈","Boosting"],["api","🔌","Developer API"]];
 const NAV2=[["referral","👥","Refer & Earn"],["coupon","🎟","Coupon"],["support","🛟","Support"],["profile","👤","Profile"]];
 const coming=(t,d)=>`<h2>${t}</h2><div class=card><span class=pill>COMING SOON</span><h3>${t} is coming soon</h3><p class=mu>${d}</p><p class=mu>No purchase is available here yet — nothing will be charged.</p><button onclick="go('deploy')">Deploy a WhatsApp Bot instead</button></div>`;
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();tab="dashboard";draw()}catch(x){$("#ae").textContent=x.message}}
@@ -64,7 +64,7 @@ const V={
  <p>Pick a bot template, paste your SESSION_ID, choose runtime and deploy on the ADEZ HOST engine. Manage, recover and top up from one dashboard.</p>
  <p style="margin-top:26px"><button onclick="mode='register';go('auth')">Create free account →</button> <button class=g onclick="mode='login';go('auth')">Log in</button></p>
  <div class=stats style="max-width:900px;margin:36px auto"><div class=card><div class=big>50</div><div class=mu>coins / 35 days</div></div><div class=card><div class=big>1.39</div><div class=mu>KSh per coin</div></div><div class=card><div class=big>24/7</div><div class=mu>engine hosting</div></div><div class=card><div class=big>60s</div><div class=mu>configure & deploy</div></div></div></div>
- <div class=wrap><h2>Your Services</h2><div class=svc>${[["🚀","Bot Deployment","WhatsApp MD templates, SESSION_ID deploy"],["🖥","Panels","Panel servers — coming soon"],["📈","Boosting","SMM boosting — coming soon"],["🔌","Developer API","API access — coming soon"],["🌐","Web Hosting","Websites — coming soon"]].map(x=>`<div class=card onclick="mode='login';go('auth')"><div style="font-size:32px">${x[0]}</div><h3>${x[1]}</h3><p class=mu>${x[2]}</p></div>`).join("")}</div>
+ <div class=wrap><h2>Your Services</h2><div class=svc>${[["🚀","Bot Deployment","WhatsApp MD templates, SESSION_ID deploy"],["📈","Boosting","Followers, likes, views — pay in coins"],["🔌","Developer API","Bot deploy & wallet API docs"]].map(x=>`<div class=card onclick="mode='login';go('auth')"><div style="font-size:32px">${x[0]}</div><h3>${x[1]}</h3><p class=mu>${x[2]}</p></div>`).join("")}</div>
  <h2 style="margin-top:42px">How it works</h2><div class=grid>${[["1 · Create account","Email, GitHub or Google sign-in."],["2 · Top up coins","Paystack M-Pesa/card. 1 coin = KSh 1.39."],["3 · Get SESSION_ID","Pair your WhatsApp on the pair site."],["4 · Deploy & run","Bot runs on ADEZ HOST engine with logs and controls."]].map(x=>`<div class=card><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>
  <h2 style="margin-top:42px">Why ADEZ BOT HUB</h2><div class=grid>${[["⚡ Instant deployment","Template + session + runtime, no server setup."],["🔐 Encrypted sessions","Session env values are never sent back to the browser."],["💸 M-Pesa top-ups","Coins wallet priced in shillings."],["↩ Bot recovery","Recover with app name + new SESSION_ID, keep remaining days."],["📜 Live logs","Start, stop, restart, redeploy and read logs."],["💬 Human support","WhatsApp support from ADEZ TECH."]].map(x=>`<div class=card><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>
  <h2 style="margin-top:42px">FAQ</h2>
@@ -86,10 +86,10 @@ const V={
  async dashboard(){const s=await api("/stats");return `<h1>Hey @${esc(me.username||me.name)} 👋</h1><p class=mu>Welcome to ADEZ BOT HUB</p>
   <div class=balance><div><div class=mu style="color:#bfdbfe">TOTAL BALANCE</div><div class=big>🪙 ${me.coins} coins</div><div>≈ ${kes(me.coins)}</div></div>
   <div><button class=em onclick="go('topup')">Top Up</button> <button class=g onclick="go('share')">Share</button></div></div>
-  <h3>Your Services</h3><div class=svc>${SVC.map(x=>`<div class=card onclick="go('${x[0]}')"><div style="font-size:30px">${x[1]}</div><h3>${x[2]}</h3><span class=pill>${x[0]=="deploy"?"ACTIVE":"COMING SOON"}</span></div>`).join("")}</div>
+  <h3>Your Services</h3><div class=svc>${SVC.map(x=>`<div class=card onclick="go('${x[0]}')"><div style="font-size:30px">${x[1]}</div><h3>${x[2]}</h3><span class=pill>${x[0]=="api"?"DOCS":"ACTIVE"}</span></div>`).join("")}</div>
   <div class=stats><div class=card><div class=mu>Balance</div><div class=big>${me.coins}</div><div class=mu>coins</div></div>
   <div class=card><div class=mu>Active bots</div><div class=big>${s.activeBots}</div><div class=mu>of ${s.totalBots} total</div></div>
-  <div class=card><div class=mu>Panels</div><div class=big>0</div><div class=mu>coming soon</div></div>
+  <div class=card><div class=mu>Boost orders</div><div class=big>${s.boostOrders||0}</div><div class=mu><a href="#" onclick="go('boosting');return false">Boost now</a></div></div>
   <div class=card><div class=mu>Referrals</div><div class=big>${s.referrals}</div></div></div>
   <h3>Recent activity</h3>${s.recent.length?s.recent.map(depCard).join(""):'<div class=card><p class=mu>No activity yet.</p><button onclick="go(\'deploy\')">Deploy your first bot</button></div>'}`},
  async topup(){cfg=await api("/config").catch(()=>cfg);return `<h2>Top Up Wallet</h2><p class=mu>Balance 🪙 ${me.coins} ≈ ${kes(me.coins)} · 1 coin = KSh ${cfg.price}</p>
@@ -125,10 +125,29 @@ const V={
   <label>Old app name</label><input name=appName required placeholder="adez-xmd-abc123"><label>Session ID</label><textarea name=sessionId required></textarea>
   <p><a href="https://www.adezxmd.nx.kg" target=_blank>Get New Session ID →</a></p><label>Owner number (optional)</label><input name=ownerNumber placeholder="254712345678">
   <p class=err id=re></p><p class=ok id=ro></p><button class=em>Recover Bot</button></form>`},
- panels(){return coming("Panels","Panel/VPS servers are not available on ADEZ BOT HUB yet.")},
- boosting(){return coming("Boosting","Social media boosting is not available yet.")},
- api(){return coming("Developer API","Developer API keys are not available yet.")},
- webhosting(){return coming("Web Hosting","ADEZ BOT HUB is WhatsApp bot hosting only for now.")},
+ async boosting(){const j=await api("/boosting/services").catch(e=>({configured:false,services:[],note:e.message}));
+  const orders=await api("/boosting/orders").catch(()=>[]);
+  if(!j.configured)return `<h2>Boosting</h2><div class=card><span class=pill>API NOT CONFIGURED</span><h3>Boosting API not connected yet</h3><p class=mu>${esc(j.note||"Admin must add BOOSTING_API_URL and BOOSTING_API_KEY in host env.")}</p><p class=mu>Followers, likes and views will be paid in coins here. Nothing is charged until the API is connected.</p></div>
+  ${orders.length?`<h3>My boost orders</h3>${orders.map(boostCard).join("")}`:""}`;
+  boostSvcs=j.services;const cats=["All",...new Set(boostSvcs.map(x=>x.category))];
+  const list=boostSvcs.filter(x=>(boostCat=="All"||x.category==boostCat)&&(x.name+" "+x.category).toLowerCase().includes(boostQuery.toLowerCase()));
+  return `<h2>Boosting</h2><p class=mu>Balance 🪙 ${me.coins} · prices in coins per 1,000</p>
+  <input placeholder="🔍 Search services…" value="${esc(boostQuery)}" oninput="boostQuery=this.value;draw()">
+  <div class=chips>${cats.map(c=>`<span class="chip ${boostCat==c?"on":""}" onclick="boostCat=this.textContent;draw()">${esc(c)}</span>`).join("")}</div>
+  <form class=card onsubmit="boostOrder(event)"><label>Service</label><select id=bsvc onchange="boostTotal()">${list.map(x=>`<option value="${esc(x.id)}">${esc(x.category)} — ${esc(x.name)} · ${x.coinsPer1000} coins/1000 · min ${x.min} max ${x.max}</option>`).join("")}</select>
+  <label>Link / username URL</label><input id=blink required placeholder="https://instagram.com/username or post link">
+  <label>Quantity</label><input id=bqty type=number min=1 value=1000 oninput="boostTotal()"><p>Total <b id=btotal>—</b></p>
+  <p class=err id=boe></p><p class=ok id=boo></p><button>Place boost order</button></form>
+  <h3>My boost orders</h3>${orders.map(boostCard).join("")||'<p class=mu>No boost orders yet.</p>'}`},
+ api(){return `<h2>Developer API</h2><div class=card><p class=mu>Use your login JWT as <code>Authorization: Bearer TOKEN</code>. API keys are not issued yet — do not share your token.</p>
+  <table><tr><th>Endpoint</th><th>Use</th></tr>
+  <tr><td>GET /api/health</td><td>Platform + engine status</td></tr>
+  <tr><td>GET /api/config</td><td>Coin price, plans, configured services</td></tr>
+  <tr><td>GET /api/bots</td><td>Bot templates (auth)</td></tr>
+  <tr><td>POST /api/deploy</td><td>Deploy bot {botId, planCoins, env}</td></tr>
+  <tr><td>GET /api/deployments</td><td>My bots + engine status</td></tr>
+  <tr><td>GET /api/boosting/services</td><td>Boosting services + coin prices</td></tr>
+  <tr><td>POST /api/boosting/order</td><td>Boost order {service, link, quantity}</td></tr></table></div>`},
  async referral(){const r=await api("/referral");const link=location.origin+"/?ref="+(me.username||me._id);return `<h2>Refer & Earn</h2><div class=card style="max-width:580px">
   <label>Your referral link</label><input id=rl value="${esc(link)}" readonly><button onclick="navigator.clipboard.writeText($('#rl').value);this.textContent='Copied'">Copy link</button>
   <div class=stats><div class=card><div class=mu>Referrals</div><div class=big>${r.count}</div></div><div class=card><div class=mu>Commission</div><div class=big>Soon</div><div class=mu>tracking signups now</div></div></div>
@@ -164,6 +183,13 @@ function depCard(x){return `<div class=card style="margin-bottom:12px"><b>${esc(
  <button class=g onclick="botAction('${x._id}','restart')">↻ Restart</button><button class=g onclick="botAction('${x._id}','redeploy')">⬆ Redeploy</button>
  <button class=g onclick="botLogs('${x._id}')">📜 Logs</button><button class=g onclick="botEnv('${x._id}')">🔑 Env</button><button class=g onclick="botDelete('${x._id}')">🗑 Delete</button></div>
  <pre id="log-${x._id}" style="display:none;white-space:pre-wrap;max-height:300px;overflow:auto;background:#030712;padding:11px;border-radius:12px;font-size:12px"></pre><div id="env-${x._id}"></div></div>`}
+
+function boostCard(o){return `<div class=card style="margin-bottom:10px"><b>${esc(o.serviceName||o.service)}</b> <span class=pill>${esc(o.status)}</span>
+ <div class=mu>${o.quantity} · ${o.coins} coins · ${esc(o.link)}${o.remains!=null?" · remains "+esc(o.remains):""}${o.startCount!=null?" · start "+esc(o.startCount):""}</div>
+ ${o.error?`<p class=err>${esc(o.error)}</p>`:""}${o.providerOrder?`<button class=g onclick="boostStatus('${o._id}')">↻ Refresh status</button>`:""}</div>`}
+function boostTotal(){const s=boostSvcs.find(x=>x.id==$("#bsvc")?.value),q=+$("#bqty")?.value||0;if(s&&$("#btotal"))$("#btotal").textContent=Math.max(1,Math.ceil(s.coinsPer1000*q/1000))+" coins (≈ "+kes(Math.max(1,Math.ceil(s.coinsPer1000*q/1000)))+") · min "+s.min+" max "+s.max}
+async function boostOrder(e){e.preventDefault();try{const o=await api("/boosting/order","POST",{service:$("#bsvc").value,link:$("#blink").value,quantity:+$("#bqty").value});await refresh();$("#boo").textContent="Order placed: "+o.serviceName+" ("+o.status+")";setTimeout(draw,800)}catch(x){$("#boe").textContent=x.message}}
+async function boostStatus(id){try{await api(`/boosting/orders/${id}/status`,"POST",{});draw()}catch(x){alert(x.message)}}
 async function botAction(id,a){try{await api(`/deployments/${id}/${a}`,"POST",{});draw()}catch(x){alert(x.message)}}
 async function botDelete(id){if(confirm("Delete this bot?")){try{await api(`/deployments/${id}`,"DELETE");draw()}catch(x){alert(x.message)}}}
 async function botLogs(id){const el=$("#log-"+id);el.style.display="block";el.textContent="Loading…";try{const j=await api(`/deployments/${id}/logs`);el.textContent=(j.lines||[]).join("\n")||"No logs yet."}catch(x){el.textContent=x.message}}
@@ -190,7 +216,7 @@ async function draw(){
  if(!me){$("#app").innerHTML=shell(tab=="auth"?await V.auth():V.home());return}
  if(tab=="home"||tab=="auth")tab="dashboard";
  $("#app").innerHTML=shell(`<div class=wrap id=main>Loading…</div>`);
- try{$("#main").innerHTML=await V[tab]();const cb=$("#chatbox");if(cb)cb.scrollTop=cb.scrollHeight}
+ try{$("#main").innerHTML=await V[tab]();if(tab=="boosting")boostTotal();const cb=$("#chatbox");if(cb)cb.scrollTop=cb.scrollHeight}
  catch(x){if(x.message=="Unauthorized")return out();$("#main").innerHTML=`<p class=err>${esc(x.message)}</p>`}
 }
 async function dep(id){try{const f=await api(`/bots/${id}/env`),d=$("#dlg"),b=bots.find(b=>b._id==id);planCoins=b.cost||50;

@@ -20,3 +20,9 @@ Set `GITHUB_CLIENT_ID` + `GITHUB_CLIENT_SECRET` in host env (Render/Pxxl), never
 For adezhost.ryzn.pro add a second OAuth app with callback `https://adezhost.ryzn.pro/api/auth/github/callback` (GitHub allows one callback per app).
 Google: OAuth client with redirect `https://adezhost.indevs.in/api/auth/google/callback`, set `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`.
 Without keys, buttons show an honest "not configured" message; email/password still works.
+
+## Boosting API
+Set `BOOSTING_API_URL` + `BOOSTING_API_KEY` in host env only (never repo/chat). SMM panel API v2 style: POST form `key` + `action=services|add|status|balance`.
+Coins charged = `ceil(rate * quantity/1000 * BOOSTING_MARKUP * BOOSTING_COIN_RATE)` (markup default 1.5, coin rate default 1 — set coin rate to convert provider currency to coins). Failed/canceled orders auto-refund coins. Orders are stored in DB (`boostOrders`).
+Endpoints: `GET /api/boosting/services`, `POST /api/boosting/order`, `GET /api/boosting/orders`, `POST /api/boosting/orders/:id/status`, admin `GET /api/admin/boosting/balance`.
+Panels/Web Hosting are not offered.
