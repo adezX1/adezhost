@@ -1,19 +1,19 @@
 {
-  "name": "adezhost",
-  "description": "ADEZ HOST — deploy websites and bots from GitHub",
-  "version": "2.0.0",
-  "private": true,
+  "name": "adez-bot-hub",
+  "version": "1.0.0",
+  "description": "ADEZ BOT HUB - built by Arnold Adez",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.750.0",
     "bcryptjs": "^2.4.3",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "mime-types": "^2.1.35",
-    "nodemailer": "^6.9.14",
-    "pg": "^8.11.3"
+    "pg": "^8.13.1"
   }
 }
