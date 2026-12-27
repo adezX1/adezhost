@@ -23,9 +23,12 @@ a{color:var(--acc);text-decoration:none}button{background:linear-gradient(180deg
 button.g{background:#1a3050;border:1px solid var(--bd);color:var(--tx)}button.em{background:transparent;border:1.5px solid var(--em);color:var(--em)}button:disabled{opacity:.55;cursor:not-allowed}button:hover{filter:brightness(1.08)}
 input,select,textarea{width:100%;padding:13px 15px;margin:5px 0 13px;background:#0d1d33;color:var(--tx);border:1px solid var(--bd);border-radius:14px;font:inherit}input:focus,textarea:focus,select:focus{outline:2px solid #3b82f677}
 label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.07em;font-weight:700}.mu{color:var(--mu);font-size:13px}.err{color:var(--rd)}.ok{color:var(--em)}
-#splash{position:fixed;inset:0;background:var(--bg);z-index:99;display:grid;place-items:center;text-align:center;transition:opacity .4s}
-.sq{display:flex;gap:8px;justify-content:center;margin-top:18px}.sq i{width:14px;height:14px;border-radius:4px;background:var(--acc);animation:pu 1s infinite alternate}.sq i:nth-child(2){animation-delay:.2s}.sq i:nth-child(3){animation-delay:.4s}
-@keyframes pu{from{transform:scale(.7);opacity:.5}to{transform:scale(1.25);opacity:1}}
+#splash{position:fixed;inset:0;background:#070d18;z-index:99;display:grid;place-items:center;text-align:center;transition:opacity .4s}
+.loadspin{width:120px;height:120px;margin:auto;position:relative}
+.loadspin svg{width:100%;height:100%;animation:spin 1.6s linear infinite}
+.loadspin .dot{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:#2563eb;box-shadow:0 0 18px #2563eb}
+.loadtx{margin-top:26px;color:#2563eb;font-weight:900;letter-spacing:.45em;text-indent:.45em;font-size:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
 .top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding:12px 16px;background:#0a1628e8;backdrop-filter:blur(14px);border-bottom:1px solid #ffffff10}
 .logo{display:flex;gap:10px;align-items:center;font-weight:900;letter-spacing:.05em;color:var(--acc)}
 .mark{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#60a5fa,#2563eb);color:#ffffff;display:grid;place-items:center;font-size:19px;font-weight:950;border:2px solid #3b82f666}
@@ -153,7 +156,7 @@ button.orange{background:linear-gradient(180deg,#fb923c,#f97316);color:#fff}
 .legal{max-width:760px}.legal h3{margin:24px 0 6px}.legal p,.legal li{color:var(--mu);line-height:1.65}
 @media(max-width:640px){.wrap{padding:18px 13px 34px}.logo span.txt{font-size:14px}}
 </style></head><body>
-<div id="splash"><div><div class="mark" style="width:74px;height:74px;font-size:36px;margin:auto">A</div><h1>ADEZ <span class="grad">HOSTING</span></h1><div class="mu">ADEZ TECH · WhatsApp Bot Hosting</div><div class="sq"><i></i><i></i><i></i></div></div></div>
+<div id="splash"><div><div class="loadspin"><svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="52" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-dasharray="180 147"/><circle cx="60" cy="60" r="40" stroke="#3b82f6" stroke-width="3" stroke-linecap="round" stroke-dasharray="120 132" opacity=".8"/><circle cx="60" cy="60" r="28" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-dasharray="70 106" opacity=".65"/></svg><div class="dot"></div></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
 <a id="wa" href="https://wa.me/254111783552" target="_blank" rel="noopener" title="WhatsApp Support"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></a>
 <script>
