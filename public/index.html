@@ -567,20 +567,23 @@ const V={
   <div class=tags>${tags.map(t=>`<span class=tag>${ic("tag",12)} ${t}</span>`).join("")}</div>
   <div style="display:flex;gap:34px;flex-wrap:wrap"><div><div class=mu>DEPLOYMENT COST</div><b style="font-size:19px">${b.cost?xs(b.cost)+" /mo":"FREE"}</b></div>
   <div><div class=mu>BOT WALLET BALANCE</div><b style="font-size:19px">${xs(me.coins)}</b><div class=mu>XS wallet</div></div></div></div>
-  <div class="card step" style="margin-top:14px"><span class=stepn>1</span><div style="flex:1"><h3 style="margin:4px 0">Generate Your WhatsApp Session ID</h3>
-  <p class=mu>Link your WhatsApp number via pairing code or QR scanner</p>
-  ${safeUrl(b.pairLink)?`<a href="${safeUrl(b.pairLink)}" target=_blank rel=noopener><button type=button style="width:100%">${ic("link",15)} Open Session Generator</button></a>`:`<button type=button disabled style="width:100%;opacity:.55">Open Session Generator</button><p class=mu>No pair link set for this template yet — paste your SESSION_ID in Step 3 if you already have one.</p>`}</div></div>
-  <div class="card step"><span class=stepn>2</span><div style="flex:1"><h3 style="margin:4px 0">Bot Instance Name</h3>
-  <p class=mu>Choose a unique name for your cloud container</p>
-  <label>Bot instance name *</label><input name=__appName required minlength=3 maxlength=32 pattern="[A-Za-z0-9-]+" placeholder="e.g. adezbot or nexusmd">
-  <label>Hosting duration</label><div class="durs planpills" id=durs>${planPills()}</div>
-  <p class=mu id=deptotal></p></div></div>
-  <div class="card step"><span class=stepn>3</span><div style="flex:1"><h3 style="margin:4px 0">Bot Environment Variables</h3>
-  <p class=mu>Configuration synced automatically from ${esc(slug)}</p>
-  ${curEnv.map(e=>`<label>${esc(e.key)}${e.required?" *":""}</label>${e.desc?`<div class=mu style="margin:2px 0 4px">${ic("key",13)} ${esc(e.desc)}</div>`:""}
+  <div class="card step" style="margin-top:14px"><span class=stepn>1</span><div style="flex:1"><h3 style="margin:4px 0">App Name <span class=mu>(optional)</span></h3>
+  <p class=mu>Leave blank and we generate one for you.</p>
+  <input name=__appName maxlength=32 pattern="[A-Za-z0-9-]*" placeholder="e.g. adezbot (optional)"></div></div>
+  <div class="card step"><span class=stepn>2</span><div style="flex:1"><h3 style="margin:4px 0">Need Session ID?</h3>
+  <p class=mu>Link your WhatsApp number via pairing code or QR, then paste the SESSION_ID below.</p>
+  ${safeUrl(b.pairLink)?`<div style="display:flex;gap:8px"><a href="${safeUrl(b.pairLink)}" target=_blank rel=noopener style="flex:1"><button type=button style="width:100%">${ic("link",15)} Get Session ID</button></a><button type=button class=g title="Copy session generate link" onclick="navigator.clipboard?.writeText('${safeUrl(b.pairLink)}');this.textContent='Copied'">${ic("copy",15)}</button></div>`:`<button type=button disabled style="width:100%;opacity:.55">Get Session ID</button><p class=mu>No session generate link set for this template yet — paste your SESSION_ID below if you already have one.</p>`}</div></div>
+  <div class="card step"><span class=stepn>3</span><div style="flex:1"><h3 style="margin:4px 0">Required Configuration</h3>
+  <p class=mu>Configuration synced automatically from ${esc(slug)} (app.json)</p>
+  ${curEnv.filter(e=>e.required).map(e=>`<label>${esc(e.key)} *</label>${e.desc?`<div class=mu style="margin:2px 0 4px">${ic("key",13)} ${esc(e.desc)}</div>`:""}
   ${e.key=="SESSION"||e.key=="SESSION_ID"?`<textarea name="${esc(e.key)}" required rows=3 placeholder="Paste your ${esc(e.key)} here…"></textarea>`
-  :`<input name="${esc(e.key)}" value="${esc(e.value||"")}" ${e.required?"required":""} placeholder="${e.key=="OWNER_NUMBER"?"254712345678":""}">`}`).join("")}
+  :e.key=="DEVICE_MODE"?`<select name=DEVICE_MODE required><option ${e.value!="iOS"?"selected":""}>Android</option><option ${e.value=="iOS"?"selected":""}>iOS</option></select>`
+  :`<input name="${esc(e.key)}" value="${esc(e.value||"")}" required placeholder="${e.key=="OWNER_NUMBER"?"254712345678":""}">`}`).join("")}
+  ${curEnv.some(e=>!e.required)?`<h3 style="margin:18px 0 4px">Optional Configuration</h3>${curEnv.filter(e=>!e.required).map(e=>`<label>${esc(e.key)}</label>${e.desc?`<div class=mu style="margin:2px 0 4px">${ic("key",13)} ${esc(e.desc)}</div>`:""}<input name="${esc(e.key)}" value="${esc(e.value||"")}">`).join("")}`:""}
   </div></div>
+  <div class="card step"><span class=stepn>4</span><div style="flex:1"><h3 style="margin:4px 0">Core Plan</h3>
+  <label>Hosting duration</label><div class="durs planpills" id=durs>${planPills()}</div>
+  <p class=mu id=deptotal></p><div id=depbal></div></div></div>
   <p class=err id=de></p><button id=depbtn style="width:100%;padding:16px;font-size:16px"></button>
   <p class=mu style="text-align:center">Auto-refund in XS if the first deploy fails before going live.</p></form>
   <script>setPlan(${depPlan})<\/script>`},
@@ -740,11 +743,8 @@ const V={
  async admin(){const[u,b,cp,py,st]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/pays").catch(()=>[]),api("/admin/settings").catch(()=>({mpesaTill:"6669464"}))]);bots=b;
   return `<h2>Admin — Templates / Users / Wallet</h2>
   <form class=card onsubmit="saveTill(event)"><h3 style="margin-top:0">Payment Settings</h3><label>M-Pesa Till Number (manual top-up)</label><input name=mpesaTill value="${esc(st.mpesaTill||"6669464")}" inputmode="numeric" pattern="[0-9]{5,10}" required><p class=mu>Shown on the Top Up page with a copy button. Users pay to this till, then submit their M-Pesa code for verification.</p><p class=ok id=tillo></p><button>Save Till Number</button></form>
-  <form class=card onsubmit="saveBot(event)" id=bf><h3 style="margin-top:0">+ Add Bot Template</h3><p class=mu>Templates you add here appear on the Bots page for users to deploy.</p><input type=hidden name=id><label>Name</label><input name=name required><label>Description</label><input name=desc>
-  <label>Category</label><input name=category value="Multi-Device"><label>GitHub repo URL</label><input name=repo required><label>Branch</label><input name=branch value=main>
-  <label>Picture URL</label><input name=pic><label>Cost (XS/mo)</label><input name=cost type=number min=0 required><label>Pair Link (Session Generator URL)</label><input name=pairLink placeholder="https://…">
-  <label>Install command</label><input name=installCmd value="npm install"><label>Start command</label><input name=startCmd value="npm start"><p class=err id=be></p><button>Add / Save Template</button></form>
-  <h3>Templates</h3>${b.length?"":'<div class=card><p class=mu>No bot templates yet — add your first template above.</p></div>'}${b.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.name)}</b> ${xs(x.cost)}/mo <span class=mu>${esc(x.repoSlug||x.repo||"")} · ${x.deployCount||0} deploys</span> <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
+  <form class=card onsubmit="saveBot(event)" id=bf><h3 style="margin-top:0">+ Add Bot Template</h3><p class=mu>Description, branch (main), install/start commands and env vars are fetched automatically from the repo app.json / .env.example / package.json when you save.</p><input type=hidden name=id><label>Name</label><input name=name required><label>Bot pic URL</label><input name=pic placeholder="https://…"><label>Session generate link</label><input name=pairLink placeholder="https://…"><label>Cost (XS/mo)</label><input name=cost type=number min=0 required><label>GitHub repo URL</label><input name=repo required placeholder="https://github.com/owner/repo"><p class=err id=be></p><p class=ok id=bo></p><button id=bfbtn>Add / Save Template</button></form>
+  <h3>Templates</h3>${b.length?"":'<div class=card><p class=mu>No bot templates yet — add your first template above.</p></div>'}${b.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.name)}</b> ${xs(x.cost)}/mo <span class=mu>${esc(x.repoSlug||x.repo||"")} · ${x.deployCount||0} deploys${x.envVars?` · ${x.envVars.length} env vars`:""}</span>${x.desc?`<div class=mu>${esc(x.desc)}</div>`:""} <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
   <h3>Coupons</h3><form class=card onsubmit="makeCoupon(event)"><label>Code</label><input name=code required><label>Amount (XS)</label><input name=coins type=number required><label>Max uses</label><input name=maxUses type=number value=1><button>Create coupon</button></form>
   ${cp.map(c=>`<p class=mu>${esc(c.code)} · ${xs(c.coins)} · used ${(c.usedBy||[]).length}/${c.maxUses}</p>`).join("")}
   <h3>Pending payments</h3>${py.filter(p=>p.status!="success").map(p=>`<div class=card style="margin:8px 0">${esc(p.ref)} · ${xs(p.coins)}${p.amount?" ("+ksh(p.amount)+" paid)":""} · ${esc(p.status)} <button onclick="approvePay('${p._id}')">Approve & credit</button></div>`).join("")||'<p class=mu>None.</p>'}
@@ -801,7 +801,8 @@ async function submitRenew(id){try{await api(`/deployments/${id}/renew`,"POST",{
 function setPlan(coins,name){depPlan=coins;const p=PLANS.find(x=>x.coins==coins)||PLANS[0];
  document.querySelectorAll("#durs .dur").forEach((el,i)=>el.classList.toggle("on",PLANS[i].coins==coins));
  const t=$("#deptotal");if(t)t.innerHTML=`Total for ${p.label.toLowerCase()} (${p.days} days): <b style="color:var(--tx)">${xs(p.coins)}</b>`;
- const b=$("#depbtn");if(b)b.textContent=(name?"Renew — ":"Deploy "+(curBot?curBot.name:"")+" — ")+xs(p.coins);}
+ const b=$("#depbtn");if(b)b.textContent=(name?"Renew — ":"Deploy "+(curBot?curBot.name:"")+" — ")+xs(p.coins);
+ const bal=$("#depbal");if(bal&&!name){const short=(me.coins||0)<p.coins;bal.innerHTML=`<p class=mu>Balance: <b style="color:var(--tx)">${xs(me.coins)}</b>${short?` · <span style="color:#f87171">Insufficient balance — you need ${xs(p.coins-(me.coins||0))} more</span>`:""}</p>${short?'<button type=button onclick="go(\'topup\')" style="width:100%">Top Up Wallet</button>':""}`;if(b)b.disabled=short}}
 function boostCard(o){return `<div class=card style="margin-bottom:10px"><b>${esc(o.serviceName||o.service)}</b> <span class=pill>${esc(o.status)}</span>
  <div class=mu>${o.quantity} · ${xs(o.coins)} · ${esc(o.link)}${o.remains!=null?" · remains "+esc(o.remains):""}${o.startCount!=null?" · start "+esc(o.startCount):""}</div>
  ${o.error?`<p class=err>${esc(o.error)}</p>`:""}${o.providerOrder?`<button class=g onclick="boostStatus('${o._id}')">${ic("refresh",14)} Refresh status</button>`:""}</div>`}
@@ -946,7 +947,9 @@ async function dep(id){try{
  const has=k=>vars.some(e=>e.key==k);
  if(!has("SESSION")&&!has("SESSION_ID"))vars.unshift({key:"SESSION",desc:"Required – Your WhatsApp session ID (generated after linking the bot).",value:"",required:true});
  else vars.forEach(e=>{if(e.key=="SESSION"||e.key=="SESSION_ID"){e.required=true;e.desc=e.desc||"Required – Your WhatsApp session ID (generated after linking the bot).";e.value=""}});
- if(!has("OWNER_NUMBER"))vars.push({key:"OWNER_NUMBER",desc:"Owner WhatsApp number",value:"",required:false});
+ if(!has("DEVICE_MODE"))vars.push({key:"DEVICE_MODE",desc:"Device mode",value:"Android",required:true});else vars.forEach(e=>{if(e.key=="DEVICE_MODE"){e.required=true;e.value=e.value||"Android"}});
+ if(!has("OWNER_NUMBER"))vars.push({key:"OWNER_NUMBER",desc:"Owner WhatsApp number",value:"",required:true});else vars.forEach(e=>{if(e.key=="OWNER_NUMBER")e.required=true});
+ const rank=k=>(k=="SESSION"||k=="SESSION_ID")?0:k=="DEVICE_MODE"?1:k=="OWNER_NUMBER"?2:3;vars.sort((a,b)=>rank(a.key)-rank(b.key));
  curEnv=vars;depPlan=curBot.cost&&PLANS.some(p=>p.coins==curBot.cost)?curBot.cost:50;
  go("deploybot");
  }catch(x){alert(x.message)}}
@@ -986,8 +989,8 @@ async function uploadAvatar(inp){
  }catch(x){$("#avae").textContent=x.message||"Upload failed";$("#avao").textContent=""}
 }
 async function removeAvatar(){try{me=await api("/settings","PATCH",{avatar:""});draw()}catch(x){$("#avae").textContent=x.message}}
-async function saveBot(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),id=d.id;delete d.id;try{await api(id?"/admin/bots/"+id:"/admin/bots",id?"PUT":"POST",d);draw()}catch(x){$("#be").textContent=x.message}}
-function edit(id){const b=bots.find(b=>b._id==id),f=$("#bf");for(const k of["name","desc","category","repo","branch","pic","cost","pairLink","installCmd","startCmd"])if(f[k])f[k].value=b[k]??"";f.id.value=id;f.scrollIntoView()}
+async function saveBot(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),id=d.id;delete d.id;const btn=$("#bfbtn");btn.disabled=true;btn.textContent="Fetching from repo…";try{const b=await api(id?"/admin/bots/"+id:"/admin/bots",id?"PUT":"POST",d);$("#bo").textContent="Saved. Fetched: "+(b.desc||"no description")+" · "+((b.envVars||[]).length)+" env vars · "+b.installCmd+" / "+b.startCmd;setTimeout(draw,900)}catch(x){$("#be").textContent=x.message;btn.disabled=false;btn.textContent="Add / Save Template"}}
+function edit(id){const b=bots.find(b=>b._id==id),f=$("#bf");for(const k of["name","pic","pairLink","cost","repo"])if(f[k])f[k].value=b[k]??"";f.id.value=id;f.scrollIntoView()}
 async function del(id){if(confirm("Delete this template?")){await api("/admin/bots/"+id,"DELETE");draw()}}
 async function addc(id){try{await api(`/admin/users/${id}/coins`,"POST",{amount:$("#c"+id).value});await refresh();draw()}catch(x){alert(x.message)}}
 async function makeCoupon(e){e.preventDefault();try{await api("/admin/coupons","POST",Object.fromEntries(new FormData(e.target)));draw()}catch(x){alert(x.message)}}

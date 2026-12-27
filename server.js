@@ -330,14 +330,53 @@ app.get("/api/bots", auth(), wrap(async (req, res) => {
   const view = x => ({ ...x, repoSlug: slugOf(x.repo), deployCount: counts[x._id] || 0 });
   res.json(req.user.role === "admin" ? b.map(view) : b.map(x => { const { repo, branch, ...r } = view(x); return r; }));
 }));
-const botFields = b => {
+const normEnv = list => {
+  const seen = new Set(), out = [];
+  for (const e of list || []) {
+    const key = String(e.key || "").trim().toUpperCase();
+    if (!/^[A-Z_][A-Z0-9_]*$/.test(key) || seen.has(key)) continue;
+    seen.add(key);
+    const main = key === "SESSION" || key === "SESSION_ID";
+    out.push({ key, desc: String(e.desc || (main ? "Required – Your WhatsApp session ID (generated after linking the bot)." : "")).slice(0, 300), value: main ? "" : String(e.value || "").slice(0, 500), required: main || key === "DEVICE_MODE" || key === "OWNER_NUMBER" });
+  }
+  if (!seen.has("SESSION") && !seen.has("SESSION_ID")) out.unshift({ key: "SESSION_ID", desc: "Required – Your WhatsApp session ID (generated after linking the bot).", value: "", required: true });
+  if (!seen.has("DEVICE_MODE")) out.push({ key: "DEVICE_MODE", desc: "Device mode", value: "Android", required: true });
+  if (!seen.has("OWNER_NUMBER")) out.push({ key: "OWNER_NUMBER", desc: "Owner WhatsApp number", value: "", required: true });
+  const rank = k => (k === "SESSION" || k === "SESSION_ID") ? 0 : k === "DEVICE_MODE" ? 1 : k === "OWNER_NUMBER" ? 2 : 3;
+  return out.sort((a, b) => rank(a.key) - rank(b.key));
+};
+async function fetchRepoMeta(repo) {
+  const slug = repo.match(/github\.com\/([^/]+\/[^/]+)/)[1].replace(/\.git$/, "");
+  const headers = { "User-Agent": "ADEZ-HOSTING", ...(GITHUB_TOKEN ? { Authorization: "Bearer " + GITHUB_TOKEN } : {}) };
+  const raw = async f => { const r = await fetch(`https://raw.githubusercontent.com/${slug}/main/${f}`, { headers }).catch(() => null); return r && r.ok ? r.text() : null; };
+  let desc = "", env = [], installCmd = "npm install", startCmd = "npm start";
+  const appTxt = await raw("app.json");
+  if (appTxt) { try { const a = JSON.parse(appTxt); desc = a.description || ""; env = Object.entries(a.env || {}).map(([key, v]) => typeof v === "string" ? { key, desc: "", value: v } : { key, desc: v.description || "", value: v.value || "" }); } catch {} }
+  if (!env.length) for (const f of [".env.example", ".env.sample", "sample.env"]) {
+    const t = await raw(f); if (!t) continue;
+    let d = "";
+    for (const line of t.split(/\r?\n/)) { const l = line.trim(); if (l.startsWith("#")) { d = l.replace(/^#+\s*/, ""); continue; } const m = l.match(/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/); if (m) { env.push({ key: m[1], desc: d, value: m[2].replace(/^["']|["']$/g, "") }); d = ""; } }
+    if (env.length) break;
+  }
+  const pkgTxt = await raw("package.json");
+  if (pkgTxt) { try { const pk = JSON.parse(pkgTxt); if (!desc) desc = pk.description || ""; if (pk.scripts && pk.scripts.start) startCmd = "npm start"; else if (pk.main) startCmd = "node " + pk.main; } catch {} }
+  if (!desc || (!appTxt && !pkgTxt)) {
+    const r = await fetch(`https://api.github.com/repos/${slug}`, { headers }).catch(() => null);
+    if (r && r.status === 404) throw new Error("GitHub repo not found — check the URL and make sure it is public");
+    if (r && r.ok) { const j = await r.json().catch(() => ({})); if (!desc) desc = j.description || ""; }
+  }
+  return { desc: String(desc || "").slice(0, 500), branch: "main", category: "Multi-Device", installCmd, buildCmd: "", startCmd, envVars: normEnv(env) };
+}
+const botFields = async b => {
   if (!b.name || !b.repo || !(+b.cost >= 0)) throw new Error("Name, repo and cost required");
   if (!/github\.com\/[^/]+\/[^/]+/.test(b.repo)) throw new Error("Repo must be a GitHub URL");
   if (!okUrl(b.pic) || !okUrl(b.pairLink)) throw new Error("URLs must start with http(s)://");
-  return { name: b.name, desc: b.desc, repo: b.repo.replace(/\.git$/, "").replace(/\/$/, ""), branch: b.branch || "main", pic: b.pic, cost: +b.cost, pairLink: b.pairLink, category: String(b.category||"Multi-Device").slice(0,40), soon: false, installCmd: String(b.installCmd || "npm install").slice(0,200), buildCmd: String(b.buildCmd || "").slice(0,200), startCmd: String(b.startCmd || "npm start").slice(0,200) };
+  const repo = b.repo.replace(/\.git$/, "").replace(/\/$/, "");
+  const meta = await fetchRepoMeta(repo);
+  return { name: String(b.name).slice(0, 80), repo, pic: b.pic || "", cost: +b.cost, pairLink: b.pairLink || "", soon: false, ...meta };
 };
-app.post("/api/admin/bots", auth(true), wrap(async (req, res) => res.json(await create("bots", botFields(req.body)))));
-app.put("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { const b = await update("bots", req.params.id, botFields(req.body)); if (!b) throw new Error("Bot not found"); res.json(b); }));
+app.post("/api/admin/bots", auth(true), wrap(async (req, res) => res.json(await create("bots", await botFields(req.body)))));
+app.put("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { const b = await update("bots", req.params.id, await botFields(req.body)); if (!b) throw new Error("Bot not found"); res.json(b); }));
 app.delete("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { await remove("bots", req.params.id); res.json({ ok: 1 }); }));
 app.get("/api/admin/users", auth(true), wrap(async (_, res) => res.json((await all("users")).map(({ hash, ...u }) => u))));
 app.post("/api/admin/users/:id/coins", auth(true), wrap(async (req, res) => {
@@ -361,17 +400,23 @@ async function fetchEnv(bot) {
   }
   return [];
 }
-app.get("/api/bots/:id/env", auth(), wrap(async (req, res) => res.json(await fetchEnv(await getById("bots", req.params.id)))));
+app.get("/api/bots/:id/env", auth(), wrap(async (req, res) => { const bot = await getById("bots", req.params.id); if (!bot) throw new Error("Bot not found"); res.json(bot.envVars && bot.envVars.length ? normEnv(bot.envVars) : normEnv(await fetchEnv(bot))); }));
 app.post("/api/deploy", auth(), wrap(async (req, res) => {
   const bot = await getById("bots", req.body.botId); if (!bot) throw new Error("Bot not found");
   if (!slugOf(bot.repo)) throw new Error("Template repo is not a GitHub repo");
   const plan = PLANS.find(x => x.coins === Math.trunc(+req.body.planCoins)) || { days: 35, coins: bot.cost };
   const charge = plan.coins;
+  const rawEnv = req.body.env || {};
+  if (!rawEnv.SESSION && !rawEnv.SESSION_ID) throw new Error("SESSION_ID is required — get it from the session generator");
+  if (!rawEnv.OWNER_NUMBER) throw new Error("OWNER_NUMBER is required");
   const me = await getById("users", req.user._id);
   if (!me || (me.coins || 0) < charge) throw new Error("Not enough XS balance — top up wallet first");
   await incCoins(req.user._id, -charge);
   const env = {}; for (const [k, v] of Object.entries(req.body.env || {})) if (/^[A-Za-z0-9_]+$/.test(k)) env[k] = String(v);
   if (env.SESSION_ID && !env.SESSION) env.SESSION = env.SESSION_ID;
+  if (!env.SESSION && !env.SESSION_ID) throw new Error("SESSION_ID is required — get it from the session generator");
+  env.DEVICE_MODE = env.DEVICE_MODE || "Android";
+  if (!env.OWNER_NUMBER) throw new Error("OWNER_NUMBER is required");
   let appName = String(req.body.appName || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 32);
   if (appName && appName.length < 3) throw new Error("Bot instance name must be at least 3 characters");
   if (!appName) appName = ("adez-" + bot.name.toLowerCase().replace(/[^a-z0-9]/g, "")).slice(0, 22) + "-" + crypto.randomBytes(3).toString("hex");
