@@ -19,6 +19,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/logo-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0a1628;--bg2:#0d1d33;--card:#12233d;--card2:#16294a;--tx:#eaf2ff;--mu:#93a7c4;--acc:#60a5fa;--acc2:#2563eb;--bd:#1e3a5f;--em:#34d399;--rd:#fb7185}
 *{box-sizing:border-box}body{margin:0;font:15px Inter,system-ui,sans-serif;background:radial-gradient(800px 420px at 85% -10%,#3b82f622,transparent),var(--bg);color:var(--tx);min-height:100vh;padding-bottom:92px}
@@ -123,7 +124,7 @@ button.danger:disabled{opacity:.6}
 .lg-info{color:#7dd3fc;font-weight:700}.lg-acc{color:var(--acc);font-weight:700}.lg-dim{color:#7d93b5}
 @media(max-width:640px){.termbody{font-size:11.5px}.logno{width:40px;padding-right:10px}}
 #wa{position:fixed;right:16px;bottom:104px;z-index:50;width:54px;height:54px;border-radius:50%;background:#22c55e;display:grid;place-items:center;font-size:25px;box-shadow:0 12px 30px #22c55e55}
-footer{border-top:1px solid var(--bd);padding:32px 20px;color:var(--mu);text-align:center}details.card{margin:10px 0}summary{cursor:pointer;font-weight:800}
+details.card{margin:10px 0}summary{cursor:pointer;font-weight:800}
 /* Deploy page */
 .banner{border-radius:20px;overflow:hidden;aspect-ratio:16/8;background:linear-gradient(135deg,#1d3f6e,#0f1f38);display:grid;place-items:center}.banner img{width:100%;height:100%;object-fit:cover}.banner .init{font-size:64px;font-weight:950;color:var(--acc)}
 .tags{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tag{border:1px solid var(--bd);background:#0d1d33;color:var(--mu);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:650}
@@ -174,6 +175,59 @@ button.orange{background:linear-gradient(180deg,#fb923c,#f97316);color:#fff}
 .cambtn{position:absolute;right:2px;bottom:2px;width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;background:#2563eb;border:3px solid var(--bg);color:#fff}
 .legal{max-width:760px}.legal h3{margin:24px 0 6px}.legal p,.legal li{color:var(--mu);line-height:1.65}
 @media(max-width:640px){.wrap{padding:18px 13px 34px}.logo span.txt{font-size:14px}}
+
+/* Homepage (BWM-style) */
+.topnav{display:none;gap:4px;margin-left:18px}
+.topnav a{color:var(--mu);font-weight:700;font-size:14.5px;padding:9px 12px;border-radius:99px;white-space:nowrap}
+.topnav a:hover{color:var(--tx);background:#1a3050}
+@media(min-width:980px){.topnav{display:flex}}
+.guestlinks a{display:block;padding:15px 12px;color:#c7d7f2;font-weight:650;font-size:16px;border-radius:12px}
+.guestlinks a:hover{background:#1a3050;color:#fff}
+.guestbtns{display:flex;gap:12px;margin:18px 4px 8px}.guestbtns button{flex:1;padding:15px 10px;border-radius:16px;font-size:15.5px}
+.homewrap{max-width:1080px;margin:0 auto;padding:10px 16px 56px}
+.homehero{padding:52px 4px 8px;max-width:820px}
+.homehero h1{font-size:clamp(38px,7.5vw,68px);line-height:1.06;margin:0 0 20px;letter-spacing:-.01em}
+.homehero p{color:#b9cbe4;font-size:17.5px;line-height:1.65;margin:0;max-width:760px}
+.herobtns{display:flex;gap:13px;margin:30px 0 26px;flex-wrap:wrap}
+.herobtns button{flex:1;min-width:210px;padding:17px 22px;border-radius:17px;font-size:16px}
+.herocards{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.herocard{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--bd);border-radius:22px;padding:26px 16px;text-align:center;font-weight:750;font-size:15.5px;color:#dbe7fa}
+.herocard .hic{display:block;color:var(--acc);margin-bottom:13px}
+a.herocard:hover{border-color:#3b82f688}
+.runhere{margin-top:26px;padding:30px 26px}
+.runhere h2{margin:0 0 22px;font-size:23px}
+.rungrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.rungrid div{font-size:16.5px;font-weight:650;color:#dbe7fa;line-height:1.5}
+.rungrid b{color:var(--acc);font-size:13px;margin-right:10px;vertical-align:2px}
+.homesec{margin-top:58px;scroll-margin-top:84px}
+.homesec>h2{font-size:clamp(27px,4.5vw,38px);margin:0 0 8px}
+.homesec>.sub{color:var(--mu);font-size:16px;margin:0 0 22px;max-width:720px;line-height:1.6}
+.featgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.featcard{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--bd);border-radius:22px;padding:22px}
+.featcard .qic{margin-bottom:13px}.featcard h3{margin:0 0 8px;font-size:17px}
+.featcard p{color:var(--mu);line-height:1.6;margin:0;font-size:14.5px}
+.tutcard ol{color:var(--mu);line-height:1.75;margin:0;padding-left:20px;font-size:14.5px}
+.pricegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}
+.pricecard{text-align:center;position:relative}
+.pricecard .amt{font-size:31px;font-weight:950;margin:10px 0 2px}
+.pricecard .per{color:var(--mu);font-size:13px}
+.pricecard button{margin-top:17px;width:100%}
+.pricecard.best{border-color:#2563eb;box-shadow:0 14px 38px #2563eb2e}
+.besttag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#2563eb;color:#fff;font-size:11px;font-weight:950;letter-spacing:.07em;padding:4px 13px;border-radius:99px;white-space:nowrap}
+.faq details{background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--bd);border-radius:18px;padding:18px 20px;margin:11px 0}
+.faq summary{font-size:16px}
+.faq p{color:var(--mu);line-height:1.65;margin:12px 0 2px}
+.homecta{text-align:center;margin-top:58px;padding:42px 22px}
+.homecta h2{font-size:clamp(26px,4.5vw,36px);margin:0 0 12px}
+.homecta p{color:var(--mu);margin:0 auto 24px;max-width:620px;line-height:1.65}
+@media(max-width:640px){.homehero{padding-top:34px}.herobtns button{min-width:150px;padding:15px 12px;font-size:15px}.herocard{padding:22px 10px;font-size:14.5px}.rungrid{grid-template-columns:1fr 1fr;gap:14px}.rungrid div{font-size:15px}}
+
+/* BWM-style fonts */
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3,.logo,.big,.amt,.price,.stat .big{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:.01em}
+.homehero h1,.botthero h1,.smmhero h1,.auth h2{font-family:Orbitron,"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:.015em}
+button,.chip,.ftabs button,#bottomnav a,.topnav a,.guestlinks a{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+.loadtx{font-family:Orbitron,"Space Grotesk",sans-serif}
 </style></head><body>
 <div id="splash"><div><img class=splashlogo src="/logo-icon.png" alt="ADEZ HOSTING logo"><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
@@ -235,6 +289,7 @@ async function api(p,m="GET",b){const r=await fetch("/api"+p,{method:m,headers:{
 const refresh=async()=>{me=await api("/me")};
 const go=t=>{tab=t;closeDrawer();closeMenus();draw();scrollTo(0,0)};
 const needAuth=t=>{if(me)go(t);else{mode="login";go("auth")}};
+const homeGo=id=>{closeDrawer();if(tab!=="home"){tab="home";draw()}setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"}),60)};
 const out=()=>{localStorage.removeItem("t");me=null;tab="home";closeMenus();draw()};
 const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#drawer")?.classList.remove("open");
 const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open"));
@@ -292,17 +347,64 @@ function renderHistory(){
 const legalPage=(title,body)=>`<div class="wrap legal"><button class=g onclick="go(me?'dashboard':'home')">← Back</button><h1>${title}</h1><p class=mu>ADEZ HOSTING · ADEZ TECH · Kenya · Last updated 27 December 2026</p>${body}
 <p>Questions? Email <a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a>, call or WhatsApp <a href="https://wa.me/254111783552">+254 111 783 552</a>.</p></div>`;
 const V={
- home(){return `<div class=hero><img class=fulllogo src="/logo.jpg" alt="ADEZ HOSTING — WhatsApp Bot Hosting"><span class=pill>${ic("bolt",14)} WhatsApp Bots · KSh Wallet · M-Pesa</span><h1>Deploy Powerful<br><span class=grad>WhatsApp Bots</span></h1>
+ home(){return `<div class=homewrap>
+ <section class=homehero><h1>Your all in one workspace.<br><span class=grad>For work, life, and digital assets.</span></h1>
  <p>ADEZ HOSTING is an all-in-one platform for WhatsApp Bot Hosting and SMM Services. Deploy your WhatsApp bot in seconds and keep it online 24/7, plus grow your social media with cheap and fast followers, likes, views, and subscribers for TikTok, Instagram, YouTube, Facebook, Telegram, and WhatsApp. One account, one wallet, everything you need.</p>
- <p style="margin-top:26px"><button onclick="mode='register';go('auth')">Create free account →</button> <button class=g onclick="mode='login';go('auth')">Log in</button></p>
- <div class=wrap>
- <h2 style="margin-top:42px">How it works</h2><div class=grid>${[["1 · Create account","Email or GitHub sign-in."],["2 · Top up KSh","M-Pesa top-up to your KSh wallet."],["3 · Get SESSION_ID","Pair your WhatsApp on the pair site."],["4 · Deploy & run","Bot runs on the engine with logs and controls."]].map(x=>`<div class=card><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>
- <h2 style="margin-top:42px">FAQ</h2>
- <details class=card><summary>How much is bot hosting?</summary><p class=mu>KSh 70/month, KSh 840 for 12 months.</p></details>
- <details class=card><summary>Where do I get SESSION_ID?</summary><p class=mu>Open a bot template and use Step 1 (Open Session Generator) on its deploy page — each template has its own pair link set by admin.</p></details>
- <details class=card><summary>What if deploy fails?</summary><p class=mu>KSh is auto-refunded if the first deploy fails before going live.</p></details>
- <div class=card style="text-align:center;margin-top:34px"><h2>Ready to deploy your bot?</h2><button onclick="mode='register';go('auth')">Get started free</button></div></div>
- `},
+ <div class=herobtns><button onclick="mode='register';go('auth')">Create free account \u2192</button><button class=g onclick="mode='login';go('auth')">Log in</button></div>
+ <div class=herocards>
+  <div class=herocard><span class=hic>${ic("clock",27)}</span>Instant deployment</div>
+  <div class=herocard><span class=hic>${ic("shield",27)}</span>Encrypted sessions</div>
+  <div class=herocard><span class=hic>${ic("wallet",27)}</span>M-Pesa top-ups</div>
+  <a class=herocard href="https://wa.me/254111783552" target=_blank rel=noopener><span class=hic>${ic("chat",27)}</span>Human support on WhatsApp</a>
+ </div></section>
+ <section class="card runhere"><h2>What you can run here</h2><div class=rungrid>
+  <div><b>01</b>WhatsApp bots, hosted for you</div>
+  <div><b>02</b>Social media boosting</div>
+ </div></section>
+ <section class=homesec id=features><h2>Features</h2><p class=sub>Everything runs from one account and one KSh wallet \u2014 no separate panels to manage.</p>
+ <div class=featgrid>${[
+  ["bot","WhatsApp bot hosting 24/7","Pick a bot template added by admin, link your session and deploy. Your bot stays online around the clock."],
+  ["chart","SMM boosting","Followers, likes, views and subscribers for TikTok, Instagram, YouTube, Facebook, Telegram and WhatsApp, priced in KSh before you confirm."],
+  ["wallet","One KSh wallet","Top up with M-Pesa and spend the same balance on bot hosting and boosting. Every payment shows in your History."],
+  ["file","Live logs and controls","Start, stop, restart and redeploy your bots, watch live logs and edit environment variables from My Bots."],
+  ["refresh","Bot recovery","Session logged out? Recover your bot with a fresh SESSION_ID and keep the same bot name and remaining days."],
+  ["shield","Refunds you can see","If a first deploy fails before going live, the KSh goes back to your wallet automatically."]
+ ].map(x=>`<div class=featcard><span class=qic>${ic(x[0],21)}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("")}</div></section>
+ <section class=homesec id=how><h2>How it works</h2><p class=sub>From sign-up to a running bot in four steps.</p>
+ <div class=featgrid>${[
+  ["1 \u00b7 Create account","Sign up with email or GitHub. Your KSh wallet is ready instantly."],
+  ["2 \u00b7 Top up KSh","Add funds with M-Pesa. The amount you send is the amount in your wallet."],
+  ["3 \u00b7 Get SESSION_ID","Open a bot template, use its pair link in Step 1 and link your WhatsApp number."],
+  ["4 \u00b7 Deploy and run","Paste the SESSION_ID, choose a duration and deploy. Control the bot from My Bots."]
+ ].map(x=>`<div class=featcard><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join("")}</div></section>
+ <section class=homesec id=tutorials><h2>Tutorials</h2><p class=sub>Short written guides for the things you will do most.</p>
+ <div class=featgrid>
+  <div class="featcard tutcard"><h3>Deploy a WhatsApp bot</h3><ol><li>Create your free account and top up your KSh wallet.</li><li>Open Bots and choose a template, then tap Deploy.</li><li>In Step 1, open the session generator and link your WhatsApp.</li><li>Name your bot, choose a hosting duration and paste the SESSION_ID in Step 3.</li><li>Tap Deploy \u2014 watch it start in My Bots and check the logs.</li></ol></div>
+  <div class="featcard tutcard"><h3>Get your SESSION_ID</h3><ol><li>Open the deploy page of the bot you want.</li><li>Tap Open Session Generator to open that bot\u2019s pair site.</li><li>Enter your WhatsApp number and approve the pairing code or scan the QR.</li><li>Copy the SESSION_ID sent to you and paste it back in Step 3.</li></ol></div>
+  <div class="featcard tutcard"><h3>Order SMM boosting</h3><ol><li>Top up your KSh wallet first.</li><li>Open SMM Boosting and search for a service, for example followers or views.</li><li>Paste the link to your profile or post and enter the quantity.</li><li>Check the total in KSh, confirm, and track the order status on the same page.</li></ol></div>
+  <div class="featcard tutcard"><h3>Recover a logged-out bot</h3><ol><li>Generate a fresh SESSION_ID from the bot\u2019s pair link.</li><li>Open Recovery and select your bot template.</li><li>Enter your old bot name and the new SESSION_ID.</li><li>Submit \u2014 the bot restarts with the same name and remaining days.</li></ol></div>
+ </div></section>
+ <section class=homesec id=testimonials><h2>Testimonials</h2><p class=sub>Why users choose ADEZ HOSTING.</p>
+ <div class=featgrid>${[
+  ["One account, one wallet","Bot hosting and social media boosting share the same KSh balance, so there is nothing extra to manage."],
+  ["Pay in KSh with M-Pesa","Prices are shown in Kenya Shillings up front \u2014 what you see before you confirm is what you pay."],
+  ["Real support on WhatsApp","A human answers on WhatsApp when you need help with pairing, deployment or an order."]
+ ].map(x=>`<div class=featcard><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join("")}</div></section>
+ <section class=homesec id=pricing><h2>Pricing</h2><p class=sub>Bot hosting in KSh. SMM boosting is priced per service and shown before you confirm an order.</p>
+ <div class=pricegrid>${PLANS.map((p,i)=>`<div class="featcard pricecard ${i===PLANS.length-1?"best":""}">${i===PLANS.length-1?'<span class=besttag>BEST VALUE</span>':""}<h3>${p.label}</h3><div class=amt>${kes(p.coins)}</div><div class=per>${p.days} days of hosting</div><button onclick="mode='register';go('auth')">Get started</button></div>`).join("")}</div></section>
+ <section class="homesec faq" id=faq><h2>FAQ</h2><p class=sub>Answers to the questions people ask before deploying.</p>
+ ${[
+  ["How much is bot hosting?","From KSh 70 for 1 month (35 days) up to KSh 840 for 12 months. Longer durations keep the same monthly rate, so you never pay more for committing longer."],
+  ["Where do I get my SESSION_ID?","Open a bot template and use Step 1, Open Session Generator, on its deploy page. Each template has its own pair link set by admin, and the SESSION_ID is sent to your WhatsApp after linking."],
+  ["How do I pay?","Top up your wallet with M-Pesa from the Top Up page, then spend the balance on bot hosting and boosting. Every top-up, deploy and order appears in your History."],
+  ["What if my deploy fails?","If the first deploy fails before your bot goes live, the KSh is refunded to your wallet automatically. You can check the logs in My Bots to see what went wrong."],
+  ["Which platforms can I boost?","TikTok, Instagram, YouTube, Facebook, Telegram and WhatsApp \u2014 followers, likes, views and subscribers, depending on the service you pick."],
+  ["My bot logged out. Do I lose my days?","No. Use Recovery with a fresh SESSION_ID and your bot keeps its name and remaining hosting days."],
+  ["How do I get support?","Message us on WhatsApp at +254 111 783 552 or email adezx80@gmail.com."]
+ ].map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join("")}</section>
+ <section class="card homecta"><h2>Ready to run your bot 24/7?</h2><p>Create a free account, top up in KSh and deploy in minutes \u2014 or grow your social media from the same wallet.</p>
+ <div class=herobtns style="justify-content:center;margin:0"><button onclick="mode='register';go('auth')">Create free account \u2192</button><button class=g onclick="mode='login';go('auth')">Log in</button></div></section>
+ </div>`},
  auth(){const err=new URLSearchParams(location.search).get("auth_error")||"",login=mode=="login";return `<div class=wrap><div class="card auth">
   <div class=authhead><img class=authmark src="/logo-icon.png" alt="ADEZ HOSTING logo">
   <p class=authtag>Bots . Boosting</p>
@@ -670,6 +772,7 @@ function shell(inner){
  const navItem=x=>`<a href="#" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],18)}</span>${x[2]}</a>`;
  return `<div class=top><button class=iconbtn onclick="openDrawer()" aria-label="Menu">${ic("menu",20)}</button>
  <div class=logo><img class=mark src="/logo-icon.png" alt="ADEZ HOSTING logo"><span class=txt>ADEZ HOSTING</span></div>
+ ${me?"":`<nav class=topnav>${[["features","Features"],["how","How it works"],["tutorials","Tutorials"],["testimonials","Testimonials"],["faq","FAQ"]].map(x=>`<a href="#" onclick="homeGo('${x[0]}');return false">${x[1]}</a>`).join("")}</nav>`}
  <span style="margin-left:auto"></span>
  ${me?`<button class=iconbtn data-menu onclick="toggleMenu('bellmenu')" aria-label="Notifications">${ic("bell",20)}</button>
  ${avatarSrc(me.avatar)?`<img class=avatar data-menu src="${avatarSrc(me.avatar)}" onclick="toggleMenu('profilemenu')">`:`<button class=avatar data-menu onclick="toggleMenu('profilemenu')">${esc((me.name||"A")[0].toUpperCase())}</button>`}
@@ -693,8 +796,9 @@ function shell(inner){
  <h4>ACCOUNT</h4>${NAV2.map(navItem).join("")}${me.role=="admin"?navItem(["admin","shield","Admin"]):""}
  <h4>LEGAL</h4>${navItem(["privacy","shield","Privacy Policy"])}${navItem(["terms","file","Terms of Service"])}${navItem(["refund","wallet","Refund Policy"])}
  <a href="#" onclick="out();return false"><span>${ic("power",18)}</span>Logout</a></nav>`
- :`<nav class=nav><a href="#" onclick="go('home');return false"><span>${ic("home",18)}</span>Home</a><a href="#" onclick="mode='login';go('auth');return false"><span>${ic("key",18)}</span>Log in</a><a href="#" onclick="mode='register';go('auth');return false"><span>${ic("user",18)}</span>Create account</a>
- <h4>LEGAL</h4><a href="#" onclick="go('privacy');return false"><span>${ic("shield",18)}</span>Privacy Policy</a><a href="#" onclick="go('terms');return false"><span>${ic("file",18)}</span>Terms of Service</a><a href="#" onclick="go('refund');return false"><span>${ic("wallet",18)}</span>Refund Policy</a></nav>`}
+ :`<nav class=guestlinks>${[["features","Features"],["how","How it works"],["tutorials","Tutorials"],["testimonials","Testimonials"],["faq","FAQ"]].map(x=>`<a href="#" onclick="homeGo('${x[0]}');return false">${x[1]}</a>`).join("")}
+ <div class=guestbtns><button onclick="mode='register';go('auth')">Get started</button><button class=g onclick="mode='login';go('auth')">Log in</button></div></nav>
+ <nav class=nav><h4>LEGAL</h4><a href="#" onclick="go('privacy');return false"><span>${ic("shield",18)}</span>Privacy Policy</a><a href="#" onclick="go('terms');return false"><span>${ic("file",18)}</span>Terms of Service</a><a href="#" onclick="go('refund');return false"><span>${ic("wallet",18)}</span>Refund Policy</a></nav>`}
  </aside></div>${inner}${me?bottomNav():""}`;
 }
 async function draw(){
