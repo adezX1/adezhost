@@ -89,7 +89,7 @@ const auth = admin => async (req, res, next) => { try { const { id } = jwt.verif
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ HOSTING", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", xsRate: XS_RATE, xsUsd: XS_USD, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode() }));
+app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZ HOSTING", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", xsRate: XS_RATE, xsUsd: XS_USD, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, username, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");
@@ -158,9 +158,16 @@ app.get("/api/auth/google/callback",wrap(async(req,res)=>{
 }));
 app.get("/api/me", auth(), (req, res) => res.json(pub(req.user)));
 const DEFAULT_TILL="6669464";
-async function siteSettings(){const d=await getById("settings","site").catch(()=>null);return {mpesaTill:String(d?.mpesaTill||process.env.MPESA_TILL_NUMBER||DEFAULT_TILL)}}
-app.get("/api/admin/settings",auth(true),wrap(async(_,res)=>res.json(await siteSettings())));
-app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{const till=String(req.body?.mpesaTill||"").replace(/\s+/g,"");if(!/^\d{5,10}$/.test(till))throw new Error("Till number must be 5-10 digits");const cur=await getById("settings","site").catch(()=>null);await save("settings",{...(cur||{}),_id:"site",mpesaTill:till,updatedAt:new Date().toISOString()});res.json({ok:1,mpesaTill:till})}));
+const AUTO_REDEPLOY_MINUTES=15;
+let autoRedeployState={lastCheckedAt:null,lastResult:"not checked yet",checking:false};
+async function siteSettings(){const d=await getById("settings","site").catch(()=>null);return {mpesaTill:String(d?.mpesaTill||process.env.MPESA_TILL_NUMBER||DEFAULT_TILL),autoRedeploy:d?.autoRedeploy!==false,autoRedeployMinutes:AUTO_REDEPLOY_MINUTES}}
+app.get("/api/admin/settings",auth(true),wrap(async(_,res)=>res.json({...(await siteSettings()),autoRedeployState})));
+app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
+  const cur=await getById("settings","site").catch(()=>null);const patch={...(cur||{}),_id:"site",updatedAt:new Date().toISOString()};
+  if(req.body?.mpesaTill!==undefined){const till=String(req.body.mpesaTill||"").replace(/\s+/g,"");if(!/^\d{5,10}$/.test(till))throw new Error("Till number must be 5-10 digits");patch.mpesaTill=till;}
+  if(req.body?.autoRedeploy!==undefined)patch.autoRedeploy=req.body.autoRedeploy===true||req.body.autoRedeploy==="true"||req.body.autoRedeploy==="on";
+  await save("settings",patch);res.json({ok:1,...(await siteSettings())});
+}));
 app.get("/api/config", wrap(async (_, res) => res.json({ mpesaTill:(await siteSettings()).mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", plans: PLANS, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), boostingMarkup: BOOST_MARKUP })));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
@@ -197,13 +204,14 @@ function txTitle(x, boostByRef) {
   if (t === "signup-bonus") return "Signup bonus: 3 XS";
   if (t === "referral-bonus") return "Referral bonus: 5 XS";
   if (t === "bot-deploy") return "Bot deploy";
+  if (t === "auto-redeploy") return "Auto redeploy (repo updated)";
   if (t === "bot-renew") return "Bot renew";
   if (t === "refund") return "Refund";
   if (t === "admin-adjust") return "Wallet adjustment by admin";
   return "M-Pesa / card top-up";
 }
 const txCategory = t => t==="boosting"||t==="boost-refund" ? "boosting"
-  : ["bot-deploy","bot-renew"].includes(t) ? "bots"
+  : ["bot-deploy","bot-renew","auto-redeploy"].includes(t) ? "bots"
   : ["share-out","share-in"].includes(t) ? "share"
   : ["refund","boost-refund"].includes(t) ? "refund"
   : ["mpesa-code","topup"].includes(t)||!t ? "topup" : "other";
@@ -264,11 +272,11 @@ app.post("/api/recovery", auth(), wrap(async (req, res) => {
     proj.desired = "running"; proj.repo = slugOf(bot.repo); proj.repoUrl = bot.repo; proj.branch = bot.branch || "main";
     proj.installCmd = bot.installCmd || proj.installCmd || "npm install"; proj.startCmd = bot.startCmd || proj.startCmd || "npm start";
     engineDb.save(); E.enqueueDeploy(proj);
-    if (!dep) dep = await create("deps", { user: proj.userId, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, recovery: true, engineProjectId: proj.id, slug: proj.slug, planEndsAt: proj.planEndsAt });
+    if (!dep) dep = await create("deps", { user: proj.userId, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, recovery: true, autoRedeploy: true, lastCommit: bot.lastCommit || "", engineProjectId: proj.id, slug: proj.slug, planEndsAt: proj.planEndsAt });
     else dep = await update("deps", dep._id, { recovery: true, engineProjectId: proj.id, slug: proj.slug, status: "queued", error: "" });
     return res.json(depView(dep));
   }
-  dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "queued", recovery: true, ownerNumber: envObj.OWNER_NUMBER || "" });
+  dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "queued", recovery: true, autoRedeploy: true, lastCommit: bot.lastCommit || "", ownerNumber: envObj.OWNER_NUMBER || "" });
   const created = createEngineProject(req.user, bot, dep, envObj, 35);
   dep = await update("deps", dep._id, { engineProjectId: created.id, slug: created.slug, planEndsAt: created.planEndsAt });
   E.enqueueDeploy(created);
@@ -302,9 +310,10 @@ function createEngineProject(user, bot, dep, envObj, planDays) {
 const projOf = dep => edb.projects.find(x => x.id === dep.engineProjectId) || edb.projects.find(x => x.hubDepId === dep._id) || null;
 function depView(dep) {
   const proj = projOf(dep);
-  if (!proj) return { ...dep };
+  const auto = { autoRedeploy: dep.autoRedeploy !== false, lastCommit: dep.lastCommit || "", lastAutoRedeployAt: dep.lastAutoRedeployAt || null };
+  if (!proj) return { ...dep, ...auto };
   const status = proj.desired === "stopped" ? "stopped" : (E.isRunning(proj.id) ? "running" : proj.status);
-  return { ...dep, status, engineProjectId: proj.id, slug: proj.slug, restarts: proj.restarts || 0,
+  return { ...dep, ...auto, status, engineProjectId: proj.id, slug: proj.slug, restarts: proj.restarts || 0,
     startedAt: E.startedAt(proj.id), planEndsAt: proj.planEndsAt || dep.planEndsAt || null,
     error: proj.status === "failed" ? (proj.lastError || dep.error || "") : (dep.refunded ? dep.error : "") };
 }
@@ -367,16 +376,74 @@ async function fetchRepoMeta(repo) {
   }
   return { desc: String(desc || "").slice(0, 500), branch: "main", category: "Multi-Device", installCmd, buildCmd: "", startCmd, envVars: normEnv(env) };
 }
+async function fetchLatestCommit(slug, branch) {
+  if (!slug) return null;
+  const headers = { "User-Agent": "ADEZ-HOSTING", Accept: "application/vnd.github+json", ...(GITHUB_TOKEN ? { Authorization: "Bearer " + GITHUB_TOKEN } : {}) };
+  const r = await fetch(`https://api.github.com/repos/${slug}/commits/${encodeURIComponent(branch || "main")}`, { headers }).catch(() => null);
+  if (!r || !r.ok) return null;
+  const j = await r.json().catch(() => ({}));
+  return j.sha || null;
+}
+/* Auto redeploy: every 15 min compare each template repo's main commit with the
+   commit each deployed bot last ran. New commit -> redeploy on the engine, which
+   re-clones the repo; env/session in proj.env are untouched. Toggles: global
+   (Admin settings), per template, and per bot (My Bots). First sight of a bot
+   only records the baseline commit, so enabling this never mass-redeploys. */
+async function checkAutoRedeploy(manual) {
+  if (autoRedeployState.checking) return { ok: 1, skipped: "already checking", ...autoRedeployState };
+  autoRedeployState.checking = true;
+  let checked = 0, redeployed = 0, baselined = 0;
+  try {
+    const settings = await siteSettings();
+    if (!settings.autoRedeploy && !manual) { autoRedeployState.lastResult = "disabled in Admin settings"; return { ok: 1, enabled: false, checked, redeployed }; }
+    const bots = await all("bots"), deps = await all("deps");
+    for (const bot of bots) {
+      if (bot.autoRedeploy === false) continue;
+      const slug = slugOf(bot.repo); if (!slug) continue;
+      const sha = await fetchLatestCommit(slug, bot.branch || "main");
+      if (!sha) continue;
+      checked++;
+      const isNew = bot.lastCommit && bot.lastCommit !== sha;
+      let meta = null;
+      if (isNew) { try { meta = await fetchRepoMeta(bot.repo); } catch {} }
+      if (bot.lastCommit !== sha || meta) await update("bots", bot._id, { lastCommit: sha, lastCheckedAt: new Date().toISOString(), ...(meta || {}) });
+      for (const dep of deps.filter(d => d.bot === bot._id)) {
+        if (dep.autoRedeploy === false) continue;
+        if (!dep.lastCommit) { await update("deps", dep._id, { lastCommit: sha }); baselined++; continue; }
+        if (dep.lastCommit === sha) continue;
+        const proj = projOf(dep); if (!proj) continue;
+        if (proj.desired === "stopped" || (proj.planEndsAt && proj.planEndsAt < Date.now())) continue; // catch up when running/renewed
+        if (meta) { proj.repo = slug; proj.repoUrl = bot.repo; proj.branch = meta.branch || "main"; proj.installCmd = meta.installCmd || proj.installCmd; proj.startCmd = meta.startCmd || proj.startCmd; }
+        proj.desired = "running"; engineDb.save();
+        if (!E.enqueueDeploy(proj)) continue; // already queued/building; retry next check
+        redeployed++;
+        await update("deps", dep._id, { lastCommit: sha, lastAutoRedeployAt: new Date().toISOString(), status: "queued", error: "" });
+        await recordTx(dep.user, 0, "auto-redeploy", "Auto redeploy: " + (dep.botName || bot.name) + " (" + dep.appName + ") — repo updated " + sha.slice(0, 7), { depId: dep._id, amount: 0 });
+        console.log("auto-redeploy", dep.appName, slug, sha.slice(0, 7));
+      }
+    }
+    autoRedeployState.lastCheckedAt = new Date().toISOString();
+    autoRedeployState.lastResult = `checked ${checked} template(s), redeployed ${redeployed} bot(s)`;
+    return { ok: 1, enabled: settings.autoRedeploy, checked, redeployed, baselined, lastCheckedAt: autoRedeployState.lastCheckedAt };
+  } catch (e) {
+    autoRedeployState.lastResult = "error: " + e.message;
+    if (manual) throw e;
+    return { ok: 0, error: e.message };
+  } finally { autoRedeployState.checking = false; }
+}
 const botFields = async b => {
   if (!b.name || !b.repo || !(+b.cost >= 0)) throw new Error("Name, repo and cost required");
   if (!/github\.com\/[^/]+\/[^/]+/.test(b.repo)) throw new Error("Repo must be a GitHub URL");
   if (!okUrl(b.pic) || !okUrl(b.pairLink)) throw new Error("URLs must start with http(s)://");
   const repo = b.repo.replace(/\.git$/, "").replace(/\/$/, "");
   const meta = await fetchRepoMeta(repo);
-  return { name: String(b.name).slice(0, 80), repo, pic: b.pic || "", cost: +b.cost, pairLink: b.pairLink || "", soon: false, ...meta };
+  const autoRedeploy = !(b.autoRedeploy === false || b.autoRedeploy === "false" || b.autoRedeploy === "off");
+  return { name: String(b.name).slice(0, 80), repo, pic: b.pic || "", cost: +b.cost, pairLink: b.pairLink || "", soon: false, autoRedeploy, ...meta };
 };
-app.post("/api/admin/bots", auth(true), wrap(async (req, res) => res.json(await create("bots", await botFields(req.body)))));
-app.put("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { const b = await update("bots", req.params.id, await botFields(req.body)); if (!b) throw new Error("Bot not found"); res.json(b); }));
+app.post("/api/admin/bots", auth(true), wrap(async (req, res) => { const f = await botFields(req.body); f.lastCommit = await fetchLatestCommit(slugOf(f.repo), f.branch || "main") || ""; res.json(await create("bots", f)); }));
+app.put("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { const old = await getById("bots", req.params.id); if (!old) throw new Error("Bot not found"); const f = await botFields(req.body); f.lastCommit = old.repo === f.repo ? (old.lastCommit || "") : (await fetchLatestCommit(slugOf(f.repo), f.branch || "main") || ""); const b = await update("bots", req.params.id, f); res.json(b); }));
+app.post("/api/admin/bots/:id/auto-redeploy", auth(true), wrap(async (req, res) => { const b = await update("bots", req.params.id, { autoRedeploy: req.body?.enabled !== false }); if (!b) throw new Error("Bot not found"); res.json({ ok: 1, autoRedeploy: b.autoRedeploy }); }));
+app.post("/api/admin/auto-redeploy/check", auth(true), wrap(async (_, res) => res.json(await checkAutoRedeploy(true))));
 app.delete("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { await remove("bots", req.params.id); res.json({ ok: 1 }); }));
 app.get("/api/admin/users", auth(true), wrap(async (_, res) => res.json((await all("users")).map(({ hash, ...u }) => u))));
 app.post("/api/admin/users/:id/coins", auth(true), wrap(async (req, res) => {
@@ -422,7 +489,7 @@ app.post("/api/deploy", auth(), wrap(async (req, res) => {
   if (!appName) appName = ("adez-" + bot.name.toLowerCase().replace(/[^a-z0-9]/g, "")).slice(0, 22) + "-" + crypto.randomBytes(3).toString("hex");
   else if ((await all("deps")).some(d => d.appName === appName) || edb.projects.some(x => x.slug === appName)) appName = appName.slice(0, 26) + "-" + crypto.randomBytes(2).toString("hex");
   env.BOT_NAME = env.BOT_NAME || appName;
-  const dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "queued", planDays: plan.days, planCoins: charge });
+  const dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "queued", autoRedeploy: req.body.autoRedeploy !== false, lastCommit: bot.lastCommit || "", planDays: plan.days, planCoins: charge });
   if (charge > 0) await recordTx(req.user._id, -charge, "bot-deploy", "Bot deploy: " + bot.name + " (" + appName + ")", { depId: dep._id });
   try {
     const proj = createEngineProject(req.user, bot, dep, env, plan.days);
@@ -434,6 +501,10 @@ app.post("/api/deploy", auth(), wrap(async (req, res) => {
 app.get("/api/deployments", auth(), wrap(async (req, res) => { await syncDeps(); const deps = await all("deps"); res.json(deps.filter(d => d.user === req.user._id || req.user.role === "admin").map(depView)); }));
 app.post("/api/deployments/:id/:action", auth(), wrap(async (req, res) => {
   const dep = await ownDep(req), proj = projOf(dep), action = req.params.action;
+  if (action === "auto-redeploy") {
+    const saved = await update("deps", dep._id, { autoRedeploy: req.body?.enabled !== false });
+    return res.json(depView(saved));
+  }
   if (action === "renew") {
     const plan = PLANS.find(x => x.coins === Math.trunc(+req.body.planCoins));
     if (!plan) throw new Error("Choose a renewal duration");
@@ -455,7 +526,7 @@ app.post("/api/deployments/:id/:action", auth(), wrap(async (req, res) => {
     if (proj.dir && fs.existsSync(proj.dir)) { await E.startService(proj); E.setStatus(proj, "live"); }
     else E.enqueueDeploy(proj);
   }
-  else if (action === "redeploy") { proj.desired = "running"; engineDb.save(); if (!E.enqueueDeploy(proj)) throw new Error("Deploy already queued/building"); }
+  else if (action === "redeploy") { proj.desired = "running"; engineDb.save(); if (!E.enqueueDeploy(proj)) throw new Error("Deploy already queued/building"); const bot = await getById("bots", dep.bot).catch(() => null); if (bot?.lastCommit) await update("deps", dep._id, { lastCommit: bot.lastCommit }); }
   else throw new Error("Unknown action");
   engineDb.save(); res.json(depView(dep));
 }));
@@ -591,5 +662,8 @@ app.post("/api/pay/webhook", (req, res) => {
   if (req.body.event === "charge.success") settle(req.body.data.reference);
   res.sendStatus(200);
 });
-initDb().then(async () => { await engineDb.init(); await seed(); E.boot(); setInterval(() => { E.enforce(); syncDeps().catch(() => {}); }, 60000); console.log("ADEZ HOST engine ready, db:", engineDb.mode()); }).catch(e => console.error(e));
+initDb().then(async () => { await engineDb.init(); await seed(); E.boot(); setInterval(() => { E.enforce(); syncDeps().catch(() => {}); }, 60000);
+  setTimeout(() => checkAutoRedeploy().catch(() => {}), 2 * 60000);
+  setInterval(() => checkAutoRedeploy().catch(() => {}), AUTO_REDEPLOY_MINUTES * 60000);
+  console.log("ADEZ HOST engine ready, db:", engineDb.mode(), "auto-redeploy every", AUTO_REDEPLOY_MINUTES, "min"); }).catch(e => console.error(e));
 app.listen(PORT, () => console.log("ADEZ HOSTING on :" + PORT));
