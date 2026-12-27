@@ -1,6 +1,6 @@
 // ADEZCLOUD — built by Arnold Adez
 // Deploys run on the existing ADEZ HOST engine (engine.js).
-// Hosting data: Postgres (DATABASE_URL) JSONB, or JSON file fallback (Pxxl).
+// Hosting data: MongoDB (MONGODB_URI) > Postgres (DATABASE_URL) JSONB > JSON file fallback (Pxxl).
 require("dotenv").config();
 const express = require("express"), fs = require("fs"), path = require("path"), bcrypt = require("bcryptjs"), jwt = require("jsonwebtoken"), crypto = require("crypto");
 const { DATABASE_URL, JWT_SECRET, GITHUB_TOKEN, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 1, CURRENCY = "KES" } = process.env;
@@ -39,39 +39,89 @@ const baseOf=req=>(BASE_URL||`${req.protocol}://${req.get("host")}`).replace(/\/
 const engineDb = require("./db");            // existing ADEZ HOST engine data layer (mh_docs / data/db.json)
 const E = require("./engine");               // existing ADEZ HOST deployment engine
 const edb = engineDb.db;
-let pool = null, dbReady = false, dbError = null;
+let pool = null, mongoDb = null, dbMode = 'json-file', dbReady = false, dbError = null;
+const mongo = require('./mongo');
+const HUB_COLLS = ['users','bots','coupons','pays','deps','boostOrders','notifications','settings','supportChats'];
+const mcol = c => mongoDb.collection('hub_' + c);
 const mem = new Map(), memColl = c => { if (!mem.has(c)) mem.set(c, new Map()); return mem.get(c); };
 const DATA_FILE = process.env.DATA_FILE || path.join(process.env.DATA_DIR || __dirname, "data.json");
-if (!DATABASE_URL) { try { const j = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); for (const [c, docs] of Object.entries(j)) for (const d of docs) memColl(c).set(d._id, d); console.log("ADEZCLOUD json store", DATA_FILE); } catch {} }
-function persistFile() { if (DATABASE_URL) return; try { const o = {}; for (const [c, m] of mem) o[c] = [...m.values()]; fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); fs.writeFileSync(DATA_FILE, JSON.stringify(o)); } catch (e) { console.error("json persist", e.message); } }
+if (!DATABASE_URL || mongo.configured()) { try { const j = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); for (const [c, docs] of Object.entries(j)) for (const d of docs) memColl(c).set(d._id, d); console.log("ADEZCLOUD json store", DATA_FILE); } catch {} }
+function persistFile() { if (dbMode !== 'json-file') return; try { const o = {}; for (const [c, m] of mem) o[c] = [...m.values()]; fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); fs.writeFileSync(DATA_FILE, JSON.stringify(o)); } catch (e) { console.error("json persist", e.message); } }
 if (DATABASE_URL) { const { Pool } = require("pg"); pool = new Pool({ connectionString: DATABASE_URL, ssl: /localhost|127\.0\.0\.1/.test(DATABASE_URL) ? false : { rejectUnauthorized: false } }); }
-async function initDb() {
-  if (!pool) { dbReady = true; return; }
+async function initPostgres() {
   for (let i = 0; i < 10; i++) try {
     await pool.query("CREATE TABLE IF NOT EXISTS adez_bot_hub_store(collection text NOT NULL,id text NOT NULL,data jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(collection,id))");
-    dbReady = true; dbError = null; console.log("ADEZCLOUD db ready"); return;
+    dbMode = 'postgres'; dbReady = true; dbError = null; console.log("ADEZCLOUD db ready (postgres)"); return true;
   } catch (e) { dbError = e.message; console.error("db init retry", e.message); await new Promise(r => setTimeout(r, 3000)); }
+  return false;
+}
+// One-time migration into Mongo: copies docs missing in Mongo ($setOnInsert,
+// never overwrites), from Postgres if configured else the JSON file, then a
+// marker stops deleted docs being resurrected on later boots.
+async function migrateHubToMongo() {
+  const meta = mongoDb.collection('_adez_meta');
+  if (await meta.findOne({ _id: 'hub-migration-v1' })) return;
+  const byColl = {};
+  if (pool) {
+    try {
+      const rows = (await pool.query("SELECT collection,data FROM adez_bot_hub_store")).rows;
+      for (const r of rows) (byColl[r.collection] = byColl[r.collection] || []).push(r.data);
+    } catch (e) { console.error('hub migration: postgres read failed', e.message); }
+  }
+  if (!Object.keys(byColl).length) for (const [c, docs] of mem) byColl[c] = [...docs.values()];
+  let copied = 0;
+  for (const [c, docs] of Object.entries(byColl)) {
+    const valid = (docs || []).filter(d => d && d._id);
+    if (!valid.length) continue;
+    const r = await mcol(c).bulkWrite(valid.map(d => ({
+      updateOne: { filter: { _id: String(d._id) }, update: { $setOnInsert: { ...d, _id: String(d._id) } }, upsert: true }
+    })), { ordered: false });
+    copied += r.upsertedCount || 0;
+  }
+  await meta.updateOne({ _id: 'hub-migration-v1' },
+    { $set: { at: new Date().toISOString(), copied, from: pool ? 'postgres' : 'json-file' } }, { upsert: true });
+  if (copied) console.log('ADEZCLOUD hub: migrated', copied, 'doc(s) to MongoDB');
+}
+async function initDb() {
+  if (mongo.configured()) {
+    for (let i = 0; i < 3; i++) try {
+      mongoDb = await mongo.getMongo();
+      await migrateHubToMongo();
+      dbMode = 'mongodb'; dbReady = true; dbError = null;
+      console.log('ADEZCLOUD db ready (mongodb)');
+      return;
+    } catch (e) {
+      dbError = e.message; mongoDb = null;
+      console.error('MongoDB init failed' + (i < 2 ? ', retrying' : ', falling back') + ':', e.message);
+      if (i < 2) await new Promise(r => setTimeout(r, 2000));
+    }
+  }
+  if (pool) { if (await initPostgres()) return; }
+  dbMode = 'json-file'; dbReady = true;
 }
 const newId = () => crypto.randomBytes(12).toString("hex");
 async function all(c) {
-  if (pool && dbReady) return (await pool.query("SELECT data FROM adez_bot_hub_store WHERE collection=$1 ORDER BY created_at DESC", [c])).rows.map(x => x.data);
+  if (dbMode === 'mongodb' && dbReady) return mcol(c).find({}).sort({ createdAt: -1 }).toArray();
+  if (dbMode === 'postgres' && dbReady) return (await pool.query("SELECT data FROM adez_bot_hub_store WHERE collection=$1 ORDER BY created_at DESC", [c])).rows.map(x => x.data);
   return [...memColl(c).values()].sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 async function getById(c, id) {
   if (!id) return null;
-  if (pool && dbReady) return (await pool.query("SELECT data FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)])).rows[0]?.data || null;
+  if (dbMode === 'mongodb' && dbReady) return mcol(c).findOne({ _id: String(id) });
+  if (dbMode === 'postgres' && dbReady) return (await pool.query("SELECT data FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)])).rows[0]?.data || null;
   return memColl(c).get(String(id)) || null;
 }
 const findOne = async (c, p) => (await all(c)).find(p) || null;
 async function save(c, doc) {
-  if (pool && dbReady) await pool.query("INSERT INTO adez_bot_hub_store(collection,id,data) VALUES($1,$2,$3) ON CONFLICT(collection,id) DO UPDATE SET data=EXCLUDED.data", [c, doc._id, JSON.stringify(doc)]);
+  if (dbMode === 'mongodb' && dbReady) await mcol(c).replaceOne({ _id: String(doc._id) }, { ...doc, _id: String(doc._id) }, { upsert: true });
+  else if (dbMode === 'postgres' && dbReady) await pool.query("INSERT INTO adez_bot_hub_store(collection,id,data) VALUES($1,$2,$3) ON CONFLICT(collection,id) DO UPDATE SET data=EXCLUDED.data", [c, doc._id, JSON.stringify(doc)]);
   else { memColl(c).set(doc._id, doc); persistFile(); }
   return doc;
 }
 const XS_COLLS=["users","bots","coupons","pays","deps","boostOrders"];
 const create = (c, o) => save(c, { _id: newId(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), ...(XS_COLLS.includes(c)?{xsV1:true}:{}), ...o });
 async function update(c, id, patch) { const cur = await getById(c, id); return cur ? save(c, { ...cur, ...patch, _id: cur._id, updatedAt: new Date().toISOString() }) : null; }
-async function remove(c, id) { if (pool && dbReady) await pool.query("DELETE FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)]); else { memColl(c).delete(String(id)); persistFile(); } }
+async function remove(c, id) { if (dbMode === 'mongodb' && dbReady) await mcol(c).deleteOne({ _id: String(id) }); else if (dbMode === 'postgres' && dbReady) await pool.query("DELETE FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)]); else { memColl(c).delete(String(id)); persistFile(); } }
 async function incCoins(uid, d) { const u = await getById("users", uid); return u ? update("users", uid, { coins: (u.coins || 0) + d }) : null; }
 async function seed() {
   // Promote existing super-admin accounts in DB on every boot.
@@ -138,7 +188,7 @@ app.delete("/api/settings/api-key",auth(),jwtOnly,wrap(async(req,res)=>{await up
 const token = u => jwt.sign({ id: u._id }, JWT_KEY, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), banned: !!u.banned, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZCLOUD", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", jwtConfigured: !!JWT_KEY, jwtSecretSource: JWT_KEY_SOURCE, superAdminEmails: SUPER_ADMIN_EMAILS, xsRate: XS_RATE, xsUsd: XS_USD, darajaConfigured: darajaOk(await siteSettings()),darajaEnv:(await siteSettings()).darajaEnv, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, deploySpeed:{buildConcurrency:E.BUILD_CONCURRENCY,...E.deployStats}, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
+app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZCLOUD", db: dbReady ? dbMode : (mongo.configured() ? "mongodb-connecting" : pool ? "postgres-connecting" : "json-file"), mongoConfigured: mongo.configured(), postgresConfigured: !!DATABASE_URL, dbError, currency: "XS", jwtConfigured: !!JWT_KEY, jwtSecretSource: JWT_KEY_SOURCE, superAdminEmails: SUPER_ADMIN_EMAILS, xsRate: XS_RATE, xsUsd: XS_USD, darajaConfigured: darajaOk(await siteSettings()),darajaEnv:(await siteSettings()).darajaEnv, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, deploySpeed:{buildConcurrency:E.BUILD_CONCURRENCY,...E.deployStats}, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, username, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");

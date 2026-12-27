@@ -2,7 +2,7 @@
 WhatsApp bot hosting. Deploys run on the existing ADEZ HOST engine (`engine.js` + `db.js` + `sandbox.js`): git clone, install, run as isolated child process, live logs, start/stop/restart/redeploy/delete, env vars.
 
 1. `npm install`
-2. Copy `.env.example` to `.env` and fill it in (`DATABASE_URL` Postgres, `JWT_SECRET`).
+2. Copy `.env.example` to `.env` and fill it in (`MONGODB_URI` MongoDB Atlas, or `DATABASE_URL` Postgres fallback, `JWT_SECRET`).
 3. `npm start`, open http://localhost:3000
 4. Register with `ADMIN_EMAIL` (default adezx80@gmail.com) — that account is admin.
 5. M-Pesa Daraja: set consumer key/secret, shortcode, passkey and sandbox/live in Admin Settings; callback is `https://YOUR_SITE/api/pay/daraja/callback`. Manual Till payment remains as fallback.
@@ -10,7 +10,7 @@ WhatsApp bot hosting. Deploys run on the existing ADEZ HOST engine (`engine.js` 
 7. My Bots: real engine status, start/stop/restart/redeploy/delete, logs, env edit. Recovery: template + old app name + Session ID redeploys on the engine keeping app name/remaining days.
 8. Health: `GET /api/health` (shows `engine: true`), config: `GET /api/config`.
 
-Hosting: Render (Postgres `DATABASE_URL`, disk work dir; free disk is wiped on restart so bots rebuild from GitHub on boot) or Pxxl (JSON file fallback for hub + engine data in `DATA_DIR`; set `DATA_DIR` to a persistent volume if available, otherwise data/bots reset on redeploy). Long-running Node host required.
+Hosting: set `MONGODB_URI` (MongoDB Atlas, database `adezcloud` or `MONGODB_DB`) for hub + engine data — existing Postgres/JSON collections migrate into Mongo on first boot (missing docs only, never overwriting). Without it, Postgres `DATABASE_URL` is used, then JSON file. Render (disk work dir; free disk is wiped on restart so bots rebuild from GitHub on boot) or Pxxl (JSON file fallback for hub + engine data in `DATA_DIR`; set `DATA_DIR` to a persistent volume if available, otherwise data/bots reset on redeploy). Long-running Node host required.
 
 ## GitHub / Google sign-in
 Create a GitHub OAuth App (Settings → Developer settings → OAuth Apps):
