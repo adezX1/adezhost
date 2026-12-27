@@ -52,7 +52,7 @@ label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.07
 .svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.svc .card{cursor:pointer}.svc .card:hover{border-color:#3b82f688}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px}
 .auth{max-width:470px;margin:34px auto}.tabs{display:flex;background:#0d1d33;border:1px solid var(--bd);border-radius:99px;padding:4px;margin:14px 0}.tabs button{flex:1;background:transparent;color:var(--mu)}.tabs button.on{background:#2563eb;color:#ffffff}
-.oauth{display:grid;gap:10px;margin:14px 0}.oauth a{display:flex;justify-content:center;gap:10px;padding:12px;border-radius:99px;font-weight:800;background:#1a3050;color:#fff;border:1px solid var(--bd)}.oauth a.google{background:#fff;color:#111}
+.oauth{display:grid;gap:10px;margin:14px 0}.oauth a{display:flex;justify-content:center;gap:10px;padding:12px;border-radius:99px;font-weight:800;background:#1a3050;color:#fff;border:1px solid var(--bd)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{padding:8px 15px;border-radius:99px;border:1px solid var(--bd);background:#12233d;cursor:pointer;font-weight:700;color:var(--mu)}.chip.on{background:#2563eb;color:#ffffff;border-color:#2563eb}
 /* Bots marketplace */
 .botgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}@media(min-width:760px){.botgrid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
@@ -114,6 +114,7 @@ footer{border-top:1px solid var(--bd);padding:32px 20px;color:var(--mu);text-ali
 #bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:55;width:min(560px,calc(100vw - 20px));background:#0f1f38f2;backdrop-filter:blur(14px);border:1px solid var(--bd);border-radius:26px;display:flex;padding:8px;box-shadow:0 18px 44px #000a}
 #bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mu);font-size:11.5px;font-weight:750;padding:8px 2px;border-radius:19px}
 #bottomnav a span{font-size:19px;line-height:1}#bottomnav a.on{background:#1a3050;color:var(--acc);border:1px solid #3b82f655}
+body.guest{padding-bottom:24px}body.guest #wa{bottom:16px}
 /* Dashboard quick actions / services */
 .sechead{display:flex;align-items:center;justify-content:space-between;margin:26px 0 13px}.sechead h3{margin:0;font-size:19px}
 .sechead a{font-weight:800;font-size:13.5px}
@@ -222,7 +223,7 @@ const NAV=[["dashboard","grid","Dashboard"],["deploy","bolt","Bots"],["mybots","
 const NAV2=[["referral","users","Referral"],["coupon","ticket","Coupon"],["support","ring","Support"],["profile","user","Profile & Account"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();tab="dashboard";draw()}catch(x){$("#ae").textContent=x.message}}
 async function loginLink(e){e.preventDefault();try{await api("/auth/login-link","POST",Object.fromEntries(new FormData(e.target)))}catch(x){$("#ae").textContent=x.message}}
-const oauthBtns=()=>`<div class=oauth><a href="/api/auth/github">${ic("github")} Continue with GitHub</a><a class=google href="/api/auth/google">G&nbsp; Continue with Google</a></div><p class=mu style="text-align:center">— or with email —</p>`;
+const oauthBtns=()=>`<div class=oauth><a href="/api/auth/github">${ic("github")} Continue with GitHub</a></div><p class=mu style="text-align:center">— or with email —</p>`;
 const initials=n=>esc(String(n||"A").replace(/[^A-Za-z ]/g,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()||"A");
 function botImg(x,cls="botimg"){return `<div class=${cls}>${safeUrl(x.pic)?`<img src="${safeUrl(x.pic)}" alt="" onerror="this.remove()">`:`<span class=init>${initials(x.name)}</span>`}</div>`}
 function botCard(x,i){
@@ -272,7 +273,7 @@ const V={
  <p>ADEZ HOSTING is an all-in-one platform for WhatsApp Bot Hosting and SMM Services. Deploy your WhatsApp bot in seconds and keep it online 24/7, plus grow your social media with cheap and fast followers, likes, views, and subscribers for TikTok, Instagram, YouTube, Facebook, Telegram, and WhatsApp. One account, one wallet, everything you need.</p>
  <p style="margin-top:26px"><button onclick="mode='register';go('auth')">Create free account →</button> <button class=g onclick="mode='login';go('auth')">Log in</button></p>
  <div class=wrap>
- <h2 style="margin-top:42px">How it works</h2><div class=grid>${[["1 · Create account","Email, GitHub or Google sign-in."],["2 · Top up KSh","M-Pesa top-up to your KSh wallet."],["3 · Get SESSION_ID","Pair your WhatsApp on the pair site."],["4 · Deploy & run","Bot runs on the engine with logs and controls."]].map(x=>`<div class=card><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>
+ <h2 style="margin-top:42px">How it works</h2><div class=grid>${[["1 · Create account","Email or GitHub sign-in."],["2 · Top up KSh","M-Pesa top-up to your KSh wallet."],["3 · Get SESSION_ID","Pair your WhatsApp on the pair site."],["4 · Deploy & run","Bot runs on the engine with logs and controls."]].map(x=>`<div class=card><h3>${x[0]}</h3><p class=mu>${x[1]}</p></div>`).join("")}</div>
  <h2 style="margin-top:42px">FAQ</h2>
  <details class=card><summary>How much is bot hosting?</summary><p class=mu>KSh 70/month, KSh 840 for 12 months.</p></details>
  <details class=card><summary>Where do I get SESSION_ID?</summary><p class=mu>Open a bot template and use Step 1 (Open Session Generator) on its deploy page — each template has its own pair link set by admin.</p></details>
@@ -455,7 +456,7 @@ const V={
   <script>renderHistory()<\/script>`},
  async transactions(){return V.history()},
  privacy(){return legalPage("Privacy Policy",`
-  <h3>What we collect</h3><p>Your name, username, email, wallet balance and transaction history, bot deployments and settings, and the SESSION_ID / environment variables you enter to run your bot. If you sign in with GitHub or Google we receive your name, email and avatar from that provider.</p>
+  <h3>What we collect</h3><p>Your name, username, email, wallet balance and transaction history, bot deployments and settings, and the SESSION_ID / environment variables you enter to run your bot. If you sign in with GitHub we receive your name, email and avatar from that provider.</p>
   <h3>How we use it</h3><p>Only to run ADEZ HOSTING: your account, KSh wallet, bot deployment and recovery, SMM boosting orders, support and security. We do not sell your data.</p>
   <h3>Payments</h3><p>Card and M-Pesa payments are processed by our payment provider; we do not store your card number or M-Pesa PIN. Manual M-Pesa codes you submit are stored to verify your top-up.</p>
   <h3>Your session</h3><p>Your WhatsApp SESSION_ID is stored only to run your bot. Never share it with anyone else. Deleting a bot removes it from My Bots; contact support to request account or data deletion.</p>
@@ -629,6 +630,7 @@ function bottomNav(){
  ${item("deploy","bolt","Bots")}${item("mybots","bot","My Bots")}${item("topup","wallet","Top Up")}${item("dashboard","grid","Dashboard")}</nav>`;
 }
 function shell(inner){
+ document.body.classList.toggle("guest",!me);
  const navItem=x=>`<a href="#" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],18)}</span>${x[2]}</a>`;
  return `<div class=top><button class=iconbtn onclick="openDrawer()" aria-label="Menu">${ic("menu",20)}</button>
  <div class=logo><img class=mark src="/logo-icon.png" alt="ADEZ HOSTING logo"><span class=txt>ADEZ HOSTING</span></div>
@@ -657,7 +659,7 @@ function shell(inner){
  <a href="#" onclick="out();return false"><span>${ic("power",18)}</span>Logout</a></nav>`
  :`<nav class=nav><a href="#" onclick="go('home');return false"><span>${ic("home",18)}</span>Home</a><a href="#" onclick="mode='login';go('auth');return false"><span>${ic("key",18)}</span>Log in</a><a href="#" onclick="mode='register';go('auth');return false"><span>${ic("user",18)}</span>Create account</a>
  <h4>LEGAL</h4><a href="#" onclick="go('privacy');return false"><span>${ic("shield",18)}</span>Privacy Policy</a><a href="#" onclick="go('terms');return false"><span>${ic("file",18)}</span>Terms of Service</a><a href="#" onclick="go('refund');return false"><span>${ic("wallet",18)}</span>Refund Policy</a></nav>`}
- </aside></div>${inner}${bottomNav()}`;
+ </aside></div>${inner}${me?bottomNav():""}`;
 }
 async function draw(){
  if(!me){$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support"].includes(tab)?await V[tab]():V.home());return}
