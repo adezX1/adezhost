@@ -122,6 +122,26 @@ footer{border-top:1px solid var(--bd);padding:32px 20px;color:var(--mu);text-ali
 .qcard b{font-size:16px}.qcard .mu{font-size:12.5px}
 .qcard .arr{margin-top:auto;color:var(--gold);font-weight:900}
 @media(max-width:380px){.qcard{padding:13px}.qcard b{font-size:14.5px}}
+/* History / Recent Activity */
+.actcard{padding:8px 18px 12px}.acthead{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 8px}
+.acthead h3{margin:0;font-size:13px;letter-spacing:.12em;color:var(--mu);text-transform:uppercase}
+.acthead a{font-weight:800;font-size:13.5px}
+.actrow{display:flex;align-items:center;gap:13px;padding:13px 6px;border-top:1px solid #ffffff0d}
+.actic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#d8b0781a;border:1px solid #d8b07844;color:var(--gold)}
+.actic.in{background:#2563eb22;border-color:#3b82f655;color:#60a5fa}
+.actmain{flex:1;min-width:0}.acttitle{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actdate{color:var(--mu);font-size:12.5px;margin-top:2px}
+.actamt{font-weight:950;white-space:nowrap;text-align:right}.actamt.out{color:#f87171}.actamt.in{color:#60a5fa}
+.actamt small{display:block;color:var(--mu);font-weight:650;font-size:11px;text-transform:capitalize}
+/* Footer */
+footer.site{border-top:1px solid var(--bd);margin-top:44px;padding:38px 20px 26px;text-align:left;background:#0d0c0a}
+.footgrid{max-width:1080px;margin:auto;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:26px}
+@media(max-width:760px){.footgrid{grid-template-columns:1fr 1fr}}
+.footgrid h4{margin:0 0 13px;font-size:12px;letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+.footgrid a{display:block;color:var(--mu);padding:5px 0;font-weight:650}.footgrid a:hover{color:var(--gold)}
+.footdesc{color:var(--mu);font-size:13.5px;line-height:1.6;margin:13px 0;max-width:330px}
+.footbot{max-width:1080px;margin:28px auto 0;padding-top:18px;border-top:1px solid #ffffff0d;color:var(--mu);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.legal{max-width:760px}.legal h3{margin:24px 0 6px}.legal p,.legal li{color:var(--mu);line-height:1.65}
 @media(max-width:640px){.wrap{padding:18px 13px 34px}.logo span.txt{font-size:14px}}
 </style></head><body>
 <div id="splash"><div><div class="mark" style="width:74px;height:74px;font-size:36px;margin:auto">A</div><h1>ADEZ <span class="grad">HOSTING</span></h1><div class="mu">ADEZ TECH · WhatsApp Bot Hosting</div><div class="sq"><i></i><i></i><i></i></div></div></div>
@@ -164,6 +184,8 @@ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 
 share:'<path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v8h14v-8"/>',
 clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
 up:'<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
+arrOut:'<path d="M7 17 17 7M9 7h8v8"/>',
+arrIn:'<path d="m17 7-10 10M15 17H7V9"/>',
 x:'<path d="M5 5l14 14M19 5 5 19"/>',
 tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>',
 fork:'<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-7 4-10 6"/>',
@@ -172,6 +194,7 @@ const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 
 let me=null,tab="home",bots=[],mode="login",authTab="password",cat="All",query="",cfg={price:1,plans:[]},boostSvcs=[],boostCat="All",boostQuery="";
 let curBot=null,curEnv=[],depPlan=70,myDeps=[],myFilter="All",myQuery="";
+let hist=[],histFilter="All",histQuery="";
 const PLANS=[{label:"1 Month",days:35,coins:70},{label:"2 Months",days:60,coins:140},{label:"3 Months",days:90,coins:210},{label:"6 Months",days:180,coins:420},{label:"12 Months",days:365,coins:840}];
 const kes=c=>"KSh "+Number(c||0).toLocaleString();
 async function api(p,m="GET",b){const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Error");return j}
@@ -183,7 +206,7 @@ const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#dra
 const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open"));
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
-const NAV=[["dashboard","grid","Dashboard"],["deploy","bolt","Bots"],["mybots","bot","My Bots"],["recovery","refresh","Recovery"],["topup","wallet","Top Up"],["share","send","Share KSh"]];
+const NAV=[["dashboard","grid","Dashboard"],["deploy","bolt","Bots"],["mybots","bot","My Bots"],["recovery","refresh","Recovery"],["topup","wallet","Top Up"],["share","send","Share KSh"],["history","clock","History"]];
 const SVC=[["chat","chat","Global Chat"],["bug","bug","Report Bug"]];
 const NAV2=[["referral","users","Referral"],["coupon","ticket","Coupon"],["support","ring","Support"],["profile","user","Profile & Account"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();tab="dashboard";draw()}catch(x){$("#ae").textContent=x.message}}
@@ -210,6 +233,28 @@ function renderBotGrid(){
  const el=$("#botgrid");if(el)el.innerHTML=list.map(botCard).join("")||(bots.length?'<p class=mu>No bots match.</p>':`<div class=card><p class=mu>No bot templates yet.</p>${me&&me.role=="admin"?'<button onclick="go(\'admin\')">+ Add Bot Template</button>':""}</div>`);
  const ch=$("#botchips");if(ch){const cats=["All",...new Set(bots.map(b=>b.category||"Multi-Device"))];
   ch.innerHTML=cats.map(c=>`<span class="chip ${cat==c?"on":""}" onclick="cat=this.textContent;renderBotGrid()">${esc(c)}</span>`).join("");}}
+const fmtDate=d=>{const t=new Date(d);return isNaN(t)?esc(String(d||"").slice(0,10)):t.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+function actRow(x){
+ const inn=(x.coins||0)>0, zero=(x.coins||0)===0;
+ return `<div class=actrow><span class="actic ${inn?"in":""}">${ic(inn?"arrIn":"arrOut",18)}</span>
+ <div class=actmain><div class=acttitle title="${esc(x.title||"")}">${esc(x.title||x.type||"Transaction")}</div>
+ <div class=actdate>${fmtDate(x.createdAt)}${x.ref?" · "+esc(x.ref):""}</div></div>
+ <div class="actamt ${inn?"in":"out"}">${zero?"KSh 0":(inn?"+":"-")+"KSh "+Math.abs(x.coins).toLocaleString()}<small>${esc(x.status||"success")}</small></div></div>`;
+}
+function recentActivity(rows){
+ return `<div class="card actcard" style="margin-top:22px"><div class=acthead><h3>Recent Activity</h3><a href="#" onclick="go('history');return false">View All ${ic("arrOut",13)}</a></div>
+ ${rows&&rows.length?rows.map(actRow).join(""):'<p class=mu style="padding:4px 6px 12px">No activity yet. Top up, deploy a bot or place a boost order and it will show here.</p>'}</div>`;
+}
+function renderHistory(){
+ const cats=[["All","All"],["topup","Top Up"],["bots","Bots"],["boosting","SMM Boosting"],["share","Share"],["refund","Refunds"],["other","Other"]];
+ const ch=$("#histchips");if(ch)ch.innerHTML=cats.map(c=>`<span class="chip ${histFilter==c[0]?"on":""}" onclick="histFilter='${c[0]}';renderHistory()">${c[1]}</span>`).join("");
+ const list=hist.filter(x=>(histFilter=="All"||x.category==histFilter||(histFilter=="other"&&!["topup","bots","boosting","share","refund"].includes(x.category)))
+   &&((x.title||"")+" "+(x.ref||"")+" "+(x.type||"")+" "+(x.status||"")).toLowerCase().includes(histQuery.toLowerCase()));
+ const el=$("#histlist");if(el)el.innerHTML=list.length?list.map(actRow).join(""):'<p class=mu style="padding:14px 6px">No transactions match.</p>';
+ const c=$("#histcount");if(c)c.textContent=list.length+" transaction"+(list.length==1?"":"s");
+}
+const legalPage=(title,body)=>`<div class="wrap legal"><button class=g onclick="go(me?'dashboard':'home')">← Back</button><h1>${title}</h1><p class=mu>ADEZ HOSTING · ADEZ TECH · Kenya · Last updated 27 December 2026</p>${body}
+<p>Questions? Email <a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a>, call or WhatsApp <a href="https://wa.me/254111783552">+254 111 783 552</a>.</p></div>`;
 const V={
  home(){return `<div class=hero><span class=pill>${ic("bolt",14)} WhatsApp Bots · KSh Wallet · M-Pesa</span><h1>Deploy Powerful<br><span class=grad>WhatsApp Bots</span></h1>
  <p>Pick a bot template, paste your SESSION_ID, choose hosting duration and deploy on the ADEZ engine. Manage, recover and top up in KSh from one dashboard.</p>
@@ -221,7 +266,7 @@ const V={
  <details class=card><summary>Where do I get SESSION_ID?</summary><p class=mu>Open a bot template and use Step 1 (Open Session Generator) on its deploy page — each template has its own pair link set by admin.</p></details>
  <details class=card><summary>What if deploy fails?</summary><p class=mu>KSh is auto-refunded if the first deploy fails before going live.</p></details>
  <div class=card style="text-align:center;margin-top:34px"><h2>Ready to deploy your bot?</h2><button onclick="mode='register';go('auth')">Get started free</button></div></div>
- <footer>ADEZ HOSTING · ADEZ TECH · Built by Arnold Adez<br><a href="https://wa.me/254111783552">WhatsApp 0111 783 552</a></footer>`},
+ `},
  auth(){const err=new URLSearchParams(location.search).get("auth_error")||"";return `<div class=wrap><div class="card auth">
   <div class=logo><span class=mark>A</span><div>ADEZ HOSTING<div class=mu>ADEZ TECH</div></div></div>
   <h2>${mode=="login"?"Welcome back":"Create your account"}</h2><p class=mu>${mode=="login"?"Log in to deploy bots and manage your KSh wallet.":"Join ADEZ HOSTING and deploy your first WhatsApp bot."}</p>
@@ -242,6 +287,7 @@ const V={
   <div class="card stat"><div class=mu>Online</div><div class=big>${s.activeBots}</div><span class=ic style="border-color:#34d39988">${ic("check",18)}</span></div>
   <div class="card stat"><div class=mu>Boost Orders</div><div class=big>${s.boostOrders||0}</div><span class=ic>${ic("chart",20)}</span></div>
   <div class="card stat"><div class=mu>Referrals</div><div class=big>${s.referrals}</div><span class=ic>${ic("users",20)}</span></div></div>
+  ${recentActivity(s.recentActivity)}
   <div class=sechead><h3>Bot Templates</h3><a href="#" onclick="go('deploy');return false">View All →</a></div>
   ${featured.length?`<div class=botgrid>${featured.map(botCard).join("")}</div>`:`<div class=card><p class=mu>No bot templates yet.</p>${me.role=="admin"?'<button onclick="go(\'admin\')">+ Add Bot Template</button>':""}</div>`}
   <div class=sechead><h3>My Bots</h3><a href="#" onclick="go('mybots');return false">View All →</a></div>
@@ -336,8 +382,39 @@ const V={
   <label>Email</label><input value="${esc(me.email)}" disabled><label>New password (blank = keep)</label><input name=password type=password>
   <p class=err id=se></p><p class=ok id=so></p><button>Save profile</button></form>
   <div class=card style="max-width:500px;margin-top:14px"><h3>KSh Wallet</h3><p>Balance <b>${kes(me.coins)}</b></p>
-  <button onclick="go('topup')">Top Up</button> <button class=g onclick="go('transactions')">Transactions</button></div>`},
- async transactions(){const t=await api("/transactions");return `<h2>Transactions</h2><div class=card>${t.length?`<table><tr><th>Ref</th><th>Type</th><th>KSh</th><th>Status</th><th>Date</th></tr>${t.map(x=>`<tr><td>${esc(x.ref)}</td><td>${esc(x.type||"topup")}</td><td>${kes(x.coins)}</td><td>${esc(x.status)}</td><td>${esc((x.createdAt||"").slice(0,10))}</td></tr>`).join("")}</table>`:'<p class=mu>No transactions yet.</p>'}</div>`},
+  <button onclick="go('topup')">Top Up</button> <button class=g onclick="go('history')">History</button></div>`},
+ async history(){hist=await api("/transactions");
+  const spent=hist.filter(x=>x.coins<0&&x.status=="success").reduce((a,x)=>a-x.coins,0);
+  const received=hist.filter(x=>x.coins>0&&x.status=="success").reduce((a,x)=>a+x.coins,0);
+  return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>History</h2><span class=mu id=histcount></span>
+  <span style="margin-left:auto"></span><button class=g onclick="draw()">${ic("refresh",15)} Refresh</button></div>
+  <div class=stats style="grid-template-columns:1fr 1fr">
+  <div class="card stat"><div class=mu>Total received</div><div class=big style="color:#60a5fa">+${kes(received)}</div></div>
+  <div class="card stat"><div class=mu>Total spent</div><div class=big style="color:#f87171">-${kes(spent)}</div></div></div>
+  <input placeholder="Search history by title, ref or status…" value="${esc(histQuery)}" oninput="histQuery=this.value;renderHistory()">
+  <div class=chips id=histchips></div>
+  <div class="card actcard"><div id=histlist></div></div>
+  <script>renderHistory()<\/script>`},
+ async transactions(){return V.history()},
+ privacy(){return legalPage("Privacy Policy",`
+  <h3>What we collect</h3><p>Your name, username, email, wallet balance and transaction history, bot deployments and settings, and the SESSION_ID / environment variables you enter to run your bot. If you sign in with GitHub or Google we receive your name, email and avatar from that provider.</p>
+  <h3>How we use it</h3><p>Only to run ADEZ HOSTING: your account, KSh wallet, bot deployment and recovery, SMM boosting orders, support and security. We do not sell your data.</p>
+  <h3>Payments</h3><p>Card and M-Pesa payments are processed by our payment provider; we do not store your card number or M-Pesa PIN. Manual M-Pesa codes you submit are stored to verify your top-up.</p>
+  <h3>Your session</h3><p>Your WhatsApp SESSION_ID is stored only to run your bot. Never share it with anyone else. Deleting a bot removes it from My Bots; contact support to request account or data deletion.</p>
+  <h3>Contact</h3><p>ADEZ HOSTING, Kenya. Support email and phone are below.</p>`)},
+ terms(){return legalPage("Terms of Service",`
+  <h3>The service</h3><p>ADEZ HOSTING lets you deploy WhatsApp bots from templates added by admin, manage them from your dashboard, top up a KSh wallet, share KSh with other users, and order SMM boosting services.</p>
+  <h3>Your account</h3><p>Keep your password and SESSION_ID private. You are responsible for activity under your account and for the bot and content you deploy. Do not use the service for spam, fraud, or anything illegal; accounts doing so may be stopped.</p>
+  <h3>Wallet and pricing</h3><p>All prices are in Kenya Shillings (KSh). Bot hosting is charged for the duration you choose. SMM boosting is charged per order at the price shown before you confirm. Wallet balance has no cash value outside ADEZ HOSTING.</p>
+  <h3>Availability</h3><p>We work to keep bots online 24/7, but hosting, WhatsApp, or provider outages can interrupt service. Bot recovery is available from your dashboard.</p>
+  <h3>Changes</h3><p>We may update these terms and prices; continued use means you accept the updated terms.</p>`)},
+ refund(){return legalPage("Refund Policy",`
+  <h3>Automatic refunds</h3><ul>
+  <li>If your first bot deploy fails before the bot ever goes live, the KSh charged is refunded to your wallet automatically.</li>
+  <li>If an SMM boosting order fails to place, or the provider cancels it, the KSh charged is refunded to your wallet.</li></ul>
+  <h3>Not refundable</h3><p>Hosting time already used, bots that went live, delivered or in-progress boosting orders, and KSh already shared to another user cannot be refunded.</p>
+  <h3>Top-ups</h3><p>Unused wallet balance from a mistaken top-up can be reviewed by support within 7 days, with your M-Pesa transaction code or payment reference.</p>
+  <h3>How refunds are paid</h3><p>Refunds go back to your ADEZ HOSTING KSh wallet and show in your History. Contact support with your account email and transaction ref if a refund is missing.</p>`)},
  async admin(){const[u,b,cp,bg,py]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/bugs").catch(()=>[]),api("/admin/pays").catch(()=>[])]);bots=b;
   return `<h2>Admin — Templates / Users / Wallet</h2>
   <form class=card onsubmit="saveBot(event)" id=bf><h3 style="margin-top:0">+ Add Bot Template</h3><p class=mu>Templates you add here appear on the Bots page for users to deploy.</p><input type=hidden name=id><label>Name</label><input name=name required><label>Description</label><input name=desc>
@@ -484,6 +561,22 @@ function bottomNav(){
  return `<nav id=bottomnav>${item("boosting","chart","SMM Boosting")}
  ${item("deploy","bolt","Bots")}${item("mybots","bot","My Bots")}${item("topup","wallet","Top Up")}${item("dashboard","grid","Dashboard")}</nav>`;
 }
+function siteFooter(){
+ const svc=(t,label)=>`<a href="#" onclick="needAuth('${t}');return false">${label}</a>`;
+ const pg=(t,label)=>`<a href="#" onclick="go('${t}');return false">${label}</a>`;
+ return `<footer class=site><div class=footgrid>
+ <div><div class=logo><span class=mark>A</span><span>ADEZ HOSTING</span></div>
+ <p class=footdesc>Deploy powerful WhatsApp bots in minutes. Choose a bot template, link your session, pay in KSh, and your bot runs 24/7 with full control — start, stop, restart, logs and recovery. Plus SMM Boosting, all in one dashboard.</p>
+ <a href="mailto:adezx80@gmail.com">${ic("chat",14)} adezx80@gmail.com</a>
+ <a href="tel:+254111783552">${ic("ring",14)} +254 111 783 552</a></div>
+ <div><h4>Service</h4>${svc("deploy","Deploy Bots")}${svc("boosting","Social Boosting")}${svc("recovery","Bot Recovery")}</div>
+ <div><h4>Company</h4>${pg(me?"dashboard":"home","Home")}${pg("privacy","Privacy Policy")}${pg("terms","Terms of Service")}${pg("refund","Refund Policy")}${pg("support","Support")}</div>
+ <div><h4>Social</h4>
+ <a href="https://wa.me/254111783552" target=_blank rel=noopener>WhatsApp Support</a>
+ <a href="https://whatsapp.com/channel/0029VbEd5oaFcowAOEmPku1R" target=_blank rel=noopener>WhatsApp Channel</a></div>
+ </div>
+ <div class=footbot><span>Copyright 2026 ADEZ HOSTING. All rights reserved.</span><span>CEO Arnold Adez · Kenya</span></div></footer>`;
+}
 function shell(inner){
  const navItem=x=>`<a href="#" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],18)}</span>${x[2]}</a>`;
  return `<div class=top><button class=iconbtn onclick="openDrawer()" aria-label="Menu">${ic("menu",20)}</button>
@@ -500,6 +593,7 @@ function shell(inner){
  <a href="#" onclick="go('topup');return false">${ic("wallet")} KSh Wallet <b style="margin-left:auto;color:var(--gold)">${kes(me.coins)}</b></a>
  <a href="#" onclick="go('dashboard');return false">${ic("grid")} Dashboard</a>
  <a href="#" onclick="go('topup');return false">${ic("wallet")} Top Up</a>
+ <a href="#" onclick="go('history');return false">${ic("clock")} History</a>
  <a href="#" onclick="go('profile');return false">${ic("user")} Profile & Account</a>
  <a href="#" onclick="out();return false">${ic("power")} Sign Out</a></div>`
  :`<button class=g onclick="mode='login';go('auth')">Log in</button><button onclick="mode='register';go('auth')">Get started</button>`}</div>
@@ -510,10 +604,10 @@ function shell(inner){
  <h4>ACCOUNT</h4>${NAV2.map(navItem).join("")}${me.role=="admin"?navItem(["admin","shield","Admin"]):""}
  <a href="#" onclick="out();return false"><span>${ic("power",18)}</span>Sign Out</a></nav>`
  :`<nav class=nav><a href="#" onclick="go('home');return false"><span>${ic("home",18)}</span>Home</a><a href="#" onclick="mode='login';go('auth');return false"><span>${ic("key",18)}</span>Log in</a><a href="#" onclick="mode='register';go('auth');return false"><span>${ic("user",18)}</span>Create account</a></nav>`}
- </aside></div>${inner}${bottomNav()}`;
+ </aside></div>${inner}${siteFooter()}${bottomNav()}`;
 }
 async function draw(){
- if(!me){$("#app").innerHTML=shell(tab=="auth"?await V.auth():V.home());return}
+ if(!me){$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support"].includes(tab)?await V[tab]():V.home());return}
  if(tab=="home"||tab=="auth")tab="dashboard";
  $("#app").innerHTML=shell(`<div class=wrap id=main>Loading…</div>`);
  try{$("#main").innerHTML=await V[tab]();
