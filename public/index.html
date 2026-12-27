@@ -60,6 +60,15 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px so
 dialog{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:24px;max-width:560px;width:95%;max-height:92vh;overflow:auto}
 dialog.logdlg{max-width:820px;padding:0;background:#0c0b09;border-color:#33302a;overflow:hidden}
 dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
+dialog.del{max-width:430px;padding:0;overflow:hidden;text-align:center}
+.delhead{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 0}
+.delhead h3{margin:0;font-size:19px;text-align:left;word-break:break-all}
+.delx{width:38px;height:38px;border-radius:50%;background:#24211d;border:1px solid var(--bd);color:var(--tx);padding:0;flex:none}
+.delbody{padding:8px 24px 24px}
+.delicon{width:76px;height:76px;margin:14px auto 16px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fb718533,#d8b07822);border:1.5px solid #fb718566;display:grid;place-items:center;font-size:36px}
+.delbtns{display:flex;gap:12px;margin-top:22px}.delbtns button{flex:1;padding:14px;font-size:15px}
+button.danger{background:linear-gradient(180deg,#ef4444,#dc2626);color:#fff}
+button.danger:disabled{opacity:.6}
 .termhead{display:flex;align-items:center;gap:10px;padding:13px 16px;background:#171512;border-bottom:1px solid #2c2925;flex-wrap:wrap}
 .dots{display:flex;gap:7px}.dots i{width:12px;height:12px;border-radius:50%}.dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
 .termtitle{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:14px;word-break:break-all}
@@ -357,7 +366,7 @@ function depCard(x){
  <button class=g onclick="botEnv('${x._id}')">⚙ Vars</button>
  <button class=g onclick="botAction('${x._id}','redeploy')">⬆ Redeploy</button>
  <button class=em onclick="renewBot('${x._id}','${esc(x.appName)}')">◷ Renew</button>
- <span style="margin-left:auto"></span><button class=g title="Delete" onclick="botDelete('${x._id}')">🗑</button></div>
+ <span style="margin-left:auto"></span><button class=g title="Delete" onclick="botDelete('${x._id}','${esc(x.appName)}')">🗑</button></div>
  <div id="env-${x._id}"></div></div>`;
 }
 function renderMyList(){
@@ -394,7 +403,24 @@ function boostTotal(){const s=boostSvcs.find(x=>x.id==$("#bsvc")?.value),q=+$("#
 async function boostOrder(e){e.preventDefault();try{const o=await api("/boosting/order","POST",{service:$("#bsvc").value,link:$("#blink").value,quantity:+$("#bqty").value});await refresh();$("#boo").textContent="Order placed: "+o.serviceName+" ("+o.status+")";setTimeout(draw,800)}catch(x){$("#boe").textContent=x.message}}
 async function boostStatus(id){try{await api(`/boosting/orders/${id}/status`,"POST",{});draw()}catch(x){alert(x.message)}}
 async function botAction(id,a){try{await api(`/deployments/${id}/${a}`,"POST",{});draw()}catch(x){alert(x.message)}}
-async function botDelete(id){if(confirm("Delete this bot?")){try{await api(`/deployments/${id}`,"DELETE");draw()}catch(x){alert(x.message)}}}
+let delId=null;
+function botDelete(id,name){
+ delId=id;clearInterval(logTimer);
+ const d=$("#dlg");d.className="del";
+ d.innerHTML=`<div class=delhead><h3>Delete ${esc(name||"bot")}?</h3><button class=delx onclick="$('#dlg').close()" aria-label="Close">✕</button></div>
+ <div class=delbody><div class=delicon>⚠️</div>
+ <p style="margin:0">Are you sure you want to permanently delete <b>${esc(name||"this bot")}</b>?</p>
+ <p class=mu>This will stop the bot and remove it from My Bots. This action cannot be undone.</p>
+ <p class=err id=delerr></p>
+ <div class=delbtns><button class=g onclick="$('#dlg').close()">Cancel</button>
+ <button class=danger id=delconfirm onclick="confirmDelete()">Confirm Delete</button></div></div>`;
+ if(!d.open)d.showModal();
+}
+async function confirmDelete(){
+ const btn=$("#delconfirm");btn.disabled=true;btn.textContent="Deleting…";
+ try{await api(`/deployments/${delId}`,"DELETE");$("#dlg").close();draw()}
+ catch(x){$("#delerr").textContent=x.message;btn.disabled=false;btn.textContent="Confirm Delete"}
+}
 let logId=null,logName="",logRaw=[],logTimer=null;
 function colorLog(line){
  let t=esc(line);
