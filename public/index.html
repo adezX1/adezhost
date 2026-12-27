@@ -41,7 +41,7 @@ label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.07
 #drawer{position:fixed;inset:0;z-index:60;display:none}#drawer.open{display:block}#scrim{position:absolute;inset:0;background:#000a}
 .side{position:absolute;left:0;top:0;bottom:0;width:292px;max-width:88vw;background:var(--bg2);border-right:1px solid var(--bd);padding:18px 14px;overflow:auto;animation:sl .25s}@keyframes sl{from{transform:translateX(-40px);opacity:0}}
 .usercard{background:linear-gradient(135deg,#13234E,#152337);border:1px solid #1E51EB44;border-radius:16px;padding:16px;margin:14px 0}
-.nav a{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:12px;color:var(--mu);font-weight:650;margin:2px 0}.nav a.on,.nav a:hover{background:#1E51EB1f;color:var(--acc)}
+.nav a{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:12px;color:#D1D6DB;font-weight:600;font-size:15.5px;margin:2px 0}.nav a span{color:#1E51EB;display:grid;place-items:center;flex:none}.nav a.on{background:#152337;color:#E7EBEF;box-shadow:inset 0 0 0 1px #2C394B}.nav a:hover{background:#152337;color:#E7EBEF}
 .nav h4{color:#98A4B3;font-size:11px;letter-spacing:.14em;margin:20px 12px 7px}
 .wrap{max-width:1080px;margin:0 auto;padding:22px 16px 40px}
 .card{background:#152337;border:1px solid var(--bd);border-radius:16px;padding:20px}
@@ -273,6 +273,9 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?esc(u):"";
 const avatarSrc=u=>/^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(u||"")?esc(u):"";
 const I={
+cloud:'<path d="M7 18.5h9.5a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 5.7 11 3.8 3.8 0 0 0 7 18.5z"/><path d="M12 12v6M9.5 15.5 12 13l2.5 2.5"/>',
+chip:'<rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx="1"/><path d="M9.5 7V3.5M14.5 7V3.5M9.5 20.5V17M14.5 20.5V17M7 9.5H3.5M7 14.5H3.5M20.5 9.5H17M20.5 14.5H17"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9z"/>',
 grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
 bolt:'<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/>',
 bot:'<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M8 4h8"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/><path d="M9.5 17.5h5"/>',
@@ -322,8 +325,8 @@ const PLANS=[{label:"1 Month",days:35,coins:70},{label:"2 Months",days:60,coins:
 const kes=c=>"KSh "+Number(c||0).toLocaleString();
 async function api(p,m="GET",b){const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Error");return j}
 const refresh=async()=>{me=await api("/me")};
-const ROUTES={"/":"home","/bots":"deploy","/deploy":"deploy","/deploy-bot":"deploybot","/my-bots":"mybots","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/boosting":"boosting","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"history","/settings":"profile","/profile":"profile","/recovery":"recovery","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund"};
-const PATHS={home:"/",deploy:"/bots",deploybot:"/deploy-bot",mybots:"/my-bots",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/smm-boost",history:"/history",profile:"/settings",recovery:"/recovery",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund"};
+const ROUTES={"/":"home","/bots":"deploy","/deploy":"deploy","/deploy-bot":"deploybot","/my-bots":"mybots","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/recovery":"recovery","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund"};
+const PATHS={home:"/",deploy:"/bots",deploybot:"/deploy-bot",mybots:"/my-bots",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/smm-boost",smmorders:"/smm-orders",history:"/history",transactions:"/transactions",profile:"/settings",recovery:"/recovery",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund"};
 const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
 function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const t=ROUTES[p];if(!t)return false;tab=t;if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
 const go=(t,push=true)=>{tab=t;closeDrawer();closeMenus();if(push&&location.pathname!==pathFor(t))history.pushState({tab:t},"",pathFor(t));draw();scrollTo(0,0)};
@@ -336,8 +339,8 @@ const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#dra
 const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open"));
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
-const NAV=[["dashboard","grid","Dashboard"],["deploy","bolt","Bots"],["mybots","bot","My Bots"],["recovery","refresh","Recovery"],["topup","wallet","Top Up"],["history","clock","History"]];
-const NAV2=[["referral","users","Referral"],["coupon","ticket","Coupon"],["support","ring","Support"],["profile","user","Profile & Account"]];
+const NAV=[["dashboard","grid","Dashboard"],["topup","wallet","Top Up Wallet"],["deploy","cloud","Deploy Bot"],["mybots","chip","My Bots"],["boosting","globe","Social Media Boosting"],["smmorders","clock","My SMM Orders"],["recovery","key","Recovery"],["referral","users","Referral"],["transactions","clock","Transactions"],["history","clock","History"]];
+const NAV2=[["coupon","ticket","Coupon"],["support","ring","Support"],["profile","gear","Settings"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();go("dashboard")}catch(x){$("#ae").textContent=x.message}}
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
 function togglePw(b){const i=b.parentElement.querySelector("input"),show=i.type=="password";i.type=show?"text":"password";b.innerHTML=ic(show?"eyeOff":"eye",20);b.setAttribute("aria-label",show?"Hide password":"Show password");b.title=show?"Hide password":"Show password";i.focus()}
@@ -582,7 +585,7 @@ const V={
     api("/boosting/services").catch(e=>({configured:false,services:[],note:e.message})),
     api("/boosting/config").catch(()=>({})),
     api("/boosting/orders").catch(()=>[])]);
-  const head=`<div class=smmhero><span class=pill>${ic("chart",14)} ADEZ HOSTING</span>
+  const head=`<div class=smmhero><span class=pill>${ic("globe",14)} ADEZ HOSTING</span>
   <h1>SOCIAL MEDIA<br><span class=grad>BOOSTER</span></h1>
   <p class=mu>Boost followers, likes, views and more across social media. Pay in KSh from your wallet — no card needed.</p></div>
   <div class=stats style="grid-template-columns:repeat(3,1fr)">
@@ -602,7 +605,7 @@ const V={
   <h2 style="margin:18px 0 6px">Services Temporarily Unavailable</h2>
   <p class=mu>SMM boosting services are being set up and will open here soon. Your KSh balance stays safe in your wallet.</p>
   <p style="margin-top:18px"><button class=g onclick="go('dashboard')">Back to Dashboard</button></p></div>
-  ${orders.length?`<h3>My boost orders</h3>${orders.map(boostCard).join("")}`:""}`;
+  ${orders.length?`<div class=sechead><h3>My boost orders</h3><a href="/smm-orders" onclick="go('smmorders');return false">View all</a></div>${orders.map(boostCard).join("")}`:""}`;
   boostSvcs=j.services;
   return head+`
   <div class=sechead><h3>Services</h3><span class=mu id=boostcount></span></div>
@@ -613,8 +616,27 @@ const V={
   <label>Quantity</label><input id=bqty type=number min=1 value=1000 oninput="boostTotal()"><p>Total <b id=btotal>—</b></p>
   <p class=err id=boe></p><p class=ok id=boo></p><button style="width:100%;padding:15px">Place boost order</button></form>
   <div class="card actcard" style="margin-top:16px"><div id=boostlist></div></div>
-  <h3>My boost orders</h3>${orders.map(boostCard).join("")||'<p class=mu>No boost orders yet.</p>'}
+  <div class=sechead><h3>My boost orders</h3><a href="/smm-orders" onclick="go('smmorders');return false">View all</a></div>${orders.map(boostCard).join("")||'<p class=mu>No boost orders yet.</p>'}
   <script>renderBoostSvcs()<\/script>`},
+ async smmorders(){
+  const orders=(await api("/boosting/orders").catch(()=>[])).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+  const spent=orders.filter(o=>!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
+  const active=orders.filter(o=>/pending|placing|progress|processing/i.test(o.status||"")).length;
+  return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>My SMM Orders</h2>
+  <span style="margin-left:auto"></span><button class=g onclick="draw()">${ic("refresh",15)} Refresh</button>
+  <button onclick="go('boosting')">${ic("globe",15)} New Order</button></div>
+  <div class=stats style="grid-template-columns:repeat(3,1fr)">
+  <div class="card stat"><div class=mu>Total Orders</div><div class=big>${orders.length}</div><span class=ic>${ic("clock",20)}</span></div>
+  <div class="card stat"><div class=mu>In Progress</div><div class=big>${active}</div><span class=ic>${ic("globe",20)}</span></div>
+  <div class="card stat"><div class=mu>Total Spent</div><div class=big>${kes(spent)}</div><span class=ic>${ic("wallet",20)}</span></div></div>
+  ${orders.length?orders.map(o=>`<div class=card style="margin-bottom:10px"><b>${esc(o.serviceName||o.service)}</b> <span class=pill>${esc(o.status)}</span>
+  <div class=mu style="margin-top:6px">${fmtDate(o.createdAt)} · Qty ${(o.quantity||0).toLocaleString()} · ${kes(o.coins)}${o.category?" · "+esc(o.category):""}${o.providerOrder?" · Order #"+esc(o.providerOrder):""}</div>
+  <div class=mu style="word-break:break-all">${esc(o.link||"")}${o.remains!=null?" · remains "+esc(o.remains):""}${o.startCount!=null?" · start "+esc(o.startCount):""}${o.refunded?" · refunded":""}</div>
+  ${o.error?`<p class=err>${esc(o.error)}</p>`:""}${o.providerOrder?`<p style="margin:10px 0 0"><button class=g onclick="boostStatus('${o._id}')">${ic("refresh",14)} Refresh status</button></p>`:""}</div>`).join("")
+  :`<div class="card emptybots"><div class=emptychip>${ic("clock",40)}</div>
+  <h2 style="margin:20px 0 6px">No SMM Orders Yet</h2>
+  <p class=mu>Your boosting orders will appear here with quantity, KSh cost and live status.</p>
+  <p style="margin-top:20px"><button onclick="go('boosting')" style="padding:14px 30px">${ic("globe",15)} Social Media Boosting</button></p></div>`}`},
  async referral(){const r=await api("/referral");const link=location.origin+"/?ref="+(me.username||me._id);return `<h2>Referral</h2><div class=card style="max-width:580px">
   <label>Your referral link</label><input id=rl value="${esc(link)}" readonly><button onclick="navigator.clipboard.writeText($('#rl').value);this.textContent='Copied'">Copy link</button>
   <div class=stats><div class="card stat"><div class=mu>Referrals</div><div class=big>${r.count}</div></div></div>
@@ -829,7 +851,7 @@ async function botEnv(id){try{const j=await api(`/deployments/${id}/env`);$("#en
 async function saveEnv(e,id){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const vars=Object.entries(d).filter(([k])=>!k.startsWith("__")).map(([key,value])=>({key,value}));if(d.__newkey)vars.push({key:d.__newkey,value:d.__newval});try{await api(`/deployments/${id}/env`,"PUT",{vars});alert("Vars saved — restart/redeploy to apply");draw()}catch(x){alert(x.message)}}
 function bottomNav(){
  const item=(t,icn,label)=>`<a href="${pathFor(t)}" class="${tab==t||(t=="deploy"&&tab=="deploybot")?"on":""}" onclick="needAuth('${t}');return false"><span>${ic(icn,20)}</span>${label}</a>`;
- return `<nav id=bottomnav>${item("boosting","chart","SMM Boosting")}
+ return `<nav id=bottomnav>${item("boosting","globe","SMM Boosting")}
  ${item("deploy","bolt","Bots")}${item("mybots","bot","My Bots")}${item("topup","wallet","Top Up")}${item("dashboard","grid","Dashboard")}</nav>`;
 }
 function shell(inner){
@@ -844,7 +866,7 @@ function shell(inner){
  <div class=menu id=bellmenu><div class=hd><b>Notifications</b><div class=mu>Wallet ${kes(me.coins)}</div></div>
  <a href="#" onclick="go('topup');return false">${ic("wallet")} Top up KSh wallet</a>
  <a href="#" onclick="go('deploy');return false">${ic("link")} Get SESSION_ID — pick a bot template</a>
- <a href="#" onclick="go('boosting');return false">${ic("chart")} SMM Boosting in KSh</a>
+ <a href="#" onclick="go('boosting');return false">${ic("globe")} Social Media Boosting in KSh</a>
  <a href="#" onclick="go('support');return false">${ic("ring")} Support</a></div>
  <div class=menu id=profilemenu><div class=hd><b>${esc(me.name||me.username)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div></div>
  <a href="#" onclick="go('topup');return false">${ic("wallet")} KSh Wallet <b style="margin-left:auto;color:var(--acc)">${kes(me.coins)}</b></a>
@@ -857,7 +879,7 @@ function shell(inner){
  <div id=drawer><div id=scrim onclick="closeDrawer()"></div><aside class=side>
  <div class=logo><img class=mark src="/logo-icon.png?v=2" alt="ADEZ HOSTING logo"><span>ADEZ HOSTING</span><button class=iconbtn style="margin-left:auto" onclick="closeDrawer()" aria-label="Close">${ic("x",18)}</button></div>
  ${me?`<div class=usercard><b>${esc(me.name)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div><div style="margin-top:8px"><span class=pill>${kes(me.coins)}</span> <span class=pill>${esc(me.role)}</span></div></div>
- <nav class=nav>${NAV.map(navItem).join("")}${navItem(["boosting","chart","SMM Boosting"])}
+ <nav class=nav>${NAV.map(navItem).join("")}
  <h4>ACCOUNT</h4>${NAV2.map(navItem).join("")}${me.role=="admin"?navItem(["admin","shield","Admin"]):""}
  <h4>LEGAL</h4>${navItem(["privacy","shield","Privacy Policy"])}${navItem(["terms","file","Terms of Service"])}${navItem(["refund","wallet","Refund Policy"])}
  <a href="#" onclick="out();return false"><span>${ic("power",18)}</span>Logout</a></nav>`

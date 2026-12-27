@@ -70,7 +70,7 @@ const heroImage = require("./hero-image"); // homepage hero banner, embedded bas
 app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
 app.use(express.static("public"));
 // Real page URLs (SPA routes): serve the app shell, client opens the page from pathname
-const PAGE_ROUTES=["/","/bots","/deploy","/deploy-bot","/my-bots","/dashboard","/admin","/top-up","/smm-boost","/boosting","/login","/signup","/register","/history","/transactions","/settings","/profile","/recovery","/referral","/coupon","/support","/privacy","/terms","/refund"];
+const PAGE_ROUTES=["/","/bots","/deploy","/deploy-bot","/my-bots","/dashboard","/admin","/top-up","/smm-boost","/boosting","/smm-orders","/login","/signup","/register","/history","/transactions","/settings","/profile","/recovery","/referral","/coupon","/support","/privacy","/terms","/refund"];
 app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };
@@ -452,7 +452,7 @@ app.get("/api/boosting/services",auth(),wrap(async(req,res)=>{
   if(!boostConfigured()) return res.json({configured:false,services:[],note:"Boosting API not configured yet — admin must add BOOSTING_API_URL and BOOSTING_API_KEY in host env."});
   res.json({configured:true,markup:BOOST_MARKUP,services:await boostServices(req.query.refresh==="1")});
 }));
-app.get("/api/boosting/orders",auth(),wrap(async(req,res)=>res.json((await all("boostOrders")).filter(o=>o.user===req.user._id||req.user.role==="admin"))));
+app.get("/api/boosting/orders",auth(),wrap(async(req,res)=>res.json((await all("boostOrders")).filter(o=>o.user===req.user._id))));
 app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
   const serviceId=String(req.body.service||""), link=String(req.body.link||"").trim(), qty=Math.trunc(+req.body.quantity);
   if(!serviceId||!/^https?:\/\//i.test(link)||!(qty>=1)) throw new Error("Service, valid link and quantity required");
