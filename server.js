@@ -41,7 +41,7 @@ const E = require("./engine");               // existing ADEZ HOST deployment en
 const edb = engineDb.db;
 let pool = null, mongoDb = null, dbMode = 'json-file', dbReady = false, dbError = null;
 const mongo = require('./mongo');
-const HUB_COLLS = ['users','bots','coupons','pays','deps','boostOrders','notifications','settings','supportChats'];
+const HUB_COLLS = ['users','bots','coupons','pays','deps','boostOrders','notifications','settings','supportChats','earnClaims'];
 const mcol = c => mongoDb.collection('hub_' + c);
 const mem = new Map(), memColl = c => { if (!mem.has(c)) mem.set(c, new Map()); return mem.get(c); };
 const DATA_FILE = process.env.DATA_FILE || path.join(process.env.DATA_DIR || __dirname, "data.json");
@@ -154,7 +154,7 @@ const heroImage = require("./hero-image"); // homepage hero banner, embedded bas
 app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
 app.use(express.static("public"));
 // Real page URLs (SPA routes): serve the app shell, client opens the page from pathname
-const PAGE_ROUTES=["/","/bots","/deploy","/deploy-bot","/my-bots","/dashboard","/admin","/top-up","/smm-boost","/smm-boost/order","/smm-order","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/recovery","/referral","/coupon","/support","/privacy","/terms","/refund","/api-docs"];
+const PAGE_ROUTES=["/","/bots","/deploy","/deploy-bot","/my-bots","/dashboard","/admin","/top-up","/smm-boost","/smm-boost/order","/smm-order","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/recovery","/referral","/coupon","/support","/privacy","/terms","/refund","/api-docs","/earn-money"];
 app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const isSuper = u => !!u && (!!u.superAdmin || isSuperAdminEmail(u.email));
@@ -360,6 +360,48 @@ app.post("/api/admin/support/:id/reply",auth(true),wrap(async(req,res)=>{const c
  res.json({ok:1,chat:supportView(upd)})}));
 app.post("/api/admin/support/:id/read",auth(true),wrap(async(req,res)=>{const chat=await update("supportChats",req.params.id,{unreadAdmin:0});if(!chat)throw new Error("Chat not found");res.json({ok:1,chat:supportView(chat)})}));
 app.post("/api/admin/support/:id/status",auth(true),wrap(async(req,res)=>{const st=req.body.status==="closed"?"closed":"open";const chat=await update("supportChats",req.params.id,{status:st});if(!chat)throw new Error("Chat not found");res.json({ok:1,chat:supportView(chat)})}));
+
+// Earn Money (BWM-style tasks, paid in XS): submit proof -> support inbox +
+// admin review; approve credits XS once.
+const EARN_TASKS=[
+ {id:"youtube",title:"YouTube video",reward:280,desc:"Create a YouTube video about ADEZCLOUD — show deploying a WhatsApp bot or SMM boosting, mention adezcloud.sryze.cc in the video and description.",proof:"Paste your YouTube video link"},
+ {id:"tiktok",title:"TikTok video",reward:185,desc:"Post a TikTok video about ADEZCLOUD — deploying a WhatsApp bot or boosting — and mention adezcloud.sryze.cc.",proof:"Paste your TikTok video link"},
+ {id:"whatsapp-channel",title:"WhatsApp channel post",reward:185,desc:"Share ADEZCLOUD on your WhatsApp channel — post about bot hosting / SMM boosting with the adezcloud.sryze.cc link.",proof:"Paste your WhatsApp channel link and describe the post (screenshot details / date)"},
+ {id:"forum",title:"Forum post",reward:280,desc:"Write a helpful forum post about ADEZCLOUD WhatsApp bot hosting or SMM boosting, with the adezcloud.sryze.cc link. No spam — real posts only.",proof:"Paste your forum post link"},
+ {id:"guest-post",title:"Guest post / article",reward:280,desc:"Publish a guest post or article about ADEZCLOUD on a blog or website, linking to adezcloud.sryze.cc.",proof:"Paste your article link"},
+ {id:"review",title:"Review ADEZCLOUD",reward:190,desc:"Write an honest review of ADEZCLOUD (bot hosting, SMM boosting, support) where people can read it.",proof:"Paste your review link"}];
+const earnView=c=>({_id:c._id,taskId:c.taskId,title:c.title,reward:c.reward,proof:c.proof,status:c.status,reason:c.reason||"",createdAt:c.createdAt,reviewedAt:c.reviewedAt||null,userId:c.userId,name:c.name||"",username:c.username||"",email:c.email||""});
+app.get("/api/earn/tasks",auth(),wrap(async(req,res)=>{const mine=(await all("earnClaims")).filter(c=>c.userId===req.user._id).map(earnView);
+ res.json({ok:1,tasks:EARN_TASKS,claims:mine,earned:mine.filter(c=>c.status==="approved").reduce((a,c)=>a+c.reward,0),balance:req.user.coins||0})}));
+app.post("/api/earn/submit",auth(),wrap(async(req,res)=>{const t=EARN_TASKS.find(x=>x.id===String(req.body.taskId||""));if(!t)throw new Error("Choose a task");
+ const proof=String(req.body.proof||"").trim().slice(0,1000);if(proof.length<8)throw new Error("Add your proof — "+t.proof.toLowerCase());
+ const mine=await all("earnClaims");
+ if(mine.some(c=>c.userId===req.user._id&&c.taskId===t.id&&c.status==="approved"))throw new Error("You already earned "+t.reward+" XS for this task");
+ if(mine.some(c=>c.userId===req.user._id&&c.taskId===t.id&&c.status==="pending"))throw new Error("Your proof for this task is already waiting for admin review");
+ const claim=await create("earnClaims",{userId:req.user._id,name:req.user.name||"",username:req.user.username||"",email:req.user.email||"",taskId:t.id,title:t.title,reward:t.reward,proof,status:"pending"});
+ // Proof also lands in the support inbox so admin sees it in Support chat.
+ let chat=(await all("supportChats")).find(c=>c.userId===req.user._id);
+ if(!chat)chat=await create("supportChats",{userId:req.user._id,guestHash:"",name:req.user.name||req.user.username||"User",email:req.user.email||"",username:req.user.username||"",status:"open",messages:[],unreadAdmin:0,unreadUser:0,lastAt:new Date().toISOString()});
+ const msg={id:newId(),from:"user",byName:chat.name||"User",body:"EARN MONEY proof — "+t.title+" ("+t.reward+" XS)\nProof: "+proof+"\nClaim: "+claim._id+" — approve in Admin → Earn Money submissions.",at:new Date().toISOString()};
+ await update("supportChats",chat._id,{messages:[...(chat.messages||[]),msg].slice(-500),unreadAdmin:(chat.unreadAdmin||0)+1,status:"open",lastAt:msg.at});
+ for(const a of (await all("users")).filter(x=>x.role==="admin"||isSuper(x)))await create("notifications",{title:"Earn Money proof submitted",body:(req.user.name||req.user.username||"A user")+" submitted "+t.title+" proof for "+t.reward+" XS",link:"/admin",target:"user",userId:a._id,by:SUPPORT_EMAIL,readBy:[]});
+ res.json({ok:1,claim:earnView(claim),note:"Proof sent via Support. Admin will review and credit "+t.reward+" XS if approved."})}));
+app.get("/api/admin/earn",auth(true),wrap(async(_,res)=>{const list=(await all("earnClaims")).map(earnView);
+ res.json({ok:1,pending:list.filter(c=>c.status==="pending").length,claims:list})}));
+app.post("/api/admin/earn/:id/approve",auth(true),wrap(async(req,res)=>{const c=await getById("earnClaims",req.params.id);if(!c)throw new Error("Claim not found");
+ if(c.status==="approved")throw new Error("Already approved and credited");
+ if(c.status!=="pending")throw new Error("This claim was rejected — user must submit new proof");
+ const upd=await update("earnClaims",c._id,{status:"approved",reviewedAt:new Date().toISOString(),reviewedBy:req.user.email});
+ await incCoins(c.userId,c.reward);
+ await recordTx(c.userId,c.reward,"earn","Earn Money: "+c.title,{amount:0,ref:"earn-"+c._id.slice(0,8)});
+ await create("notifications",{title:"Earn Money approved: +"+c.reward+" XS",body:"Your "+c.title+" proof was approved. "+c.reward+" XS added to your wallet.",link:"/earn-money",target:"user",userId:c.userId,by:SUPPORT_EMAIL,readBy:[]});
+ res.json({ok:1,claim:earnView(upd),balance:(await getById("users",c.userId))?.coins||0})}));
+app.post("/api/admin/earn/:id/reject",auth(true),wrap(async(req,res)=>{const c=await getById("earnClaims",req.params.id);if(!c)throw new Error("Claim not found");
+ if(c.status!=="pending")throw new Error("Only pending claims can be rejected");
+ const reason=String(req.body.reason||"").trim().slice(0,300);
+ const upd=await update("earnClaims",c._id,{status:"rejected",reason,reviewedAt:new Date().toISOString(),reviewedBy:req.user.email});
+ await create("notifications",{title:"Earn Money proof not approved",body:"Your "+c.title+" proof was not approved."+(reason?" Reason: "+reason:"")+" You can submit new proof.",link:"/earn-money",target:"user",userId:c.userId,by:SUPPORT_EMAIL,readBy:[]});
+ res.json({ok:1,claim:earnView(upd)})}));
 app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ manualPayment:x.manualPayment, mpesaTill:x.mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, plans: x.plans, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, iconUrl:x.iconUrl, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, darajaConfigured: darajaOk(x), darajaEnv:x.darajaEnv, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup, boostingProfitPercent: x.boostingProfitPercent })}));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
@@ -392,7 +434,8 @@ function txTitle(x, boostByRef) {
   if (t === "mpesa-code") return "M-Pesa top-up (" + String(x.ref||"").replace(/^mpesa-/,"") + ")";
   if (t === "share-out") return "XS sent to " + (x.to || "user");
   if (t === "share-in") return "XS received from " + (x.from || "user");
-  if (t === "coupon") return "Coupon redeemed";
+  if(t==="coupon") return "Coupon redeemed";
+  if (t === "earn") return "Earn Money reward";
   if (t === "signup-bonus") return "Signup bonus: 3 XS";
   if (t === "referral-bonus") return "Referral bonus: 5 XS";
   if (t === "bot-deploy") return "Bot deploy";
