@@ -757,36 +757,81 @@ app.post("/api/admin/pays/:id/approve",auth(true),wrap(async(req,res)=>{const p=
    XS charged = ceil(rate * quantity/1000 * (1 + adminProfitPercent/100) * BOOSTING_COIN_RATE / XS_RATE).
    BOOSTING_COIN_RATE converts provider currency to KSh (default 1). */
 let boostCache={at:0,services:[]};
+/* BWM-style service colour categorisation. Provider names/categories carry the
+   quality signal (e.g. "High Quality", "Low Quality", "Task", "Our Own");
+   anything unmarked is Colorless. */
+const BOOST_QUALITIES=[
+ {key:"low",label:"Low",color:"#f87171",desc:"Low quality — cheapest, may drop"},
+ {key:"medium",label:"Medium",color:"#fbbf24",desc:"Medium quality — balanced price/stability"},
+ {key:"high",label:"High",color:"#34d399",desc:"High quality — most stable, refill where shown"},
+ {key:"task-farm",label:"Task-Farm",color:"#c084fc",desc:"Task / farm accounts"},
+ {key:"our-own",label:"Our Own",color:"#38bdf8",desc:"Our own direct service"},
+ {key:"colorless",label:"Colorless",color:"#94a3b8",desc:"No quality colour marked by provider"}];
+function boostQuality(name,category){
+ const t=(String(category||"")+" "+String(name||"")).toLowerCase();
+ if(/our\s*own|own\s*(service|server|panel)|direct\s*(service|provider|source)/.test(t))return "our-own";
+ if(/task|farm|reward|earn|gpt|micro.?job/.test(t))return "task-farm";
+ if(/high\s*quality|\bhq\b|premium|real\s*(and\s*)?(active|organic)|organic|non[-\s]?drop|lifetime\s*refill|best\s*quality|top\s*quality/.test(t))return "high";
+ if(/low\s*quality|\blq\b|cheap|bot\s*(followers|likes|views)?\b|no\s*refill|without\s*refill|may\s*drop|drop\s*possible/.test(t))return "low";
+ if(/medium\s*quality|mid\s*quality|stable|refill|good\s*quality|normal\s*quality/.test(t))return "medium";
+ // Coloured-dot markers some panels put in service names
+ if(/🟢|🟩/.test(t))return "high";
+ if(/🟡|🟨|🟠|🟧/.test(t))return "medium";
+ if(/🔴|🟥/.test(t))return "low";
+ if(/🟣|🟪/.test(t))return "task-farm";
+ if(/🔵|🟦/.test(t))return "our-own";
+ return "colorless";
+}
+const boostQualityMeta=k=>BOOST_QUALITIES.find(q=>q.key===k)||BOOST_QUALITIES[5];
 async function boostApi(params){
   const cfg=await siteSettings();if(!(cfg.boostingUrl&&cfg.boostingKey)) throw new Error("Boosting API not configured yet — admin must add SMM API URL/key in Admin Settings.");
-  const r=await fetch(cfg.boostingUrl,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({key:cfg.boostingKey,...params})});
+  let r;try{r=await fetch(cfg.boostingUrl,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({key:cfg.boostingKey,...params}),signal:AbortSignal.timeout(20000)})}
+  catch(e){throw new Error("Boosting provider unreachable — try again shortly. ("+(e.name==="TimeoutError"?"timed out":e.message)+")")}
   const t=await r.text(); let j; try{j=JSON.parse(t)}catch{throw new Error("Boosting provider returned invalid response")}
   if(j&&j.error) throw new Error(String(j.error));
   return j;
 }
-const boostCoins=async(rate,qty)=>{const c=await siteSettings();return Math.max(1,Math.ceil(Number(rate)*Number(qty)/1000*c.boostingMarkup*c.boostingCoinRate/XS_RATE))};
+const boostCoinsWith=(cfg,rate,qty)=>Math.max(1,Math.ceil(Number(rate)*Number(qty)/1000*cfg.boostingMarkup*cfg.boostingCoinRate/XS_RATE));
+const boostCoins=async(rate,qty)=>boostCoinsWith(await siteSettings(),rate,qty);
 async function boostServices(force){
   if(!force&&Date.now()-boostCache.at<5*60000&&boostCache.services.length) return boostCache.services;
+  const cfg=await siteSettings();
   const j=await boostApi({action:"services"});
   const list=Array.isArray(j)?j:(j.services||[]);
-  boostCache={at:Date.now(),services:await Promise.all(list.map(async x=>({id:String(x.service??x.id),name:String(x.name||"Service "+(x.service??x.id)),category:String(x.category||"General"),rate:Number(x.rate)||0,min:Number(x.min)||1,max:Number(x.max)||1000000,type:String(x.type||"Default"),coinsPer1000:await boostCoins(x.rate,1000)})))};
+  boostCache={at:Date.now(),services:list.filter(x=>x&&(x.service??x.id)!==undefined).map(x=>{
+    const quality=boostQuality(x.name,x.category),meta=boostQualityMeta(quality);
+    return {id:String(x.service??x.id),name:String(x.name||"Service "+(x.service??x.id)),category:String(x.category||"General"),rate:Number(x.rate)||0,min:Number(x.min)||1,max:Number(x.max)||1000000,type:String(x.type||"Default"),
+      refill:x.refill===true||x.refill==="true"||x.refill===1,cancel:x.cancel===true||x.cancel==="true"||x.cancel===1,dripfeed:x.dripfeed===true||x.dripfeed==="true"||x.dripfeed===1,
+      quality,qualityLabel:meta.label,qualityColor:meta.color,coinsPer1000:boostCoinsWith(cfg,x.rate,1000)};
+  })};
   return boostCache.services;
 }
+const boostLegend=services=>BOOST_QUALITIES.map(q=>({...q,count:services.filter(x=>x.quality===q.key).length}));
 app.get("/api/boosting/config",auth(),wrap(async(req,res)=>{
   const orders=await all("boostOrders");
   const mine=orders.filter(o=>o.user===req.user._id);
   const totalSpentXs=mine.filter(o=>!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
-  const bc=await siteSettings();res.json({configured:!!(bc.boostingUrl&&bc.boostingKey),markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,coinRate:bc.boostingCoinRate,
-    ordersHandled:orders.filter(o=>o.status!=="failed").length,myOrders:mine.length,totalSpentXs,totalSpentKsh:totalSpentXs});
+  const bc=await siteSettings();res.json({configured:!!(bc.boostingUrl&&bc.boostingKey),markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,coinRate:bc.boostingCoinRate,xsRate:XS_RATE,
+    ordersHandled:orders.filter(o=>o.status!=="failed").length,myOrders:mine.length,totalSpentXs,totalSpentKsh:+(totalSpentXs*XS_RATE).toFixed(2),balance:req.user.coins||0});
 }));
 app.get("/api/boosting/services",auth(),wrap(async(req,res)=>{
-  const bc=await siteSettings();if(!(bc.boostingUrl&&bc.boostingKey)) return res.json({configured:false,services:[],note:"Boosting API not configured yet — admin must add SMM API URL/key in Admin Settings."});
-  res.json({configured:true,markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,services:await boostServices(req.query.refresh==="1")});
+  const bc=await siteSettings();if(!(bc.boostingUrl&&bc.boostingKey)) return res.json({configured:false,services:[],legend:boostLegend([]),note:"Boosting API not configured yet — admin must add SMM API URL/key in Admin Settings."});
+  const services=await boostServices(req.query.refresh==="1");
+  res.json({configured:true,markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,coinRate:bc.boostingCoinRate,xsRate:XS_RATE,legend:boostLegend(services),categories:[...new Set(services.map(x=>x.category))],services});
+}));
+app.post("/api/boosting/quote",auth(),wrap(async(req,res)=>{
+  const svc=(await boostServices()).find(x=>x.id===String(req.body.service||""));
+  if(!svc) throw new Error("Service not found — refresh services");
+  const qty=Math.trunc(+req.body.quantity);
+  if(!(qty>=1)) throw new Error("Quantity required");
+  const coins=await boostCoins(svc.rate,qty),balance=req.user.coins||0;
+  res.json({service:svc.id,quantity:qty,min:svc.min,max:svc.max,coins,chargeXs:coins,chargeKsh:+(coins*XS_RATE).toFixed(2),balance,balanceAfter:balance-coins,sufficient:balance>=coins,withinLimits:qty>=svc.min&&qty<=svc.max});
 }));
 app.get("/api/boosting/orders",auth(),wrap(async(req,res)=>res.json((await all("boostOrders")).filter(o=>o.user===req.user._id))));
 app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
-  const serviceId=String(req.body.service||""), link=String(req.body.link||"").trim(), qty=Math.trunc(+req.body.quantity);
-  if(!serviceId||!/^https?:\/\//i.test(link)||!(qty>=1)) throw new Error("Service, valid link and quantity required");
+  const serviceId=String(req.body.service||"");let link=String(req.body.link||"").trim();const qty=Math.trunc(+req.body.quantity);
+  if(link&&!/^https?:\/\//i.test(link)&&/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(link))link="https://"+link;
+  if(!serviceId||!/^https?:\/\/\S+\.\S+/i.test(link)||!(qty>=1)) throw new Error("Service, valid link (https://…) and quantity required");
   const svc=(await boostServices()).find(x=>x.id===serviceId);
   if(!svc) throw new Error("Service not found — refresh services");
   if(qty<svc.min||qty>svc.max) throw new Error(`Quantity must be ${svc.min}–${svc.max} for this service`);
@@ -794,13 +839,15 @@ app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
   const me=await getById("users",req.user._id);
   if(!me||(me.coins||0)<coins) throw new Error(`Not enough XS balance — need ${coins} XS, top up wallet first`);
   await incCoins(req.user._id,-coins);
-  const bcfg=await siteSettings();const order=await create("boostOrders",{user:req.user._id,service:svc.id,serviceName:svc.name,category:svc.category,link,quantity:qty,rate:svc.rate,coins,profitPercent:bcfg.boostingProfitPercent,markup:bcfg.boostingMarkup,status:"placing"});
+  const bcfg=await siteSettings();const order=await create("boostOrders",{user:req.user._id,service:svc.id,serviceName:svc.name,category:svc.category,quality:svc.quality,qualityLabel:svc.qualityLabel,qualityColor:svc.qualityColor,link,quantity:qty,rate:svc.rate,coins,profitPercent:bcfg.boostingProfitPercent,markup:bcfg.boostingMarkup,status:"placing"});
   try{
-    const j=await boostApi({action:"add",service:svc.id,link,quantity:String(qty)});
+    const params={action:"add",service:svc.id,link,quantity:String(qty)};
+    if(req.body.comments)params.comments=String(req.body.comments).slice(0,2000);
+    const j=await boostApi(params);
     const pid=j.order??j.id; if(!pid) throw new Error("Provider did not return an order id");
     const saved=await update("boostOrders",order._id,{providerOrder:String(pid),status:"pending"});
     await create("pays",{user:req.user._id,ref:"boost-"+saved._id.slice(0,8),coins:-coins,amount:+(coins*XS_RATE).toFixed(2),status:"success",type:"boosting",title:"SMM Boost: "+svc.name,orderId:saved._id});
-    res.json(saved);
+    res.json({...saved,balance:(me.coins||0)-coins});
   }catch(e){
     await incCoins(req.user._id,coins);
     await update("boostOrders",order._id,{status:"failed",refunded:true,error:e.message+" — XS refunded."});
@@ -816,6 +863,11 @@ app.post("/api/boosting/orders/:id/status",auth(),wrap(async(req,res)=>{
   const status=String(j.status||o.status);
   const patch={status,startCount:j.start_count??o.startCount??null,remains:j.remains??o.remains??null,providerCharge:j.charge??o.providerCharge??null};
   if(/cancel/i.test(status)&&!o.refunded){await incCoins(o.user,o.coins);await recordTx(o.user,o.coins,"refund","Refund: SMM Boost "+(o.serviceName||""),{orderId:o._id});patch.refunded=true;patch.error="Provider canceled — XS refunded.";}
+  else if(/partial/i.test(status)&&!o.refunded&&!o.partialRefunded){
+    const remains=Math.max(0,Math.min(o.quantity||0,Number(j.remains)||0));
+    const back=remains&&o.quantity?Math.floor((o.coins||0)*remains/o.quantity):0;
+    if(back>0){await incCoins(o.user,back);await recordTx(o.user,back,"refund","Partial refund: SMM Boost "+(o.serviceName||"")+" ("+remains+" undelivered)",{orderId:o._id});patch.partialRefunded=true;patch.partialRefundXs=back;patch.error="Partial delivery — "+back+" XS refunded for "+remains+" undelivered.";}
+  }
   res.json(await update("boostOrders",o._id,patch));
 }));
 app.get("/api/admin/boosting/balance",auth(true),wrap(async(req,res)=>res.json(await boostApi({action:"balance"}))));

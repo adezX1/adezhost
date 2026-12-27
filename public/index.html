@@ -173,6 +173,31 @@ button.orange{background:linear-gradient(180deg,#fb923c,#f97316);color:#fff}
 .author{color:#D1D6DB;font-size:12.5px;font-weight:700;margin:0 2px}
 .emptybots{text-align:center;padding:52px 22px;margin-top:16px}
 .emptychip{width:86px;height:86px;margin:auto;border-radius:16px;background:linear-gradient(150deg,#1E51EB,#152337);border:1.5px solid #1E51EB66;display:grid;place-items:center;color:#D1D6DB;box-shadow:0 16px 38px #1E51EB33}
+
+/* SMM BWM-style ordering */
+.smmlegend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.smmlegend .lg{display:flex;align-items:center;gap:8px;padding:9px 13px;border-radius:9999px;background:#152337;border:1px solid var(--bd);cursor:pointer;font-weight:750;font-size:13.5px;color:#D1D6DB}
+.smmlegend .lg.on{border-color:#1E51EB;background:#13234E;color:#fff}
+.smmlegend .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.smmlegend .lg small{color:var(--mu);font-weight:700}
+.smmgrid{display:grid;gap:16px;margin-top:14px}
+@media(min-width:980px){.smmgrid{grid-template-columns:1fr 400px;align-items:start}.smmform{position:sticky;top:84px}}
+.svcgrid{display:grid;gap:10px}
+.svccard{display:flex;gap:12px;align-items:flex-start;background:#152337;border:1px solid var(--bd);border-left:5px solid #94a3b8;border-radius:14px;padding:14px;cursor:pointer;text-align:left;width:100%;color:var(--tx)}
+.svccard:hover{border-color:#1E51EB88}.svccard.on{border-color:#1E51EB;background:#13234E;box-shadow:0 0 0 1px #1E51EB}
+.svccard .nm{font-weight:750;line-height:1.4}.svccard .meta{color:var(--mu);font-size:12.5px;margin-top:5px;line-height:1.6}
+.qbadge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:9999px;font-size:11.5px;font-weight:850;border:1px solid}
+.qbadge i{width:8px;height:8px;border-radius:50%;display:block}
+.svcprice{text-align:right;flex:none}.svcprice b{font-size:16px}.svcprice small{display:block;color:var(--mu)}
+.chargebox{background:#111827;border:1px solid var(--bd);border-radius:14px;padding:14px;margin:14px 0}
+.chargebox .row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:var(--mu);font-size:14px}
+.chargebox .row b{color:var(--tx)}.chargebox .total{border-top:1px solid #ffffff14;margin-top:8px;padding-top:10px;font-size:16px}
+.chargebox .total b{color:#fff;font-size:19px}
+.smmchips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.smmchips .chip{flex:none}
+.statuspill{padding:4px 12px;border-radius:9999px;font-size:12px;font-weight:850;border:1px solid var(--bd);background:#13234E;color:#D1D6DB;text-transform:capitalize}
+.statuspill.ok{color:#34d399;border-color:#34d39966}.statuspill.bad{color:#f87171;border-color:#f8717166}.statuspill.run{color:#38bdf8;border-color:#38bdf866}.statuspill.warn{color:#fbbf24;border-color:#fbbf2466}
+.prog{height:8px;border-radius:9999px;background:#111827;overflow:hidden;margin:10px 0 4px}.prog i{display:block;height:100%;background:#1E51EB;border-radius:9999px}
 /* Profile */
 .profhead{text-align:center;padding:14px 0 4px}
 .profava{position:relative;width:118px;height:118px;margin:auto}
@@ -296,7 +321,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 
 function adezModal({title="ADEZ HOSTING",message="",confirmText="OK",cancelText=null,danger=false,input=null}={}){return new Promise(resolve=>{const o=document.createElement("div");o.className="adezoverlay";o.innerHTML=`<div class=adezmodal role=dialog aria-modal=true><div class=amhead><img class=siteicon src="${esc((typeof cfg!=="undefined"&&cfg.iconUrl)||"/logo-icon.png?v=2")}" alt=""><h3>${esc(title)}</h3></div><p>${esc(message)}</p>${input!==null?`<input id=adezmin value="${esc(input)}">`:""}<div class=amacts>${cancelText?`<button type=button class=g id=adezcancel>${esc(cancelText)}</button>`:""}<button type=button id=adezok class="${danger?"danger":""}">${esc(confirmText)}</button></div></div>`;document.body.appendChild(o);const inp=o.querySelector("#adezmin");if(inp){inp.focus();inp.select()}const done=v=>{o.remove();document.removeEventListener("keydown",key);resolve(v)};const key=e=>{if(e.key==="Escape")done(input!==null?null:false);if(e.key==="Enter")done(input!==null?inp.value:true)};document.addEventListener("keydown",key);o.querySelector("#adezok").onclick=()=>done(input!==null?inp.value:true);const c=o.querySelector("#adezcancel");if(c)c.onclick=()=>done(input!==null?null:false);o.onclick=e=>{if(e.target===o)done(input!==null?null:false)}})}
 const adezNotify=message=>adezModal({message:String(message??""),confirmText:"OK"});
-const adezConfirm=(message,opts={})=>adezModal({message,confirmText:opts.confirmText||"OK",cancelText:"Cancel",danger:/delete|ban|demote/i.test(message)});
+const adezConfirm=(message,opts={})=>adezModal({title:opts.title||"ADEZ HOSTING",message,confirmText:opts.confirmText||"OK",cancelText:opts.cancelText||"Cancel",danger:opts.danger||/delete|ban|demote/i.test(message)});
 const adezPrompt=(message,def="")=>adezModal({message,confirmText:"OK",cancelText:"Cancel",input:def??""});
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?esc(u):"";
 const avatarSrc=u=>/^(https?:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(u||"")?esc(u):"";
@@ -349,7 +374,7 @@ const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 const ghLogo=(s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;flex:none"><path d="M12 3a9 9 0 0 0-2.8 17.5c.4.1.6-.2.6-.4v-1.5c-2.5.5-3-1.2-3-1.2-.4-1-1-1.3-1-1.3-.8-.6.1-.6.1-.6.9.1 1.4.9 1.4.9.8 1.4 2.1 1 2.7.8.1-.6.3-1 .6-1.3-2-.2-4.1-1-4.1-4.5 0-1 .4-1.8.9-2.5-.1-.2-.4-1.1.1-2.4 0 0 .8-.2 2.5.9a8.6 8.6 0 0 1 4.6 0c1.7-1.1 2.5-.9 2.5-.9.5 1.3.2 2.2.1 2.4.6.7.9 1.5.9 2.5 0 3.5-2.1 4.3-4.1 4.5.3.3.6.8.6 1.7V20c0 .2.2.5.6.4A9 9 0 0 0 12 3z"/></svg>`;
 const WA_GROUP="https://chat.whatsapp.com/H0Zfu0iqVFK8oQjG9W3KTf?s=cl&p=a&iam=2";const waLogo=(s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 512 512" fill="#25D366" aria-hidden="true" style="vertical-align:-3px;flex:none"><path d="M414.73 97.1A222.14 222.14 0 0 0 256.94 32C134 32 33.92 131.58 33.87 254a220.6 220.6 0 0 0 29.78 111L32 480l118.25-30.87a223.6 223.6 0 0 0 106.6 27h.09c122.93 0 223-99.59 223.06-222A220.18 220.18 0 0 0 414.73 97.1M256.94 438.66h-.08a185.75 185.75 0 0 1-94.36-25.72l-6.77-4-70.17 18.32 18.73-68.09-4.41-7A183.46 183.46 0 0 1 71.53 254c0-101.73 83.21-184.5 185.48-184.5a185 185 0 0 1 185.33 184.64c-.04 101.74-83.21 184.52-185.4 184.52m101.69-138.19c-5.57-2.78-33-16.2-38.08-18.05s-8.83-2.78-12.54 2.78-14.4 18-17.65 21.75-6.5 4.16-12.07 1.38-23.54-8.63-44.83-27.53c-16.57-14.71-27.75-32.87-31-38.42s-.35-8.56 2.44-11.32c2.51-2.49 5.57-6.48 8.36-9.72s3.72-5.56 5.57-9.26.93-6.94-.46-9.71-12.54-30.08-17.18-41.19c-4.53-10.82-9.12-9.35-12.54-9.52-3.25-.16-7-.2-10.69-.2a20.53 20.53 0 0 0-14.86 6.94c-5.11 5.56-19.51 19-19.51 46.28s20 53.68 22.76 57.38 39.3 59.73 95.21 83.76a323 323 0 0 0 31.78 11.68c13.35 4.22 25.5 3.63 35.1 2.2 10.71-1.59 33-13.42 37.63-26.38s4.64-24.06 3.25-26.37-5.11-3.71-10.69-6.48z"/></svg>`;
 
-let me=null,tab="home",bots=[],mode="login",cat="All",query="",cfg={price:1,plans:[]},boostSvcs=[],boostCat="All",boostQuery="";
+let me=null,tab="home",bots=[],mode="login",cat="All",query="",cfg={price:1,plans:[]},boostSvcs=[],boostCat="All",boostQuery="",boostSel="",boostQuality="All",boostLegend=[],boostMarkup=1.3,boostCoinRate=1,boostShow=80;
 let curBot=null,curEnv=[],depPlan=50,myDeps=[],myFilter="All",myQuery="";
 let hist=[],histFilter="All",histQuery="";let inviter=null;
 const XS_RATE=1.39, XS_USD=0.01022; // 1 XS = KSh 1.39 = USD 0.01022
@@ -683,38 +708,48 @@ const V={
   <h2 style="margin:18px 0 6px">Services Temporarily Unavailable</h2>
   <p class=mu>SMM boosting services are being set up and will open here soon. Your XS balance stays safe in your wallet.</p>
   <p style="margin-top:18px"><button class=g onclick="go('dashboard')">Back to Dashboard</button></p></div>
-  ${orders.length?`<div class=sechead><h3>My boost orders</h3><a href="/smm-orders" onclick="go('smmorders');return false">View all</a></div>${orders.map(boostCard).join("")}`:""}`;
-  boostSvcs=j.services;
+  ${orders.length?`<div class=sechead><h3>My boost orders</h3><a href="/smm-orders" onclick="go('smmorders');return false">View all</a></div>${orders.slice(0,5).map(boostCard).join("")}`:""}`;
+  boostSvcs=j.services||[];boostLegend=j.legend||[];boostMarkup=j.markup||boostMarkup;boostCoinRate=j.coinRate||1;
+  if(!boostSvcs.find(x=>x.id===boostSel))boostSel=boostSvcs[0]?.id||"";
   return head+`
+  <div class=sechead><h3>Service colours</h3><span class=mu>Tap a colour to filter</span></div>
+  <div class=smmlegend id=boostlegend></div>
   <div class=sechead><h3>Services</h3><span class=mu id=boostcount></span></div>
-  <input placeholder="Search services by ID, category or name…" value="${esc(boostQuery)}" oninput="boostQuery=this.value;renderBoostSvcs()">
-  <div class=chips id=boostchips></div>
-  <form class=card onsubmit="boostOrder(event)"><label>Service</label><select id=bsvc onchange="boostTotal()"></select>
-  <label>Link / username URL</label><input id=blink required placeholder="https://instagram.com/username or post link">
-  <label>Quantity</label><input id=bqty type=number min=1 value=1000 oninput="boostTotal()"><p>Total <b id=btotal>—</b></p>
-  <p class=err id=boe></p><p class=ok id=boo></p><button style="width:100%;padding:15px">Place boost order</button></form>
-  <div class="card actcard" style="margin-top:16px"><div id=boostlist></div></div>
-  <div class=sechead><h3>My boost orders</h3><a href="/smm-orders" onclick="go('smmorders');return false">View all</a></div>${orders.map(boostCard).join("")||'<p class=mu>No boost orders yet.</p>'}
+  <input placeholder="Search services by ID, category or name…" value="${esc(boostQuery)}" oninput="boostQuery=this.value;boostShow=80;renderBoostSvcs()">
+  <div class=smmchips id=boostchips></div>
+  <div class=smmgrid>
+   <div><div class=svcgrid id=boostlist></div><p id=boostmore style="text-align:center;margin-top:14px"></p></div>
+   <form class="card smmform" id=smmform onsubmit="boostOrder(event)">
+    <h3 style="margin:2px 0 4px">Place order</h3>
+    <div id=bselsummary></div>
+    <label>Link</label><input id=blink required placeholder="https://instagram.com/username or post link" autocomplete="off">
+    <label>Quantity</label><input id=bqty type=number min=1 step=1 value=1000 oninput="boostTotal()">
+    <p class=mu id=bminmax style="margin:6px 0 0"></p>
+    <div class=chargebox id=bcharge></div>
+    <p class=err id=boe></p><p class=ok id=boo></p>
+    <button id=bplace style="width:100%;padding:15px">Place order</button>
+    <p class=mu style="text-align:center;margin:10px 0 0"><a href="/smm-orders" onclick="go('smmorders');return false">Track my SMM orders</a></p>
+   </form>
+  </div>
+  <div class=sechead><h3>My boost orders</h3><a href="/smm-orders" onclick="go('smmorders');return false">View all</a></div>${orders.slice(0,5).map(boostCard).join("")||'<p class=mu>No boost orders yet.</p>'}
   <script>renderBoostSvcs()<\/script>`},
  async smmorders(){
   const orders=(await api("/boosting/orders").catch(()=>[])).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
   const spent=orders.filter(o=>!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
   const active=orders.filter(o=>/pending|placing|progress|processing/i.test(o.status||"")).length;
   return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>My SMM Orders</h2>
-  <span style="margin-left:auto"></span><button class=g onclick="draw()">${ic("refresh",15)} Refresh</button>
+  <span style="margin-left:auto"></span><button class=g id=refreshall onclick="refreshAllBoost(this)">${ic("refresh",15)} Refresh all</button>
   <button onclick="go('boosting')">${ic("globe",15)} New Order</button></div>
   <div class=stats style="grid-template-columns:repeat(3,1fr)">
   <div class="card stat"><div class=mu>Total Orders</div><div class=big>${orders.length}</div><span class=ic>${ic("clock",20)}</span></div>
   <div class="card stat"><div class=mu>In Progress</div><div class=big>${active}</div><span class=ic>${ic("globe",20)}</span></div>
   <div class="card stat"><div class=mu>Total Spent</div><div class=big>${xs(spent)}</div><span class=ic>${ic("wallet",20)}</span></div></div>
-  ${orders.length?orders.map(o=>`<div class=card style="margin-bottom:10px"><b>${esc(o.serviceName||o.service)}</b> <span class=pill>${esc(o.status)}</span>
-  <div class=mu style="margin-top:6px">${fmtDate(o.createdAt)} · Qty ${(o.quantity||0).toLocaleString()} · ${xs(o.coins)}${o.category?" · "+esc(o.category):""}${o.providerOrder?" · Order #"+esc(o.providerOrder):""}</div>
-  <div class=mu style="word-break:break-all">${esc(o.link||"")}${o.remains!=null?" · remains "+esc(o.remains):""}${o.startCount!=null?" · start "+esc(o.startCount):""}${o.refunded?" · refunded":""}</div>
-  ${o.error?`<p class=err>${esc(o.error)}</p>`:""}${o.providerOrder?`<p style="margin:10px 0 0"><button class=g onclick="boostStatus('${o._id}')">${ic("refresh",14)} Refresh status</button></p>`:""}</div>`).join("")
+  ${orders.length?orders.map(boostCard).join("")
   :`<div class="card emptybots"><div class=emptychip>${ic("clock",40)}</div>
   <h2 style="margin:20px 0 6px">No SMM Orders Yet</h2>
   <p class=mu>Your boosting orders will appear here with quantity, XS cost and live status.</p>
-  <p style="margin-top:20px"><button onclick="go('boosting')" style="padding:14px 30px">${ic("globe",15)} Social Media Boosting</button></p></div>`}`},
+  <p style="margin-top:20px"><button onclick="go('boosting')" style="padding:14px 30px">${ic("globe",15)} Social Media Boosting</button></p></div>`}
+  ${active?`<script>refreshActiveBoost()<\/script>`:""}`},
  calculator(){return `<h2>XS Calculator</h2><p class=mu>1 XS = KSh 1.39 = USD 0.01022</p>
   <div class=card style="max-width:520px"><label>XS</label><input id=calcXs type=number min=0 value=50 oninput="calcFromXs()">
   <label>KSh</label><input id=calcKsh type=number min=0 step=0.01 value=69.50 oninput="calcFromKsh()">
@@ -909,27 +944,99 @@ function setPlan(coins,name){depPlan=coins;const p=PLANS.find(x=>x.coins==coins)
  const t=$("#deptotal");if(t)t.innerHTML=`Total for ${p.label.toLowerCase()} (${p.days} days): <b style="color:var(--tx)">${xs(p.coins)}</b>`;
  const b=$("#depbtn");if(b)b.textContent=(name?"Renew — ":"Deploy "+(curBot?curBot.name:"")+" — ")+xs(p.coins);
  const bal=$("#depbal");if(bal&&!name){const short=(me.coins||0)<p.coins;bal.innerHTML=`<p class=mu>Balance: <b style="color:var(--tx)">${xs(me.coins)}</b>${short?` · <span style="color:#f87171">Insufficient balance — you need ${xs(p.coins-(me.coins||0))} more</span>`:""}</p>${short?'<button type=button onclick="go(\'topup\')" style="width:100%">Top Up Wallet</button>':""}`;if(b)b.disabled=short}}
-function boostCard(o){return `<div class=card style="margin-bottom:10px"><b>${esc(o.serviceName||o.service)}</b> <span class=pill>${esc(o.status)}</span>
- <div class=mu>${o.quantity} · ${xs(o.coins)} · ${esc(o.link)}${o.remains!=null?" · remains "+esc(o.remains):""}${o.startCount!=null?" · start "+esc(o.startCount):""}</div>
- ${o.error?`<p class=err>${esc(o.error)}</p>`:""}${o.providerOrder?`<button class=g onclick="boostStatus('${o._id}')">${ic("refresh",14)} Refresh status</button>`:""}</div>`}
+const BOOST_Q={low:{label:"Low",color:"#f87171"},medium:{label:"Medium",color:"#fbbf24"},high:{label:"High",color:"#34d399"},"task-farm":{label:"Task-Farm",color:"#c084fc"},"our-own":{label:"Our Own",color:"#38bdf8"},colorless:{label:"Colorless",color:"#94a3b8"}};
+const qMeta=x=>BOOST_Q[x?.quality]||{label:x?.qualityLabel||"Colorless",color:x?.qualityColor||"#94a3b8"};
+const qBadge=x=>{const m=qMeta(x);return `<span class=qbadge style="color:${m.color};border-color:${m.color}66;background:${m.color}14"><i style="background:${m.color}"></i>${esc(m.label)}</span>`};
+const statusCls=s=>/complete/i.test(s)?"ok":/cancel|fail|error/i.test(s)?"bad":/partial/i.test(s)?"warn":/progress|processing|pending|placing/i.test(s)?"run":"";
+function boostCard(o){
+ const q=o.quantity||0,rem=o.remains==null?null:Number(o.remains);
+ const done=/complete/i.test(o.status||"")?100:(rem!=null&&q?Math.max(0,Math.min(100,Math.round((q-rem)/q*100))):null);
+ return `<div class=card style="margin-bottom:10px;border-left:5px solid ${qMeta(o).color}">
+ <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><b style="flex:1;min-width:180px">${esc(o.serviceName||o.service)}</b>${qBadge(o)}<span class="statuspill ${statusCls(o.status)}">${esc(o.status||"pending")}</span></div>
+ <div class=mu style="margin-top:7px">${fmtDate(o.createdAt)} · Qty ${q.toLocaleString()} · ${xs(o.coins)}${o.category?" · "+esc(o.category):""}${o.providerOrder?" · Order #"+esc(o.providerOrder):""}${o.service?" · Service #"+esc(o.service):""}</div>
+ <div class=mu style="word-break:break-all;margin-top:3px">${esc(o.link||"")}</div>
+ <div class=mu style="margin-top:3px">${o.startCount!=null?"Start count "+esc(o.startCount)+" · ":""}${rem!=null?"Remains "+rem.toLocaleString():""}${o.refunded?" · refunded":""}${o.partialRefundXs?" · partial refund "+xs(o.partialRefundXs):""}</div>
+ ${done!=null?`<div class=prog><i style="width:${done}%"></i></div><div class=mu>${done}% delivered</div>`:""}
+ ${o.error?`<p class=err>${esc(o.error)}</p>`:""}
+ ${o.providerOrder?`<p style="margin:10px 0 0"><button class=g onclick="boostStatus('${o._id}')">${ic("refresh",14)} Refresh status</button></p>`:""}</div>`}
+function boostCharge(s,q){return Math.max(1,Math.ceil(Number(s.rate||0)*Number(q||0)/1000*boostMarkup*boostCoinRate/XS_RATE))}
 function renderBoostSvcs(){
+ const lg=$("#boostlegend");
+ if(lg)lg.innerHTML=[{key:"All",label:"All colours",color:"#E7EBEF",count:boostSvcs.length},...boostLegend].map(q=>
+  `<span class="lg ${boostQuality===q.key?"on":""}" title="${esc(q.desc||"")}" onclick="boostQuality='${q.key}';boostShow=80;renderBoostSvcs()"><span class=dot style="background:${q.color}"></span>${esc(q.label)} <small>${q.count??""}</small></span>`).join("");
  const cats=["All",...new Set(boostSvcs.map(x=>x.category))];
- const ch=$("#boostchips");if(ch)ch.innerHTML=cats.map(c=>`<span class="chip ${boostCat==c?"on":""}" onclick="boostCat=this.textContent;renderBoostSvcs()">${esc(c)}</span>`).join("");
- const q=boostQuery.toLowerCase();
- const list=boostSvcs.filter(x=>(boostCat=="All"||x.category==boostCat)
-   &&(String(x.id)+" "+x.name+" "+x.category).toLowerCase().includes(q));
- const sel=$("#bsvc");if(sel){sel.innerHTML=list.map(x=>`<option value="${esc(x.id)}">#${esc(x.id)} ${esc(x.category)} — ${esc(x.name)} · ${xs(x.coinsPer1000)}/1000 · min ${x.min} max ${x.max}</option>`).join("");boostTotal();}
- const el=$("#boostlist");if(el)el.innerHTML=list.slice(0,60).map(x=>`<div class=svcrow onclick="pickBoostSvc('${esc(x.id)}')">
-  <span class=svcid>#${esc(x.id)}</span><div style="flex:1;min-width:0"><b>${esc(x.name)}</b><div class=mu>${esc(x.category)} · min ${x.min} · max ${x.max}</div></div>
-  <b>${xs(x.coinsPer1000)}<span class=mu>/1000</span></b></div>`).join("")
-  ||'<p class=mu style="padding:12px 6px">No services match your search.</p>'
-  +(list.length>60?`<p class=mu>Showing 60 of ${list.length} — search by ID or category to narrow down.</p>`:"");
- const c=$("#boostcount");if(c)c.textContent=list.length+" services";
+ const ch=$("#boostchips");if(ch)ch.innerHTML=cats.map((c,i)=>`<span class="chip ${boostCat===c?"on":""}" onclick="pickBoostCat(${i})">${esc(c)}</span>`).join("");
+ window._boostCats=cats;
+ const q=boostQuery.trim().toLowerCase();
+ const list=boostSvcs.filter(x=>(boostCat==="All"||x.category===boostCat)
+   &&(boostQuality==="All"||x.quality===boostQuality)
+   &&(!q||(String(x.id)+" "+x.name+" "+x.category+" "+(x.qualityLabel||"")).toLowerCase().includes(q)));
+ const el=$("#boostlist");
+ if(el)el.innerHTML=list.slice(0,boostShow).map(x=>`<button type=button class="svccard ${x.id===boostSel?"on":""}" style="border-left-color:${qMeta(x).color}" onclick="pickBoostSvc('${esc(x.id)}')">
+  <span class=svcid>#${esc(x.id)}</span>
+  <span style="flex:1;min-width:0"><span class=nm>${esc(x.name)}</span>
+  <span class=meta style="display:block">${esc(x.category)} · Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}${x.refill?" · Refill":""}${x.cancel?" · Cancel allowed":""}</span>
+  <span style="display:block;margin-top:7px">${qBadge(x)}${x.id===boostSel?' <span class=qbadge style="color:#fff;border-color:#1E51EB;background:#1E51EB">Selected</span>':""}</span></span>
+  <span class=svcprice><b>${xs(x.coinsPer1000)}</b><small>per 1,000</small></span></button>`).join("")
+  ||'<div class=card><p class=mu style="margin:0">No services match your search / colour / category.</p></div>';
+ const more=$("#boostmore");
+ if(more)more.innerHTML=list.length>boostShow?`<button class=g onclick="boostShow+=80;renderBoostSvcs()">Show more (${list.length-boostShow} more)</button>`:(list.length?`<span class=mu>Showing ${list.length} service${list.length===1?"":"s"}</span>`:"");
+ const c=$("#boostcount");if(c)c.textContent=list.length+" of "+boostSvcs.length+" services";
+ boostSummary();boostTotal();
 }
-function pickBoostSvc(id){const sel=$("#bsvc");if(sel){sel.value=id;boostTotal();sel.scrollIntoView({behavior:"smooth",block:"center"})}}
-function boostTotal(){const s=boostSvcs.find(x=>x.id==$("#bsvc")?.value),q=+$("#bqty")?.value||0;if(s&&$("#btotal"))$("#btotal").textContent=xs(Math.max(1,Math.ceil(s.coinsPer1000*q/1000)))+" · min "+s.min+" max "+s.max}
-async function boostOrder(e){e.preventDefault();try{const o=await api("/boosting/order","POST",{service:$("#bsvc").value,link:$("#blink").value,quantity:+$("#bqty").value});await refresh();$("#boo").textContent="Order placed: "+o.serviceName+" ("+o.status+")";setTimeout(draw,800)}catch(x){$("#boe").textContent=x.message}}
+function pickBoostCat(i){boostCat=(window._boostCats||["All"])[i]||"All";boostShow=80;renderBoostSvcs()}
+function pickBoostSvc(id){boostSel=String(id);const s=boostSvcs.find(x=>x.id===boostSel);
+ const q=$("#bqty");if(s&&q){const v=+q.value||0;if(v<s.min)q.value=Math.min(s.max,Math.max(s.min,1000));if(v>s.max)q.value=s.max}
+ renderBoostSvcs();
+ if(innerWidth<980)$("#smmform")?.scrollIntoView({behavior:"smooth",block:"start"})}
+function boostSummary(){const s=boostSvcs.find(x=>x.id===boostSel),el=$("#bselsummary");if(!el)return;
+ el.innerHTML=s?`<div style="border-left:5px solid ${qMeta(s).color};padding:8px 12px;background:#111827;border-radius:10px;margin:8px 0 4px">
+ <b>#${esc(s.id)} ${esc(s.name)}</b><div class=mu style="margin:4px 0">${esc(s.category)} · ${xs(s.coinsPer1000)} / 1,000</div>${qBadge(s)}</div>`
+ :'<p class=mu>Select a service card first.</p>'}
+function boostTotal(){
+ const s=boostSvcs.find(x=>x.id===boostSel),qEl=$("#bqty"),box=$("#bcharge"),btn=$("#bplace"),mm=$("#bminmax");
+ if(!s||!box)return;
+ const q=Math.trunc(+qEl?.value||0),charge=q>0?boostCharge(s,q):0,bal=me?.coins||0;
+ if(mm)mm.textContent="Min "+Number(s.min).toLocaleString()+" · Max "+Number(s.max).toLocaleString();
+ const badQty=!(q>=s.min&&q<=s.max),short=charge>bal;
+ box.innerHTML=`<div class=row><span>Rate</span><b>${xs(s.coinsPer1000)} / 1,000</b></div>
+ <div class=row><span>Quantity</span><b>${q.toLocaleString()}</b></div>
+ <div class=row><span>Your balance</span><b>${xs(bal)}</b></div>
+ <div class="row total"><span>Charge</span><b>${xs(charge)} <small style="color:var(--mu);font-size:13px">(${ksh(charge*XS_RATE)})</small></b></div>
+ <div class=row><span>Balance after</span><b style="color:${short?"#f87171":"var(--tx)"}">${xs(bal-charge)}</b></div>
+ ${badQty?`<p class=err style="margin:8px 0 0">Quantity must be ${Number(s.min).toLocaleString()}–${Number(s.max).toLocaleString()}.</p>`:""}
+ ${short&&!badQty?`<p class=err style="margin:8px 0 0">Insufficient balance — top up ${xs(charge-bal)} more.</p><button type=button class=orange style="width:100%;margin-top:10px" onclick="go('topup')">Top Up Wallet</button>`:""}`;
+ if(btn){btn.disabled=badQty||short;btn.textContent=short?"Insufficient XS balance":"Place order — "+xs(charge)}
+ return {s,q,charge,badQty,short};
+}
+async function boostOrder(e){e.preventDefault();
+ const t=boostTotal();if(!t||t.badQty||t.short)return;
+ let link=$("#blink").value.trim();
+ if(link&&!/^https?:\/\//i.test(link)&&/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(link))link="https://"+link;
+ if(!/^https?:\/\/\S+\.\S+/i.test(link)){$("#boe").textContent="Enter a valid link starting https://";return}
+ const ok=await adezConfirm(
+  "Service: #"+t.s.id+" "+t.s.name+"\nColour: "+qMeta(t.s).label+"\nLink: "+link+"\nQuantity: "+t.q.toLocaleString()+"\nCharge: "+xs(t.charge)+" ("+ksh(t.charge*XS_RATE)+")\nBalance after: "+xs((me.coins||0)-t.charge)+"\n\nMake sure the account/post is public and the link is correct.",
+  {title:"Confirm SMM order",confirmText:"Place order — "+xs(t.charge)});
+ if(!ok)return;
+ const btn=$("#bplace");btn.disabled=true;btn.textContent="Placing order…";$("#boe").textContent="";
+ try{const o=await api("/boosting/order","POST",{service:t.s.id,link,quantity:t.q});
+  await refresh();
+  await adezModal({title:"Order placed",message:"Order #"+(o.providerOrder||o._id)+"\n"+o.serviceName+"\nQuantity: "+Number(o.quantity).toLocaleString()+"\nCharged: "+xs(o.coins)+"\nStatus: "+o.status,confirmText:"Track order"});
+  go("smmorders");
+ }catch(x){$("#boe").textContent=x.message;boostTotal()}}
 async function boostStatus(id){try{await api(`/boosting/orders/${id}/status`,"POST",{});draw()}catch(x){adezNotify(x.message)}}
+async function refreshAllBoost(btn){if(btn){btn.disabled=true;btn.textContent="Refreshing…"}
+ try{const orders=await api("/boosting/orders");
+  for(const o of orders.filter(o=>o.providerOrder&&/pending|placing|progress|processing/i.test(o.status||"")).slice(0,20))
+   await api(`/boosting/orders/${o._id}/status`,"POST",{}).catch(()=>{});
+ }catch{}
+ draw()}
+async function refreshActiveBoost(){try{const orders=await api("/boosting/orders");
+ let changed=false;
+ for(const o of orders.filter(o=>o.providerOrder&&/pending|placing|progress|processing/i.test(o.status||"")).slice(0,20)){
+  const u=await api(`/boosting/orders/${o._id}/status`,"POST",{}).catch(()=>null);
+  if(u&&(u.status!==o.status||String(u.remains)!==String(o.remains)))changed=true}
+ if(changed&&tab==="smmorders")draw()}catch{}}
 async function botAction(id,a){try{await api(`/deployments/${id}/${a}`,"POST",{});draw()}catch(x){adezNotify(x.message)}}
 async function toggleAuto(id,enable){try{await api(`/deployments/${id}/auto-redeploy`,"POST",{enabled:!!enable});draw()}catch(x){adezNotify(x.message)}}
 async function toggleTemplateAuto(id,enable){try{await api(`/admin/bots/${id}/auto-redeploy`,"POST",{enabled:!!enable});draw()}catch(x){adezNotify(x.message)}}
