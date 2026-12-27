@@ -323,7 +323,9 @@ const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 let me=null,tab="home",bots=[],mode="login",cat="All",query="",cfg={price:1,plans:[]},boostSvcs=[],boostCat="All",boostQuery="";
 let curBot=null,curEnv=[],depPlan=50,myDeps=[],myFilter="All",myQuery="";
 let hist=[],histFilter="All",histQuery="";
-const XS_RATE=1.39; // 1 XS = KSh 1.39
+const XS_RATE=1.39, XS_USD=0.01022; // 1 XS = KSh 1.39 = USD 0.01022
+const TOPUP_PACKAGES=[{xs:100,bonus:0,ksh:139},{xs:200,bonus:0,ksh:278},{xs:500,bonus:0,ksh:695},{xs:1000,bonus:250,ksh:1390},{xs:2000,bonus:500,ksh:2780},{xs:3000,bonus:750,ksh:4170}];
+const xsForKsh=a=>{const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-Number(a))<0.01);return pk?pk.xs+pk.bonus:Math.floor(Number(a)/XS_RATE)};
 const PLANS=[{label:"1 Month",days:35,coins:50},{label:"2 Months",days:60,coins:100},{label:"3 Months",days:90,coins:150},{label:"5 Months",days:150,coins:250},{label:"6 Months",days:180,coins:300},{label:"12 Months",days:365,coins:600}];
 const xs=c=>Number(c||0).toLocaleString()+" XS";
 const ksh=c=>"KSh "+Number(c||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -518,8 +520,8 @@ const V={
   ${featured.length?`<div class=botgrid>${featured.map(botCard).join("")}</div>`:`<div class=card><p class=mu>No bot templates yet.</p>${me.role=="admin"?'<button onclick="go(\'admin\')">+ Add Bot Template</button>':""}</div>`}
   <div class=sechead><h3>My Bots</h3><a href="#" onclick="go('mybots');return false">View All →</a></div>
   ${s.recent.length?s.recent.map(depCard).join(""):'<div class=card><p class=mu>No bots yet.</p><button onclick="go(\'deploy\')">Deploy your first bot</button></div>'}`},
- async topup(){cfg=await api("/config").catch(()=>cfg);return `<h2>Top Up XS Wallet</h2><p class=mu>Balance ${xs(me.coins)} · 1 XS = KSh 1.39</p>
-  <div class=durs style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${[50,100,150,250,300,600,1000].map(c=>`<div class=dur onclick="$('#nc').value=${(c*XS_RATE).toFixed(2)};updAmt()"><b>${xs(c)}</b><br><small class=mu>${ksh(c*XS_RATE)}</small></div>`).join("")}</div>
+ async topup(){cfg=await api("/config").catch(()=>cfg);return `<h2>Top Up XS Wallet</h2><p class=mu>Balance ${xs(me.coins)} · 1 XS = KSh 1.39 = USD 0.01022</p>
+  <div class=durs style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${TOPUP_PACKAGES.map(pk=>`<div class=dur onclick="$('#nc').value=${pk.ksh};updAmt()"><b>${xs(pk.xs)}</b>${pk.bonus?`<br><span class=pill style="color:#34d399">+${pk.bonus} XS bonus</span>`:""}<br><small class=mu>${ksh(pk.ksh)}${pk.bonus?" · get "+xs(pk.xs+pk.bonus):""}</small></div>`).join("")}</div>
   <div class=card style="max-width:520px;margin-top:16px"><h3>Custom amount</h3><label>Amount to pay (KSh)</label><input id=nc type=number min=2 step=0.01 value=69.50 oninput="updAmt()"><p>You pay <b id=amt>${ksh(69.5)}</b> · You get <b id=amtXs>${xs(50)}</b></p>
   <p class=err id=pe></p><button onclick="buy()">Pay with Paystack (M-Pesa/card)</button>
   <hr style="border-color:var(--bd);margin:20px 0"><h3>Paid by M-Pesa manually?</h3><label>M-Pesa transaction code</label><input id=mpcode placeholder="e.g. QK12ABC345">
@@ -641,10 +643,11 @@ const V={
   <h2 style="margin:20px 0 6px">No SMM Orders Yet</h2>
   <p class=mu>Your boosting orders will appear here with quantity, XS cost and live status.</p>
   <p style="margin-top:20px"><button onclick="go('boosting')" style="padding:14px 30px">${ic("globe",15)} Social Media Boosting</button></p></div>`}`},
- calculator(){return `<h2>XS Calculator</h2><p class=mu>1 XS = KSh 1.39</p>
+ calculator(){return `<h2>XS Calculator</h2><p class=mu>1 XS = KSh 1.39 = USD 0.01022</p>
   <div class=card style="max-width:520px"><label>XS</label><input id=calcXs type=number min=0 value=50 oninput="calcFromXs()">
   <label>KSh</label><input id=calcKsh type=number min=0 step=0.01 value=69.50 oninput="calcFromKsh()">
-  <p class=mu id=calcOut>50 XS = KSh 69.50</p>
+  <label>USD</label><input id=calcUsd type=number min=0 step=0.0001 value=0.5110 oninput="calcFromUsd()">
+  <p class=mu id=calcOut>50 XS = KSh 69.50 = USD 0.5110</p>
   <div class=durs style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr))">${PLANS.map(p=>`<div class=dur onclick="$('#calcXs').value=${p.coins};calcFromXs()"><b>${xs(p.coins)}</b><br><small class=mu>${p.label} · ${ksh(p.coins*XS_RATE)}</small></div>`).join("")}</div>
   <p style="margin-top:16px"><button onclick="go('topup')">Top Up XS</button></p></div>`},
  async referral(){const r=await api("/referral");const link=location.origin+"/?ref="+(me.username||me._id);return `<h2>Referral</h2><p class=mu>New users get <b style="color:var(--tx)">3 XS</b> signup bonus. You get <b style="color:var(--tx)">5 XS</b> for every friend who signs up with your link.</p><div class=card style="max-width:580px">
@@ -926,9 +929,11 @@ async function submitDeploy(e){e.preventDefault();const d=Object.fromEntries(new
  const btn=$("#depbtn");btn.disabled=true;btn.textContent="Deploying…";
  try{await api("/deploy","POST",{botId:curBot._id,appName,planCoins:depPlan,env:d});await refresh();go("mybots")}
  catch(x){$("#de").textContent=x.message;btn.disabled=false;setPlan(depPlan)}}
-const updAmt=()=>{const v=+$("#nc").value||0;$("#amt").textContent=ksh(v);const e=$("#amtXs");if(e)e.textContent=xs(Math.floor(v/XS_RATE))};
-const calcFromXs=()=>{const v=+$("#calcXs").value||0;$("#calcKsh").value=(v*XS_RATE).toFixed(2);$("#calcOut").textContent=xs(v)+" = "+ksh(v*XS_RATE)};
-const calcFromKsh=()=>{const v=+$("#calcKsh").value||0;$("#calcXs").value=Math.floor(v/XS_RATE);$("#calcOut").textContent=ksh(v)+" = "+xs(Math.floor(v/XS_RATE))};
+const updAmt=()=>{const v=+$("#nc").value||0;$("#amt").textContent=ksh(v);const e=$("#amtXs");if(e){const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-v)<0.01);e.textContent=xs(xsForKsh(v))+(pk&&pk.bonus?" (includes +"+pk.bonus+" XS bonus)":"")}};
+const calcOut=v=>{$("#calcOut").textContent=xs(v)+" = "+ksh(v*XS_RATE)+" = USD "+(v*XS_USD).toFixed(4)};
+const calcFromXs=()=>{const v=+$("#calcXs").value||0;$("#calcKsh").value=(v*XS_RATE).toFixed(2);$("#calcUsd").value=(v*XS_USD).toFixed(4);calcOut(v)};
+const calcFromKsh=()=>{const v=+$("#calcKsh").value||0,x=Math.floor(v/XS_RATE);$("#calcXs").value=x;$("#calcUsd").value=(x*XS_USD).toFixed(4);calcOut(x)};
+const calcFromUsd=()=>{const v=+$("#calcUsd").value||0,x=Math.floor(v/XS_USD);$("#calcXs").value=x;$("#calcKsh").value=(x*XS_RATE).toFixed(2);calcOut(x)};
 async function buy(){try{const j=await api("/pay/init","POST",{amountKsh:+$("#nc").value});location.href=j.url}catch(x){$("#pe").textContent=x.message}}
 async function mpesaCode(){try{const j=await api("/pay/mpesa-code","POST",{code:$("#mpcode").value,amountKsh:+$("#nc").value});$("#mpo").textContent=j.note}catch(x){$("#pe").textContent=x.message}}
 async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redeem","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#cpo").textContent="+"+xs(j.coins)+"! Balance "+xs(j.balance);setTimeout(draw,700)}catch(x){$("#cpe").textContent=x.message}}

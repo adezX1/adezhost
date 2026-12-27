@@ -11,7 +11,9 @@ const MAIL_OK=!!(process.env.BREVO_API_KEY||process.env.SMTP_USER||process.env.G
 const BOOST_URL=(process.env.BOOSTING_API_URL||"").trim(), BOOST_KEY=(process.env.BOOSTING_API_KEY||"").trim();
 const BOOST_MARKUP=Math.max(1,Number(process.env.BOOSTING_MARKUP)||1.5); // multiplier on provider cost, e.g. 1.5 = +50%
 const BOOST_COIN_RATE=Math.max(0.0001,Number(process.env.BOOSTING_COIN_RATE)||1); // provider-currency units -> KSh
-const XS_RATE=1.39; // 1 XS = KSh 1.39 (BWM XD-style)
+const XS_RATE=1.39, XS_USD=0.01022; // 1 XS = KSh 1.39 = USD 0.01022 (BWM XD-style)
+const TOPUP_PACKAGES=[{xs:100,bonus:0,ksh:139},{xs:200,bonus:0,ksh:278},{xs:500,bonus:0,ksh:695},{xs:1000,bonus:250,ksh:1390},{xs:2000,bonus:500,ksh:2780},{xs:3000,bonus:750,ksh:4170}];
+const xsForKsh=a=>{const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-Number(a))<0.01);return pk?pk.xs+pk.bonus:Math.floor(Number(a)/XS_RATE)};
 const boostConfigured=()=>!!(BOOST_URL&&BOOST_KEY);
 const oauthStates=new Map();
 const baseOf=req=>(BASE_URL||`${req.protocol}://${req.get("host")}`).replace(/\/$/,"");
@@ -87,7 +89,7 @@ const auth = admin => async (req, res, next) => { try { const { id } = jwt.verif
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ HOSTING", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", xsRate: XS_RATE, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode() }));
+app.get("/api/health", (_, res) => res.json({ ok: true, app: "ADEZ HOSTING", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", xsRate: XS_RATE, xsUsd: XS_USD, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode() }));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, username, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");
@@ -155,7 +157,7 @@ app.get("/api/auth/google/callback",wrap(async(req,res)=>{
   oauthDone(res,await oauthUser({googleId:me.sub,username:String(me.email).split("@")[0],name:me.name,email:String(me.email).toLowerCase(),avatar:me.picture}));
 }));
 app.get("/api/me", auth(), (req, res) => res.json(pub(req.user)));
-app.get("/api/config", (_, res) => res.json({ price: XS_RATE, xsRate: XS_RATE, currency: "XS", plans: PLANS, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), boostingMarkup: BOOST_MARKUP }));
+app.get("/api/config", (_, res) => res.json({ price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", plans: PLANS, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), boostingMarkup: BOOST_MARKUP }));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
   res.json({ users: users.length, templates: bots.length, deployments: deps.length, boostOrders: orders.length });
@@ -430,7 +432,7 @@ app.post("/api/coupon/redeem",auth(),wrap(async(req,res)=>{
 }));
 app.get("/api/admin/coupons",auth(true),wrap(async(req,res)=>res.json(await all("coupons"))));
 app.post("/api/admin/coupons",auth(true),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const coins=Math.trunc(+req.body.coins);if(!code||!(coins>=1))throw new Error("Code and XS amount required");if(await findOne("coupons",x=>x.code===code))throw new Error("Code exists");res.json(await create("coupons",{code,coins,maxUses:Math.max(1,Math.trunc(+req.body.maxUses)||1),usedBy:[]}));}));
-app.post("/api/pay/mpesa-code",auth(),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const amountKsh=+req.body.amountKsh||0;const coins=amountKsh?Math.floor(amountKsh/XS_RATE):Math.floor(+req.body.coins);if(!code||!(coins>=1))throw new Error("M-Pesa code and amount required (minimum KSh 2 = 1 XS)");const amount=amountKsh||+(coins*XS_RATE).toFixed(2);await create("pays",{user:req.user._id,ref:"mpesa-"+code,coins,amount,status:"pending-verification",type:"mpesa-code",title:"M-Pesa top-up ("+code+")"});res.json({ok:1,status:"pending-verification",coins,amountKsh:amount,note:"Admin will verify your M-Pesa code and credit "+coins+" XS to your wallet."});}));
+app.post("/api/pay/mpesa-code",auth(),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const amountKsh=+req.body.amountKsh||0;const coins=amountKsh?xsForKsh(amountKsh):Math.floor(+req.body.coins);if(!code||!(coins>=1))throw new Error("M-Pesa code and amount required (minimum KSh 2 = 1 XS)");const amount=amountKsh||+(coins*XS_RATE).toFixed(2);await create("pays",{user:req.user._id,ref:"mpesa-"+code,coins,amount,status:"pending-verification",type:"mpesa-code",title:"M-Pesa top-up ("+code+")"});res.json({ok:1,status:"pending-verification",coins,amountKsh:amount,note:"Admin will verify your M-Pesa code and credit "+coins+" XS to your wallet."});}));
 app.get("/api/admin/pays",auth(true),wrap(async(req,res)=>res.json(await all("pays"))));
 app.post("/api/admin/pays/:id/approve",auth(true),wrap(async(req,res)=>{const p=await getById("pays",req.params.id);if(!p||p.status==="success")throw new Error("Payment not pending");await incCoins(p.user,p.coins);res.json(await update("pays",p._id,{status:"success"}));}));
 
@@ -507,7 +509,7 @@ const PS = () => ({ Authorization: "Bearer " + PAYSTACK_KEY, "Content-Type": "ap
 app.post("/api/pay/init", auth(), wrap(async (req, res) => {
   if (!PAYSTACK_KEY) throw new Error("Payments not configured — set PAYSTACK_SECRET");
   const amountKsh = +req.body.amountKsh || 0;
-  const coins = amountKsh ? Math.floor(amountKsh / XS_RATE) : Math.floor(+req.body.coins);
+  const coins = amountKsh ? xsForKsh(amountKsh) : Math.floor(+req.body.coins);
   if (!(coins >= 1)) throw new Error("Enter at least KSh 2 (1 XS)");
   const amount = amountKsh || +(coins * XS_RATE).toFixed(2);
   const r = await fetch("https://api.paystack.co/transaction/initialize", { method: "POST", headers: PS(), body: JSON.stringify({ email: req.user.email, amount: Math.round(amount * 100), currency: CURRENCY, callback_url: BASE_URL + "/top-up" }) }).then(r => r.json());
