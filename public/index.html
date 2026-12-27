@@ -251,12 +251,12 @@ function headerHtml(mode) {
   const lk = 'hidden md:inline-block px-3 py-1.5 rounded-full text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-white hover:bg-black/5 cursor-pointer';
   let right = '', nav = '';
   if (mode === 'app') {
-    nav = `<a class="${lk}" href="#/dashboard">Dashboard</a><a class="${lk}" href="#/new">Deploy Bot</a><a class="${lk}" href="#/dashboard">My Bots</a><a class="${lk}" href="#/domains">Domains</a><a class="${lk}" href="#/billing">Top Up Wallet</a>`;
-    right = `<a class="${btn} hidden sm:inline-flex" href="#/new">Deploy Bot <i class="fas fa-plus"></i></a>${themeBtn}${menuBtn()}`;
+    nav = `<a class="${lk}" href="#/dashboard">Dashboard</a><a class="${lk}" href="#/new">Bot deploy</a><a class="${lk}" href="#/dashboard">My bots</a><a class="${lk}" href="#/recovery">Recovery</a><a class="${lk}" href="#/referral">Referral</a><a class="${lk}" href="#/billing">Top up</a><a class="${lk}" href="#/settings">Settings</a>`;
+    right = `<a class="${btn} hidden sm:inline-flex" href="#/new">Bot deploy <i class="fas fa-plus"></i></a>${themeBtn}${menuBtn()}`;
   } else if (mode === 'admin') {
     right = `${themeBtn}${atoken ? `<button class="${btn2}" onclick="adminLogout()">Admin log out</button>` : ''}<a class="${btn2}" href="#/">Home</a>`;
   } else {
-    nav = `<a class="${lk}" onclick="goTo('features')">Features</a><a class="${lk}" onclick="goTo('how')">How it works</a><a class="${lk}" href="#/templates">Templates</a><a class="${lk}" href="https://www.adezxmd.nx.kg" target="_blank" rel="noopener">Pair Bot</a><a class="${lk}" onclick="goTo('pricing')">Pricing</a><a class="${lk}" onclick="goTo('faq')">FAQ</a>`;
+    nav = `<a class="${lk}" onclick="goTo('features')">Features</a><a class="${lk}" onclick="goTo('how')">How it works</a><a class="${lk}" onclick="goTo('pricing')">Pricing</a><a class="${lk}" onclick="goTo('faq')">FAQ</a>`;
     right = `${themeBtn}${token ? `<a class="${btn} hidden sm:inline-flex" href="#/dashboard">Dashboard</a>` : `<a class="${btn2} hidden sm:inline-flex" href="#/login">Log in</a><a class="${btn} hidden sm:inline-flex" href="#/signup">Get started</a>`}${menuBtn()}`;
   }
   return `<header class="sticky top-0 z-40 backdrop-blur-md border-b border-zinc-200/70 dark:border-zinc-800/70 bg-white/80 dark:bg-zinc-950/80"><div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
@@ -264,22 +264,23 @@ function headerHtml(mode) {
     <div class="flex items-center gap-2">${right}</div></div></header>`;
 }
 function footerHtml() {
-  return `<footer class="border-t border-zinc-200 dark:border-zinc-800 mt-20 bg-white dark:bg-zinc-950">
+  const fl = (h,l)=>`<li><a class="hover:text-blue-400" href="${h}">${l}</a></li>`;
+  return `<footer class="border-t border-[#1e3a5f] mt-20 bg-[#050B14]">
     <div class="max-w-6xl mx-auto px-4 py-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
       <div class="col-span-2 md:col-span-1">
-        <div class="flex items-center gap-2 font-bold text-base"><span class="h-8 w-8 rounded-md brand-bg grid place-items-center text-white font-extrabold text-sm">A</span>ADEZ HOST</div>
-        <p class="mt-3 text-zinc-500 leading-relaxed">WhatsApp bots, websites and servers from one wallet. Built in Kenya, priced in shillings, paid with M-Pesa.</p>
+        <div class="flex items-center gap-2 font-bold text-base"><span class="h-8 w-8 rounded-xl brand-bg grid place-items-center text-white font-extrabold text-sm">A</span>ADEZ HOST PRO</div>
+        <p class="mt-3 text-zinc-500 leading-relaxed">Run your bots from one wallet. Built in Kenya, priced in shillings, paid with M-Pesa.</p>
       </div>
-      <div><h4 class="font-semibold mb-3">Product</h4><ul class="space-y-2 text-zinc-500"><li><a class="hover:text-emerald-500 cursor-pointer" onclick="goTo('features')">Features</a></li><li><a class="hover:text-emerald-500 cursor-pointer" onclick="goTo('gallery')">Gallery</a></li><li><a class="hover:text-emerald-500 cursor-pointer" onclick="goTo('pricing')">Pricing</a></li></ul></div>
-      <div><h4 class="font-semibold mb-3">Company</h4><ul class="space-y-2 text-zinc-500"><li><a class="hover:text-emerald-500" href="#/about">About us</a></li><li><a class="hover:text-emerald-500" href="#/templates">Templates</a></li><li><a class="hover:text-emerald-500" href="#/docs">Documentation</a></li><li><a class="hover:text-emerald-500" href="#/status">System status</a></li><li><a class="hover:text-emerald-500 cursor-pointer" onclick="goTo('faq')">FAQ</a></li><li><a class="hover:text-blue-500" href="#/billing">Top Up Wallet</a></li><li><a class="hover:text-blue-500" href="https://www.adezxmd.nx.kg" target="_blank" rel="noopener">Pair ADEZ XMD</a></li><li><a class="hover:text-blue-500" href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp support</a></li></ul></div>
-      <div><h4 class="font-semibold mb-3">Account</h4><ul class="space-y-2 text-zinc-500"><li><a class="hover:text-emerald-500" href="#/login">Log in</a></li><li><a class="hover:text-emerald-500" href="#/signup">Sign up</a></li><li><a class="hover:text-emerald-500" href="#/admin">Admin</a></li></ul></div>
+      <div><h4 class="font-semibold mb-3">Bots</h4><ul class="space-y-2 text-zinc-500">${fl('#/new','Bot deploy')}${fl('#/dashboard','My bots')}${fl('#/recovery','Recovery')}</ul></div>
+      <div><h4 class="font-semibold mb-3">Account</h4><ul class="space-y-2 text-zinc-500">${fl('#/referral','Referral')}${fl('#/billing','Top up')}${fl('#/settings','Settings')}</ul></div>
+      <div><h4 class="font-semibold mb-3">Get started</h4><ul class="space-y-2 text-zinc-500">${fl('#/login','Log in')}${fl('#/signup','Create free account')}<li><a class="hover:text-blue-400" href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp support</a></li></ul></div>
     </div>
-    <div class="border-t border-zinc-200 dark:border-zinc-800 py-5 text-center text-xs text-zinc-500">© ${new Date().getFullYear()} ADEZ HOST · ADEZ Tech Nexus · Nairobi, Kenya · <span id="apiStatus">${statusHtml()}</span></div>
+    <div class="border-t border-[#1e3a5f] py-5 text-center text-xs text-zinc-500">© ${new Date().getFullYear()} ADEZ HOST · ADEZ Tech Nexus · Nairobi, Kenya · <span id="apiStatus">${statusHtml()}</span></div>
   </footer>`;
 }
 const publicShell = inner => { $('#root').innerHTML = `${headerHtml('public')}<main class="flex-1 fadein">${inner}</main>${footerHtml()}`; };
 const sideLink = (href, icon, label) => `<a href="${href}" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10 hover:text-white ${location.hash.startsWith(href) ? 'bg-white/10 text-white font-medium' : ''}"><i class="${icon} w-4 text-center"></i>${label}</a>`;
-const appShell = inner => { $('#root').innerHTML = `${headerHtml('app')}<div class="flex-1 flex w-full"><aside class="hidden lg:flex w-64 shrink-0 flex-col bg-[#050B14] border-r border-[#1e3a5f] text-white px-4 py-6 gap-1 sticky top-16 self-start min-h-[calc(100vh-4rem)]"><p class="px-3 text-[11px] font-semibold uppercase tracking-widest text-blue-400 mb-2">ADEZ HOST PRO</p>${sideLink('#/dashboard','fas fa-gauge-high','Dashboard')}${sideLink('#/new','fas fa-robot','Deploy Bot')}${sideLink('#/dashboard','fas fa-server','My Bots')}${sideLink('#/domains','fas fa-globe','Domains')}${sideLink('#/billing','fas fa-wallet','Top Up Wallet')}${sideLink('#/settings','fas fa-gear','Settings')}<p class="px-3 text-[11px] font-semibold uppercase tracking-widest text-blue-400 mt-6 mb-2">Tools</p><a href="https://www.adezxmd.nx.kg" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10 hover:text-white"><i class="fas fa-qrcode w-4 text-center"></i>Pair ADEZ XMD</a>${sideLink('#/templates','fas fa-layer-group','Templates')}${sideLink('#/docs','fas fa-book-open','Docs')}${sideLink('#/status','fas fa-signal','Status')}<span class="soon flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-500"><i class="fas fa-chart-line w-4 text-center"></i>SMM Boosting <em class="ml-auto not-italic text-[10px] uppercase">Soon</em></span><span class="soon flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-500"><i class="fas fa-hard-drive w-4 text-center"></i>VPS &amp; Servers <em class="ml-auto not-italic text-[10px] uppercase">Soon</em></span><span class="soon flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-500"><i class="fas fa-crown w-4 text-center"></i>Premier Accounts <em class="ml-auto not-italic text-[10px] uppercase">Soon</em></span><a href="https://wa.me/254111783552" target="_blank" rel="noopener" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10 hover:text-white"><i class="fab fa-whatsapp w-4 text-center"></i>WhatsApp support</a><div class="mt-auto rounded-xl bg-white/5 border border-[#1e3a5f] p-3 text-xs text-zinc-400"><span class="text-emerald-400">●</span> <span id="apiStatus">${statusHtml()}</span></div></aside><main class="flex-1 min-w-0 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 fadein">${inner}</main></div>${footerHtml()}`; };
+const appShell = inner => { $('#root').innerHTML = `${headerHtml('app')}<div class="flex-1 flex w-full"><aside class="hidden lg:flex w-64 shrink-0 flex-col bg-[#050B14] border-r border-[#1e3a5f] text-white px-4 py-6 gap-1 sticky top-16 self-start min-h-[calc(100vh-4rem)]"><p class="px-3 text-[11px] font-semibold uppercase tracking-widest text-blue-400 mb-2">ADEZ HOST PRO</p>${sideLink('#/dashboard','fas fa-gauge-high','Dashboard')}${sideLink('#/new','fas fa-robot','Bot deploy')}${sideLink('#/dashboard','fas fa-server','My bots')}${sideLink('#/recovery','fas fa-life-ring','Recovery')}${sideLink('#/referral','fas fa-user-group','Referral')}${sideLink('#/billing','fas fa-wallet','Top up')}${sideLink('#/settings','fas fa-gear','Settings')}<div class="mt-auto rounded-xl bg-white/5 border border-[#1e3a5f] p-3 text-xs text-zinc-400"><span class="text-emerald-400">●</span> <span id="apiStatus">${statusHtml()}</span></div></aside><main class="flex-1 min-w-0 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 fadein">${inner}</main></div>${footerHtml()}`; };
 const adminShell = inner => { $('#root').innerHTML = `${headerHtml('admin')}<main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 fadein">${inner}</main>${footerHtml()}`; };
 function toggleMenu(e) { e?.stopPropagation(); $('#menu')?.classList.toggle('hidden'); }
 document.addEventListener('click', e => { const m = $('#menu'); if (m && !e.target.closest('#menu') && !e.target.closest('#menuBtn')) m.classList.add('hidden'); });
@@ -344,7 +345,7 @@ function landing() {
     ['fas fa-wallet', 'One wallet, M-Pesa', `Top up and pay KES ${P}/month with M-Pesa or card. Sites come back the moment payment clears.`, 'text-emerald-400 bg-emerald-500/10'],
     ['fab fa-github', 'Import from GitHub', 'Connect once and pick any repository. Private repositories work too, setup auto-detected.', 'text-blue-400 bg-blue-500/10'],
     ['fas fa-terminal', 'Live build logs', 'Every line as it happens. Search, copy and follow the output in real time.', 'text-amber-400 bg-amber-500/10'],
-    ['fas fa-link', 'Your own subdomain', `Every bot and site gets name.${D} the moment it is live. Custom domains supported too.`, 'text-pink-400 bg-pink-500/10']
+    ['fas fa-link', 'Your own subdomain', `Every bot and site gets name.${D} the moment it is live.`, 'text-pink-400 bg-pink-500/10']
   ];
   const gallery = [
     ['web', '#22c55e', 'Websites', 'Portfolios, landing pages and business sites. Upload a build or import from GitHub.', 'Static site'],
@@ -363,7 +364,7 @@ function landing() {
     ['How does the free trial work?', `Every new account gets ${T} days free. You can deploy straight away and no card is needed.`],
     ['What happens when the trial ends?', `Your sites are paused until you pay KES ${P} per month. Nothing is deleted. As soon as you pay, everything switches back on.`],
     ['How much storage do I get?', `${S} GB per account by default. The dashboard shows exactly how much each project uses.`],
-    ['Can I use my own domain?', `Not yet. Every site gets an address on ${D}. Custom domains are planned.`],
+    ['How do I recover a bot?', 'Open Recovery to pair again for a new SESSION_ID, or restart and redeploy the bot from My bots.'],
     ['Do I need a GitHub account?', 'To import repositories, yes. You can also sign up with an email and password and paste the URL of any public repository.']
   ];
 
@@ -404,10 +405,12 @@ function landing() {
     ${head('Services', 'What you can run here')}
     <div class="space-y-4">
       ${[
-        ['01','WhatsApp bots, hosted for you','Deploy from GitHub, add your SESSION_ID as a secret variable, and your bot stays online with auto-restart and live logs.','#/new','Deploy Bot'],
-        ['02','Websites & web apps','Static sites, shops, portfolios and Node apps on your own subdomain, with custom domains supported.','#/templates','Browse templates'],
-        ['03','Pair ADEZ XMD','Scan QR or use a pairing code — your SESSION_ID is sent to your own WhatsApp.','https://www.adezxmd.nx.kg','Open pair site'],
-        ['04','SMM, VPS & Premier accounts','Boosting, VPS/panel servers and premier accounts are coming soon to ADEZ HOST.','#/billing','Top Up Wallet']
+        ['01','Bot deploy','Deploy WhatsApp, Telegram and Discord bots from GitHub. Add your SESSION_ID as a secret variable and stay online 24/7.','#/new','Bot deploy'],
+        ['02','My bots','See every bot, its status, uptime, storage and live logs in one dashboard.','#/dashboard','My bots'],
+        ['03','Recovery','Lost your session? Pair again by QR or code, or restart and redeploy a bot that stopped.','#/recovery','Recovery'],
+        ['04','Referral','Share your ADEZ HOST link and invite other builders.','#/referral','Referral'],
+        ['05','Top up','One wallet in KES. Pay with M-Pesa or card and your bots come back the moment payment clears.','#/billing','Top up'],
+        ['06','Settings','Profile, password and GitHub connection for your account.','#/settings','Settings']
       ].map(r=>`<div class="${card} lift p-6 flex flex-wrap items-center gap-5"><span class="text-blue-400 font-bold">${r[0]}</span><div class="flex-1 min-w-[220px]"><h3 class="font-semibold">${r[1]}</h3><p class="text-sm text-zinc-500 mt-1">${r[2]}</p></div><a class="text-blue-400 text-sm font-medium hover:underline" href="${r[3]}" ${r[3].startsWith('http')?'target="_blank" rel="noopener"':''}>${r[4]} →</a></div>`).join('')}
     </div>
   </section>
@@ -415,12 +418,10 @@ function landing() {
   <!-- DASHBOARD TOOLS -->
   <section class="max-w-6xl mx-auto px-4 pb-20">
     ${head('Inside the Dashboard', 'Your tools, one login')}
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
       ${[
-        ['fas fa-gauge-high','Dashboard','#/dashboard'],['fas fa-robot','Deploy Bot','#/new'],['fas fa-server','My Bots','#/dashboard'],
-        ['fas fa-globe','Domains','#/domains'],['fas fa-wallet','Top Up Wallet','#/billing'],['fas fa-qrcode','Pair ADEZ XMD','https://www.adezxmd.nx.kg'],
-        ['fas fa-layer-group','Templates','#/templates'],['fas fa-book-open','Docs','#/docs'],['fas fa-signal','Status','#/status'],
-        ['fas fa-chart-line','SMM Boosting · Soon','#/billing'],['fas fa-hard-drive','VPS & Servers · Soon','#/billing'],['fas fa-gear','Settings','#/settings']
+        ['fas fa-robot','Bot deploy','#/new'],['fas fa-server','My bots','#/dashboard'],['fas fa-life-ring','Recovery','#/recovery'],
+        ['fas fa-user-group','Referral','#/referral'],['fas fa-wallet','Top up','#/billing'],['fas fa-gear','Settings','#/settings']
       ].map(t=>`<a href="${t[2]}" ${t[2].startsWith('http')?'target="_blank" rel="noopener"':''} class="${card} lift p-5"><span class="h-10 w-10 rounded-xl bg-blue-500/10 text-blue-400 grid place-items-center mb-3"><i class="${t[0]}"></i></span><span class="block font-medium text-sm">${t[1]}</span></a>`).join('')}
     </div>
   </section>
@@ -430,7 +431,7 @@ function landing() {
     ${head('Gallery', 'What people deploy on ADEZ HOST', 'Sites, shops and bots, all deployed the same way. Here are some of the things you can build.')}
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
       ${gallery.map(g => `
-        <div class="${card} lift overflow-hidden group cursor-pointer" onclick="location.hash='#/templates/${TPL_OF[g[0]]}'">
+        <div class="${card} lift overflow-hidden group cursor-pointer" onclick="location.hash='#/new'">
           <div class="aspect-[16/10] border-b border-zinc-800 overflow-hidden art-scan">${ART[g[0]](g[1])}</div>
           <div class="p-5">
             <span class="text-[10px] uppercase tracking-widest text-zinc-500">${g[4]}</span>
@@ -504,7 +505,7 @@ function landing() {
         <p class="text-xs font-semibold tracking-widest text-amber-400 uppercase">About us</p>
         <h2 class="text-3xl font-bold mt-3">Hosting that makes sense for Kenya</h2>
         <p class="mt-4 text-zinc-500 leading-relaxed">ADEZ HOST is built for students, small businesses and developers who want their work online without dollar cards or server headaches. Prices are in shillings and you pay with M-Pesa.</p>
-        <a href="#/about" class="inline-flex items-center gap-2 mt-6 text-emerald-400 hover:underline">Read our story <i class="fas fa-arrow-right text-xs"></i></a>
+        <a href="#/signup" class="inline-flex items-center gap-2 mt-6 text-blue-400 hover:underline">Create free account <i class="fas fa-arrow-right text-xs"></i></a>
       </div>
       <div class="relative grid grid-cols-2 gap-3">
         ${[['fas fa-shield-halved', 'Your data stays yours'], ['fas fa-money-bill-wave', `KES ${P} a month`], ['fas fa-user-check', 'Verified accounts'], ['fas fa-headset', 'Clear error messages']].map(x => `<div class="rounded-xl border border-zinc-800 p-4"><i class="${x[0]} text-emerald-400"></i><div class="text-sm mt-2">${x[1]}</div></div>`).join('')}
@@ -517,9 +518,9 @@ function landing() {
     ${head('Roadmap', 'Where ADEZ HOST is going', 'We build in the open. Here is what is done, what is next, and what comes later.')}
     <div class="grid md:grid-cols-3 gap-4">
       ${[
-        ['Done', 'fas fa-circle-check text-lime-500', ['Starter templates with real code', 'Custom domains (beta)', 'Announcements and an installable app', 'Automatic updates for open apps']],
+        ['Done', 'fas fa-circle-check text-lime-500', ['Bot deploy from GitHub', 'Recovery and pairing', 'Referral links', 'Automatic updates for open apps']],
         ['Next', 'fas fa-spinner text-amber-500', ['Pro plan with more storage', 'M-Pesa checkout in one step', 'Team members on one project', 'Usage statistics for each site']],
-        ['Later', 'fas fa-flag text-sky-500', ['Isolated build runners', 'Custom SSL for every domain', 'Mobile app in the app stores']]
+        ['Later', 'fas fa-flag text-sky-500', ['Isolated build runners', 'Mobile app in the app stores']]
       ].map(c => `<div class="glass rounded-2xl p-6"><h3 class="font-semibold mb-4 flex items-center gap-2"><i class="${c[1]}"></i>${c[0]}</h3><ul class="space-y-2 text-sm text-zinc-500">${c[2].map(i => `<li>• ${esc(i)}</li>`).join('')}</ul></div>`).join('')}
     </div>
   </section>
@@ -855,19 +856,20 @@ async function renderDashboard() {
     <div class="${card} p-5"><div class="flex items-center justify-between"><div class="text-xs text-zinc-500">Needs attention</div><i class="fas fa-shield-halved ${attention ? 'text-amber-400' : 'text-emerald-400'}"></i></div><div class="text-3xl font-bold mt-2">${attention}</div><div class="text-xs text-zinc-500 mt-1">${attention ? 'failed, crashed or paused' : 'everything is running well'}</div></div>
   </div>
 
-  <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
-    ${tile('#/new', 'fas fa-robot', 'Deploy Bot', 'Deploy from a repository', 'bg-emerald-500/15 text-emerald-400')}
-    ${tile('#/github', 'fab fa-github', 'Import from GitHub', 'Pick a private or public repo', 'bg-violet-500/15 text-violet-400')}
-    ${tile('#/billing', 'fas fa-wallet', 'Top Up Wallet', 'M-Pesa, plan and renewals', 'bg-amber-500/15 text-amber-400')}
-    ${tile('#/settings', 'fas fa-user-gear', 'Settings', 'Profile, password and GitHub', 'bg-cyan-500/15 text-cyan-400')}
-    ${tile('#/domains', 'fas fa-globe', 'Domains & DNS', 'Connect your own domain', 'bg-lime-500/15 text-lime-500')}
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+    ${tile('#/new', 'fas fa-robot', 'Bot deploy', 'Deploy from a repository', 'bg-blue-500/15 text-blue-400')}
+    ${tile('#/dashboard', 'fas fa-server', 'My bots', 'Status, logs and uptime', 'bg-cyan-500/15 text-cyan-400')}
+    ${tile('#/recovery', 'fas fa-life-ring', 'Recovery', 'Pair again, restart or redeploy', 'bg-emerald-500/15 text-emerald-400')}
+    ${tile('#/referral', 'fas fa-user-group', 'Referral', 'Share your invite link', 'bg-pink-500/15 text-pink-400')}
+    ${tile('#/billing', 'fas fa-wallet', 'Top up', 'M-Pesa, plan and renewals', 'bg-amber-500/15 text-amber-400')}
+    ${tile('#/settings', 'fas fa-gear', 'Settings', 'Profile, password and GitHub', 'bg-violet-500/15 text-violet-400')}
   </div>
 
   <div class="${card} p-4 mb-6 flex items-start gap-3 !border-amber-500/40"><i class="${tips[0][0]} text-amber-400 mt-0.5"></i><p class="text-sm">${tips[0][1]}</p></div>
 
   <div class="grid lg:grid-cols-3 gap-6">
     <section class="lg:col-span-2">
-      <div class="flex items-center justify-between mb-4"><h2 class="font-medium">My Bots &amp; Services</h2><span class="text-xs text-zinc-500">${list.length} of 10 used</span></div>
+      <div class="flex items-center justify-between mb-4"><h2 class="font-medium">My bots</h2><span class="text-xs text-zinc-500">${list.length} of 10 used</span></div>
       ${list.length ? `<div class="grid md:grid-cols-2 gap-4">${list.map(projectCard).join('')}</div>` : `<div class="${card} p-14 text-center"><div class="text-4xl mb-3">🚀</div><h3 class="text-lg font-semibold mb-1">Deploy your first project</h3><p class="text-sm text-zinc-500 mb-6">Import a repository from GitHub and go live in minutes.</p><a class="${btn}" href="#/new"><i class="fab fa-github"></i> Import from GitHub</a></div>`}
     </section>
 
@@ -1020,7 +1022,7 @@ async function streamLogs(id) {
 }
 function projectHead(p) {
   const tab = parseHash().q.get('tab') || 'logs';
-  const tabs = [['logs', 'Logs'], ['env', 'Environment'], ['domains', 'Domains'], ['settings', 'Settings']];
+  const tabs = [['logs', 'Logs'], ['env', 'Environment'], ['settings', 'Settings']];
   const hasWeb = p.kind === 'static' || p.exposeWeb;
   const svc = p.kind === 'service' ? (p.desired === 'stopped' ? `<button class="${btn2}" onclick="projAction('start')"><i class="fas fa-play"></i> Start</button>` : `<button class="${btn2}" onclick="projAction('stop')"><i class="fas fa-stop"></i> Stop</button>`) : '';
   const stat = (i, l, v) => `<div class="${card} px-4 py-3"><div class="text-[11px] text-zinc-500 flex items-center gap-1.5"><i class="${i}"></i>${l}</div><div class="text-sm font-semibold mt-0.5 truncate">${v}</div></div>`;
@@ -1424,23 +1426,18 @@ function openMenu() {
   const item = (href, icon, label, sub = '') => `<a href="${href}" onclick="closeMenu()" class="flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-black/5"><span class="h-9 w-9 rounded-lg bg-lime-500/10 text-lime-500 grid place-items-center shrink-0"><i class="${icon}"></i></span><span class="min-w-0"><span class="block font-medium">${label}</span>${sub ? `<span class="block text-xs text-zinc-500">${sub}</span>` : ''}</span></a>`;
   const signedIn = !!(token && me);
   const account = signedIn ? [
-    item('#/dashboard', 'fas fa-house', 'Dashboard', 'Your sites and usage'),
-    item('#/new', 'fas fa-robot', 'Deploy Bot', 'Import from GitHub'),
-    item('#/domains', 'fas fa-globe', 'Domains & DNS', 'Connect your own domain'),
-    item('#/billing', 'fas fa-wallet', 'Top Up Wallet', 'M-Pesa, plan and payments'),
-    item('#/settings', 'fas fa-user-gear', 'Edit account', 'Name, password, GitHub'),
-    item('#/settings?danger=1', 'fas fa-user-xmark', 'Delete account', 'Permanently remove your account')
+    item('#/dashboard', 'fas fa-gauge-high', 'Dashboard', 'Your bots and usage'),
+    item('#/new', 'fas fa-robot', 'Bot deploy', 'Import from GitHub'),
+    item('#/dashboard', 'fas fa-server', 'My bots', 'Status and logs'),
+    item('#/recovery', 'fas fa-life-ring', 'Recovery', 'Pair, restart, redeploy'),
+    item('#/referral', 'fas fa-user-group', 'Referral', 'Share your invite link'),
+    item('#/billing', 'fas fa-wallet', 'Top up', 'M-Pesa, plan and payments'),
+    item('#/settings', 'fas fa-gear', 'Settings', 'Profile, password, GitHub')
   ] : [
     item('#/login', 'fas fa-right-to-bracket', 'Log in', 'Use your account'),
-    item('#/signup', 'fas fa-user-plus', 'Sign up', `${cfg.trialDays} days free`)
+    item('#/signup', 'fas fa-user-plus', 'Create free account', `${cfg.trialDays} days free`)
   ];
-  const site = [
-    item('#/about', 'fas fa-circle-info', 'About us', 'Who we are'),
-    item('#/templates', 'fas fa-layer-group', 'Templates', 'Start from a working example'),
-    item('#/docs', 'fas fa-book-open', 'Documentation', 'How to deploy'),
-    item('#/status', 'fas fa-signal', 'System status', 'Is everything running?'),
-    item('#/', 'fas fa-house-chimney', 'Home page', '')
-  ].join('');
+  const site = [item('#/', 'fas fa-house-chimney', 'Home page', '')].join('');
   const appearance = `<button onclick="closeMenu();openStylePanel()" class="w-full text-left flex items-center gap-3 rounded-xl px-3 py-3 hover:bg-black/5"><span class="h-9 w-9 rounded-lg bg-lime-500/10 text-lime-500 grid place-items-center shrink-0"><i class="fas fa-palette"></i></span><span><span class="block font-medium">Appearance</span><span class="block text-xs text-zinc-500">Light or dark, and your color</span></span></button>`;
   const logout = signedIn ? `<button onclick="closeMenu();logout()" class="mt-4 w-full text-left flex items-center gap-3 rounded-xl px-3 py-3 text-red-500 hover:bg-red-500/10"><span class="h-9 w-9 rounded-lg bg-red-500/10 grid place-items-center shrink-0"><i class="fas fa-arrow-right-from-bracket"></i></span><span class="font-medium">Log out</span></button>` : '';
   const el = document.createElement('div');
@@ -1567,6 +1564,61 @@ function templateDetailView(id) {
   };
 }
 
+
+/* ===================== recovery & referral ===================== */
+async function recoveryView() {
+  if (!(await requireAuth())) return;
+  appShell('<div id="recpage" class="max-w-4xl mx-auto"><p class="text-sm text-zinc-500">Loading your bots…</p></div>');
+  let list = [];
+  try { list = await api('/projects'); } catch (e) { toast(e.message, true); }
+  const el = $('#recpage'); if (!el) return;
+  el.innerHTML = `
+    <h1 class="text-2xl font-bold mb-2">Recovery</h1>
+    <p class="text-sm text-zinc-500 mb-6">Lost your session, or a bot stopped? Pair again for a new SESSION_ID, then restart or redeploy the bot.</p>
+    <div class="${card} p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div><h2 class="font-semibold">Pair ADEZ XMD again</h2><p class="text-sm text-zinc-500 mt-1">Scan QR or use a pairing code. Your new SESSION_ID is sent to your own WhatsApp — update it in your bot's Environment variables, then redeploy.</p></div>
+      <a class="${btn}" href="https://www.adezxmd.nx.kg" target="_blank" rel="noopener"><i class="fas fa-qrcode"></i> Open pair site</a>
+    </div>
+    <h2 class="font-semibold mb-3">Restart or redeploy a bot</h2>
+    ${list.length ? `<div class="space-y-3">${list.map(p => `
+      <div class="${card} p-5 flex flex-wrap items-center gap-4">
+        <div class="flex-1 min-w-[200px]"><div class="font-medium">${esc(p.name)}</div><div class="text-xs text-zinc-500 mt-0.5">${esc(p.repo || '')}</div></div>
+        ${pill(p.status)}
+        <div class="flex gap-2">
+          ${p.kind === 'service' ? (p.desired === 'stopped'
+            ? `<button class="${btn2}" data-rec="start" data-id="${esc(p.id)}"><i class="fas fa-play"></i> Start</button>`
+            : `<button class="${btn2}" data-rec="stop" data-id="${esc(p.id)}"><i class="fas fa-stop"></i> Stop</button>`) : ''}
+          <button class="${btn}" data-rec="deploy" data-id="${esc(p.id)}"><i class="fas fa-rotate"></i> Redeploy</button>
+          <a class="${btn2}" href="#/project/${esc(p.id)}?tab=env">SESSION_ID</a>
+        </div>
+      </div>`).join('')}</div>`
+    : `<div class="${card} p-10 text-center"><p class="text-sm text-zinc-500 mb-5">No bots yet. Deploy your first bot, then recovery controls will appear here.</p><a class="${btn}" href="#/new">Bot deploy</a></div>`}`;
+  el.querySelectorAll('[data-rec]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    try { await api(`/projects/${b.dataset.id}/${b.dataset.rec}`, { method: 'POST' }); toast(b.dataset.rec === 'deploy' ? 'Redeployment started' : 'Done'); recoveryView(); }
+    catch (e) { toast(e.message, true); b.disabled = false; if (e.status === 402) location.hash = '#/billing'; }
+  });
+}
+async function referralView() {
+  if (!(await requireAuth())) return;
+  const code = String(me.displayName || (me.email || '').split('@')[0] || 'adez').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'adez';
+  const link = `https://adezhost.indevs.in/?ref=${encodeURIComponent(code)}`;
+  appShell(`<div class="max-w-2xl mx-auto">
+    <h1 class="text-2xl font-bold mb-2">Referral</h1>
+    <p class="text-sm text-zinc-500 mb-6">Share your link and invite other builders to ADEZ HOST.</p>
+    <div class="${card} p-6">
+      <label class="${lbl}">Your referral link</label>
+      <div class="flex flex-wrap gap-2"><input id="refLink" class="${inp} flex-1 min-w-[240px]" readonly value="${esc(link)}"><button id="refCopy" class="${btn}"><i class="fas fa-copy"></i> Copy link</button></div>
+      <p class="text-xs text-zinc-500 mt-3">Your code: <span class="font-mono text-blue-400">${esc(code)}</span></p>
+      <div class="flex flex-wrap gap-2 mt-5">
+        <a class="${btn2}" href="https://wa.me/?text=${encodeURIComponent('Deploy your WhatsApp bot on ADEZ HOST: ' + link)}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Share on WhatsApp</a>
+      </div>
+      <p class="text-sm text-zinc-500 mt-6">Referral commission is coming soon — links work now, earnings tracking is not live yet.</p>
+    </div>
+  </div>`);
+  $('#refCopy').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Referral link copied'); } catch { $('#refLink').select(); toast('Copy the link above'); } };
+}
+
 /* ===================== router ===================== */
 function route() {
   stopAll(); $('#modal').innerHTML = '';
@@ -1579,7 +1631,7 @@ function route() {
     else toast('Payment not confirmed yet. If you have paid, refresh in a minute.', true);
   }
   if (token && (path === '#/login' || path === '#/signup')) { location.hash = '#/dashboard'; return; }
-  const R = { '': landing, about: aboutView, docs: docsView, status: statusView, domains: domainsPageView, templates: () => parts[1] ? templateDetailView(parts[1]) : templatesView(), login: () => authView('login'), signup: () => authView('signup'), verify: verifyView, oauth: oauthView, dashboard: dashboardView, new: () => parts[1] === 'configure' ? configureView() : newView(), project: () => projectView(), billing: billingView, settings: settingsView, admin: adminView };
+  const R = { '': landing, login: () => authView('login'), signup: () => authView('signup'), verify: verifyView, oauth: oauthView, dashboard: dashboardView, new: () => parts[1] === 'configure' ? configureView() : newView(), project: () => projectView(), recovery: recoveryView, referral: referralView, billing: billingView, settings: settingsView, admin: adminView };
   (R[parts[0] || ''] || landing)();
 }
 addEventListener('hashchange', route);
@@ -1589,7 +1641,7 @@ setInterval(checkHealth, 60000);
 </script>
 <script>
   // Build stamp: change this text every time you push. Open apps compare it with the server and reload themselves.
-  const BUILD = '2026-12-27-adezhost-bwm';
+  const BUILD = '2026-12-27-adezhost-six';
 
   // Makes the site installable (Chrome menu: Install app / Add to Home screen) and keeps the shell available offline.
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
