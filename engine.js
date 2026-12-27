@@ -10,9 +10,11 @@ const { db, save, DATA } = require('./db');
 const { spawnJob, prepareDir } = require('./sandbox');
 
 const DAY = 86400000, GB = 1024 ** 3;
-const WORK = path.join(DATA, 'work'), STATIC = path.join(DATA, 'static'), NPM_CACHE = path.join(DATA, 'npm-cache');
-[WORK, STATIC, NPM_CACHE].forEach(d => fs.mkdirSync(d, { recursive: true }));
-const BUILD_CONCURRENCY = Number(process.env.BUILD_CONCURRENCY || 1);
+const WORK = path.join(DATA, 'work'), STATIC = path.join(DATA, 'static'), NPM_CACHE = path.join(DATA, 'npm-cache'), NM_CACHE = path.join(DATA, 'nm-cache');
+[WORK, STATIC, NPM_CACHE, NM_CACHE].forEach(d => fs.mkdirSync(d, { recursive: true }));
+// 2 parallel builds: one bot installing no longer blocks every other deploy in the queue.
+const BUILD_CONCURRENCY = Math.max(1, Number(process.env.BUILD_CONCURRENCY || 2));
+const deployStats = { builds: 0, cacheHits: 0, cacheMisses: 0, skippedInstalls: 0, inPlaceUpdates: 0, lastDeployMs: null, lastCacheHit: null };
 const MEM_MB = Number(process.env.SERVICE_MEMORY_MB || 384);
 
 /* ---------- billing / quota helpers (shared with server.js) ---------- */
@@ -157,7 +159,7 @@ async function storeGet(p, rel) { // -> { stream, size, type } | null
 
 /* ---------- running commands ---------- */
 function buildEnv(p, dir, runtime, port) {
-  const e = { PATH: process.env.PATH, HOME: dir, CI: 'true', FORCE_COLOR: '0', npm_config_cache: NPM_CACHE, npm_config_fund: 'false', npm_config_audit: 'false', npm_config_update_notifier: 'false' };
+  const e = { PATH: process.env.PATH, HOME: dir, CI: 'true', FORCE_COLOR: '0', npm_config_cache: NPM_CACHE, npm_config_fund: 'false', npm_config_audit: 'false', npm_config_update_notifier: 'false', npm_config_progress: 'false', npm_config_maxsockets: '50', npm_config_fetch_retries: '2' };
   e.PUPPETEER_SKIP_DOWNLOAD = '1'; e.PUPPETEER_SKIP_CHROMIUM_DOWNLOAD = '1'; // big browser downloads are skipped unless the project sets them
   for (const v of p.env || []) if (v && v.key) e[v.key] = String(v.value ?? '');
   if (runtime) { e.NODE_ENV = 'production'; e.PORT = String(port); e.HOST = '0.0.0.0'; e.NODE_OPTIONS = `--max-old-space-size=${MEM_MB}`; }
@@ -170,7 +172,7 @@ function lockAware(cmd, dir) {
   if (!m) return cmd;
   const sub = m[2] ? m[2].trim() : '';
   const hasLock = fs.existsSync(path.join(dir, sub, 'package-lock.json'));
-  const flags = ' --no-audit --no-fund --loglevel=http --prefer-offline' + m[4];
+  const flags = ' --no-audit --no-fund --loglevel=error --prefer-offline' + m[4];
   const prefix = m[1] || '';
   return hasLock ? `${prefix}npm ci${flags} || ${prefix}npm install${flags}` : `${prefix}npm install${flags}`;
 }
@@ -194,15 +196,82 @@ function gitClone(p, token, dest) {
   return new Promise(resolve => {
     const plain = p.repoUrl || `https://github.com/${p.repo}.git`;
     const url = token && /^https:\/\/github\.com\//.test(plain) ? plain.replace('https://', `https://x-access-token:${token}@`) : plain;
-    const args = ['clone', '--depth', '1'];
+    const args = ['clone', '--depth', '1', '--single-branch', '--no-tags'];
     if (p.branch) args.push('--branch', p.branch);
     args.push(url, dest);
-    log(p.id, `$ git clone --depth 1 ${p.branch ? '--branch ' + p.branch + ' ' : ''}${plain}`);
+    log(p.id, `$ git clone --depth 1 --single-branch ${p.branch ? '--branch ' + p.branch + ' ' : ''}${plain}`);
     const c = spawnJob('git', args, { cwd: path.dirname(dest), env: { GIT_TERMINAL_PROMPT: '0', HOME: '/tmp' }, detached: false, id: p.id });
     c.stdout.on('data', d => log(p.id, d)); c.stderr.on('data', d => log(p.id, d));
     c.on('error', e => { log(p.id, 'Error: ' + e.message); resolve(1); });
     c.on('close', code => resolve(code === null ? 1 : code));
   });
+}
+
+/* ---------- fast deploy: node_modules cache + in-place update ---------- */
+// Cache key = package.json + lockfile contents + node version. Same template deployed
+// again (any user) reuses the already-installed node_modules via symlink: no npm install.
+function pkgHash(dir) {
+  const h = crypto.createHash('sha256'); let found = false;
+  for (const f of ['package.json', 'package-lock.json', 'npm-shrinkwrap.json']) {
+    try { h.update(f); h.update(fs.readFileSync(path.join(dir, f))); found = true; } catch {}
+  }
+  if (!found) return null;
+  h.update(process.version);
+  return h.digest('hex').slice(0, 32);
+}
+const nmLocks = new Map(); // cacheKey -> promise, so parallel deploys of one template install once
+async function withNmLock(key, fn) {
+  while (nmLocks.has(key)) { try { await nmLocks.get(key); } catch {} }
+  let release; const gate = new Promise(r => release = r);
+  nmLocks.set(key, gate);
+  try { return await fn(); } finally { nmLocks.delete(key); release(); }
+}
+function linkNodeModules(dir, cacheDir) {
+  const dest = path.join(dir, 'node_modules');
+  rmrf(dest);
+  try { fs.symlinkSync(cacheDir, dest, 'junction'); return true; } catch { return false; }
+}
+// After a real install, move node_modules into the cache (instant rename, same disk)
+// and symlink it back, so the next deploy of this template skips install entirely.
+function stashNodeModules(dir, cacheDir, id) {
+  const src = path.join(dir, 'node_modules');
+  try {
+    if (!fs.existsSync(src) || fs.lstatSync(src).isSymbolicLink()) return;
+    if (fs.existsSync(cacheDir)) { linkNodeModules(dir, cacheDir); return; }
+    fs.renameSync(src, cacheDir);
+    if (!linkNodeModules(dir, cacheDir)) { fs.renameSync(cacheDir, src); return; }
+    log(id, 'Saved node_modules to cache: next deploy of this bot skips install.');
+  } catch (e) { log(id, 'Cache save skipped: ' + e.message); }
+}
+function gitRun(p, args, cwd) {
+  return new Promise(resolve => {
+    const c = spawnJob('git', args, { cwd, env: { GIT_TERMINAL_PROMPT: '0', HOME: '/tmp' }, detached: false, id: p.id });
+    let out = '';
+    c.stdout.on('data', d => out += d); c.stderr.on('data', d => log(p.id, d));
+    c.on('error', () => resolve({ code: 1, out }));
+    c.on('close', code => resolve({ code: code === null ? 1 : code, out }));
+  });
+}
+// Redeploy of an existing bot: fetch only the new commit into its current folder
+// instead of cloning + installing from zero. Session/auth files are preserved.
+async function updateInPlace(p, token) {
+  const dir = p.dir;
+  if (!dir || !fs.existsSync(path.join(dir, '.git'))) return null;
+  const plain = p.repoUrl || `https://github.com/${p.repo}.git`;
+  const url = token && /^https:\/\/github\.com\//.test(plain) ? plain.replace('https://', `https://x-access-token:${token}@`) : plain;
+  const branch = p.branch || 'main';
+  const beforeHash = pkgHash(dir);
+  log(p.id, '$ git fetch --depth 1 origin ' + branch + ' (fast update, no re-clone)');
+  await gitRun(p, ['remote', 'set-url', 'origin', url], dir);
+  const f = await gitRun(p, ['fetch', '--depth', '1', '--no-tags', 'origin', branch], dir);
+  if (f.code !== 0) { log(p.id, 'Fast update failed, falling back to full clone.'); return null; }
+  const r = await gitRun(p, ['reset', '--hard', 'FETCH_HEAD'], dir);
+  if (r.code !== 0) return null;
+  // Remove files deleted upstream, but never bot session/auth data or node_modules.
+  await gitRun(p, ['clean', '-fd', '-e', 'node_modules', '-e', 'session', '-e', 'sessions', '-e', 'auth', '-e', 'auth_info*', '-e', '.wwebjs_auth', '-e', '.wwebjs_cache', '-e', 'creds.json', '-e', '*.session'], dir);
+  const afterHash = pkgHash(dir);
+  deployStats.inPlaceUpdates++;
+  return { dir, depsUnchanged: !!beforeHash && beforeHash === afterHash && fs.existsSync(path.join(dir, 'node_modules')) };
 }
 
 /* ---------- services (Node web apps and bots) ---------- */
@@ -218,7 +287,7 @@ function stopService(id) {
   procs.delete(id);
 }
 async function waitReady(p, child, port) {
-  if (!p.exposeWeb) { await sleep(2500); if (procs.get(p.id) !== child) throw new Error('The process exited right after starting. Check the logs above.'); return; }
+  if (!p.exposeWeb) { await sleep(1200); if (procs.get(p.id) !== child) throw new Error('The process exited right after starting. Check the logs above.'); return; }
   const t0 = Date.now();
   while (Date.now() - t0 < 90000) {
     if (procs.get(p.id) !== child) throw new Error('The process exited before it started listening. Check the logs above.');
@@ -300,17 +369,41 @@ async function runDeploy(p) {
     const used = usageBytes(owner.id) - (p.sizeBytes || 0), q = quotaBytes(owner);
     if (used + size > q) throw new Error(`Storage limit reached: this project needs ${fmt(size)} but you only have ${fmt(Math.max(0, q - used))} left (limit ${(q / GB).toFixed(1)} GB).`);
   };
+  let workDir = dir, reused = null;
   try {
-    if (await gitClone(p, token, dir) !== 0) throw new Error('Could not clone the repository. Check the name and branch. For private repositories, connect GitHub first.');
-    rmrf(path.join(dir, '.git'));
-    took('repository downloaded');
-    const env = buildEnv(p, dir, false);
-    if (p.installCmd && await sh(lockAware(p.installCmd, dir), { cwd: dir, env, id, timeoutMs: 15 * 60000, label: 'install' }) !== 0) throw new Error('The install command failed. The lines above show the package or error that stopped it.');
+    if (p.kind !== 'static' && p.dir && fs.existsSync(path.join(p.dir, '.git'))) { stopService(id); reused = await updateInPlace(p, token).catch(() => null); }
+    if (reused) { workDir = reused.dir; took('repository updated in place'); }
+    else {
+      if (await gitClone(p, token, dir) !== 0) throw new Error('Could not clone the repository. Check the name and branch. For private repositories, connect GitHub first.');
+      if (p.kind === 'static') rmrf(path.join(dir, '.git')); // services keep .git for fast in-place updates
+      took('repository downloaded');
+    }
+    const env = buildEnv(p, workDir, false);
+    const isDefaultInstall = !p.installCmd || /^\s*npm install\s*$/.test(p.installCmd);
+    if (reused && reused.depsUnchanged && isDefaultInstall) {
+      deployStats.skippedInstalls++; deployStats.lastCacheHit = true;
+      log(id, 'Dependencies unchanged: install skipped.');
+    } else if (p.installCmd && isDefaultInstall && pkgHash(workDir)) {
+      const key = pkgHash(workDir), cacheDir = path.join(NM_CACHE, key);
+      await withNmLock(key, async () => {
+        if (fs.existsSync(cacheDir) && fs.readdirSync(cacheDir).length) {
+          if (linkNodeModules(workDir, cacheDir)) {
+            deployStats.cacheHits++; deployStats.lastCacheHit = true;
+            log(id, 'node_modules cache hit: install skipped.');
+            return;
+          }
+        }
+        deployStats.cacheMisses++; deployStats.lastCacheHit = false;
+        try { if (fs.lstatSync(path.join(workDir, 'node_modules')).isSymbolicLink()) rmrf(path.join(workDir, 'node_modules')); } catch {}
+        if (await sh(lockAware(p.installCmd, workDir), { cwd: workDir, env, id, timeoutMs: 15 * 60000, label: 'install' }) !== 0) throw new Error('The install command failed. The lines above show the package or error that stopped it.');
+        stashNodeModules(workDir, cacheDir, id);
+      });
+    } else if (p.installCmd && (function(){ try { if (fs.lstatSync(path.join(workDir,'node_modules')).isSymbolicLink()) rmrf(path.join(workDir,'node_modules')); } catch {} return true; })() && await sh(lockAware(p.installCmd, workDir), { cwd: workDir, env, id, timeoutMs: 15 * 60000, label: 'install' }) !== 0) throw new Error('The install command failed. The lines above show the package or error that stopped it.');
     took('install finished');
-    if (p.buildCmd && await sh(p.buildCmd, { cwd: dir, env, id, timeoutMs: 15 * 60000, label: 'build' }) !== 0) throw new Error('The build command failed. The lines above show the error.');
+    if (p.buildCmd && await sh(p.buildCmd, { cwd: workDir, env, id, timeoutMs: 15 * 60000, label: 'build' }) !== 0) throw new Error('The build command failed. The lines above show the error.');
     took('build finished');
     if (p.kind === 'static') {
-      const out = resolveOutput(dir, p.outputDir);
+      const out = resolveOutput(workDir, p.outputDir);
       if (!out) throw new Error(`No index.html found in "${p.outputDir || '.'}". Set the correct Output Directory in the project settings.`);
       const st = dirStats(out); quotaCheck(st.bytes);
       log(id, `Uploading ${st.files} files (${fmt(st.bytes)})…`);
@@ -320,17 +413,17 @@ async function runDeploy(p) {
       rmrf(path.join(WORK, id));
     } else {
       if (!p.startCmd) throw new Error('A start command is required for services.');
-      const st = dirStats(dir, ['node_modules']); quotaCheck(st.bytes);
-      const old = p.dir; p.dir = dir; p.sizeBytes = st.bytes; p.files = st.files;
+      const st = dirStats(workDir, ['node_modules']); quotaCheck(st.bytes);
+      const old = p.dir; p.dir = workDir; p.sizeBytes = st.bytes; p.files = st.files;
       await startService(p);
-      if (old && old !== dir) rmrf(old);
+      if (old && old !== workDir) rmrf(old);
     }
     took('uploaded and ready');
-    p.lastDeployAt = now(); p.restarts = 0; log(id, '✔ Deployment ready');
+    p.lastDeployAt = now(); p.restarts = 0; p.lastDeployMs = now() - t0; deployStats.builds++; deployStats.lastDeployMs = p.lastDeployMs; log(id, `✔ Deployment ready in ${(p.lastDeployMs / 1000).toFixed(1)}s`);
     setStatus(p, 'live');
   } catch (e) {
     log(id, '✖ ' + e.message); p.lastError = e.message; setStatus(p, 'failed');
-    if (p.dir !== dir) rmrf(dir);
+    if (!reused && p.dir !== dir) rmrf(dir);
   } finally { p.lastLog = (logBufs.get(id) || []).slice(-500).join('\n').slice(-60000); save(); }
 }
 async function removeProject(p) {
@@ -363,4 +456,4 @@ function enforce() { // stop services of people who did not pay or were suspende
 
 module.exports = { detectConfig, encrypt, decrypt, now, DAY, GB, getPrice, getTrialDays, getStorageGB, isActive, expiry, quotaBytes, usageBytes,
   getLogs, subscribe, log, enqueueDeploy, runDeploy, removeProject, resumeProject, boot, enforce, stopService, startService, isRunning, portOf, startedAt, proxy,
-  storeGet, storeMode, setStatus, hubActive, WORK, STATIC };
+  storeGet, storeMode, setStatus, hubActive, WORK, STATIC, deployStats, BUILD_CONCURRENCY };
