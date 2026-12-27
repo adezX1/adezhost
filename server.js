@@ -69,6 +69,9 @@ app.get("/manifest.webmanifest", (_, res) => res.set({ "Content-Type": "applicat
 const heroImage = require("./hero-image"); // homepage hero banner, embedded base64
 app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
 app.use(express.static("public"));
+// Real page URLs (SPA routes): serve the app shell, client opens the page from pathname
+const PAGE_ROUTES=["/","/bots","/deploy","/deploy-bot","/my-bots","/dashboard","/admin","/top-up","/smm-boost","/boosting","/login","/signup","/register","/history","/transactions","/settings","/profile","/recovery","/referral","/coupon","/support","/privacy","/terms","/refund"];
+app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
@@ -491,7 +494,7 @@ app.post("/api/pay/init", auth(), wrap(async (req, res) => {
   if (!PAYSTACK_KEY) throw new Error("Payments not configured — set PAYSTACK_SECRET");
   const coins = Math.floor(+req.body.coins); if (!(coins >= 1)) throw new Error("Enter at least KSh 1");
   const amount = coins * COIN_PRICE;
-  const r = await fetch("https://api.paystack.co/transaction/initialize", { method: "POST", headers: PS(), body: JSON.stringify({ email: req.user.email, amount: Math.round(amount * 100), currency: CURRENCY, callback_url: BASE_URL + "/" }) }).then(r => r.json());
+  const r = await fetch("https://api.paystack.co/transaction/initialize", { method: "POST", headers: PS(), body: JSON.stringify({ email: req.user.email, amount: Math.round(amount * 100), currency: CURRENCY, callback_url: BASE_URL + "/top-up" }) }).then(r => r.json());
   if (!r.status) throw new Error(r.message);
   await create("pays", { user: req.user._id, ref: r.data.reference, coins, amount, status: "pending", type: "topup", title: "M-Pesa / card top-up" });
   res.json({ url: r.data.authorization_url });

@@ -322,18 +322,23 @@ const PLANS=[{label:"1 Month",days:35,coins:70},{label:"2 Months",days:60,coins:
 const kes=c=>"KSh "+Number(c||0).toLocaleString();
 async function api(p,m="GET",b){const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Error");return j}
 const refresh=async()=>{me=await api("/me")};
-const go=t=>{tab=t;closeDrawer();closeMenus();draw();scrollTo(0,0)};
+const ROUTES={"/":"home","/bots":"deploy","/deploy":"deploy","/deploy-bot":"deploybot","/my-bots":"mybots","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/boosting":"boosting","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"history","/settings":"profile","/profile":"profile","/recovery":"recovery","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund"};
+const PATHS={home:"/",deploy:"/bots",deploybot:"/deploy-bot",mybots:"/my-bots",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/smm-boost",history:"/history",profile:"/settings",recovery:"/recovery",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund"};
+const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
+function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const t=ROUTES[p];if(!t)return false;tab=t;if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
+const go=(t,push=true)=>{tab=t;closeDrawer();closeMenus();if(push&&location.pathname!==pathFor(t))history.pushState({tab:t},"",pathFor(t));draw();scrollTo(0,0)};
 const needAuth=t=>{if(me)go(t);else{mode="login";go("auth")}};
+addEventListener("popstate",()=>{if(routeFromPath()){closeDrawer();closeMenus();draw();scrollTo(0,0)}});
 async function loadPublicStats(){try{const j=await api("/public-stats");for(const k of["users","templates","deployments","orders"]){const el=document.getElementById("ps-"+k);if(el)el.textContent=Number(j[k==="orders"?"boostOrders":k]||0).toLocaleString()}}catch{}}
-const homeGo=id=>{closeDrawer();if(tab!=="home"){tab="home";draw()}setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"}),60)};
-const out=()=>{localStorage.removeItem("t");me=null;tab="home";closeMenus();draw()};
+const homeGo=id=>{closeDrawer();if(tab!=="home"){tab="home";if(location.pathname!=="/")history.pushState({tab:"home"},"","/");draw()}setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"}),60)};
+const out=()=>{localStorage.removeItem("t");me=null;tab="home";closeMenus();if(location.pathname!=="/")history.pushState({tab:"home"},"","/");draw()};
 const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#drawer")?.classList.remove("open");
 const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open"));
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
 const NAV=[["dashboard","grid","Dashboard"],["deploy","bolt","Bots"],["mybots","bot","My Bots"],["recovery","refresh","Recovery"],["topup","wallet","Top Up"],["history","clock","History"]];
 const NAV2=[["referral","users","Referral"],["coupon","ticket","Coupon"],["support","ring","Support"],["profile","user","Profile & Account"]];
-async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();tab="dashboard";draw()}catch(x){$("#ae").textContent=x.message}}
+async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();go("dashboard")}catch(x){$("#ae").textContent=x.message}}
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
 function togglePw(b){const i=b.parentElement.querySelector("input"),show=i.type=="password";i.type=show?"text":"password";b.innerHTML=ic(show?"eyeOff":"eye",20);b.setAttribute("aria-label",show?"Hide password":"Show password");b.title=show?"Hide password":"Show password";i.focus()}
 function forgotPassword(){const m=$("#fm");if(m)m.innerHTML='Password reset by email is not available yet. Contact support on <a href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a> to reset your password.';return false}
@@ -350,7 +355,7 @@ function botCard(x,i){
  <button class=sharebtn title="Share" onclick="shareBot('${esc(x.name)}')">${ic("share",15)}</button>
  <button class=deploybtn onclick="dep('${x._id}')">Deploy</button></div></div>`;
 }
-function shareBot(name){const url=location.origin+"/?bot="+encodeURIComponent(name);
+function shareBot(name){const url=location.origin+"/bots?bot="+encodeURIComponent(name);
  if(navigator.share)navigator.share({title:name+" on ADEZ HOSTING",url}).catch(()=>{});
  else navigator.clipboard?.writeText(url).then(()=>alert("Link copied: "+url));}
 function renderBotGrid(){
@@ -823,13 +828,13 @@ async function botLogs(id,name){
 async function botEnv(id){try{const j=await api(`/deployments/${id}/env`);$("#env-"+id).innerHTML=`<form onsubmit="saveEnv(event,'${id}')" style="margin-top:12px">${j.vars.map(v=>`<label>${esc(v.key)}</label><input name="${esc(v.key)}" placeholder="blank = keep current">`).join("")}<label>New key</label><input name=__newkey><label>New value</label><input name=__newval><button>Save vars</button></form>`}catch(x){alert(x.message)}}
 async function saveEnv(e,id){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const vars=Object.entries(d).filter(([k])=>!k.startsWith("__")).map(([key,value])=>({key,value}));if(d.__newkey)vars.push({key:d.__newkey,value:d.__newval});try{await api(`/deployments/${id}/env`,"PUT",{vars});alert("Vars saved — restart/redeploy to apply");draw()}catch(x){alert(x.message)}}
 function bottomNav(){
- const item=(t,icn,label)=>`<a href="#" class="${tab==t||(t=="deploy"&&tab=="deploybot")?"on":""}" onclick="needAuth('${t}');return false"><span>${ic(icn,20)}</span>${label}</a>`;
+ const item=(t,icn,label)=>`<a href="${pathFor(t)}" class="${tab==t||(t=="deploy"&&tab=="deploybot")?"on":""}" onclick="needAuth('${t}');return false"><span>${ic(icn,20)}</span>${label}</a>`;
  return `<nav id=bottomnav>${item("boosting","chart","SMM Boosting")}
  ${item("deploy","bolt","Bots")}${item("mybots","bot","My Bots")}${item("topup","wallet","Top Up")}${item("dashboard","grid","Dashboard")}</nav>`;
 }
 function shell(inner){
  document.body.classList.toggle("guest",!me);
- const navItem=x=>`<a href="#" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],18)}</span>${x[2]}</a>`;
+ const navItem=x=>`<a href="${pathFor(x[0])}" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],18)}</span>${x[2]}</a>`;
  return `<div class=top><button class=iconbtn onclick="openDrawer()" aria-label="Menu">${ic("menu",20)}</button>
  <div class=logo><img class=mark src="/logo-icon.png?v=2" alt="ADEZ HOSTING logo"><span class=txt>ADEZ HOSTING</span></div>
  ${me?"":`<nav class=topnav>${[["features","Features"],["how","How it works"],["tutorials","Tutorials"],["testimonials","Testimonials"],["faq","FAQ"]].map(x=>`<a href="#" onclick="homeGo('${x[0]}');return false">${x[1]}</a>`).join("")}</nav>`}
@@ -862,8 +867,9 @@ function shell(inner){
  </aside></div>${inner}${me?bottomNav():""}`;
 }
 async function draw(){
- if(!me){$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support"].includes(tab)?await V[tab]():V.home());if(tab=="home")loadPublicStats();return}
- if(tab=="home"||tab=="auth")tab="dashboard";
+ if(!me){if(!["home","auth","privacy","terms","refund","support"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support"].includes(tab)?await V[tab]():V.home());if(tab=="home")loadPublicStats();return}
+ if(tab=="home"||tab=="auth"){tab="dashboard";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
+ if(tab=="deploybot"&&!curBot){tab="deploy";history.replaceState({tab},"",pathFor(tab))}
  $("#app").innerHTML=shell(`<div class=wrap id=main><div class=pageloading><div><img src="/logo-icon.png?v=2" alt="ADEZ HOSTING logo"><div class=loadtx>LOADING</div></div></div></div>`);
  try{$("#main").innerHTML=await V[tab]();
   // run inline render scripts injected by views
@@ -921,11 +927,12 @@ async function makeCoupon(e){e.preventDefault();try{await api("/admin/coupons","
 async function approvePay(id){try{await api(`/admin/pays/${id}/approve`,"POST",{});draw()}catch(x){alert(x.message)}}
 (async()=>{const q=new URLSearchParams(location.search);
  if(q.get("ref"))localStorage.ref=q.get("ref");
- if(q.get("token")){localStorage.t=q.get("token");history.replaceState({},"","/")}
+ if(q.get("token")){localStorage.t=q.get("token");history.replaceState({},"","/dashboard")}
  cfg=await api("/config").catch(()=>cfg);
- if(localStorage.t){try{await refresh();tab="dashboard"}catch{localStorage.removeItem("t")}}
- if(q.get("auth_error"))tab="auth";
- const ref=q.get("reference");if(me&&ref){try{await api("/pay/verify?reference="+encodeURIComponent(ref));await refresh()}catch{}history.replaceState({},"","/")}
+ if(localStorage.t){try{await refresh()}catch{localStorage.removeItem("t")}}
+ routeFromPath();
+ if(q.get("auth_error")){tab="auth";mode="login"}
+ const ref=q.get("reference");if(me&&ref){try{await api("/pay/verify?reference="+encodeURIComponent(ref));await refresh()}catch{}tab="topup";history.replaceState({tab},"","/top-up")}
  await draw();
  setTimeout(()=>{const s=$("#splash");s.style.opacity=0;setTimeout(()=>s.remove(),450)},900);
 })();
