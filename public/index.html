@@ -68,10 +68,6 @@ label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.07
 .authactions{display:flex;align-items:center;gap:18px;margin-top:6px}
 .authactions .switch{font-weight:800;font-size:16px;white-space:nowrap}
 .authactions button{flex:1;padding:17px 20px;border-radius:17px;font-size:16px;letter-spacing:.05em}
-.orcont{text-align:center;color:var(--mu);margin:26px 0 14px;font-size:14px}
-.githubcont{display:flex;justify-content:center}
-.githubcont a{display:inline-flex;align-items:center;gap:10px;color:var(--tx);font-weight:800;font-size:16px;padding:10px 18px;border-radius:99px}
-.githubcont a:hover{background:#1a3050}
 .authback{text-align:center;margin:22px 0 0}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{padding:8px 15px;border-radius:99px;border:1px solid var(--bd);background:#12233d;cursor:pointer;font-weight:700;color:var(--mu)}.chip.on{background:#2563eb;color:#ffffff;border-color:#2563eb}
 /* Bots marketplace */
@@ -320,7 +316,6 @@ document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.c
 const NAV=[["dashboard","grid","Dashboard"],["deploy","bolt","Bots"],["mybots","bot","My Bots"],["recovery","refresh","Recovery"],["topup","wallet","Top Up"],["history","clock","History"]];
 const NAV2=[["referral","users","Referral"],["coupon","ticket","Coupon"],["support","ring","Support"],["profile","user","Profile & Account"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();tab="dashboard";draw()}catch(x){$("#ae").textContent=x.message}}
-const githubContinue=()=>`<p class=orcont>or continue with</p><div class=githubcont><a href="/api/auth/github">${ic("github",22)} GitHub</a></div>`;
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
 function togglePw(b){const i=b.parentElement.querySelector("input"),show=i.type=="password";i.type=show?"text":"password";b.innerHTML=ic(show?"eyeOff":"eye",20);b.setAttribute("aria-label",show?"Hide password":"Show password");b.title=show?"Hide password":"Show password";i.focus()}
 function forgotPassword(){const m=$("#fm");if(m)m.innerHTML='Password reset by email is not available yet. Contact support on <a href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a> to reset your password.';return false}
@@ -406,7 +401,7 @@ const V={
  ].map(x=>`<div class=featcard><span class=qic>${ic(x[0],21)}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("")}</div></section>
  <section class=homesec id=how><h2>How it works</h2><p class=sub>From sign-up to a running bot in four steps.</p>
  <div class=featgrid>${[
-  ["1 \u00b7 Create account","Sign up with email or GitHub. Your KSh wallet is ready instantly."],
+  ["1 \u00b7 Create account","Sign up with your email and username. Your KSh wallet is ready instantly."],
   ["2 \u00b7 Top up KSh","Add funds with M-Pesa. The amount you send is the amount in your wallet."],
   ["3 \u00b7 Get SESSION_ID","Open a bot template, use its pair link in Step 1 and link your WhatsApp number."],
   ["4 \u00b7 Deploy and run","Paste the SESSION_ID, choose a duration and deploy. Control the bot from My Bots."]
@@ -474,7 +469,6 @@ const V={
   <label style="text-transform:none;letter-spacing:0"><input type=checkbox required style="width:auto;padding:0;margin:0 6px 0 0"> I agree to the <a href="#" onclick="go('terms');return false">Terms</a> &amp; <a href="#" onclick="go('privacy');return false">Privacy Policy</a></label>
   <p class=err id=ae></p>
   <div class=authactions><a class=switch href="#" onclick="mode='login';draw();return false">Log In</a><button>SIGN UP</button></div></form>`}
-  ${githubContinue()}
   <p class=authback><a href="#" onclick="go('home');return false">← Back to home</a></p></div></div>`},
  async dashboard(){const [s,bl]=await Promise.all([api("/stats"),api("/bots").catch(()=>[])]);bots=bl;
   const featured=[...bl].sort((a,b)=>(b.deployCount||0)-(a.deployCount||0)).slice(0,4);
@@ -642,7 +636,7 @@ const V={
   <script>renderHistory()<\/script>`},
  async transactions(){return V.history()},
  privacy(){return legalPage("Privacy Policy",`
-  <h3>What we collect</h3><p>Your name, username, email, wallet balance and transaction history, bot deployments and settings, and the SESSION_ID / environment variables you enter to run your bot. If you sign in with GitHub we receive your name, email and avatar from that provider.</p>
+  <h3>What we collect</h3><p>Your name, username, email, wallet balance and transaction history, bot deployments and settings, and the SESSION_ID / environment variables you enter to run your bot.</p>
   <h3>How we use it</h3><p>Only to run ADEZ HOSTING: your account, KSh wallet, bot deployment and recovery, SMM boosting orders, support and security. We do not sell your data.</p>
   <h3>Payments</h3><p>Card and M-Pesa payments are processed by our payment provider; we do not store your card number or M-Pesa PIN. Manual M-Pesa codes you submit are stored to verify your top-up.</p>
   <h3>Your session</h3><p>Your WhatsApp SESSION_ID is stored only to run your bot. Never share it with anyone else. Deleting a bot removes it from My Bots; contact support to request account or data deletion.</p>
