@@ -51,8 +51,27 @@ label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.07
 .balance{background:linear-gradient(120deg,#1d4ed8,#12233d);border:1px solid #3b82f655;border-radius:24px;padding:24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}.big{font-size:34px;font-weight:950}
 .svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.svc .card{cursor:pointer}.svc .card:hover{border-color:#3b82f688}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:15px}
-.auth{max-width:470px;margin:34px auto}.tabs{display:flex;background:#0d1d33;border:1px solid var(--bd);border-radius:99px;padding:4px;margin:14px 0}.tabs button{flex:1;background:transparent;color:var(--mu)}.tabs button.on{background:#2563eb;color:#ffffff}
-.oauth{display:grid;gap:10px;margin:14px 0}.oauth a{display:flex;justify-content:center;gap:10px;padding:12px;border-radius:99px;font-weight:800;background:#1a3050;color:#fff;border:1px solid var(--bd)}
+.auth{max-width:560px;margin:26px auto;padding:36px 30px 30px;border-radius:28px;background:linear-gradient(170deg,#132741,#102138)}
+@media(max-width:640px){.auth{padding:30px 20px 26px;margin:16px auto}}
+.authhead{text-align:center}.authmark{width:92px;height:92px;border-radius:24px;object-fit:cover;background:#fff;border:1px solid #3b82f655;box-shadow:0 16px 38px #0008}
+.authtag{color:var(--acc);font-weight:800;margin:14px 0 4px;font-size:15px}
+.auth h2{text-align:center;font-size:31px;margin:6px 0 8px;letter-spacing:.01em}
+.authsub{text-align:center;color:var(--mu);margin:0 0 26px;font-size:15px}
+.auth label{display:block;margin-top:4px}
+.auth input{background:#0b1a2e;border-color:#162c4a;padding:16px 15px;border-radius:15px;margin:7px 0 16px}
+.auth input::placeholder{color:#7d93b5}
+.pwwrap{position:relative}.pwwrap input{padding-right:52px}
+.eyebtn{position:absolute;right:8px;top:50%;transform:translateY(-58%);width:40px;height:40px;border-radius:50%;background:transparent;border:0;color:var(--mu);display:grid;place-items:center;padding:0}
+.eyebtn:hover{color:var(--tx);filter:none}
+.forgotrow{text-align:right;margin:-6px 0 18px}.forgotrow a{font-weight:700;font-size:14px}
+.authactions{display:flex;align-items:center;gap:18px;margin-top:6px}
+.authactions .switch{font-weight:800;font-size:16px;white-space:nowrap}
+.authactions button{flex:1;padding:17px 20px;border-radius:17px;font-size:16px;letter-spacing:.05em}
+.orcont{text-align:center;color:var(--mu);margin:26px 0 14px;font-size:14px}
+.githubcont{display:flex;justify-content:center}
+.githubcont a{display:inline-flex;align-items:center;gap:10px;color:var(--tx);font-weight:800;font-size:16px;padding:10px 18px;border-radius:99px}
+.githubcont a:hover{background:#1a3050}
+.authback{text-align:center;margin:22px 0 0}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.chip{padding:8px 15px;border-radius:99px;border:1px solid var(--bd);background:#12233d;cursor:pointer;font-weight:700;color:var(--mu)}.chip.on{background:#2563eb;color:#ffffff;border-color:#2563eb}
 /* Bots marketplace */
 .botgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}@media(min-width:760px){.botgrid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}}
@@ -199,13 +218,15 @@ up:'<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
 arrOut:'<path d="M7 17 17 7M9 7h8v8"/>',
 arrIn:'<path d="m17 7-10 10M15 17H7V9"/>',
 cam:'<path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/>',
+eye:'<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z"/><circle cx="12" cy="12" r="3"/>',
+eyeOff:'<path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.6 0 0 1-3.3 3.7M6.6 6.9A16.9 16.9 0 0 0 2.5 12S6 18 12 18c1.2 0 2.3-.3 3.3-.7"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
 x:'<path d="M5 5l14 14M19 5 5 19"/>',
 tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>',
 fork:'<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-7 4-10 6"/>',
 github:'<path d="M12 3a9 9 0 0 0-2.8 17.5c.4.1.6-.2.6-.4v-1.5c-2.5.5-3-1.2-3-1.2-.4-1-1-1.3-1-1.3-.8-.6.1-.6.1-.6.9.1 1.4.9 1.4.9.8 1.4 2.1 1 2.7.8.1-.6.3-1 .6-1.3-2-.2-4.1-1-4.1-4.5 0-1 .4-1.8.9-2.5-.1-.2-.4-1.1.1-2.4 0 0 .8-.2 2.5.9a8.6 8.6 0 0 1 4.6 0c1.7-1.1 2.5-.9 2.5-.9.5 1.3.2 2.2.1 2.4.6.7.9 1.5.9 2.5 0 3.5-2.1 4.3-4.1 4.5.3.3.6.8.6 1.7V20c0 .2.2.5.6.4A9 9 0 0 0 12 3z"/>'};
 const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;flex:none">${I[n]||""}</svg>`;
 
-let me=null,tab="home",bots=[],mode="login",authTab="password",cat="All",query="",cfg={price:1,plans:[]},boostSvcs=[],boostCat="All",boostQuery="";
+let me=null,tab="home",bots=[],mode="login",cat="All",query="",cfg={price:1,plans:[]},boostSvcs=[],boostCat="All",boostQuery="";
 let curBot=null,curEnv=[],depPlan=70,myDeps=[],myFilter="All",myQuery="";
 let hist=[],histFilter="All",histQuery="";
 const PLANS=[{label:"1 Month",days:35,coins:70},{label:"2 Months",days:60,coins:140},{label:"3 Months",days:90,coins:210},{label:"6 Months",days:180,coins:420},{label:"12 Months",days:365,coins:840}];
@@ -222,8 +243,10 @@ document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.c
 const NAV=[["dashboard","grid","Dashboard"],["deploy","bolt","Bots"],["mybots","bot","My Bots"],["recovery","refresh","Recovery"],["topup","wallet","Top Up"],["history","clock","History"]];
 const NAV2=[["referral","users","Referral"],["coupon","ticket","Coupon"],["support","ring","Support"],["profile","user","Profile & Account"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;await refresh();tab="dashboard";draw()}catch(x){$("#ae").textContent=x.message}}
-async function loginLink(e){e.preventDefault();try{await api("/auth/login-link","POST",Object.fromEntries(new FormData(e.target)))}catch(x){$("#ae").textContent=x.message}}
-const oauthBtns=()=>`<div class=oauth><a href="/api/auth/github">${ic("github")} Continue with GitHub</a></div><p class=mu style="text-align:center">— or with email —</p>`;
+const githubContinue=()=>`<p class=orcont>or continue with</p><div class=githubcont><a href="/api/auth/github">${ic("github",22)} GitHub</a></div>`;
+const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
+function togglePw(b){const i=b.parentElement.querySelector("input"),show=i.type=="password";i.type=show?"text":"password";b.innerHTML=ic(show?"eyeOff":"eye",20);b.setAttribute("aria-label",show?"Hide password":"Show password");b.title=show?"Hide password":"Show password";i.focus()}
+function forgotPassword(){const m=$("#fm");if(m)m.innerHTML='Password reset by email is not available yet. Contact support on <a href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a> to reset your password.';return false}
 const initials=n=>esc(String(n||"A").replace(/[^A-Za-z ]/g,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()||"A");
 function botImg(x,cls="botimg"){return `<div class=${cls}>${safeUrl(x.pic)?`<img src="${safeUrl(x.pic)}" alt="" onerror="this.remove()">`:`<span class=init>${initials(x.name)}</span>`}</div>`}
 function botCard(x,i){
@@ -280,16 +303,29 @@ const V={
  <details class=card><summary>What if deploy fails?</summary><p class=mu>KSh is auto-refunded if the first deploy fails before going live.</p></details>
  <div class=card style="text-align:center;margin-top:34px"><h2>Ready to deploy your bot?</h2><button onclick="mode='register';go('auth')">Get started free</button></div></div>
  `},
- auth(){const err=new URLSearchParams(location.search).get("auth_error")||"";return `<div class=wrap><div class="card auth"><img class=fulllogo src="/logo.jpg" alt="ADEZ HOSTING — WhatsApp Bot Hosting">
-  <div class=logo><img class=mark src="/logo-icon.png" alt="ADEZ HOSTING logo"><div>ADEZ HOSTING<div class=mu>ADEZ TECH</div></div></div>
-  <h2>${mode=="login"?"Welcome back":"Create your account"}</h2><p class=mu>${mode=="login"?"Log in to deploy bots and manage your KSh wallet.":"Join ADEZ HOSTING and deploy your first WhatsApp bot."}</p>
-  ${err?`<p class=err>${esc(err)}</p>`:""}${oauthBtns()}
-  ${mode=="login"?`<div class=tabs><button class="${authTab=="password"?"on":""}" onclick="authTab='password';draw()">Password</button><button class="${authTab=="link"?"on":""}" onclick="authTab='link';draw()">Login Link</button></div>
-  ${authTab=="password"?`<form onsubmit="authSubmit(event)"><label>Email or username</label><input name=email required><label>Password</label><input name=password type=password required><p class=err id=ae></p><button style="width:100%">Log in</button></form>`
-  :`<form onsubmit="loginLink(event)"><label>Email</label><input name=email type=email required><p class=mu>We email you a sign-in link.${cfg.mailConfigured?"":" (Email provider not configured yet — use password or GitHub.)"}</p><p class=err id=ae></p><button style="width:100%">Send login link</button></form>`}`
-  :`<form onsubmit="authSubmit(event)"><label>Full name</label><input name=name required><label>Username</label><input name=username required placeholder="adez"><label>Email</label><input name=email type=email required><label>Password</label><input name=password type=password required minlength=6><label>Confirm password</label><input name=confirm type=password required minlength=6 oninput="this.setCustomValidity(this.value==this.form.password.value?'':'Passwords do not match')"><label style="text-transform:none"><input type=checkbox required style="width:auto"> I agree to the Terms & Privacy Policy</label><p class=err id=ae></p><button style="width:100%">Create account</button></form>`}
-  <p style="text-align:center"><a href="#" onclick="mode=mode=='login'?'register':'login';draw();return false">${mode=="login"?"New here? Create a free account":"Already have an account? Log in"}</a></p>
-  <p style="text-align:center"><a href="#" onclick="go('home');return false">← Back to home</a></p></div></div>`},
+ auth(){const err=new URLSearchParams(location.search).get("auth_error")||"",login=mode=="login";return `<div class=wrap><div class="card auth">
+  <div class=authhead><img class=authmark src="/logo-icon.png" alt="ADEZ HOSTING logo">
+  <p class=authtag>Bots . Boosting</p>
+  <h2>${login?"Let's Login":"Let's Sign Up"}</h2>
+  <p class=authsub>${login?"Login to your account to continue":"Create your account to continue"}</p></div>
+  ${err?`<p class=err style="text-align:center">${esc(err)}</p>`:""}
+  ${login?`<form onsubmit="authSubmit(event)">
+  <label>Email or Username</label><input name=email required placeholder="Enter your email or username" autocomplete="username">
+  <label>Password</label>${pwField("password","Enter your password")}
+  <div class=forgotrow><a href="#" onclick="return forgotPassword()">Forgot password?</a></div>
+  <p class=mu id=fm></p><p class=err id=ae></p>
+  <div class=authactions><a class=switch href="#" onclick="mode='register';draw();return false">Sign Up</a><button>LOG IN</button></div></form>`
+  :`<form onsubmit="authSubmit(event)">
+  <label>Full Name</label><input name=name required placeholder="Enter your full name" autocomplete="name">
+  <label>Username</label><input name=username required placeholder="Enter a username" autocomplete="username">
+  <label>Email</label><input name=email type=email required placeholder="Enter your email" autocomplete="email">
+  <label>Password</label>${pwField("password","Create a password",'minlength=6',"new-password")}
+  <label>Confirm Password</label>${pwField("confirm","Confirm your password",'minlength=6 oninput="this.setCustomValidity(this.value==this.form.password.value?\'\':\'Passwords do not match\')"',"new-password")}
+  <label style="text-transform:none;letter-spacing:0"><input type=checkbox required style="width:auto;padding:0;margin:0 6px 0 0"> I agree to the <a href="#" onclick="go('terms');return false">Terms</a> &amp; <a href="#" onclick="go('privacy');return false">Privacy Policy</a></label>
+  <p class=err id=ae></p>
+  <div class=authactions><a class=switch href="#" onclick="mode='login';draw();return false">Log In</a><button>SIGN UP</button></div></form>`}
+  ${githubContinue()}
+  <p class=authback><a href="#" onclick="go('home');return false">← Back to home</a></p></div></div>`},
  async dashboard(){const [s,bl]=await Promise.all([api("/stats"),api("/bots").catch(()=>[])]);bots=bl;
   const featured=[...bl].sort((a,b)=>(b.deployCount||0)-(a.deployCount||0)).slice(0,4);
   return `<h1 style="margin-bottom:4px">Welcome back, ${esc(me.name||me.username)}</h1><p class=mu style="margin-top:0">@${esc(me.username||"")} · ADEZ HOSTING dashboard</p>
