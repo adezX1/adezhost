@@ -339,7 +339,15 @@ const PLANS=[{label:"1 Month",days:35,coins:50},{label:"2 Months",days:60,coins:
 const xs=c=>Number(c||0).toLocaleString()+" XS";
 const ksh=c=>"KSh "+Number(c||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const planPills=name=>PLANS.map(p=>`<div class="dur ${p.coins==depPlan?"on":""}" onclick="setPlan(${p.coins}${name?",'"+name+"'":""})"><span class=pl>${xs(p.coins)}</span><span class=pd>${p.label}</span><span class=pk>${ksh(p.coins*XS_RATE)}</span></div>`).join("");
-async function api(p,m="GET",b){const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Error");return j}
+let connError=false;
+async function api(p,m="GET",b){const tries=m==="GET"?3:1;let last;
+ for(let i=0;i<tries;i++){try{const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){if([502,503,504].includes(r.status)&&i<tries-1){await new Promise(z=>setTimeout(z,[600,1500,3000][i]));continue}throw new Error(j.error||"Error")}
+  connError=false;return j}
+ catch(x){last=x;if(x&&/failed to fetch|networkerror|load failed/i.test(x.message||"")){if(i<tries-1){await new Promise(z=>setTimeout(z,[600,1500,3000][i]));continue}connError=true;throw new Error("Check your connection and try again.")}throw x}}
+ throw last}
+addEventListener("online",()=>{if(connError){connError=false;draw()}});
 const refresh=async()=>{me=await api("/me")};
 const ROUTES={"/":"home","/bots":"deploy","/deploy":"deploy","/deploy-bot":"deploybot","/my-bots":"mybots","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/recovery":"recovery","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund"};
 const PATHS={home:"/",deploy:"/bots",deploybot:"/deploy-bot",mybots:"/my-bots",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/smm-boost",smmorders:"/smm-orders",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/settings",recovery:"/recovery",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund"};
@@ -941,7 +949,7 @@ async function draw(){
   // run inline render scripts injected by views
   document.querySelectorAll("#main script").forEach(s=>{try{eval(s.textContent)}catch{}});
 }
- catch(x){if(x.message=="Unauthorized")return out();$("#main").innerHTML=`<p class=err>${esc(x.message)}</p>`}
+ catch(x){if(x.message=="Unauthorized")return out();$("#main").innerHTML=connError?`<div class="card" style="text-align:center;padding:36px 22px;max-width:480px;margin:40px auto"><div class=loadwrap style="margin:0 auto 16px"><img src="/logo-icon.png?v=2" alt="ADEZ HOSTING logo" style="width:72px;height:72px;border-radius:22%"></div><h2>Check your connection</h2><p class=mu>We could not reach ADEZ HOSTING. Check your internet, then try again.</p><button onclick="connError=false;draw()">Retry</button></div>`:`<p class=err>${esc(x.message)}</p>`}
 }
 async function dep(id){try{
  if(!bots.length)bots=await api("/bots");
