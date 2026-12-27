@@ -293,10 +293,10 @@ const V={
   <p class=err id=re></p><p class=ok id=ro></p><button class=em>Recover Bot</button></form>`},
  async boosting(){const j=await api("/boosting/services").catch(e=>({configured:false,services:[],note:e.message}));
   const orders=await api("/boosting/orders").catch(()=>[]);
-  if(!j.configured)return `<h2>Boosting</h2><div class=card><p class=mu>Boosting is not available right now.</p><button onclick="go('dashboard')">Back to Dashboard</button></div>
+  if(!j.configured)return `<h2>SMM Boosting</h2><div class=card><p class=mu>SMM Boosting is not available right now — it opens once the boosting API is configured.</p><button onclick="go('dashboard')">Back to Dashboard</button></div>
   ${orders.length?`<h3>My boost orders</h3>${orders.map(boostCard).join("")}`:""}`;
   boostSvcs=j.services;
-  return `<h2>Boosting</h2><p class=mu>Balance ${kes(me.coins)} · prices in KSh per 1,000</p>
+  return `<h2>SMM Boosting</h2><p class=mu>Balance ${kes(me.coins)} · prices in KSh per 1,000</p>
   <input placeholder="Search boosting services…" value="${esc(boostQuery)}" oninput="boostQuery=this.value;renderBoostSvcs()">
   <div class=chips id=boostchips></div>
   <form class=card onsubmit="boostOrder(event)"><label>Service</label><select id=bsvc onchange="boostTotal()"></select>
@@ -464,8 +464,8 @@ async function botEnv(id){try{const j=await api(`/deployments/${id}/env`);$("#en
 async function saveEnv(e,id){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const vars=Object.entries(d).filter(([k])=>!k.startsWith("__")).map(([key,value])=>({key,value}));if(d.__newkey)vars.push({key:d.__newkey,value:d.__newval});try{await api(`/deployments/${id}/env`,"PUT",{vars});alert("Vars saved — restart/redeploy to apply");draw()}catch(x){alert(x.message)}}
 function bottomNav(){
  const item=(t,icn,label)=>`<a href="#" class="${tab==t||(t=="deploy"&&tab=="deploybot")?"on":""}" onclick="needAuth('${t}');return false"><span>${ic(icn,20)}</span>${label}</a>`;
- return `<nav id=bottomnav>${item("recovery","link","LinkBot")}
- ${item("deploy","bolt","Bots")}${item("mybots","bot","My Bots")}${item("topup","wallet","Top Up")}${cfg.boostingConfigured?item("boosting","chart","Boosting"):item("dashboard","grid","Dashboard")}</nav>`;
+ return `<nav id=bottomnav>${item("boosting","chart","SMM Boosting")}
+ ${item("deploy","bolt","Bots")}${item("mybots","bot","My Bots")}${item("topup","wallet","Top Up")}${item("dashboard","grid","Dashboard")}</nav>`;
 }
 function shell(inner){
  const navItem=x=>`<a href="#" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],18)}</span>${x[2]}</a>`;
@@ -477,7 +477,7 @@ function shell(inner){
  <div class=menu id=bellmenu><div class=hd><b>Notifications</b><div class=mu>Wallet ${kes(me.coins)}</div></div>
  <a href="#" onclick="go('topup');return false">${ic("wallet")} Top up KSh wallet</a>
  <a href="#" onclick="go('deploy');return false">${ic("link")} Get SESSION_ID — pick a bot template</a>
- ${cfg.boostingConfigured?`<a href="#" onclick="go('boosting');return false">${ic("chart")} Boosting in KSh</a>`:""}
+ <a href="#" onclick="go('boosting');return false">${ic("chart")} SMM Boosting in KSh</a>
  <a href="#" onclick="go('support');return false">${ic("ring")} Support</a></div>
  <div class=menu id=profilemenu><div class=hd><b>${esc(me.username||me.name)}</b><div class=mu>${esc(me.email)}</div></div>
  <a href="#" onclick="go('topup');return false">${ic("wallet")} KSh Wallet <b style="margin-left:auto;color:var(--gold)">${kes(me.coins)}</b></a>
@@ -489,8 +489,7 @@ function shell(inner){
  <div id=drawer><div id=scrim onclick="closeDrawer()"></div><aside class=side>
  <div class=logo><span class=mark>A</span><span>ADEZ BOT HUB</span><button class=iconbtn style="margin-left:auto" onclick="closeDrawer()" aria-label="Close">${ic("x",18)}</button></div>
  ${me?`<div class=usercard><b>${esc(me.name)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div><div style="margin-top:8px"><span class=pill>${kes(me.coins)}</span> <span class=pill>${esc(me.role)}</span></div></div>
- <nav class=nav>${NAV.map(navItem).join("")}${cfg.boostingConfigured?navItem(["boosting","chart","Boosting"]):""}${SVC.map(navItem).join("")}
- ${navItem(["recovery","link","LinkBot (Pair)"])}
+ <nav class=nav>${NAV.map(navItem).join("")}${navItem(["boosting","chart","SMM Boosting"])}${SVC.map(navItem).join("")}
  <h4>ACCOUNT</h4>${NAV2.map(navItem).join("")}${me.role=="admin"?navItem(["admin","shield","Admin"]):""}
  <a href="#" onclick="out();return false"><span>${ic("power",18)}</span>Sign Out</a></nav>`
  :`<nav class=nav><a href="#" onclick="go('home');return false"><span>${ic("home",18)}</span>Home</a><a href="#" onclick="mode='login';go('auth');return false"><span>${ic("key",18)}</span>Log in</a><a href="#" onclick="mode='register';go('auth');return false"><span>${ic("user",18)}</span>Create account</a></nav>`}
