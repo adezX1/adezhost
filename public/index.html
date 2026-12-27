@@ -310,9 +310,38 @@ input:focus,select:focus,textarea:focus{outline:2px solid #1B45BD;outline-offset
 .adezmodal input{width:100%;box-sizing:border-box;margin:0 0 18px;padding:12px;border-radius:12px;border:1px solid #2C394B;background:#111827;color:#E7EBEF}
 .adezmodal .amacts{display:flex;gap:10px;justify-content:flex-end}.adezmodal .amacts button{border:0;border-radius:9999px;padding:11px 22px;font-weight:700;cursor:pointer;background:#1E51EB;color:#fff}
 .adezmodal .amacts button.g{background:#111827;color:#D1D6DB;border:1px solid #2C394B}.adezmodal .amacts button.danger{background:#dc2626}
+
+#supbtn{position:fixed;left:16px;bottom:104px;z-index:50;width:54px;height:54px;border-radius:50%;background:#1E51EB;color:#fff;display:grid;place-items:center;box-shadow:0 12px 30px #1E51EB55;padding:0}
+body.guest #supbtn{bottom:16px}
+#supbtn .badge{background:#dc2626}
+#suppanel{position:fixed;left:16px;bottom:170px;z-index:70;width:min(380px,calc(100vw - 32px));height:min(580px,calc(100dvh - 190px));background:#152337;border:1px solid #2C394B;border-radius:16px;box-shadow:0 24px 60px #000c;display:none;flex-direction:column;overflow:hidden}
+body.guest #suppanel{bottom:82px;height:min(580px,calc(100dvh - 100px))}
+#suppanel.open{display:flex}
+.suphead{display:flex;align-items:center;gap:11px;padding:14px 16px;border-bottom:1px solid #2C394B;background:#111827}
+.suphead img{width:40px;height:40px;border-radius:22%;object-fit:cover;background:#111827}
+.suphead b{display:block;font-size:15.5px}.suphead .mu{font-size:12px;word-break:break-all}
+#supmsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px}
+.supmsg{max-width:84%;padding:10px 13px;border-radius:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.supmsg.me{align-self:flex-end;background:#1E51EB;color:#fff;border-bottom-right-radius:4px}
+.supmsg.them{align-self:flex-start;background:#111827;border:1px solid #2C394B;color:#E7EBEF;border-bottom-left-radius:4px}
+.supmsg small{display:block;margin-top:5px;font-size:10.5px;opacity:.75}
+.supform{border-top:1px solid #2C394B;padding:12px;background:#111827}
+.supform input,.supform textarea{margin:0 0 9px;padding:11px 13px}
+.suprow{display:flex;gap:9px}.suprow textarea{flex:1;resize:none;margin:0}.suprow button{flex:none;align-self:flex-end}
+.adminchat{margin:8px 0}.adminchat .supmsgs2{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:10px 0}
 </style></head><body>
 <div id="splash"><div><div class=loadwrap><img class=splashlogo src="/logo-icon.png?v=2" alt="ADEZCLOUD logo"></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
+<button id="supbtn" type="button" title="Message Support" aria-label="Message Support" onclick="toggleSupport()"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg><span class="badge" id="supbadge" style="display:none">0</span></button>
+<div id="suppanel" role="dialog" aria-label="ADEZCLOUD Support chat">
+ <div class="suphead"><img class="siteicon" src="/logo-icon.png?v=2" alt=""><div style="flex:1;min-width:0"><b>ADEZCLOUD Support</b><span class="mu">support@adezhost.indevs.in</span></div><button type="button" class="g" style="padding:7px 13px" onclick="toggleSupport(false)">Close</button></div>
+ <div id="supmsgs"><p class="mu">Loading…</p></div>
+ <form class="supform" onsubmit="sendSupport(event)">
+  <div id="supguest"><input id="supname" placeholder="Your name" maxlength="80" autocomplete="name"><input id="supemail" type="email" placeholder="Your email" maxlength="120" autocomplete="email"></div>
+  <p class="err" id="supe" style="margin:0 0 8px"></p>
+  <div class="suprow"><textarea id="supbody" rows="2" maxlength="2000" placeholder="Type your message…" required></textarea><button type="submit" id="supsend">Send</button></div>
+ </form>
+</div>
 <a id="wa" href="https://chat.whatsapp.com/H0Zfu0iqVFK8oQjG9W3KTf?s=cl&p=a&iam=2" target="_blank" rel="noopener" title="Join WhatsApp Group" aria-label="Join WhatsApp Group"><svg width="30" height="30" viewBox="0 0 512 512" fill="#fff" aria-hidden="true"><path d="M414.73 97.1A222.14 222.14 0 0 0 256.94 32C134 32 33.92 131.58 33.87 254a220.6 220.6 0 0 0 29.78 111L32 480l118.25-30.87a223.6 223.6 0 0 0 106.6 27h.09c122.93 0 223-99.59 223.06-222A220.18 220.18 0 0 0 414.73 97.1M256.94 438.66h-.08a185.75 185.75 0 0 1-94.36-25.72l-6.77-4-70.17 18.32 18.73-68.09-4.41-7A183.46 183.46 0 0 1 71.53 254c0-101.73 83.21-184.5 185.48-184.5a185 185 0 0 1 185.33 184.64c-.04 101.74-83.21 184.52-185.4 184.52m101.69-138.19c-5.57-2.78-33-16.2-38.08-18.05s-8.83-2.78-12.54 2.78-14.4 18-17.65 21.75-6.5 4.16-12.07 1.38-23.54-8.63-44.83-27.53c-16.57-14.71-27.75-32.87-31-38.42s-.35-8.56 2.44-11.32c2.51-2.49 5.57-6.48 8.36-9.72s3.72-5.56 5.57-9.26.93-6.94-.46-9.71-12.54-30.08-17.18-41.19c-4.53-10.82-9.12-9.35-12.54-9.52-3.25-.16-7-.2-10.69-.2a20.53 20.53 0 0 0-14.86 6.94c-5.11 5.56-19.51 19-19.51 46.28s20 53.68 22.76 57.38 39.3 59.73 95.21 83.76a323 323 0 0 0 31.78 11.68c13.35 4.22 25.5 3.63 35.1 2.2 10.71-1.59 33-13.42 37.63-26.38s4.64-24.06 3.25-26.37-5.11-3.71-10.69-6.48z"/></svg></a>
 <script>
 const $=s=>document.querySelector(s);
@@ -393,6 +422,32 @@ async function api(p,m="GET",b){const tries=m==="GET"?3:1;let last;
  throw last}
 addEventListener("online",()=>{if(connError){connError=false;draw()}});
 let notifs=[],unreadNotifs=0;const refresh=async()=>{me=await api("/me");try{const n=await api("/notifications");notifs=n.notifications||[];unreadNotifs=n.unread||0}catch{}};
+
+const SUPPORT_EMAIL="support@adezhost.indevs.in";
+const guestId=()=>{let g=localStorage.adezGuest;if(!g){g=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.adezGuest=g}return g};
+let supOpen=false,supTimer=null;
+async function supApi(p,m="GET",b){const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",...(localStorage.t?{Authorization:"Bearer "+localStorage.t}:{})},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"Check your connection and try again.");return j}
+const supTime=d=>{const t=new Date(d);return isNaN(t)?"":t.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:true})};
+function renderSupport(chat){const box=document.getElementById("supmsgs");if(!box)return;
+ const msgs=chat?.messages||[];
+ box.innerHTML=(msgs.length?msgs.map(m=>`<div class="supmsg ${m.from==="admin"?"them":"me"}">${esc(m.body)}<small>${esc(m.from==="admin"?"ADEZCLOUD Support":(m.byName||"You"))} · ${supTime(m.at)}</small></div>`).join(""):'<p class="mu">Hi! Message ADEZCLOUD Support here. Admin receives it in the Admin panel and replies in this chat.</p>');
+ box.scrollTop=box.scrollHeight;updateSupBadge(0)}
+function updateSupBadge(n){const b=document.getElementById("supbadge");if(!b)return;b.textContent=n;b.style.display=n>0?"":"none"}
+async function loadSupport(){try{const j=await supApi("/support/messages?guestId="+encodeURIComponent(guestId()));renderSupport(j.chat)}catch(e){const box=document.getElementById("supmsgs");if(box)box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
+async function pollSupUnread(){if(supOpen)return;try{const j=await supApi("/support/unread?guestId="+encodeURIComponent(guestId()));updateSupBadge(j.unread||0)}catch{}}
+function toggleSupport(force){supOpen=force!==undefined?!!force:!supOpen;const p=document.getElementById("suppanel");p.classList.toggle("open",supOpen);
+ const g=document.getElementById("supguest");if(g)g.style.display=me?"none":"";
+ if(supOpen){loadSupport();clearInterval(supTimer);supTimer=setInterval(loadSupport,8000);setTimeout(()=>document.getElementById("supbody")?.focus(),60)}
+ else{clearInterval(supTimer);pollSupUnread()}}
+async function sendSupport(e){e.preventDefault();const btn=document.getElementById("supsend"),err=document.getElementById("supe");err.textContent="";btn.disabled=true;
+ try{const body=document.getElementById("supbody").value.trim();if(!body)return;
+  const payload={body,guestId:guestId()};
+  if(!me){payload.name=document.getElementById("supname").value.trim();payload.email=document.getElementById("supemail").value.trim();
+   localStorage.adezSupName=payload.name;localStorage.adezSupEmail=payload.email}
+  const j=await supApi("/support/messages","POST",payload);
+  document.getElementById("supbody").value="";renderSupport(j.chat)}
+ catch(x){err.textContent=x.message}finally{btn.disabled=false}}
+setTimeout(()=>{const n=document.getElementById("supname"),em=document.getElementById("supemail");if(n)n.value=localStorage.adezSupName||"";if(em)em.value=localStorage.adezSupEmail||"";pollSupUnread();setInterval(pollSupUnread,20000)},1200);
 const ROUTES={"/":"home","/bots":"deploy","/deploy":"deploy","/deploy-bot":"deploybot","/my-bots":"mybots","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/recovery":"recovery","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs"};
 const PATHS={home:"/",deploy:"/bots",deploybot:"/deploy-bot",mybots:"/my-bots",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/smm-boost",smmorders:"/smm-orders",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/settings",recovery:"/recovery",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/api-docs"};
 const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
@@ -413,7 +468,7 @@ const NAV2=[["coupon","ticket","Coupon"],["support","ring","Support"],["profile"
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;if(mode==="register"){localStorage.removeItem("ref");inviter=null}await refresh();go("dashboard")}catch(x){$("#ae").textContent=x.message}}
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
 function togglePw(b){const i=b.parentElement.querySelector("input"),show=i.type=="password";i.type=show?"text":"password";b.innerHTML=ic(show?"eyeOff":"eye",20);b.setAttribute("aria-label",show?"Hide password":"Show password");b.title=show?"Hide password":"Show password";i.focus()}
-function forgotPassword(){const m=$("#fm");if(m)m.innerHTML='Password reset by email is not available yet. Contact support on <a href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a> to reset your password.';return false}
+function forgotPassword(){const m=$("#fm");if(m)m.innerHTML='Password reset by email is not available yet. Contact support on <a href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a> to reset your password.';return false}
 const initials=n=>esc(String(n||"A").replace(/[^A-Za-z ]/g,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()||"A");
 const personAva=(p,cls="invinit")=>avatarSrc(p&&p.avatar)?`<img src="${avatarSrc(p.avatar)}" alt="">`:`<span class=${cls}>${esc(((p&&p.name)||"A").trim()[0]?.toUpperCase()||"A")}</span>`;
 const inviterBanner=()=>inviter?`<div class=inviter>${personAva(inviter)}<div><div class=mu>You were invited by</div><b>Invited by ${esc(inviter.name)}</b>${inviter.username?`<div class=mu>@${esc(inviter.username)}</div>`:""}<div class=mu>Sign up and get 3 XS free. ${esc(inviter.name)} earns 5 XS.</div></div></div>`:"";
@@ -480,7 +535,7 @@ function renderHistory(){
  const c=$("#histcount");if(c)c.textContent=list.length+" transaction"+(list.length==1?"":"s");
 }
 const legalPage=(title,body)=>`<div class="wrap legal"><button class=g onclick="go(me?'dashboard':'home')">← Back</button><h1>${title}</h1><p class=mu>ADEZCLOUD · ADEZ TECH · Kenya · Last updated 27 December 2026</p>${body}
-<p>Questions? Email <a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a>, call or WhatsApp <a href="https://wa.me/254111783552">+254 111 783 552</a>.</p></div>`;
+<p>Questions? Email <a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a>, call or WhatsApp <a href="https://wa.me/254111783552">+254 111 783 552</a>.</p></div>`;
 const V={
  home(){return `<div class=homewrap>
  <section class=homehero>${inviterBanner()}<img class=heroimg src="/hero.webp" alt="ADEZCLOUD — WhatsApp bot hosting and SMM boosting"><h1>Your all in one workspace.<br><span class=grad>For work, life, and digital assets.</span></h1>
@@ -553,14 +608,14 @@ const V={
   ["Is my SESSION_ID safe?","Your session is stored privately on your account and is only used to run your own bot. Never share your SESSION_ID with anyone \u2014 anyone who has it can act as your WhatsApp account. If it leaks, log the device out in WhatsApp and recover the bot with a fresh session."],
   ["How fast is SMM boosting?","It depends on the service you pick. The service list shows the price per 1,000 and the minimum and maximum quantity before you confirm, and you can refresh the order status on the SMM Boosting page."],
   ["How do refunds work?","If a first bot deploy fails before going live, or a boosting order fails at the provider, the XS is returned to your wallet automatically and shows in History. For anything else, contact support with your account email and transaction ref."],
-  ["How do I get support?","Message us on WhatsApp at +254 111 783 552 or email adezx80@gmail.com."]
+  ["How do I get support?","Message us on WhatsApp at +254 111 783 552 or email support@adezhost.indevs.in."]
  ].map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join("")}</section>
  <section class="card homecta"><h2>Ready to run your bot 24/7?</h2><p>Create a free account, top up XS and deploy in minutes \u2014 or grow your social media from the same wallet.</p>
  <div class=herobtns style="justify-content:center;margin:0"><button onclick="mode='register';go('auth')">Create free account \u2192</button><button class=g onclick="mode='login';go('auth')">Log in</button></div></section>
  <section class=homebottom><div class=cols>
   <div class=brand><div class=logo><img class=mark src="/logo-icon.png?v=2" alt="ADEZCLOUD logo"><span class=txt>ADEZCLOUD</span></div>
   <p>WhatsApp bot hosting and SMM services in one account, one XS wallet.</p>
-  <div class=contact><a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a><br><a href="tel:+254111783552">+254 111 783 552</a><br>Nairobi, Kenya</div>
+  <div class=contact><a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a><br><a href="tel:+254111783552">+254 111 783 552</a><br>Nairobi, Kenya</div>
   <div class=social><a href="${WA_GROUP}" target=_blank rel=noopener aria-label="WhatsApp Group" title="WhatsApp Group">${waLogo(20)}</a><a href="${WA_CHANNEL}" target=_blank rel=noopener aria-label="WhatsApp Channel" title="WhatsApp Channel">${waLogo(20)}</a><a href="https://github.com/adezX1" target=_blank rel=noopener aria-label="GitHub" title="GitHub">${ghLogo(20)}</a></div></div>
   <div><h4>SERVICES</h4><a href="#" onclick="mode='register';go('auth');return false">Deploy Bots</a><a href="#" onclick="mode='register';go('auth');return false">Social Boosting</a><a href="#" onclick="mode='login';go('auth');return false">Bot Recovery</a></div>
   <div><h4>COMPANY</h4><a href="#" onclick="go('terms');return false">Terms of Service</a><a href="#" onclick="go('privacy');return false">Privacy Policy</a><a href="#" onclick="go('refund');return false">Refund Policy</a><a href="#" onclick="go('support');return false">Contact</a></div>
@@ -771,7 +826,7 @@ const V={
   <div class=stats><div class="card stat"><div class=mu>Coupons claimed</div><div class=big>${list.length}</div></div><div class="card stat"><div class=mu>Total earned</div><div class=big>${xs(h.totalXs||0)}</div></div></div>
   ${list.length?list.map(c=>`<div class=refrow><div class=grow><b>${esc(c.code)}</b><span class=mu>Claimed ${c.at?fmtDate(c.at):"—"}</span></div><b style="color:#34d399">+${xs(c.coins)}</b></div>`).join(""):'<p class=mu>No coupons claimed yet. Redeem a code above and it will show here.</p>'}
   </form>`},
- support(){return `<h2>Support</h2><div class=grid><div class=card><h3>${waLogo(20)} WhatsApp Group</h3><p class=mu>Join the ADEZCLOUD WhatsApp group for support and updates.</p><a href="${WA_GROUP}" target=_blank rel=noopener><button>Join WhatsApp Group</button></a></div><div class=card><h3>${waLogo(20)} WhatsApp Channel</h3><p class=mu>Follow the ADEZCLOUD WhatsApp channel for updates and announcements.</p><a href="${WA_CHANNEL}" target=_blank rel=noopener><button>Follow WhatsApp Channel</button></a></div>
+ support(){return `<h2>Support</h2><div class=grid><div class=card><h3>${ic("chat")} Message Support</h3><p class=mu>Chat with ADEZCLOUD admin here on the website. Replies show in the chat and in your notifications.</p><button onclick="toggleSupport(true)">Open Support Chat</button><p class=mu style="margin-top:12px">Email: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div><div class=card><h3>${waLogo(20)} WhatsApp Group</h3><p class=mu>Join the ADEZCLOUD WhatsApp group for support and updates.</p><a href="${WA_GROUP}" target=_blank rel=noopener><button>Join WhatsApp Group</button></a></div><div class=card><h3>${waLogo(20)} WhatsApp Channel</h3><p class=mu>Follow the ADEZCLOUD WhatsApp channel for updates and announcements.</p><a href="${WA_CHANNEL}" target=_blank rel=noopener><button>Follow WhatsApp Channel</button></a></div>
   <div class=card><h3>${ic("link")} Pair / Session ID</h3><p class=mu>Each bot template has its own pair link — open it from Step 1 on the template deploy page.</p><button class=g onclick="go('deploy')">Browse Bots</button></div></div>`},
  profile(){return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>Settings</h2></div>
   <div class=profhead><div class=profava>
@@ -855,7 +910,7 @@ console.log(await r.json()); // { balance: 50, currency: "XS" }</pre></div>
   <h3>Not refundable</h3><p>Hosting time already used, bots that went live, delivered or in-progress boosting orders cannot be refunded.</p>
   <h3>Top-ups</h3><p>Unused wallet balance from a mistaken top-up can be reviewed by support within 7 days, with your M-Pesa transaction code or payment reference.</p>
   <h3>How refunds are paid</h3><p>Refunds go back to your ADEZCLOUD XS wallet and show in your History. Contact support with your account email and transaction ref if a refund is missing.</p>`)},
- async admin(){const[u,b,cp,py,st]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/pays").catch(()=>[]),api("/admin/settings").catch(()=>({mpesaTill:"6669464"}))]);bots=b;
+ async admin(){const[u,b,cp,py,st,sup]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/pays").catch(()=>[]),api("/admin/settings").catch(()=>({mpesaTill:"6669464"})),api("/admin/support").catch(()=>({chats:[],unread:0}))]);bots=b;const supChats=sup.chats||[];
   return `<h2>Admin — Templates / Users / Wallet</h2>
   <form class=card onsubmit="saveSettingsAdmin(event)"><h3 style="margin-top:0">Site Settings</h3>
  <label>Site name</label><input name=siteName value="${esc(st.siteName||"ADEZCLOUD")}">
@@ -875,7 +930,12 @@ console.log(await r.json()); // { balance: 50, currency: "XS" }</pre></div>
  <label style="display:flex;gap:8px;align-items:center"><input type=checkbox name=autoRedeploy ${st.autoRedeploy===false?"":"checked"} style="width:auto;margin:0"> Auto redeploy bots when template repo updated</label>
  <p class=mu>Secrets are encrypted in database and only shown masked. ${st.autoRedeployState?.lastCheckedAt?"Last auto check: "+esc(new Date(st.autoRedeployState.lastCheckedAt).toLocaleString()):""}</p><p class=ok id=tillo></p>
  <button>Save Settings</button> <button type=button class=g onclick="testSettings(this)">Test SMM / Paystack</button> <button type=button class=g onclick="checkAutoNow(this)">Check repo updates</button></form>
- <form class=card onsubmit="sendAnnouncement(event)"><h3 style="margin-top:0">Push Notification / Announcement</h3>
+ <h3>Support Inbox ${sup.unread?`<span class=pill>${sup.unread} unread</span>`:""}</h3>
+  <p class=mu>Messages from the website support chat (${esc(sup.supportEmail||SUPPORT_EMAIL)}). Reply here — the user sees it in their chat and gets a notification.</p>
+  ${supChats.length?supChats.map(c=>`<div class="card adminchat"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(c.name||"User")}</b>${c.username?`<span class=mu>@${esc(c.username)}</span>`:""}<span class=mu>${esc(c.email||"")}${c.guest?" · guest":""}</span>${c.unreadAdmin?`<span class=pill>${c.unreadAdmin} NEW</span>`:""}<span class=mu>${esc(c.status||"open")} · ${supTime(c.lastAt)}</span><span style="margin-left:auto;display:flex;gap:8px">${c.unreadAdmin?`<button class=g onclick="adminSupportRead('${c._id}')">Mark read</button>`:""}<button class=g onclick="adminSupportStatus('${c._id}','${c.status==="closed"?"open":"closed"}')">${c.status==="closed"?"Reopen":"Close"}</button></span></div>
+  <div class=supmsgs2>${(c.messages||[]).map(m=>`<div class="supmsg ${m.from==="admin"?"me":"them"}">${esc(m.body)}<small>${esc(m.from==="admin"?"ADEZCLOUD Support":(m.byName||c.name||"User"))} · ${supTime(m.at)}</small></div>`).join("")}</div>
+  <form onsubmit="adminSupportReply(event,'${c._id}')"><div class=suprow><textarea name=body rows=2 maxlength=2000 placeholder="Reply to ${esc(c.name||"user")}…" required></textarea><button>Reply</button></div><p class=err></p></form></div>`).join(""):'<div class=card><p class=mu>No support messages yet.</p></div>'}
+  <form class=card onsubmit="sendAnnouncement(event)"><h3 style="margin-top:0">Push Notification / Announcement</h3>
  <label>Send to</label><select name=target><option value="all">All users</option>${u.map(x=>`<option value="${x._id}">${esc(x.name)} (@${esc(x.username||"")})</option>`).join("")}</select>
  <label>Title</label><input name=title required maxlength="120"><label>Message</label><textarea name=body required maxlength="1000"></textarea>
  <label>Link (optional)</label><input name=link placeholder="/top-up or https://..."><p class=ok id=anno></p><button>Send Notification</button>
@@ -1293,6 +1353,9 @@ async function buy(){try{const j=await api("/pay/init","POST",{amountKsh:+$("#nc
 async function copyTill(btn){const t=($("#tillnum")?.textContent||"6669464").trim();try{await navigator.clipboard.writeText(t)}catch{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}const old=btn.innerHTML;btn.innerHTML=ic("check",16)+" Copied";setTimeout(()=>btn.innerHTML=old,1400)}
 async function saveSettingsAdmin(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.autoRedeploy=e.target.autoRedeploy.checked;d.manualPayment=e.target.manualPayment.checked;try{d.plans=JSON.parse(d.plans)}catch{return adezNotify("Plans JSON invalid")}try{const j=await api("/admin/settings","PUT",d);cfg.mpesaTill=j.mpesaTill;cfg.manualPayment=j.manualPayment;cfg.plans=j.plans;cfg.iconUrl=j.iconUrl||"";applyCfgPlans();applySiteIcon();$("#tillo").textContent="Saved. SMM profit markup "+j.boostingProfitPercent+"% · SMM "+(j.boostingConfigured?"configured "+j.boostingKeyMasked:"not configured")+" · Paystack "+(j.paystackConfigured?"configured "+j.paystackSecretMasked:"not configured");e.target.boostingKey.value="";e.target.paystackSecret.value=""}catch(x){adezNotify(x.message)}}
 async function testSettings(btn){btn.disabled=true;btn.textContent="Testing…";try{const j=await api("/admin/settings/test","POST",{});adezNotify("SMM: "+(j.boostingConfigured?(j.boostingOk?"OK balance "+j.boostingBalance:"Error "+j.boostingError):"not configured")+"\nPaystack: "+(j.paystackConfigured?(j.paystackOk?"OK":"Error "+j.paystackError):"not configured"))}catch(x){adezNotify(x.message)}btn.disabled=false;btn.textContent="Test SMM / Paystack"}
+async function adminSupportReply(e,id){e.preventDefault();const f=e.target,btn=f.querySelector("button");btn.disabled=true;try{await api("/admin/support/"+id+"/reply","POST",{body:f.body.value.trim()});draw()}catch(x){f.querySelector(".err").textContent=x.message;btn.disabled=false}}
+async function adminSupportRead(id){try{await api("/admin/support/"+id+"/read","POST",{});draw()}catch(x){adezNotify(x.message)}}
+async function adminSupportStatus(id,status){try{await api("/admin/support/"+id+"/status","POST",{status});draw()}catch(x){adezNotify(x.message)}}
 async function sendAnnouncement(e){e.preventDefault();try{await api("/admin/announcements","POST",Object.fromEntries(new FormData(e.target)));$("#anno").textContent="Notification sent.";e.target.reset()}catch(x){adezNotify(x.message)}}
 async function markNotifs(){if(!unreadNotifs)return;try{await api("/notifications/read","POST",{});unreadNotifs=0;notifs=notifs.map(n=>({...n,read:true}))}catch{}}
 async function mpesaCode(){try{const j=await api("/pay/mpesa-code","POST",{code:$("#mpcode").value,amountKsh:+$("#nc").value});$("#mpo").textContent=j.note}catch(x){$("#pe").textContent=x.message}}

@@ -206,7 +206,7 @@ async function siteSettings(){const d=await getById("settings","site").catch(()=
   boostingUrl:String(d.boostingUrl||BOOST_URL||""),boostingKey:decSecret(d.boostingKeyEnc)||BOOST_KEY,boostingProfitPercent:(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})(),
   boostingMarkup:1+(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})()/100,boostingCoinRate:Math.max(0.0001,Number(d.boostingCoinRate)||BOOST_COIN_RATE),
   paystackSecret:decSecret(d.paystackSecretEnc)||PAYSTACK_KEY,paystackPublic:String(d.paystackPublic||process.env.PAYSTACK_PUBLIC||""),
-  signupBonus:Math.max(0,Math.trunc(d.signupBonus??3)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??5)||0),plans,siteName:String(!d.siteName||d.siteName==="ADEZ HOSTING"||d.siteName==="ADEZ XMD"?"ADEZCLOUD":d.siteName),supportEmail:String(d.supportEmail||"adezx80@gmail.com"),iconUrl:String(d.iconUrl||"").trim()}}
+  signupBonus:Math.max(0,Math.trunc(d.signupBonus??3)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??5)||0),plans,siteName:String(!d.siteName||d.siteName==="ADEZ HOSTING"||d.siteName==="ADEZ XMD"?"ADEZCLOUD":d.siteName),supportEmail:String(!d.supportEmail||d.supportEmail==="adezx80@gmail.com"?"support@adezhost.indevs.in":d.supportEmail),iconUrl:String(d.iconUrl||"").trim()}}
 const adminSettingsView=async()=>{const x=await siteSettings();const{boostingKey,paystackSecret,...rest}=x;return {...rest,boostingKeyMasked:mask(boostingKey),boostingConfigured:!!(x.boostingUrl&&boostingKey),paystackSecretMasked:mask(paystackSecret),paystackConfigured:!!paystackSecret,autoRedeployState}};
 app.get("/api/admin/settings",auth(true),wrap(async(_,res)=>res.json(await adminSettingsView())));
 app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
@@ -244,6 +244,49 @@ app.get("/api/admin/announcements",auth(true),wrap(async(_,res)=>res.json(await 
 app.delete("/api/admin/announcements/:id",auth(true),wrap(async(req,res)=>{await remove("notifications",req.params.id);res.json({ok:1})}));
 app.get("/api/notifications",auth(),wrap(async(req,res)=>{const list=(await all("notifications")).filter(n=>n.target==="all"||n.userId===req.user._id).slice(0,50).map(n=>({...n,read:(n.readBy||[]).includes(req.user._id)}));res.json({notifications:list,unread:list.filter(n=>!n.read).length})}));
 app.post("/api/notifications/read",auth(),wrap(async(req,res)=>{for(const n of await all("notifications")){if((n.target==="all"||n.userId===req.user._id)&&!(n.readBy||[]).includes(req.user._id))await update("notifications",n._id,{readBy:[...(n.readBy||[]),req.user._id]})}res.json({ok:1})}));
+
+// Support messenger: floating chat -> admin inbox. Guests identified by a random
+// client token (only its SHA-256 hash is stored); signed-in users by account.
+const SUPPORT_EMAIL="support@adezhost.indevs.in";
+const guestHash=g=>crypto.createHash("sha256").update(String(g||"")).digest("hex");
+const supportHits=new Map();
+function supportRate(req){const k=String(req.ip||"")+":"+(req.user?req.user._id:guestHash(req.body?.guestId||req.query.guestId||"").slice(0,16));const now=Date.now(),arr=(supportHits.get(k)||[]).filter(t=>now-t<60000);arr.push(now);supportHits.set(k,arr);if(arr.length>30)throw new Error("Too many messages — wait a minute and try again.")}
+async function optionalUser(req){try{const t=(req.headers.authorization||"").slice(7).trim();if(!t)return null;const{id}=jwt.verify(t,JWT_SECRET);const u=await getById("users",id);return u&&!u.banned?u:null}catch{return null}}
+const supportView=c=>c?{_id:c._id,name:c.name||"",email:c.email||"",username:c.username||"",userId:c.userId||null,guest:!!c.guestHash,status:c.status||"open",unreadAdmin:c.unreadAdmin||0,unreadUser:c.unreadUser||0,lastAt:c.lastAt||c.createdAt,createdAt:c.createdAt,messages:(c.messages||[]).slice(-200)}:null;
+async function ownChat(req){const u=await optionalUser(req);req.user=u;
+ if(u)return{user:u,chat:(await all("supportChats")).find(c=>c.userId===u._id)||null};
+ const g=String(req.body?.guestId||req.query.guestId||"");if(g.length<16)return{user:null,chat:null};
+ return{user:null,chat:(await all("supportChats")).find(c=>c.guestHash===guestHash(g))||null}}
+app.post("/api/support/messages",wrap(async(req,res)=>{const{user,chat:found}=await ownChat(req);supportRate(req);
+ const body=String(req.body.body||"").trim().slice(0,2000);if(!body)throw new Error("Message required");
+ let chat=found;
+ if(!chat){let name,email,username="";
+  if(user){name=user.name||user.username||"User";email=user.email||"";username=user.username||""}
+  else{name=String(req.body.name||"").trim().slice(0,80);email=String(req.body.email||"").trim().toLowerCase().slice(0,120);
+   if(String(req.body.guestId||"").length<16)throw new Error("Guest session missing — reload and try again");
+   if(!name)throw new Error("Your name is required");
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error("A valid email is required so admin can reply")}
+  chat=await create("supportChats",{userId:user?user._id:null,guestHash:user?"":guestHash(req.body.guestId),name,email,username,status:"open",messages:[],unreadAdmin:0,unreadUser:0,lastAt:new Date().toISOString()})}
+ const msg={id:newId(),from:"user",byName:chat.name||"User",body,at:new Date().toISOString()};
+ const wasUnread=chat.unreadAdmin||0;
+ chat=await update("supportChats",chat._id,{messages:[...(chat.messages||[]),msg].slice(-500),unreadAdmin:wasUnread+1,status:"open",lastAt:msg.at});
+ if(!wasUnread){const admins=(await all("users")).filter(x=>x.role==="admin"||isSuper(x));
+  for(const a of admins)await create("notifications",{title:"New support message",body:(chat.name||"A user")+": "+body.slice(0,140),link:"/admin",target:"user",userId:a._id,by:SUPPORT_EMAIL,readBy:[]})}
+ res.json({ok:1,supportEmail:SUPPORT_EMAIL,chat:supportView(chat)})}));
+app.get("/api/support/messages",wrap(async(req,res)=>{const{chat}=await ownChat(req);
+ if(chat&&req.query.peek!=="1"&&(chat.unreadUser||0)>0)await update("supportChats",chat._id,{unreadUser:0});
+ res.json({ok:1,supportEmail:SUPPORT_EMAIL,chat:supportView(chat?{...chat,unreadUser:req.query.peek==="1"?(chat.unreadUser||0):0}:null)})}));
+app.get("/api/support/unread",wrap(async(req,res)=>{const{chat}=await ownChat(req);res.json({ok:1,unread:chat?(chat.unreadUser||0):0})}));
+app.get("/api/admin/support",auth(true),wrap(async(_,res)=>{const list=(await all("supportChats")).map(supportView).sort((a,b)=>String(b.lastAt).localeCompare(String(a.lastAt)));
+ res.json({ok:1,supportEmail:SUPPORT_EMAIL,unread:list.reduce((a,c)=>a+(c.unreadAdmin||0),0),chats:list})}));
+app.post("/api/admin/support/:id/reply",auth(true),wrap(async(req,res)=>{const chat=await getById("supportChats",req.params.id);if(!chat)throw new Error("Chat not found");
+ const body=String(req.body.body||"").trim().slice(0,2000);if(!body)throw new Error("Reply required");
+ const msg={id:newId(),from:"admin",byName:"ADEZCLOUD Support",body,at:new Date().toISOString()};
+ const upd=await update("supportChats",chat._id,{messages:[...(chat.messages||[]),msg].slice(-500),unreadUser:(chat.unreadUser||0)+1,unreadAdmin:0,status:"open",lastAt:msg.at});
+ if(chat.userId)await create("notifications",{title:"Support reply",body:body.slice(0,140),link:"/support",target:"user",userId:chat.userId,by:SUPPORT_EMAIL,readBy:[]});
+ res.json({ok:1,chat:supportView(upd)})}));
+app.post("/api/admin/support/:id/read",auth(true),wrap(async(req,res)=>{const chat=await update("supportChats",req.params.id,{unreadAdmin:0});if(!chat)throw new Error("Chat not found");res.json({ok:1,chat:supportView(chat)})}));
+app.post("/api/admin/support/:id/status",auth(true),wrap(async(req,res)=>{const st=req.body.status==="closed"?"closed":"open";const chat=await update("supportChats",req.params.id,{status:st});if(!chat)throw new Error("Chat not found");res.json({ok:1,chat:supportView(chat)})}));
 app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ manualPayment:x.manualPayment, mpesaTill:x.mpesaTill, price: XS_RATE, xsRate: XS_RATE, xsUsd: XS_USD, topupPackages: TOPUP_PACKAGES, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, plans: x.plans, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, iconUrl:x.iconUrl, paystackPublic:x.paystackPublic, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!x.paystackSecret, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup, boostingProfitPercent: x.boostingProfitPercent })}));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
