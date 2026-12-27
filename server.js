@@ -606,17 +606,70 @@ app.get("/api/deployments/:id/logs", auth(), wrap(async (req, res) => {
   const dep = await ownDep(req), proj = projOf(dep);
   res.json({ lines: proj ? E.getLogs(proj) : [], status: depView(dep).status });
 }));
+const pendingRedeploys = new Map();
+function queueRedeploy(proj) {
+  proj.desired = "running"; engineDb.save();
+  if (E.enqueueDeploy(proj)) return true;
+  if (!pendingRedeploys.has(proj.id)) { // busy building: redeploy once current build finishes
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (++tries > 120 || !edb.projects.includes(proj) || proj.desired !== "running" || E.enqueueDeploy(proj)) {
+        clearInterval(timer); pendingRedeploys.delete(proj.id);
+      }
+    }, 15000);
+    if (timer.unref) timer.unref();
+    pendingRedeploys.set(proj.id, timer);
+  }
+  return false;
+}
 app.get("/api/deployments/:id/env", auth(), wrap(async (req, res) => {
   const dep = await ownDep(req), proj = projOf(dep);
-  res.json({ vars: ((proj && proj.env) || []).map(v => ({ key: v.key })) }); // values never sent back
+  const bot = dep.bot ? await getById("bots", dep.bot).catch(() => null) : null;
+  const vars = ((proj && proj.env) || []).map(v => ({ key: v.key, hasValue: !!v.value })); // values never sent back
+  res.json({ vars, botName: dep.botName || (bot && bot.name) || "", appName: dep.appName || "",
+    pairLink: (bot && bot.pairLink) || dep.pairLink || "",
+    hasSession: vars.some(v => (v.key === "SESSION" || v.key === "SESSION_ID") && v.hasValue) });
+}));
+app.post("/api/deployments/:id/session", auth(), wrap(async (req, res) => {
+  const dep = await ownDep(req), proj = projOf(dep);
+  if (!proj) throw new Error("Engine project not found for this bot");
+  const session = String(req.body.sessionId || req.body.session || "").trim();
+  if (!session) throw new Error("Paste the new Session ID first");
+  if (session.length > 20000) throw new Error("Session ID is too long");
+  // Delete the old session completely, then save the new one under both keys
+  // (templates read SESSION or SESSION_ID — same as deploy/recovery).
+  proj.env = (proj.env || []).filter(v => v.key !== "SESSION" && v.key !== "SESSION_ID");
+  proj.env.unshift({ key: "SESSION_ID", value: session }, { key: "SESSION", value: session });
+  engineDb.save();
+  const queued = queueRedeploy(proj);
+  await update("deps", dep._id, { status: "queued", error: "" }).catch(() => {});
+  res.json({ ok: 1, redeployQueued: queued,
+    note: queued ? "Old Session ID deleted, new Session ID saved — bot is redeploying."
+                 : "Old Session ID deleted, new Session ID saved — bot will redeploy when the current build finishes." });
 }));
 app.put("/api/deployments/:id/env", auth(), wrap(async (req, res) => {
   const dep = await ownDep(req), proj = projOf(dep);
   if (!proj) throw new Error("Engine project not found for this bot");
   const old = new Map((proj.env || []).map(v => [v.key, v.value]));
+  const del = new Set((Array.isArray(req.body.deleteKeys) ? req.body.deleteKeys : [])
+    .filter(k => k !== "SESSION" && k !== "SESSION_ID"));
   const vars = Array.isArray(req.body.vars) ? req.body.vars : Object.entries(req.body.env || {}).map(([key, value]) => ({ key, value }));
-  proj.env = vars.filter(v => /^[A-Za-z0-9_]+$/.test(v.key || "")).map(v => ({ key: v.key, value: v.value === "" || v.value === undefined ? (old.get(v.key) ?? "") : String(v.value) }));
-  engineDb.save(); res.json({ ok: 1, count: proj.env.length, note: "Restart or redeploy the bot to apply env changes." });
+  // Merge into existing env: blank = keep current, omitted vars stay,
+  // only deleteKeys are removed, and the session is never dropped here.
+  const merged = new Map(old);
+  for (const v of vars) {
+    if (!/^[A-Za-z0-9_]+$/.test(v.key || "") || del.has(v.key)) continue;
+    if (v.value !== "" && v.value !== undefined) merged.set(v.key, String(v.value));
+    else if (!merged.has(v.key)) merged.set(v.key, "");
+  }
+  for (const k of del) merged.delete(k);
+  proj.env = [...merged.entries()].map(([key, value]) => ({ key, value }));
+  engineDb.save();
+  let queued = null;
+  if (req.body.redeploy) queued = queueRedeploy(proj);
+  res.json({ ok: 1, count: proj.env.length, redeployQueued: queued,
+    note: req.body.redeploy ? (queued ? "Vars saved — bot is redeploying." : "Vars saved — bot will redeploy when the current build finishes.")
+                             : "Restart or redeploy the bot to apply env changes." });
 }));
 
 app.post("/api/coupon/redeem",auth(),wrap(async(req,res)=>{

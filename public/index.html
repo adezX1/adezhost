@@ -946,8 +946,49 @@ async function botLogs(id,name){
  await refreshLogs();
  clearInterval(logTimer);logTimer=setInterval(()=>{if($("#dlg").open)refreshLogs();else clearInterval(logTimer)},5000);
 }
-async function botEnv(id){try{const j=await api(`/deployments/${id}/env`);$("#env-"+id).innerHTML=`<form onsubmit="saveEnv(event,'${id}')" style="margin-top:12px">${j.vars.map(v=>`<label>${esc(v.key)}</label><input name="${esc(v.key)}" placeholder="blank = keep current">`).join("")}<label>New key</label><input name=__newkey><label>New value</label><input name=__newval><button>Save vars</button></form>`}catch(x){alert(x.message)}}
-async function saveEnv(e,id){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const vars=Object.entries(d).filter(([k])=>!k.startsWith("__")).map(([key,value])=>({key,value}));if(d.__newkey)vars.push({key:d.__newkey,value:d.__newval});try{await api(`/deployments/${id}/env`,"PUT",{vars});alert("Vars saved — restart/redeploy to apply");draw()}catch(x){alert(x.message)}}
+async function botEnv(id){
+ const box=$("#env-"+id);if(box.innerHTML){box.innerHTML="";return}
+ box.innerHTML=`<div style="margin-top:12px"><p class=mu>LOADING</p></div>`;
+ try{const j=await api(`/deployments/${id}/env`);
+  const others=(j.vars||[]).filter(v=>v.key!="SESSION"&&v.key!="SESSION_ID");
+  const pair=safeUrl(j.pairLink);
+  box.innerHTML=`<div style="margin-top:14px;border-top:1px solid var(--bd);padding-top:14px">
+  <h4 style="margin:0 0 6px">${ic("key",16)} Change Session ID</h4>
+  <p class=mu style="margin:0 0 10px">${j.hasSession?"A Session ID is saved for this bot. ":"No Session ID saved yet. "}Saving a new one <b>deletes the old Session ID</b> and redeploys ${esc(j.appName||"the bot")}.</p>
+  ${pair?`<div style="display:flex;gap:8px;margin-bottom:10px"><a href="${pair}" target=_blank rel=noopener style="flex:1"><button type=button style="width:100%">${ic("link",15)} Get Session ID — ${esc(j.botName||"pair link")}</button></a><button type=button class=g title="Copy pair link" onclick="navigator.clipboard?.writeText('${pair}');this.textContent='Copied'">${ic("copy",15)}</button></div>`
+        :`<button type=button disabled style="width:100%;opacity:.55;margin-bottom:10px">Get Session ID</button><p class=mu>No pair link set for this bot template yet — paste a Session ID below if you already have one.</p>`}
+  <form onsubmit="saveSession(event,'${id}')">
+   <label>New Session ID</label>
+   <textarea name=sessionId required rows=3 placeholder="Paste your new Session ID here…"></textarea>
+   <p class=err id="sesserr-${id}"></p><p class=ok id="sessok-${id}"></p>
+   <button id="sessbtn-${id}" style="width:100%">Delete old &amp; save new Session ID — Redeploy</button>
+  </form>
+  <h4 style="margin:18px 0 6px">Other variables</h4>
+  <form onsubmit="saveEnv(event,'${id}')">
+   ${others.length?others.map(v=>`<label>${esc(v.key)}</label><div style="display:flex;gap:8px"><input name="${esc(v.key)}" placeholder="blank = keep current" style="flex:1"><button type=button class=g title="Delete ${esc(v.key)}" onclick="deleteVar('${id}','${esc(v.key)}')">${ic("trash",15)}</button></div>`).join(""):'<p class=mu>No other variables yet.</p>'}
+   <label>New key</label><input name=__newkey placeholder="e.g. PREFIX">
+   <label>New value</label><input name=__newval>
+   <p class=err id="enverr-${id}"></p>
+   <button style="width:100%">Save vars &amp; Redeploy</button>
+  </form></div>`;
+ }catch(x){box.innerHTML=`<p class=err style="margin-top:12px">${esc(x.message)}</p>`}
+}
+async function saveSession(e,id){e.preventDefault();
+ const btn=$("#sessbtn-"+id),err=$("#sesserr-"+id),ok=$("#sessok-"+id);
+ const sessionId=new FormData(e.target).get("sessionId");
+ if(!String(sessionId||"").trim()){err.textContent="Paste the new Session ID first";return}
+ btn.disabled=true;btn.textContent="Deleting old session, saving & redeploying…";err.textContent="";
+ try{const j=await api(`/deployments/${id}/session`,"POST",{sessionId});ok.textContent=j.note;e.target.reset();
+  setTimeout(draw,1200)}
+ catch(x){err.textContent=x.message;btn.disabled=false;btn.textContent="Delete old & save new Session ID — Redeploy"}}
+async function saveEnv(e,id){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
+ const vars=Object.entries(d).filter(([k])=>!k.startsWith("__")).map(([key,value])=>({key,value}));
+ if(d.__newkey)vars.push({key:String(d.__newkey).trim().toUpperCase(),value:d.__newval});
+ try{const j=await api(`/deployments/${id}/env`,"PUT",{vars,redeploy:true});alert(j.note);draw()}
+ catch(x){const el=$("#enverr-"+id);if(el)el.textContent=x.message;else alert(x.message)}}
+async function deleteVar(id,key){if(!confirm("Delete variable "+key+" and redeploy?"))return;
+ try{const j=await api(`/deployments/${id}/env`,"PUT",{vars:[],deleteKeys:[key],redeploy:true});alert(j.note);draw()}
+ catch(x){alert(x.message)}}
 function bottomNav(){
  const item=(t,icn,label)=>`<a href="${pathFor(t)}" class="${tab==t||(t=="deploy"&&tab=="deploybot")?"on":""}" onclick="needAuth('${t}');return false"><span>${ic(icn,20)}</span>${label}</a>`;
  return `<nav id=bottomnav>${item("boosting","globe","SMM Boosting")}
