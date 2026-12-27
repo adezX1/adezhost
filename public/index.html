@@ -369,8 +369,8 @@ async function api(p,m="GET",b){const tries=m==="GET"?3:1;let last;
  throw last}
 addEventListener("online",()=>{if(connError){connError=false;draw()}});
 let notifs=[],unreadNotifs=0;const refresh=async()=>{me=await api("/me");try{const n=await api("/notifications");notifs=n.notifications||[];unreadNotifs=n.unread||0}catch{}};
-const ROUTES={"/":"home","/bots":"deploy","/deploy":"deploy","/deploy-bot":"deploybot","/my-bots":"mybots","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/recovery":"recovery","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund"};
-const PATHS={home:"/",deploy:"/bots",deploybot:"/deploy-bot",mybots:"/my-bots",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/smm-boost",smmorders:"/smm-orders",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/settings",recovery:"/recovery",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund"};
+const ROUTES={"/":"home","/bots":"deploy","/deploy":"deploy","/deploy-bot":"deploybot","/my-bots":"mybots","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/recovery":"recovery","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs"};
+const PATHS={home:"/",deploy:"/bots",deploybot:"/deploy-bot",mybots:"/my-bots",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/smm-boost",smmorders:"/smm-orders",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/settings",recovery:"/recovery",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/api-docs"};
 const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
 function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const t=ROUTES[p];if(!t)return false;tab=t;if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
 const go=(t,push=true)=>{tab=t;closeDrawer();closeMenus();if(push&&location.pathname!==pathFor(t))history.pushState({tab:t},"",pathFor(t));draw();scrollTo(0,0)};
@@ -383,7 +383,7 @@ const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#dra
 const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open"));
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
-const NAV=[["dashboard","grid","Dashboard"],["topup","wallet","Top Up Wallet"],["deploy","cloud","Deploy Bot"],["mybots","chip","My Bots"],["boosting","globe","Social Media Boosting"],["smmorders","clock","My SMM Orders"],["recovery","key","Recovery"],["referral","users","Referral"],["transactions","clock","Transactions"],["history","clock","History"],["calculator","chart","Calculator"]];
+const NAV=[["dashboard","grid","Dashboard"],["topup","wallet","Top Up Wallet"],["deploy","cloud","Deploy Bot"],["mybots","chip","My Bots"],["boosting","globe","Social Media Boosting"],["smmorders","clock","My SMM Orders"],["recovery","key","Recovery"],["referral","users","Referral"],["transactions","clock","Transactions"],["history","clock","History"],["calculator","chart","Calculator"],["apidocs","key","API Docs"]];
 const NAV2=[["coupon","ticket","Coupon"],["support","ring","Support"],["profile","gear","Settings"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;if(mode==="register"){localStorage.removeItem("ref");inviter=null}await refresh();go("dashboard")}catch(x){$("#ae").textContent=x.message}}
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
@@ -416,10 +416,10 @@ async function shareBot(id){const b=(typeof bots!=="undefined"&&bots.find(x=>x._
    if(/^image\//.test(blob.type)){const ext=(blob.type.split("/")[1]||"jpg").replace("jpeg","jpg").replace(/[^a-z0-9]/gi,"")||"jpg";
     const file=new File([blob],b.name.replace(/[^a-z0-9]+/gi,"-")+"."+ext,{type:blob.type});
     if(navigator.canShare({files:[file]})){await navigator.share({title,text:text+"\n"+url,url,files:[file]});return}}}}catch(e){if(e&&e.name==="AbortError")return}}
-  try{await navigator.share({title,text:img?text+"\nImage: "+img:text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
  shareFallback(title,text,url,img)}
 function shareFallback(title,text,url,img){closeShare();
- const full=text+(img?"\nImage: "+img:"")+"\n"+url;
+ const full=text+"\n"+url;
  const d=document.createElement("div");d.className="shareoverlay";d.id="shareoverlay";d.onclick=e=>{if(e.target===d)closeShare()};
  d.innerHTML=`<div class=sharebox role=dialog aria-label="Share bot">${img?`<img class=shareimg src="${esc(img)}" alt="" onerror="this.remove()">`:""}<h3>${esc(title)}</h3><p class=mu>${esc(text)}${img?"\nImage: "+esc(img):""}\n${esc(url)}</p><div class=shareacts>
  <a href="https://wa.me/?text=${encodeURIComponent(full)}" target=_blank rel=noopener><button type=button>${waLogo(18)} Share on WhatsApp</button></a>
@@ -759,7 +759,34 @@ const V={
   <label>New password</label><input name=password type=password required minlength=6 placeholder="6+ characters">
   <p class=err id=pwe></p><p class=ok id=pwo></p><button class=g>Update password</button></form>
   <div class=card style="max-width:560px;margin:14px auto"><h3 style="margin-top:0">XS Wallet</h3><p>Balance <b>${xs(me.coins)}</b></p>
-  <button onclick="go('topup')">Top Up</button> <button class=g onclick="go('history')">History</button></div>`},
+  <button onclick="go('topup')">Top Up</button> <button class=g onclick="go('history')">History</button></div>
+  <div class=card style="max-width:560px;margin:14px auto"><h3 style="margin-top:0">API Key</h3>
+  <p class=mu>Connect your own website to ADEZ HOSTING. See <a href="/api-docs" onclick="go('apidocs');return false">API Docs</a>.</p>
+  <div id=apikeybox><p class=mu>Loading…</p></div></div>
+  <script>loadApiKey()<\/script>`},
+
+ apidocs(){const base=location.origin;const ep=(m,u,d,b)=>`<div class=card style="margin:12px 0"><b style="color:var(--acc)">${m}</b> <code>${base}${u}</code><p class=mu>${d}</p>${b?`<pre style="white-space:pre-wrap;background:#111827;padding:12px;border-radius:12px;overflow:auto">${b}</pre>`:""}</div>`;
+  return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>API Docs</h2></div>
+  <div class=card><h3 style="margin-top:0">Connect your website to ADEZ HOSTING</h3>
+  <p class=mu>Generate your API key in <a href="/settings" onclick="go('profile');return false">Settings → API Key</a>, then send it on every request. Keep it secret — anyone with the key can spend your XS. Rate limit: 60 requests/minute.</p>
+  <pre style="white-space:pre-wrap;background:#111827;padding:12px;border-radius:12px;overflow:auto">X-API-Key: adez_your_key_here
+Content-Type: application/json</pre>
+  <p class=mu>JavaScript example:</p><pre style="white-space:pre-wrap;background:#111827;padding:12px;border-radius:12px;overflow:auto">const r = await fetch("${base}/api/v1/balance", {
+  headers: { "X-API-Key": "adez_your_key_here" }
+});
+console.log(await r.json()); // { balance: 50, currency: "XS" }</pre></div>
+  ${ep("GET","/api/v1/balance","Your XS wallet balance.")}
+  ${ep("GET","/api/v1/templates","Bot templates available to deploy (id, name, cost XS/mo).")}
+  ${ep("GET","/api/v1/bots","Your deployed bots and status.")}
+  ${ep("POST","/api/v1/deploy","Deploy a bot. Charges XS from your wallet.",`{ "bot": "KEITH MD", "session": "SESSION_ID_HERE",
+  "ownerNumber": "254712345678", "plan": 50 }`)}
+  ${ep("GET","/api/v1/smm/services","SMM services with price in XS per 1000.")}
+  ${ep("POST","/api/v1/smm/order","Place an SMM order. Charges XS.",`{ "service": "123", "link": "https://...",
+  "quantity": 1000 }`)}
+  ${ep("GET","/api/v1/smm/orders","Your SMM orders.")}
+  ${ep("GET","/api/v1/smm/status/ORDER_ID","Check one SMM order status.")}
+  <div class=card><h3 style="margin-top:0">Errors</h3><p class=mu>401 invalid/revoked key · 400 bad request or not enough XS · 404 not found · 429 rate limit (60/min). Errors return JSON: { "error": "..." }.</p>
+  <button onclick="go('profile')">Get my API key</button></div>`},
  async history(){hist=await api("/transactions");
   const spent=hist.filter(x=>x.coins<0&&x.status=="success").reduce((a,x)=>a-x.coins,0);
   const received=hist.filter(x=>x.coins>0&&x.status=="success").reduce((a,x)=>a+x.coins,0);
@@ -1051,7 +1078,7 @@ function shell(inner){
  </aside></div>${inner}${me?bottomNav():""}`;
 }
 async function draw(){
- if(!me){if(!["home","auth","privacy","terms","refund","support"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support"].includes(tab)?await V[tab]():V.home());if(tab=="home")loadPublicStats();return}
+ if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs"].includes(tab)?await V[tab]():V.home());if(tab=="home")loadPublicStats();return}
  if(tab=="home"||tab=="auth"){tab="dashboard";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
  if(tab=="deploybot"&&!curBot){tab="deploy";history.replaceState({tab},"",pathFor(tab))}
  $("#app").innerHTML=shell(`<div class=wrap id=main><div class=pageloading><div><div class=loadwrap><img src="/logo-icon.png?v=2" alt="ADEZ HOSTING logo"></div><div class=loadtx>LOADING</div></div></div></div>`);
@@ -1096,6 +1123,19 @@ async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redee
 let recDeps=[];
 function recPair(){const el=$("#recpair");if(!el)return;const name=(($("#recname")||{}).value||"").trim().toLowerCase();if(!name){el.innerHTML='<span class=mu>Type your exact bot app name to see its pair link.</span>';return}const d=recDeps.find(x=>String(x.appName||x.slug||"").toLowerCase()===name);if(!d){el.innerHTML='<span class=err>Wrong recovery bot name \u2014 no deployed bot with that exact name on your account.</span>';return}el.innerHTML=`<span class=ok>${esc(d.botName||"Bot")} found.</span> `+(safeUrl(d.pairLink)?`<a href="${safeUrl(d.pairLink)}" target=_blank rel=noopener>Get New Session ID \u2192</a>`:'<span class=mu>No pair link set for this bot yet.</span>')}
 async function recover(e){e.preventDefault();try{const d=await api("/recovery","POST",Object.fromEntries(new FormData(e.target)));$("#ro").textContent="Recovery started: "+d.appName+" ("+d.status+")"}catch(x){$("#re").textContent=x.message}}
+
+async function loadApiKey(){const b=$("#apikeybox");if(!b)return;try{const j=await api("/settings/api-key");
+ b.innerHTML=j.hasKey?`<p>Active key <b>${esc(j.prefix)}…</b>${j.createdAt?` <span class=mu>created ${fmtDate(j.createdAt)}</span>`:""}${j.lastUsedAt?`<br><span class=mu>Last used ${fmtDate(j.lastUsedAt)}</span>`:""}</p>
+ <button onclick="genApiKey()">Generate new key</button> <button class=g onclick="revokeApiKey()">Revoke key</button>
+ <p class=mu>Generating a new key revokes the old one immediately.</p>`
+ :`<p class=mu>No API key yet.</p><button onclick="genApiKey()">Generate API key</button>`}catch(x){b.innerHTML='<p class=err>'+esc(x.message)+'</p>'}}
+async function genApiKey(){if(!await adezConfirm("Generate a new API key? Any old key stops working immediately.",{confirmText:"Generate"}))return;
+ try{const j=await api("/settings/api-key","POST",{});const b=$("#apikeybox");
+ b.innerHTML=`<p class=ok>Copy your key now — shown only once:</p><div style="display:flex;gap:8px"><input id=newapikey readonly value="${esc(j.apiKey)}"><button onclick="copyApiKey(this)">Copy</button></div>
+ <p><button class=g onclick="loadApiKey()">Done</button></p>`}catch(x){adezNotify(x.message)}}
+async function copyApiKey(btn){try{await navigator.clipboard.writeText($("#newapikey").value)}catch{$("#newapikey").select();document.execCommand("copy")}btn.textContent="Copied"}
+async function revokeApiKey(){if(!await adezConfirm("Delete/revoke your API key? Websites using it will stop working.",{confirmText:"Revoke"}))return;
+ try{await api("/settings/api-key","DELETE");loadApiKey()}catch(x){adezNotify(x.message)}}
 async function saveSettings(e){e.preventDefault();const btn=e.target.querySelector("button");btn.disabled=true;btn.textContent="Saving…";
  try{me=await api("/settings","PATCH",Object.fromEntries(new FormData(e.target)));draw()}
  catch(x){$("#se").textContent=x.message;btn.disabled=false;btn.textContent="Save Changes"}}

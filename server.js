@@ -88,11 +88,37 @@ const heroImage = require("./hero-image"); // homepage hero banner, embedded bas
 app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
 app.use(express.static("public"));
 // Real page URLs (SPA routes): serve the app shell, client opens the page from pathname
-const PAGE_ROUTES=["/","/bots","/deploy","/deploy-bot","/my-bots","/dashboard","/admin","/top-up","/smm-boost","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/recovery","/referral","/coupon","/support","/privacy","/terms","/refund"];
+const PAGE_ROUTES=["/","/bots","/deploy","/deploy-bot","/my-bots","/dashboard","/admin","/top-up","/smm-boost","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/recovery","/referral","/coupon","/support","/privacy","/terms","/refund","/api-docs"];
 app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const isSuper = u => !!u && (!!u.superAdmin || isSuperAdminEmail(u.email));
-const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; if (req.user.banned && !isSuper(req.user)) return res.status(403).json({ error: "Account banned. Contact support." }); next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };
+const apiKeyHash=k=>crypto.createHash("sha256").update(String(k)).digest("hex");
+const apiHits=new Map();
+async function userFromApiKey(req,res){const k=String(req.headers["x-api-key"]||req.query.api_key||(req.headers.authorization||"").replace(/^Bearer\s+/i,"")||"").trim();if(!k.startsWith("adez_"))return null;
+ const h=apiKeyHash(k),now=Date.now(),arr=(apiHits.get(h)||[]).filter(t=>now-t<60000);arr.push(now);apiHits.set(h,arr);
+ res.set({"X-RateLimit-Limit":"60","X-RateLimit-Remaining":String(Math.max(0,60-arr.length))});
+ if(arr.length>60){res.status(429).json({error:"Rate limit exceeded — 60 requests/minute. Try again shortly."});return "limited"}
+ const u=await findOne("users",x=>x.apiKeyHash===h);if(u&&(!u.apiKeyLastUsedAt||now-Date.parse(u.apiKeyLastUsedAt)>60000))update("users",u._id,{apiKeyLastUsedAt:new Date().toISOString()}).catch(()=>{});
+ return u}
+const auth = admin => async (req, res, next) => { try { const ak=await userFromApiKey(req,res); if(ak==="limited")return; if(ak){req.user=ak;req.viaApiKey=true}
+ else{const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id);}
+ if (!req.user || (admin && req.user.role !== "admin")) throw 0; if (req.user.banned && !isSuper(req.user)) return res.status(403).json({ error: "Account banned. Contact support." }); next(); } catch { if(!res.headersSent)res.status(401).json({ error: "Unauthorized — login or send a valid X-API-Key" }); } };
+const jwtOnly=async(req,res,next)=>{if(req.viaApiKey)return res.status(403).json({error:"API keys cannot manage API keys — login on the website"});next()};
+// Public API v1 (connect your website): CORS + key auth via auth() on target routes
+app.use("/api/v1",(req,res,next)=>{res.set({"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type,X-API-Key,Authorization","Access-Control-Allow-Methods":"GET,POST,OPTIONS"});if(req.method==="OPTIONS")return res.sendStatus(204);next()});
+app.get("/api/v1/balance",auth(),(req,res)=>res.json({ok:true,balance:req.user.coins||0,currency:"XS",username:req.user.username||"",email:req.user.email}));
+app.get("/api/v1/bots",auth(),wrap(async(req,res)=>{const deps=(await all("deps")).filter(d=>d.user===req.user._id);res.json({ok:true,bots:deps.map(d=>({id:d._id,appName:d.appName,botName:d.botName,status:d.status,planDays:d.planDays,planEndsAt:d.planEndsAt||null,createdAt:d.createdAt}))})}));
+app.get("/api/v1/templates",(req,res,next)=>{req.url="/api/bots";next()});
+app.post("/api/v1/deploy",wrap(async(req,res,next)=>{const b=req.body||{};if(!b.botId&&(b.bot||b.botName||b.template)){const name=String(b.bot||b.botName||b.template).toLowerCase();const t=(await all("bots")).find(x=>x._id===name||String(x.name).toLowerCase()===name);if(!t)return res.status(404).json({error:"Bot template not found — GET /api/v1/templates"});b.botId=t._id}
+ if(b.session&&!b.env)b.env={SESSION:b.session,OWNER_NUMBER:b.ownerNumber||b.owner_number||"",DEVICE_MODE:b.deviceMode||"Android"};
+ if(b.plan&&!b.planCoins)b.planCoins=b.plan;req.body=b;req.url="/api/deploy";next()}));
+app.get("/api/v1/smm/services",(req,res,next)=>{req.url="/api/boosting/services";next()});
+app.post("/api/v1/smm/order",(req,res,next)=>{const b=req.body||{};if(b.service_id&&!b.service)b.service=b.service_id;req.body=b;req.url="/api/boosting/order";next()});
+app.get("/api/v1/smm/orders",(req,res,next)=>{req.url="/api/boosting/orders";next()});
+app.all("/api/v1/smm/status/:id",(req,res,next)=>{req.method="POST";req.url="/api/boosting/orders/"+req.params.id+"/status";next()});
+app.get("/api/settings/api-key",auth(),jwtOnly,(req,res)=>res.json({hasKey:!!req.user.apiKeyHash,prefix:req.user.apiKeyPrefix||"",createdAt:req.user.apiKeyCreatedAt||null,lastUsedAt:req.user.apiKeyLastUsedAt||null}));
+app.post("/api/settings/api-key",auth(),jwtOnly,wrap(async(req,res)=>{const key="adez_"+crypto.randomBytes(24).toString("hex");await update("users",req.user._id,{apiKeyHash:apiKeyHash(key),apiKeyPrefix:key.slice(0,12),apiKeyCreatedAt:new Date().toISOString(),apiKeyLastUsedAt:null});res.json({ok:true,apiKey:key,note:"Copy it now — it is shown only once. Generating a new key revokes the old one."})}));
+app.delete("/api/settings/api-key",auth(),jwtOnly,wrap(async(req,res)=>{await update("users",req.user._id,{apiKeyHash:"",apiKeyPrefix:"",apiKeyCreatedAt:null,apiKeyLastUsedAt:null});res.json({ok:true,revoked:true})}));
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), banned: !!u.banned, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
