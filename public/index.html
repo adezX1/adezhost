@@ -150,14 +150,6 @@ button.orange{background:linear-gradient(180deg,#fb923c,#f97316);color:#fff}
 .profava{position:relative;width:118px;height:118px;margin:auto}
 .profava img,.profava .biginit{width:118px;height:118px;border-radius:50%;object-fit:cover;border:3px solid #2563eb88;display:grid;place-items:center;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-size:44px;font-weight:950}
 .cambtn{position:absolute;right:2px;bottom:2px;width:38px;height:38px;border-radius:50%;padding:0;display:grid;place-items:center;background:#2563eb;border:3px solid var(--bg);color:#fff}
-/* Footer */
-footer.site{border-top:1px solid var(--bd);margin-top:44px;padding:38px 20px 26px;text-align:left;background:#0a1628}
-.footgrid{max-width:1080px;margin:auto;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:26px}
-@media(max-width:760px){.footgrid{grid-template-columns:1fr 1fr}}
-.footgrid h4{margin:0 0 13px;font-size:12px;letter-spacing:.14em;color:var(--acc);text-transform:uppercase}
-.footgrid a{display:block;color:var(--mu);padding:5px 0;font-weight:650}.footgrid a:hover{color:var(--acc)}
-.footdesc{color:var(--mu);font-size:13.5px;line-height:1.6;margin:13px 0;max-width:330px}
-.footbot{max-width:1080px;margin:28px auto 0;padding-top:18px;border-top:1px solid #ffffff0d;color:var(--mu);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .legal{max-width:760px}.legal h3{margin:24px 0 6px}.legal p,.legal li{color:var(--mu);line-height:1.65}
 @media(max-width:640px){.wrap{padding:18px 13px 34px}.logo span.txt{font-size:14px}}
 </style></head><body>
@@ -643,22 +635,6 @@ function bottomNav(){
  return `<nav id=bottomnav>${item("boosting","chart","SMM Boosting")}
  ${item("deploy","bolt","Bots")}${item("mybots","bot","My Bots")}${item("topup","wallet","Top Up")}${item("dashboard","grid","Dashboard")}</nav>`;
 }
-function siteFooter(){
- const svc=(t,label)=>`<a href="#" onclick="needAuth('${t}');return false">${label}</a>`;
- const pg=(t,label)=>`<a href="#" onclick="go('${t}');return false">${label}</a>`;
- return `<footer class=site><div class=footgrid>
- <div><div class=logo><span class=mark>A</span><span>ADEZ HOSTING</span></div>
- <p class=footdesc>Deploy powerful WhatsApp bots in minutes. Choose a bot template, link your session, pay in KSh, and your bot runs 24/7 with full control — start, stop, restart, logs and recovery. Plus SMM Boosting, all in one dashboard.</p>
- <a href="mailto:adezx80@gmail.com">${ic("chat",14)} adezx80@gmail.com</a>
- <a href="tel:+254111783552">${ic("ring",14)} +254 111 783 552</a></div>
- <div><h4>Service</h4>${svc("deploy","Deploy Bots")}${svc("boosting","Social Boosting")}${svc("recovery","Bot Recovery")}</div>
- <div><h4>Company</h4>${pg(me?"dashboard":"home","Home")}${pg("privacy","Privacy Policy")}${pg("terms","Terms of Service")}${pg("refund","Refund Policy")}${pg("support","Support")}</div>
- <div><h4>Social</h4>
- <a href="https://wa.me/254111783552" target=_blank rel=noopener>WhatsApp Support</a>
- <a href="https://whatsapp.com/channel/0029VbEd5oaFcowAOEmPku1R" target=_blank rel=noopener>WhatsApp Channel</a></div>
- </div>
- <div class=footbot><span>Copyright 2026 ADEZ HOSTING. All rights reserved.</span><span>CEO Arnold Adez · Kenya</span></div></footer>`;
-}
 function shell(inner){
  const navItem=x=>`<a href="#" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],18)}</span>${x[2]}</a>`;
  return `<div class=top><button class=iconbtn onclick="openDrawer()" aria-label="Menu">${ic("menu",20)}</button>
@@ -684,9 +660,11 @@ function shell(inner){
  ${me?`<div class=usercard><b>${esc(me.name)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div><div style="margin-top:8px"><span class=pill>${kes(me.coins)}</span> <span class=pill>${esc(me.role)}</span></div></div>
  <nav class=nav>${NAV.map(navItem).join("")}${navItem(["boosting","chart","SMM Boosting"])}${SVC.map(navItem).join("")}
  <h4>ACCOUNT</h4>${NAV2.map(navItem).join("")}${me.role=="admin"?navItem(["admin","shield","Admin"]):""}
+ <h4>LEGAL</h4>${navItem(["privacy","shield","Privacy Policy"])}${navItem(["terms","file","Terms of Service"])}${navItem(["refund","wallet","Refund Policy"])}
  <a href="#" onclick="out();return false"><span>${ic("power",18)}</span>Logout</a></nav>`
- :`<nav class=nav><a href="#" onclick="go('home');return false"><span>${ic("home",18)}</span>Home</a><a href="#" onclick="mode='login';go('auth');return false"><span>${ic("key",18)}</span>Log in</a><a href="#" onclick="mode='register';go('auth');return false"><span>${ic("user",18)}</span>Create account</a></nav>`}
- </aside></div>${inner}${siteFooter()}${bottomNav()}`;
+ :`<nav class=nav><a href="#" onclick="go('home');return false"><span>${ic("home",18)}</span>Home</a><a href="#" onclick="mode='login';go('auth');return false"><span>${ic("key",18)}</span>Log in</a><a href="#" onclick="mode='register';go('auth');return false"><span>${ic("user",18)}</span>Create account</a>
+ <h4>LEGAL</h4><a href="#" onclick="go('privacy');return false"><span>${ic("shield",18)}</span>Privacy Policy</a><a href="#" onclick="go('terms');return false"><span>${ic("file",18)}</span>Terms of Service</a><a href="#" onclick="go('refund');return false"><span>${ic("wallet",18)}</span>Refund Policy</a></nav>`}
+ </aside></div>${inner}${bottomNav()}`;
 }
 async function draw(){
  if(!me){$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support"].includes(tab)?await V[tab]():V.home());return}
