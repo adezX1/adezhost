@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /api/
-Disallow: /admin
-
-# TODO: replace adezhost.example with the real ADEZ HOST domain when it is set.
-Sitemap: https://adezhost.example/sitemap.xml
