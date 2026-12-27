@@ -228,6 +228,27 @@ h1,h2,h3,.logo,.big,.amt,.price,.stat .big{font-family:"Space Grotesk",Inter,sys
 .homehero h1,.botthero h1,.smmhero h1,.auth h2{font-family:Orbitron,"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:.015em}
 button,.chip,.ftabs button,#bottomnav a,.topnav a,.guestlinks a{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
 .loadtx{font-family:Orbitron,"Space Grotesk",sans-serif}
+
+/* Hero image / trusted / homepage bottom */
+.heroimg{width:100%;border-radius:26px;border:1px solid var(--bd);display:block;margin:6px 0 34px;aspect-ratio:1600/686;object-fit:cover;box-shadow:0 24px 60px #0009}
+.eyebrow{color:var(--acc);font-weight:900;letter-spacing:.16em;font-size:12.5px;text-transform:uppercase;margin:0 0 10px}
+.trustcounts{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-top:14px}
+@media(min-width:760px){.trustcounts{grid-template-columns:repeat(4,1fr)}}
+.trustcount{text-align:center;padding:24px 12px}
+.trustcount .n{font-family:"Space Grotesk",Inter,sans-serif;font-size:34px;font-weight:950;color:var(--acc)}
+.trustcount .l{color:var(--mu);font-size:13px;margin-top:4px}
+.homebottom{margin-top:58px;background:linear-gradient(170deg,#0d1d33,#0a1628);border:1px solid var(--bd);border-radius:26px;padding:36px 28px 28px}
+.homebottom .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:28px}
+.homebottom h4{color:var(--acc);letter-spacing:.14em;font-size:12.5px;margin:0 0 16px}
+.homebottom .cols a{display:block;color:#c7d7f2;font-weight:650;padding:7px 0}
+.homebottom .cols a:hover{color:#fff}
+.homebottom .brand p{color:var(--mu);line-height:1.65;font-size:14.5px;margin:14px 0}
+.homebottom .contact{color:#c7d7f2;line-height:1.9;font-size:14.5px}
+.homebottom .social{display:flex;gap:11px;margin-top:16px}
+.homebottom .social a{width:44px;height:44px;border-radius:50%;background:#1a3050;border:1px solid var(--bd);display:grid;place-items:center;color:var(--tx);padding:0}
+.homebottom .social a:hover{border-color:#3b82f688;color:var(--acc)}
+.homebottom .getbtns{display:flex;flex-direction:column;gap:11px}
+.homebottom .copy{border-top:1px solid #ffffff12;margin-top:30px;padding-top:20px;color:var(--mu);font-size:13.5px;text-align:center}
 </style></head><body>
 <div id="splash"><div><img class=splashlogo src="/logo-icon.png" alt="ADEZ HOSTING logo"><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
@@ -289,6 +310,7 @@ async function api(p,m="GET",b){const r=await fetch("/api"+p,{method:m,headers:{
 const refresh=async()=>{me=await api("/me")};
 const go=t=>{tab=t;closeDrawer();closeMenus();draw();scrollTo(0,0)};
 const needAuth=t=>{if(me)go(t);else{mode="login";go("auth")}};
+async function loadPublicStats(){try{const j=await api("/public-stats");for(const k of["users","templates","deployments","orders"]){const el=document.getElementById("ps-"+k);if(el)el.textContent=Number(j[k==="orders"?"boostOrders":k]||0).toLocaleString()}}catch{}}
 const homeGo=id=>{closeDrawer();if(tab!=="home"){tab="home";draw()}setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:"smooth"}),60)};
 const out=()=>{localStorage.removeItem("t");me=null;tab="home";closeMenus();draw()};
 const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#drawer")?.classList.remove("open");
@@ -348,7 +370,7 @@ const legalPage=(title,body)=>`<div class="wrap legal"><button class=g onclick="
 <p>Questions? Email <a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a>, call or WhatsApp <a href="https://wa.me/254111783552">+254 111 783 552</a>.</p></div>`;
 const V={
  home(){return `<div class=homewrap>
- <section class=homehero><h1>Your all in one workspace.<br><span class=grad>For work, life, and digital assets.</span></h1>
+ <section class=homehero><img class=heroimg src="/hero.webp" alt="ADEZ HOSTING — WhatsApp bot hosting and SMM boosting"><h1>Your all in one workspace.<br><span class=grad>For work, life, and digital assets.</span></h1>
  <p>ADEZ HOSTING is an all-in-one platform for WhatsApp Bot Hosting and SMM Services. Deploy your WhatsApp bot in seconds and keep it online 24/7, plus grow your social media with cheap and fast followers, likes, views, and subscribers for TikTok, Instagram, YouTube, Facebook, Telegram, and WhatsApp. One account, one wallet, everything you need.</p>
  <div class=herobtns><button onclick="mode='register';go('auth')">Create free account \u2192</button><button class=g onclick="mode='login';go('auth')">Log in</button></div>
  <div class=herocards>
@@ -361,7 +383,19 @@ const V={
   <div><b>01</b>WhatsApp bots, hosted for you</div>
   <div><b>02</b>Social media boosting</div>
  </div></section>
- <section class=homesec id=features><h2>Features</h2><p class=sub>Everything runs from one account and one KSh wallet \u2014 no separate panels to manage.</p>
+ <section class=homesec id=trusted><p class=eyebrow>Trusted</p><h2>ADEZ for creators, resellers and businesses</h2><p class=sub>One workspace for the people who run bots and grow accounts every day.</p>
+ <div class=featgrid>${[
+  ["users","Creators","Keep your WhatsApp bot online for your audience and boost the posts that matter, from one wallet."],
+  ["chart","Resellers","Deploy bots for clients, track every order in History and top up once with M-Pesa."],
+  ["shield","Businesses","A bot that answers customers 24/7, with logs, controls and recovery when a session drops."]
+ ].map(x=>`<div class=featcard><span class=qic>${ic(x[0],21)}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("")}</div>
+ <div class=trustcounts>
+  <div class="featcard trustcount"><div class=n id=ps-users>\u2013</div><div class=l>Registered users</div></div>
+  <div class="featcard trustcount"><div class=n id=ps-templates>\u2013</div><div class=l>Bot templates</div></div>
+  <div class="featcard trustcount"><div class=n id=ps-deployments>\u2013</div><div class=l>Bots deployed</div></div>
+  <div class="featcard trustcount"><div class=n id=ps-orders>\u2013</div><div class=l>Boost orders</div></div>
+ </div></section>
+ <section class=homesec id=features><p class=eyebrow>What you get</p><h2>Everything you run online.</h2><p class=sub>Everything runs from one account and one KSh wallet \u2014 no separate panels to manage.</p>
  <div class=featgrid>${[
   ["bot","WhatsApp bot hosting 24/7","Pick a bot template added by admin, link your session and deploy. Your bot stays online around the clock."],
   ["chart","SMM boosting","Followers, likes, views and subscribers for TikTok, Instagram, YouTube, Facebook, Telegram and WhatsApp, priced in KSh before you confirm."],
@@ -392,7 +426,7 @@ const V={
  ].map(x=>`<div class=featcard><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join("")}</div></section>
  <section class=homesec id=pricing><h2>Pricing</h2><p class=sub>Bot hosting in KSh. SMM boosting is priced per service and shown before you confirm an order.</p>
  <div class=pricegrid>${PLANS.map((p,i)=>`<div class="featcard pricecard ${i===PLANS.length-1?"best":""}">${i===PLANS.length-1?'<span class=besttag>BEST VALUE</span>':""}<h3>${p.label}</h3><div class=amt>${kes(p.coins)}</div><div class=per>${p.days} days of hosting</div><button onclick="mode='register';go('auth')">Get started</button></div>`).join("")}</div></section>
- <section class="homesec faq" id=faq><h2>FAQ</h2><p class=sub>Answers to the questions people ask before deploying.</p>
+ <section class="homesec faq" id=faq><p class=eyebrow>FAQ</p><h2>Questions people actually ask</h2><p class=sub>Straight answers on cost, wallet, sessions, boosting and refunds.</p>
  ${[
   ["How much is bot hosting?","From KSh 70 for 1 month (35 days) up to KSh 840 for 12 months. Longer durations keep the same monthly rate, so you never pay more for committing longer."],
   ["Where do I get my SESSION_ID?","Open a bot template and use Step 1, Open Session Generator, on its deploy page. Each template has its own pair link set by admin, and the SESSION_ID is sent to your WhatsApp after linking."],
@@ -400,10 +434,24 @@ const V={
   ["What if my deploy fails?","If the first deploy fails before your bot goes live, the KSh is refunded to your wallet automatically. You can check the logs in My Bots to see what went wrong."],
   ["Which platforms can I boost?","TikTok, Instagram, YouTube, Facebook, Telegram and WhatsApp \u2014 followers, likes, views and subscribers, depending on the service you pick."],
   ["My bot logged out. Do I lose my days?","No. Use Recovery with a fresh SESSION_ID and your bot keeps its name and remaining hosting days."],
+  ["How does the KSh wallet work?","Top up once with M-Pesa and spend the same balance on bot hosting and SMM boosting. Every top-up, deploy, order and refund is listed in your History with its amount and status."],
+  ["Will my bot go offline when my phone is off?","No. Your bot runs on ADEZ HOSTING, not on your phone, so it stays online 24/7 for the duration you paid for. You only need your phone when pairing a new SESSION_ID."],
+  ["Is my SESSION_ID safe?","Your session is stored privately on your account and is only used to run your own bot. Never share your SESSION_ID with anyone \u2014 anyone who has it can act as your WhatsApp account. If it leaks, log the device out in WhatsApp and recover the bot with a fresh session."],
+  ["How fast is SMM boosting?","It depends on the service you pick. The service list shows the price per 1,000 and the minimum and maximum quantity before you confirm, and you can refresh the order status on the SMM Boosting page."],
+  ["How do refunds work?","If a first bot deploy fails before going live, or a boosting order fails at the provider, the KSh is returned to your wallet automatically and shows in History. For anything else, contact support with your account email and transaction ref."],
   ["How do I get support?","Message us on WhatsApp at +254 111 783 552 or email adezx80@gmail.com."]
  ].map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join("")}</section>
  <section class="card homecta"><h2>Ready to run your bot 24/7?</h2><p>Create a free account, top up in KSh and deploy in minutes \u2014 or grow your social media from the same wallet.</p>
  <div class=herobtns style="justify-content:center;margin:0"><button onclick="mode='register';go('auth')">Create free account \u2192</button><button class=g onclick="mode='login';go('auth')">Log in</button></div></section>
+ <section class=homebottom><div class=cols>
+  <div class=brand><div class=logo><img class=mark src="/logo-icon.png" alt="ADEZ HOSTING logo"><span class=txt>ADEZ HOSTING</span></div>
+  <p>WhatsApp bot hosting and SMM services in one account, one KSh wallet.</p>
+  <div class=contact><a href="mailto:adezx80@gmail.com">adezx80@gmail.com</a><br><a href="tel:+254111783552">+254 111 783 552</a><br>Nairobi, Kenya</div>
+  <div class=social><a href="https://wa.me/254111783552" target=_blank rel=noopener aria-label="WhatsApp" title="WhatsApp">${ic("chat",20)}</a><a href="https://github.com/adezX1" target=_blank rel=noopener aria-label="GitHub" title="GitHub">${ic("github",20)}</a></div></div>
+  <div><h4>SERVICES</h4><a href="#" onclick="mode='register';go('auth');return false">Deploy Bots</a><a href="#" onclick="mode='register';go('auth');return false">Social Boosting</a><a href="#" onclick="mode='login';go('auth');return false">Bot Recovery</a></div>
+  <div><h4>COMPANY</h4><a href="#" onclick="go('terms');return false">Terms of Service</a><a href="#" onclick="go('privacy');return false">Privacy Policy</a><a href="#" onclick="go('refund');return false">Refund Policy</a><a href="#" onclick="go('support');return false">Contact</a></div>
+  <div><h4>GET STARTED</h4><div class=getbtns><button onclick="mode='register';go('auth')">Create free account</button><button class=g onclick="mode='login';go('auth')">Log in</button></div></div>
+ </div><div class=copy>Copyright 2026 ADEZ HOSTING \u00b7 CEO Arnold Adez \u00b7 Nairobi, Kenya</div></section>
  </div>`},
  auth(){const err=new URLSearchParams(location.search).get("auth_error")||"",login=mode=="login";return `<div class=wrap><div class="card auth">
   <div class=authhead><img class=authmark src="/logo-icon.png" alt="ADEZ HOSTING logo">
@@ -802,7 +850,7 @@ function shell(inner){
  </aside></div>${inner}${me?bottomNav():""}`;
 }
 async function draw(){
- if(!me){$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support"].includes(tab)?await V[tab]():V.home());return}
+ if(!me){$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support"].includes(tab)?await V[tab]():V.home());if(tab=="home")loadPublicStats();return}
  if(tab=="home"||tab=="auth")tab="dashboard";
  $("#app").innerHTML=shell(`<div class=wrap id=main>Loading…</div>`);
  try{$("#main").innerHTML=await V[tab]();

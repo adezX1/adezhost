@@ -66,6 +66,8 @@ app.get("/logo-icon.png", (_, res) => res.set({ "Content-Type": "image/png", ...
 app.get("/favicon.png", (_, res) => res.set({ "Content-Type": "image/png", ...imgCache }).send(logoImage.icon));
 app.get("/favicon.ico", (_, res) => res.set({ "Content-Type": "image/png", ...imgCache }).send(logoImage.icon));
 app.get("/manifest.webmanifest", (_, res) => res.set({ "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" }).send(JSON.stringify({ name: "ADEZ HOSTING", short_name: "ADEZ HOSTING", start_url: "/", display: "standalone", background_color: "#0a1628", theme_color: "#0a1628", icons: [{ src: "/logo-icon.png", sizes: "512x512", type: "image/png", purpose: "any" }] })));
+const heroImage = require("./hero-image"); // homepage hero banner, embedded base64
+app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
 app.use(express.static("public"));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };
@@ -139,6 +141,10 @@ app.get("/api/auth/google/callback",wrap(async(req,res)=>{
 }));
 app.get("/api/me", auth(), (req, res) => res.json(pub(req.user)));
 app.get("/api/config", (_, res) => res.json({ price: +COIN_PRICE, currency: CURRENCY, plans: PLANS, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), boostingMarkup: BOOST_MARKUP }));
+app.get("/api/public-stats", wrap(async (_, res) => {
+  const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
+  res.json({ users: users.length, templates: bots.length, deployments: deps.length, boostOrders: orders.length });
+}));
 app.get("/api/stats", auth(), wrap(async (req, res) => {
   await syncDeps();
   const deps = (await all("deps")).filter(d => d.user === req.user._id).map(depView);
