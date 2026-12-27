@@ -6,7 +6,7 @@ WhatsApp bot hosting. Deploys run on the existing ADEZ HOST engine (`engine.js` 
 3. `npm start`, open http://localhost:3000
 4. Register with `ADMIN_EMAIL` (default adezx80@gmail.com) — that account is admin.
 5. Paystack webhook: `https://YOUR_SITE/api/pay/webhook` (needs `PAYSTACK_SECRET` for wallet top-up).
-6. Admin → add a bot template (GitHub repo, picture URL, cost, pair link, install/start commands). Users pick it, fill env values (SESSION_ID etc.), choose runtime plan, coins are charged and the bot deploys on the engine. First-deploy failure refunds coins automatically.
+6. Admin → add a bot template (GitHub repo, picture URL, cost, pair link, install/start commands). Users pick it, fill env values (SESSION_ID etc.), choose runtime plan, KShs are charged and the bot deploys on the engine. First-deploy failure refunds KShs automatically.
 7. My Bots: real engine status, start/stop/restart/redeploy/delete, logs, env edit. Recovery: template + old app name + Session ID redeploys on the engine keeping app name/remaining days.
 8. Health: `GET /api/health` (shows `engine: true`), config: `GET /api/config`.
 
@@ -23,6 +23,6 @@ Without keys, buttons show an honest "not configured" message; email/password st
 
 ## Boosting API
 Set `BOOSTING_API_URL` + `BOOSTING_API_KEY` in host env only (never repo/chat). SMM panel API v2 style: POST form `key` + `action=services|add|status|balance`.
-Coins charged = `ceil(rate * quantity/1000 * BOOSTING_MARKUP * BOOSTING_COIN_RATE)` (markup default 1.5, coin rate default 1 — set coin rate to convert provider currency to coins). Failed/canceled orders auto-refund coins. Orders are stored in DB (`boostOrders`).
+KShs charged = `ceil(rate * quantity/1000 * BOOSTING_MARKUP * BOOSTING_KSh_RATE)` (markup default 1.5, KSh rate default 1 — set KSh rate to convert provider currency to KShs). Failed/canceled orders auto-refund KShs. Orders are stored in DB (`boostOrders`).
 Endpoints: `GET /api/boosting/services`, `POST /api/boosting/order`, `GET /api/boosting/orders`, `POST /api/boosting/orders/:id/status`, admin `GET /api/admin/boosting/balance`.
 Panels/Web Hosting are not offered.
