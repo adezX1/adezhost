@@ -90,9 +90,10 @@ app.use(express.static("public"));
 const PAGE_ROUTES=["/","/bots","/deploy","/deploy-bot","/my-bots","/dashboard","/admin","/top-up","/smm-boost","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/recovery","/referral","/coupon","/support","/privacy","/terms","/refund"];
 app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
-const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };
+const isSuper = u => !!u && (!!u.superAdmin || isSuperAdminEmail(u.email));
+const auth = admin => async (req, res, next) => { try { const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_SECRET); req.user = await getById("users", id); if (!req.user || (admin && req.user.role !== "admin")) throw 0; if (req.user.banned && !isSuper(req.user)) return res.status(403).json({ error: "Account banned. Contact support." }); next(); } catch { res.status(401).json({ error: "Unauthorized" }); } };
 const token = u => jwt.sign({ id: u._id }, JWT_SECRET, { expiresIn: "7d" });
-const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
+const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), banned: !!u.banned, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
 app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZ HOSTING", db: pool ? (dbReady ? "postgres" : "postgres-connecting") : "json-file", dbError, currency: "XS", superAdminEmails: SUPER_ADMIN_EMAILS, xsRate: XS_RATE, xsUsd: XS_USD, paystackConfigured: !!PAYSTACK_KEY, boostingConfigured: boostConfigured(), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
 app.post("/api/auth/register", wrap(async (req, res) => {
@@ -111,6 +112,7 @@ app.post("/api/auth/login", wrap(async (req, res) => {
   const idf = String(req.body?.email || req.body?.username || "").toLowerCase().trim();
   const u = await findOne("users", x => x.email === idf || (x.username||"") === idf);
   if (!u || !u.hash || !(await bcrypt.compare(req.body?.password || "", u.hash))) throw new Error("Invalid email/username or password");
+  if (u.banned && !isSuperAdminEmail(u.email)) throw new Error("Account banned. Contact support.");
   const uu = isSuperAdminEmail(u.email) && (u.role !== "admin" || !u.superAdmin) ? await update("users", u._id, { role: "admin", superAdmin: true }) : u;
   res.json({ token: token(uu), user: pub(uu) });
 }));
@@ -119,7 +121,7 @@ async function oauthUser(profile){
   let u = profile.githubId ? await findOne("users",x=>String(x.githubId||"")===String(profile.githubId)) : null;
   if(!u && profile.googleId) u = await findOne("users",x=>String(x.googleId||"")===String(profile.googleId));
   if(!u && profile.email) u = await findOne("users",x=>x.email===profile.email);
-  if(u){ const patch={}; if(isSuperAdminEmail(u.email||profile.email)){patch.role="admin";patch.superAdmin=true;} if(profile.githubId)patch.githubId=String(profile.githubId); if(profile.githubLogin)patch.githubLogin=profile.githubLogin; if(profile.googleId)patch.googleId=String(profile.googleId); if(profile.avatar&&!u.avatar)patch.avatar=profile.avatar; if(!u.username&&profile.username)patch.username=profile.username; return Object.keys(patch).length?update("users",u._id,patch):u; }
+  if(u){ if(u.banned && !isSuperAdminEmail(u.email||profile.email)) throw new Error("Account banned. Contact support."); const patch={}; if(isSuperAdminEmail(u.email||profile.email)){patch.role="admin";patch.superAdmin=true;} if(profile.githubId)patch.githubId=String(profile.githubId); if(profile.githubLogin)patch.githubLogin=profile.githubLogin; if(profile.googleId)patch.googleId=String(profile.googleId); if(profile.avatar&&!u.avatar)patch.avatar=profile.avatar; if(!u.username&&profile.username)patch.username=profile.username; return Object.keys(patch).length?update("users",u._id,patch):u; }
   let un=String(profile.username||profile.email.split("@")[0]).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30);
   if(await findOne("users",x=>(x.username||"")===un)) un=un+"-"+crypto.randomBytes(2).toString("hex");
   const nu=await create("users",{name:profile.name||un,username:un,email:profile.email,hash:"",coins:3,avatar:profile.avatar||"",githubId:profile.githubId?String(profile.githubId):"",githubLogin:profile.githubLogin||"",googleId:profile.googleId?String(profile.googleId):"",role:isSuperAdminEmail(profile.email)?"admin":"user",superAdmin:isSuperAdminEmail(profile.email)}); await recordTx(nu._id,3,"signup-bonus","Signup bonus: 3 XS",{amount:0}); return nu;
@@ -451,11 +453,34 @@ app.put("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { const old 
 app.post("/api/admin/bots/:id/auto-redeploy", auth(true), wrap(async (req, res) => { const b = await update("bots", req.params.id, { autoRedeploy: req.body?.enabled !== false }); if (!b) throw new Error("Bot not found"); res.json({ ok: 1, autoRedeploy: b.autoRedeploy }); }));
 app.post("/api/admin/auto-redeploy/check", auth(true), wrap(async (_, res) => res.json(await checkAutoRedeploy(true))));
 app.delete("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { await remove("bots", req.params.id); res.json({ ok: 1 }); }));
-app.get("/api/admin/users", auth(true), wrap(async (_, res) => res.json((await all("users")).map(({ hash, ...u }) => u))));
+app.get("/api/admin/users", auth(true), wrap(async (req, res) => { const q=String(req.query.q||"").toLowerCase(); const list=(await all("users")).filter(u=>!q||[u.name,u.username,u.email,u.role].join(" ").toLowerCase().includes(q)); res.json(list.map(({ hash, ...u }) => ({...u,superAdmin:isSuper(u),banned:!!u.banned}))); }));
 app.post("/api/admin/users/:id/coins", auth(true), wrap(async (req, res) => {
-  const n = Math.trunc(+req.body.amount); if (!n) throw new Error("Enter a non-zero amount");
-  const u = await incCoins(req.params.id, n); if (!u) throw new Error("User not found");
-  await recordTx(req.params.id, n, "admin-adjust", n > 0 ? "Wallet credit by admin" : "Wallet adjustment by admin");
+  const n = Math.trunc(+req.body.amount); if (!n) throw new Error("Enter a non-zero XS amount");
+  const target = await getById("users", req.params.id); if (!target) throw new Error("User not found");
+  if (n < 0 && (target.coins||0) + n < 0) throw new Error("Cannot deduct more than user balance ("+(target.coins||0)+" XS)");
+  const reason = String(req.body.reason||"").trim().slice(0,200);
+  const u = await incCoins(req.params.id, n);
+  await recordTx(req.params.id, n, "admin-adjust", (n > 0 ? "XS added by admin" : "XS deducted by admin") + (reason ? ": " + reason : ""), { reason, by: req.user.email });
+  res.json(pub(u));
+}));
+app.post("/api/admin/users/:id/role", auth(true), wrap(async (req, res) => {
+  if (!isSuper(req.user)) throw new Error("Super admin only");
+  const target = await getById("users", req.params.id); if (!target) throw new Error("User not found");
+  const role = req.body.role === "admin" ? "admin" : "user";
+  if (role === "user" && isSuperAdminEmail(target.email)) throw new Error("Cannot demote a super admin");
+  if (role === "user" && target._id === req.user._id) throw new Error("Cannot demote yourself");
+  const u = await update("users", target._id, { role, superAdmin: isSuperAdminEmail(target.email) });
+  await recordTx(target._id, 0, "admin-role", role === "admin" ? "Promoted to admin by super admin" : "Demoted to user by super admin", { amount: 0, by: req.user.email });
+  res.json(pub(u));
+}));
+app.post("/api/admin/users/:id/ban", auth(true), wrap(async (req, res) => {
+  if (!isSuper(req.user)) throw new Error("Super admin only");
+  const target = await getById("users", req.params.id); if (!target) throw new Error("User not found");
+  const banned = req.body.banned !== false;
+  if (banned && (isSuper(target) || target._id === req.user._id)) throw new Error("Cannot ban a super admin");
+  const reason = String(req.body.reason||"").trim().slice(0,200);
+  const u = await update("users", target._id, { banned, banReason: banned ? reason : "" });
+  await recordTx(target._id, 0, banned ? "admin-ban" : "admin-unban", (banned ? "Account banned by super admin" : "Account unbanned by super admin") + (reason ? ": " + reason : ""), { amount: 0, by: req.user.email });
   res.json(pub(u));
 }));
 async function fetchEnv(bot) {
