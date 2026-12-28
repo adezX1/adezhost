@@ -10,7 +10,7 @@
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="ADEZCLOUD — Deploy WhatsApp Bots 24/7, pay in XS, SMM Boosting">
+<meta property="og:image:alt" content="ADEZCLOUD — Deploy WhatsApp Bots 24/7, pay in KSh, SMM Boosting">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ADEZCLOUD — Deploy Powerful WhatsApp Bots">
 <meta name="twitter:description" content="ADEZCLOUD is an all-in-one platform for WhatsApp Bot Hosting and SMM Services. Deploy your WhatsApp bot in seconds and keep it online 24/7, plus grow your social media with cheap and fast followers, likes, views, and subscribers for TikTok, Instagram, YouTube, Facebook, Telegram, and WhatsApp. One account, one wallet, everything you need.">
@@ -529,15 +529,17 @@ const ghLogo=(s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="
 const WA_GROUP="https://chat.whatsapp.com/H0Zfu0iqVFK8oQjG9W3KTf?s=cl&p=a&iam=2";const WA_CHANNEL="https://whatsapp.com/channel/0029Vb8N0xYLikgHxdGh790m";const waLogo=(s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 512 512" fill="#25D366" aria-hidden="true" style="vertical-align:-3px;flex:none"><path d="M414.73 97.1A222.14 222.14 0 0 0 256.94 32C134 32 33.92 131.58 33.87 254a220.6 220.6 0 0 0 29.78 111L32 480l118.25-30.87a223.6 223.6 0 0 0 106.6 27h.09c122.93 0 223-99.59 223.06-222A220.18 220.18 0 0 0 414.73 97.1M256.94 438.66h-.08a185.75 185.75 0 0 1-94.36-25.72l-6.77-4-70.17 18.32 18.73-68.09-4.41-7A183.46 183.46 0 0 1 71.53 254c0-101.73 83.21-184.5 185.48-184.5a185 185 0 0 1 185.33 184.64c-.04 101.74-83.21 184.52-185.4 184.52m101.69-138.19c-5.57-2.78-33-16.2-38.08-18.05s-8.83-2.78-12.54 2.78-14.4 18-17.65 21.75-6.5 4.16-12.07 1.38-23.54-8.63-44.83-27.53c-16.57-14.71-27.75-32.87-31-38.42s-.35-8.56 2.44-11.32c2.51-2.49 5.57-6.48 8.36-9.72s3.72-5.56 5.57-9.26.93-6.94-.46-9.71-12.54-30.08-17.18-41.19c-4.53-10.82-9.12-9.35-12.54-9.52-3.25-.16-7-.2-10.69-.2a20.53 20.53 0 0 0-14.86 6.94c-5.11 5.56-19.51 19-19.51 46.28s20 53.68 22.76 57.38 39.3 59.73 95.21 83.76a323 323 0 0 0 31.78 11.68c13.35 4.22 25.5 3.63 35.1 2.2 10.71-1.59 33-13.42 37.63-26.38s4.64-24.06 3.25-26.37-5.11-3.71-10.69-6.48z"/></svg>`;
 
 let me=null,tab="home",bots=[],mode="login",cat="All",query="",cfg={price:1,plans:[]},boostSvcs=[],boostCat="All",boostQuery="",boostSel="",boostPlatform="All",boostMarkup=1.3,boostCoinRate=1,boostShow=80,smmOrderOpen=false;
-let curBot=null,curEnv=[],depPlan=50,myDeps=[],myFilter="All",myQuery="";
+let curBot=null,curEnv=[],depPlan=6950,myDeps=[],myFilter="All",myQuery="";
 let hist=[],histFilter="All",histQuery="";let inviter=null;
-const XS_RATE=1.39, XS_USD=0.01022; // 1 XS = KSh 1.39 = USD 0.01022
-const TOPUP_PACKAGES=[{xs:100,bonus:0,ksh:139},{xs:200,bonus:0,ksh:278},{xs:500,bonus:0,ksh:695},{xs:1000,bonus:250,ksh:1390},{xs:2000,bonus:500,ksh:2780},{xs:3000,bonus:750,ksh:4170}];
-const xsForKsh=a=>{const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-Number(a))<0.01);return pk?pk.xs+pk.bonus:Math.floor(Number(a)/XS_RATE)};
-let PLANS=[{label:"1 Month",days:35,coins:50},{label:"2 Months",days:60,coins:100},{label:"3 Months",days:90,coins:150},{label:"5 Months",days:150,coins:250},{label:"6 Months",days:180,coins:300},{label:"12 Months",days:365,coins:600}];
-const xs=c=>Number(c||0).toLocaleString()+" XS";
+const USD_KSH=136.0078; // KSh per USD; wallet amounts are KSh cents
+const TOPUP_PACKAGES=[{ksh:139,bonusKsh:0},{ksh:278,bonusKsh:0},{ksh:695,bonusKsh:0},{ksh:1390,bonusKsh:347.50},{ksh:2780,bonusKsh:695},{ksh:4170,bonusKsh:1042.50}];
+const creditCentsForKsh=a=>{const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-Number(a))<0.01);return pk?Math.round((pk.ksh+pk.bonusKsh)*100):Math.round(Number(a)*100)};
+let PLANS=[{label:"1 Month",days:35,coins:6950},{label:"2 Months",days:60,coins:13900},{label:"3 Months",days:90,coins:20850},{label:"5 Months",days:150,coins:34750},{label:"6 Months",days:180,coins:41700},{label:"12 Months",days:365,coins:83400}];
 const ksh=c=>"KSh "+Number(c||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
-const planPills=name=>PLANS.map(p=>`<div class="dur ${p.coins==depPlan?"on":""}" onclick="setPlan(${p.coins}${name?",'"+name+"'":""})"><span class=pl>${xs(p.coins)}</span><span class=pd>${p.label}</span><span class=pk>${ksh(p.coins*XS_RATE)}</span></div>`).join("");
+const money=c=>ksh(Number(c||0)/100);
+const usd=c=>"$"+(Number(c||0)/100/USD_KSH).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const moneyUsd=c=>money(c)+" ("+usd(c)+")";
+const planPills=name=>PLANS.map(p=>`<div class="dur ${p.coins==depPlan?"on":""}" onclick="setPlan(${p.coins}${name?",'"+name+"'":""})"><span class=pl>${money(p.coins)}</span><span class=pd>${p.label}</span><span class=pk>${usd(p.coins)}</span></div>`).join("");
 let connError=false;
 async function api(p,m="GET",b){const tries=m==="GET"?3:1;let last;
  for(let i=0;i<tries;i++){try{const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});
@@ -597,7 +599,7 @@ function togglePw(b){const i=b.parentElement.querySelector("input"),show=i.type=
 function forgotPassword(){const m=$("#fm");if(m)m.innerHTML='Password reset by email is not available yet. Contact support on <a href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a> to reset your password.';return false}
 const initials=n=>esc(String(n||"A").replace(/[^A-Za-z ]/g,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()||"A");
 const personAva=(p,cls="invinit")=>avatarSrc(p&&p.avatar)?`<img src="${avatarSrc(p.avatar)}" alt="">`:`<span class=${cls}>${esc(((p&&p.name)||"A").trim()[0]?.toUpperCase()||"A")}</span>`;
-const inviterBanner=()=>inviter?`<div class=inviter>${personAva(inviter)}<div><div class=mu>You were invited by</div><b>Invited by ${esc(inviter.name)}</b>${inviter.username?`<div class=mu>@${esc(inviter.username)}</div>`:""}<div class=mu>Sign up and get 3 XS free. ${esc(inviter.name)} earns 5 XS.</div></div></div>`:"";
+const inviterBanner=()=>inviter?`<div class=inviter>${personAva(inviter)}<div><div class=mu>You were invited by</div><b>Invited by ${esc(inviter.name)}</b>${inviter.username?`<div class=mu>@${esc(inviter.username)}</div>`:""}<div class=mu>Sign up and get KSh 4.17 free. ${esc(inviter.name)} earns KSh 6.95.</div></div></div>`:"";
 async function copyRef(btn){const v=$("#rl")?.value||"";try{await navigator.clipboard.writeText(v)}catch{const t=$("#rl");t?.select();document.execCommand("copy")}const o=btn.innerHTML;btn.innerHTML=ic("check",15)+" Copied";setTimeout(()=>btn.innerHTML=o,1400)}
 function botImg(x,cls="botimg"){return `<div class=${cls}>${safeUrl(x.pic)?`<img src="${safeUrl(x.pic)}" alt="" onerror="this.remove()">`:`<span class=init>${initials(x.name)}</span>`}</div>`}
 function botCard(x,i){
@@ -607,14 +609,14 @@ function botCard(x,i){
  ${i===0&&(x.deployCount||0)>0?`<div class=mostbar>MOST DEPLOYED</div>`:""}
  <div class=repo>${ghLogo(14)} ${esc(slug)}</div><h3>${esc(x.name)}</h3>
  <p class=author>by ${esc(author)}</p><p class=desc>${esc(x.desc||"")}</p>
- <div class=pricerow><span class=price><small>from</small> ${x.cost?xs(x.cost):"FREE"} <small>/mo</small></span>
+ <div class=pricerow><span class=price><small>from</small> ${x.cost?money(x.cost):"FREE"} <small>/mo</small></span>
  <button class=sharebtn title="Share ${esc(x.name)}" aria-label="Share ${esc(x.name)}" onclick="shareBot('${x._id}')">${ic("share",15)} Share</button>
  <button class=deploybtn onclick="dep('${x._id}')">Deploy</button></div></div>`;
 }
 async function shareBot(id){const b=(typeof bots!=="undefined"&&bots.find(x=>x._id===id))||(curBot&&curBot._id===id?curBot:null)||curBot;if(!b)return;
  const url=location.origin+"/bots?bot="+encodeURIComponent(b.name);
  const title="DEPLOY "+b.name+" ON ADEZCLOUD";
- const price=b.cost?("From "+xs(b.cost)+"/mo"):"FREE";
+ const price=b.cost?("From "+money(b.cost)+"/mo"):"FREE";
  const img=/^https?:\/\//i.test(b.pic||"")?b.pic:"";
  const text=title+"\n"+(b.desc?b.desc+"\n":"")+price+" · Deploy in seconds, keep your WhatsApp bot online 24/7.";
  if(navigator.share){
@@ -646,7 +648,7 @@ function actRow(x){
  return `<div class=actrow><span class="actic ${inn?"in":""}">${ic(inn?"arrIn":"arrOut",18)}</span>
  <div class=actmain><div class=acttitle title="${esc(x.title||"")}">${esc(x.title||x.type||"Transaction")}</div>
  <div class=actdate>${fmtDate(x.createdAt)}${x.ref?" · "+esc(x.ref):""}</div></div>
- <div class="actamt ${inn?"in":"out"}">${zero?"0 XS":(inn?"+":"-")+""+Math.abs(x.coins).toLocaleString()}<small>${esc(x.status||"success")}</small></div></div>`;
+ <div class="actamt ${inn?"in":"out"}">${zero?money(0):(inn?"+":"-")+money(Math.abs(x.coins))}<small>${esc(x.status||"success")}</small></div></div>`;
 }
 function recentActivity(rows){
  return `<div class="card actcard" style="margin-top:22px"><div class=acthead><h3>Recent Activity</h3><a href="#" onclick="go('history');return false">View All ${ic("arrOut",13)}</a></div>
@@ -689,57 +691,57 @@ const V={
   <div class="featcard trustcount"><div class=n id=ps-deployments>\u2013</div><div class=l>Bots deployed</div></div>
   <div class="featcard trustcount"><div class=n id=ps-orders>\u2013</div><div class=l>Boost orders</div></div>
  </div></section>
- <section class=homesec id=features><p class=eyebrow>What you get</p><h2>Everything you run online.</h2><p class=sub>Everything runs from one account and one XS wallet \u2014 no separate panels to manage.</p>
+ <section class=homesec id=features><p class=eyebrow>What you get</p><h2>Everything you run online.</h2><p class=sub>Everything runs from one account and one KSh wallet \u2014 no separate panels to manage.</p>
  <div class=featgrid>${[
   ["bot","WhatsApp bot hosting 24/7","Pick a bot template added by admin, link your session and deploy. Your bot stays online around the clock."],
-  ["chart","SMM boosting","Followers, likes, views and subscribers for TikTok, Instagram, YouTube, Facebook, Telegram and WhatsApp, priced in XS before you confirm."],
-  ["wallet","One XS wallet","Top up with M-Pesa and spend the same balance on bot hosting and boosting. Every payment shows in your History."],
+  ["chart","SMM boosting","Followers, likes, views and subscribers for TikTok, Instagram, YouTube, Facebook, Telegram and WhatsApp, priced in KSh before you confirm."],
+  ["wallet","One KSh wallet","Top up with M-Pesa and spend the same balance on bot hosting and boosting. Every payment shows in your History."],
   ["file","Live logs and controls","Start, stop, restart and redeploy your bots, watch live logs and edit environment variables from My Bots."],
   ["refresh","Bot recovery","Session logged out? Recover your bot with a fresh SESSION_ID and keep the same bot name and remaining days."],
-  ["shield","Refunds you can see","If a first deploy fails before going live, the XS goes back to your wallet automatically."]
+  ["shield","Refunds you can see","If a first deploy fails before going live, the KSh goes back to your wallet automatically."]
  ].map(x=>`<div class=featcard><span class=qic>${ic(x[0],21)}</span><h3>${x[1]}</h3><p>${x[2]}</p></div>`).join("")}</div></section>
  <section class=homesec id=how><h2>How it works</h2><p class=sub>From sign-up to a running bot in four steps.</p>
  <div class=featgrid>${[
-  ["1 \u00b7 Create account","Sign up with your email and username. Your XS wallet is ready instantly."],
-  ["2 \u00b7 Top up XS","Add funds with M-Pesa. 1 XS = KSh 1.39 \u2014 pay KSh, get XS in your wallet."],
+  ["1 \u00b7 Create account","Sign up with your email and username. Your KSh wallet is ready instantly."],
+  ["2 \u00b7 Top up KSh","Add funds with M-Pesa. Pay KSh, get KSh in your wallet (USD shown too)."],
   ["3 \u00b7 Get SESSION_ID","Open a bot template, use its pair link in Step 1 and link your WhatsApp number."],
   ["4 \u00b7 Deploy and run","Paste the SESSION_ID, choose a duration and deploy. Control the bot from My Bots."]
  ].map(x=>`<div class=featcard><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join("")}</div></section>
  <section class=homesec id=tutorials><h2>Tutorials</h2><p class=sub>Short written guides for the things you will do most.</p>
  <div class=featgrid>
-  <div class="featcard tutcard"><h3>Deploy a WhatsApp bot</h3><ol><li>Create your free account and top up your XS wallet.</li><li>Open Bots and choose a template, then tap Deploy.</li><li>In Step 1, open the session generator and link your WhatsApp.</li><li>Name your bot, choose a hosting duration and paste the SESSION_ID in Step 3.</li><li>Tap Deploy \u2014 watch it start in My Bots and check the logs.</li></ol></div>
+  <div class="featcard tutcard"><h3>Deploy a WhatsApp bot</h3><ol><li>Create your free account and top up your KSh wallet.</li><li>Open Bots and choose a template, then tap Deploy.</li><li>In Step 1, open the session generator and link your WhatsApp.</li><li>Name your bot, choose a hosting duration and paste the SESSION_ID in Step 3.</li><li>Tap Deploy \u2014 watch it start in My Bots and check the logs.</li></ol></div>
   <div class="featcard tutcard"><h3>Get your SESSION_ID</h3><ol><li>Open the deploy page of the bot you want.</li><li>Tap Open Session Generator to open that bot\u2019s pair site.</li><li>Enter your WhatsApp number and approve the pairing code or scan the QR.</li><li>Copy the SESSION_ID sent to you and paste it back in Step 3.</li></ol></div>
-  <div class="featcard tutcard"><h3>Order SMM boosting</h3><ol><li>Top up your XS wallet first.</li><li>Open SMM Boosting and search for a service, for example followers or views.</li><li>Paste the link to your profile or post and enter the quantity.</li><li>Check the total in XS, confirm, and track the order status on the same page.</li></ol></div>
+  <div class="featcard tutcard"><h3>Order SMM boosting</h3><ol><li>Top up your KSh wallet first.</li><li>Open SMM Boosting and search for a service, for example followers or views.</li><li>Paste the link to your profile or post and enter the quantity.</li><li>Check the total in KSh, confirm, and track the order status on the same page.</li></ol></div>
   <div class="featcard tutcard"><h3>Recover a logged-out bot</h3><ol><li>Generate a fresh SESSION_ID from the bot\u2019s pair link.</li><li>Open Recovery and enter the exact bot app name from My Bots.</li><li>Enter your old bot name and the new SESSION_ID.</li><li>Submit \u2014 the bot restarts with the same name and remaining days.</li></ol></div>
  </div></section>
  <section class=homesec id=testimonials><h2>Testimonials</h2><p class=sub>Why users choose ADEZCLOUD.</p>
  <div class=featgrid>${[
-  ["One account, one wallet","Bot hosting and social media boosting share the same XS balance, so there is nothing extra to manage."],
-  ["Pay in XS, top up with M-Pesa","Prices are in XS (1 XS = KSh 1.39). Top up with M-Pesa and spend XS on bots and boosting."],
+  ["One account, one wallet","Bot hosting and social media boosting share the same KSh balance, so there is nothing extra to manage."],
+  ["Pay in KSh, top up with M-Pesa","Prices are in KSh (USD shown too). Top up with M-Pesa and spend KSh on bots and boosting."],
   ["Real support on WhatsApp","A human answers on WhatsApp when you need help with pairing, deployment or an order."]
  ].map(x=>`<div class=featcard><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join("")}</div></section>
- <section class=homesec id=pricing><h2>Pricing</h2><p class=sub>Bot hosting in XS (1 XS = KSh 1.39). SMM boosting is priced per service and shown before you confirm an order.</p>
- <div class=pricegrid>${PLANS.map((p,i)=>`<div class="featcard pricecard ${i===PLANS.length-1?"best":""}">${i===PLANS.length-1?'<span class=besttag>BEST VALUE</span>':""}<h3>${p.label}</h3><div class=amt>${xs(p.coins)}</div><div class=per>${p.days} days of hosting</div><button onclick="mode='register';go('auth')">Get started</button></div>`).join("")}</div></section>
+ <section class=homesec id=pricing><h2>Pricing</h2><p class=sub>Bot hosting in KSh (USD shown too). SMM boosting is priced per service and shown before you confirm an order.</p>
+ <div class=pricegrid>${PLANS.map((p,i)=>`<div class="featcard pricecard ${i===PLANS.length-1?"best":""}">${i===PLANS.length-1?'<span class=besttag>BEST VALUE</span>':""}<h3>${p.label}</h3><div class=amt>${money(p.coins)}</div><div class=per>${usd(p.coins)} · ${p.days} days of hosting</div><button onclick="mode='register';go('auth')">Get started</button></div>`).join("")}</div></section>
  <section class="homesec faq" id=faq><p class=eyebrow>FAQ</p><h2>Questions people actually ask</h2><p class=sub>Straight answers on cost, wallet, sessions, boosting and refunds.</p>
  ${[
-  ["How much is bot hosting?","From 50 XS for 1 month (35 days) up to 600 XS for 12 months. 1 XS = KSh 1.39. Longer durations keep the same monthly rate, so you never pay more for committing longer."],
+  ["How much is bot hosting?","From KSh 69.50 for 1 month (35 days) up to KSh 834.00 for 12 months. Longer durations keep the same monthly rate, so you never pay more for committing longer."],
   ["Where do I get my SESSION_ID?","Open a bot template and use Step 1, Open Session Generator, on its deploy page. Each template has its own pair link set by admin, and the SESSION_ID is sent to your WhatsApp after linking."],
   ["How do I pay?","Top up your wallet with M-Pesa from the Top Up page, then spend the balance on bot hosting and boosting. Every top-up, deploy and order appears in your History."],
-  ["What if my deploy fails?","If the first deploy fails before your bot goes live, the XS is refunded to your wallet automatically. You can check the logs in My Bots to see what went wrong."],
+  ["What if my deploy fails?","If the first deploy fails before your bot goes live, the KSh is refunded to your wallet automatically. You can check the logs in My Bots to see what went wrong."],
   ["Which platforms can I boost?","TikTok, Instagram, YouTube, Facebook, Telegram and WhatsApp \u2014 followers, likes, views and subscribers, depending on the service you pick."],
   ["My bot logged out. Do I lose my days?","No. Use Recovery with a fresh SESSION_ID and your bot keeps its name and remaining hosting days."],
-  ["How does the XS wallet work?","Top up once with M-Pesa (1 XS = KSh 1.39) and spend the same balance on bot hosting and SMM boosting. Every top-up, deploy, order and refund is listed in your History with its amount and status."],
+  ["How does the KSh wallet work?","Top up once with M-Pesa and spend the same balance on bot hosting and SMM boosting. Every top-up, deploy, order and refund is listed in your History with its amount and status."],
   ["Will my bot go offline when my phone is off?","No. Your bot runs on ADEZCLOUD, not on your phone, so it stays online 24/7 for the duration you paid for. You only need your phone when pairing a new SESSION_ID."],
   ["Is my SESSION_ID safe?","Your session is stored privately on your account and is only used to run your own bot. Never share your SESSION_ID with anyone \u2014 anyone who has it can act as your WhatsApp account. If it leaks, log the device out in WhatsApp and recover the bot with a fresh session."],
   ["How fast is SMM boosting?","It depends on the service you pick. The service list shows the price per 1,000 and the minimum and maximum quantity before you confirm, and you can refresh the order status on the SMM Boosting page."],
-  ["How do refunds work?","If a first bot deploy fails before going live, or a boosting order fails at the provider, the XS is returned to your wallet automatically and shows in History. For anything else, contact support with your account email and transaction ref."],
+  ["How do refunds work?","If a first bot deploy fails before going live, or a boosting order fails at the provider, the KSh is returned to your wallet automatically and shows in History. For anything else, contact support with your account email and transaction ref."],
   ["How do I get support?","Message us on WhatsApp at +254 111 783 552 or email support@adezhost.indevs.in."]
  ].map(x=>`<details><summary>${x[0]}</summary><p>${x[1]}</p></details>`).join("")}</section>
- <section class="card homecta"><h2>Ready to run your bot 24/7?</h2><p>Create a free account, top up XS and deploy in minutes \u2014 or grow your social media from the same wallet.</p>
+ <section class="card homecta"><h2>Ready to run your bot 24/7?</h2><p>Create a free account, top up KSh and deploy in minutes \u2014 or grow your social media from the same wallet.</p>
  <div class=herobtns style="justify-content:center;margin:0"><button onclick="mode='register';go('auth')">Create free account \u2192</button><button class=g onclick="mode='login';go('auth')">Log in</button></div></section>
  <section class=homebottom><div class=cols>
   <div class=brand><div class=logo><img class=mark src="/logo-icon.png?v=2" alt="ADEZCLOUD logo"><span class=txt>ADEZCLOUD</span></div>
-  <p>WhatsApp bot hosting and SMM services in one account, one XS wallet.</p>
+  <p>WhatsApp bot hosting and SMM services in one account, one KSh wallet.</p>
   <div class=contact><a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a><br><a href="tel:+254111783552">+254 111 783 552</a><br>Nairobi, Kenya</div>
   <div class=social><a href="${WA_GROUP}" target=_blank rel=noopener aria-label="WhatsApp Group" title="WhatsApp Group">${waLogo(20)}</a><a href="${WA_CHANNEL}" target=_blank rel=noopener aria-label="WhatsApp Channel" title="WhatsApp Channel">${waLogo(20)}</a><a href="https://github.com/adezX1" target=_blank rel=noopener aria-label="GitHub" title="GitHub">${ghLogo(20)}</a></div></div>
   <div><h4>SERVICES</h4><a href="#" onclick="mode='register';go('auth');return false">Deploy Bots</a><a href="#" onclick="mode='register';go('auth');return false">Social Boosting</a><a href="#" onclick="mode='login';go('auth');return false">Bot Recovery</a></div>
@@ -772,10 +774,10 @@ const V={
  async dashboard(){const [s,bl]=await Promise.all([api("/stats"),api("/bots").catch(()=>[])]);bots=bl;
   const featured=[...bl].sort((a,b)=>(b.deployCount||0)-(a.deployCount||0)).slice(0,4);
   return `<h1 style="margin-bottom:4px">Welcome back, ${esc(me.name||me.username)}</h1><p class=mu style="margin-top:0">@${esc(me.username||"")} · ADEZCLOUD dashboard</p>
-  <div class=balance><div><div class=mu style="color:#D1D6DB">TOTAL BALANCE</div><div class=big>${xs(me.coins)}</div><div class=mu style="color:#D1D6DB">XS wallet</div></div>
+  <div class=balance><div><div class=mu style="color:#D1D6DB">TOTAL BALANCE</div><div class=big>${money(me.coins)}</div><div class=mu style="color:#D1D6DB">KSh wallet · ${usd(me.coins)}</div></div>
   <div style="display:flex;gap:9px;flex-wrap:wrap"><button onclick="go('topup')">${ic("wallet",15)} Top Up</button></div></div>
   <div class=qgrid style="margin-top:14px">
-  <div class=qcard onclick="go('deploy')"><span class=qic>${ic("cloud",24)}</span><span class=qtext><b>Deploy Bots</b><span class=mu>WhatsApp bots, from 50 XS/mo</span></span></div>
+  <div class=qcard onclick="go('deploy')"><span class=qic>${ic("cloud",24)}</span><span class=qtext><b>Deploy Bots</b><span class=mu>WhatsApp bots, from KSh 69.50/mo</span></span></div>
   <div class=qcard onclick="go('boosting')"><span class=qic>${ic("mega",24)}</span><span class=qtext><b>SMM Boost</b><span class=mu>Likes, follows &amp; more</span></span></div></div>
   <div class=stats>
   <div class="card stat"><div class=mu>Total Bots</div><div class=big>${s.totalBots}</div><span class=ic>${ic("bot",20)}</span></div>
@@ -787,10 +789,10 @@ const V={
   ${featured.length?`<div class=botgrid>${featured.map(botCard).join("")}</div>`:`<div class=card><p class=mu>No bot templates yet.</p>${me.role=="admin"?'<button onclick="go(\'admin\')">+ Add Bot Template</button>':""}</div>`}
   <div class=sechead><h3>My Bots</h3><a href="#" onclick="go('mybots');return false">View All →</a></div>
   ${s.recent.length?s.recent.map(depCard).join(""):'<div class=card><p class=mu>No bots yet.</p><button onclick="go(\'deploy\')">Deploy your first bot</button></div>'}`},
- async topup(){cfg=await api("/config").catch(()=>cfg);return `<h2>Top Up XS Wallet</h2><p class=mu>Balance ${xs(me.coins)} · 1 XS = KSh 1.39 = USD 0.01022</p>
-  <div class="durs topuppills">${TOPUP_PACKAGES.map(pk=>`<div class="dur topuppill" onclick="$('#nc').value=${pk.ksh};updAmt()"><b>${xs(pk.xs)}</b><span class="tp-bonus${pk.bonus?"":" tp-none"}">${pk.bonus?`+${pk.bonus} XS bonus`:""}</span><small class=mu>${ksh(pk.ksh)}${pk.bonus?" · get "+xs(pk.xs+pk.bonus):""}</small></div>`).join("")}</div>
-  <div class=card style="max-width:520px;margin-top:16px"><h3>Custom amount</h3><label>Amount to pay (KSh)</label><input id=nc type=number min=2 step=0.01 value=69.50 oninput="updAmt()"><p>You pay <b id=amt>${ksh(69.5)}</b> · You get <b id=amtXs>${xs(50)}</b></p>
-  <p class=err id=pe></p>${cfg.darajaConfigured?`<h3>M-Pesa Express (STK Push)</h3><label>M-Pesa phone number</label><input id=stkphone inputmode="tel" placeholder="0712345678" value=""><p class=ok id=stko></p><button onclick="stkPay(this)">Pay with M-Pesa STK Push</button><p class=mu>A prompt will be sent to your phone — enter your M-Pesa PIN to complete. XS is credited automatically.</p>`:`<div style="background:#111827;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:10px 0"><b>Auto payment temporarily unavailable</b><p class=mu style="margin:6px 0 0">${cfg.manualPayment===false?"Please contact support to top up.":"Use manual M-Pesa payment below — pay to the Till number and submit your M-Pesa transaction code for verification."}</p></div>`}
+ async topup(){cfg=await api("/config").catch(()=>cfg);return `<h2>Top Up KSh Wallet</h2><p class=mu>Balance ${moneyUsd(me.coins)} · USD 1 = KSh ${USD_KSH}</p>
+  <div class="durs topuppills">${TOPUP_PACKAGES.map(pk=>`<div class="dur topuppill" onclick="$('#nc').value=${pk.ksh};updAmt()"><b>${ksh(pk.ksh+pk.bonusKsh)}</b><span class="tp-bonus${pk.bonusKsh?"":" tp-none"}">${pk.bonusKsh?`+${ksh(pk.bonusKsh)} bonus`:""}</span><small class=mu>pay ${ksh(pk.ksh)} · ${usd(pk.ksh*100)}</small></div>`).join("")}</div>
+  <div class=card style="max-width:520px;margin-top:16px"><h3>Custom amount</h3><label>Amount to pay (KSh)</label><input id=nc type=number min=1 step=0.01 value=69.50 oninput="updAmt()"><p>You pay <b id=amt>${ksh(69.5)}</b> · You get <b id=amtGet>${moneyUsd(6950)}</b></p>
+  <p class=err id=pe></p>${cfg.darajaConfigured?`<h3>M-Pesa Express (STK Push)</h3><label>M-Pesa phone number</label><input id=stkphone inputmode="tel" placeholder="0712345678" value=""><p class=ok id=stko></p><button onclick="stkPay(this)">Pay with M-Pesa STK Push</button><p class=mu>A prompt will be sent to your phone — enter your M-Pesa PIN to complete. KSh is credited automatically.</p>`:`<div style="background:#111827;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:10px 0"><b>Auto payment temporarily unavailable</b><p class=mu style="margin:6px 0 0">${cfg.manualPayment===false?"Please contact support to top up.":"Use manual M-Pesa payment below — pay to the Till number and submit your M-Pesa transaction code for verification."}</p></div>`}
   ${cfg.manualPayment===false?"":`<hr style="border-color:var(--bd);margin:20px 0"><h3>Pay manually via M-Pesa Till</h3>
   <div style="display:flex;align-items:center;gap:12px;background:#111827;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:10px 0">
   <div style="flex:1"><div class=mu style="font-size:12px;letter-spacing:.08em">M-PESA TILL NUMBER</div><b id=tillnum style="font-size:26px;letter-spacing:.06em">${esc(cfg.mpesaTill||"6669464")}</b></div>
@@ -800,12 +802,12 @@ const V={
   <li>Enter Till Number <b>${esc(cfg.mpesaTill||"6669464")}</b> and the KSh amount above, then pay.</li>
   <li>Copy the M-Pesa transaction code from the confirmation SMS and submit it below.</li></ol>
   <label>M-Pesa transaction code</label><input id=mpcode placeholder="e.g. QK12ABC345">
-  <p class=mu>Admin verifies your payment, then XS is credited to your wallet — not instant.</p><p class=ok id=mpo></p><button class=g onclick="mpesaCode()">Submit M-Pesa code for verification</button>`}</div>`},
+  <p class=mu>Admin verifies your payment, then KSh is credited to your wallet — not instant.</p><p class=ok id=mpo></p><button class=g onclick="mpesaCode()">Submit M-Pesa code for verification</button>`}</div>`},
  async deploy(){bots=await api("/bots");
-  return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><span class=mu>Balance ${xs(me.coins)}</span></div>
+  return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><span class=mu>Balance ${money(me.coins)}</span></div>
   <div class=botthero><span class=pill>${ic("bolt",14)} WhatsApp Bot Hosting</span>
   <h1>DEPLOY YOUR<br><span class=grad>WHATSAPP BOT</span></h1>
-  <p class=mu>Pick a template, link your session, pay in XS — your bot runs 24/7.</p>
+  <p class=mu>Pick a template, link your session, pay in KSh — your bot runs 24/7.</p>
   <div class=heropills><span class=pill>${ic("bolt",13)} Instant Deployment</span><span class=pill>${ic("gear",13)} Auto Configuration</span><span class=pill>${ic("ring",13)} 24/7 Support</span></div></div>
   <input placeholder="Search bots by name or repo…" value="${esc(query)}" oninput="query=this.value;renderBotGrid()">
   <div class=chips id=botchips></div><div class=botgrid id=botgrid></div>
@@ -819,8 +821,8 @@ const V={
   <p style="margin:16px 0 6px"><span class=pill>${ghLogo(12)} GITHUB VERIFIED · AUTO MODE</span> <a href="https://github.com/${esc(slug)}" target=_blank>${ghLogo(14)} ${esc(slug)}</a></p>
   <h1 style="margin:6px 0">${esc(b.name)}</h1><p class=mu style="font-size:15px">${esc(b.desc||"")}</p>
   <div class=tags>${tags.map(t=>`<span class=tag>${ic("tag",12)} ${t}</span>`).join("")}</div>
-  <div style="display:flex;gap:34px;flex-wrap:wrap"><div><div class=mu>DEPLOYMENT COST</div><b style="font-size:19px">${b.cost?xs(b.cost)+" /mo":"FREE"}</b></div>
-  <div><div class=mu>BOT WALLET BALANCE</div><b style="font-size:19px">${xs(me.coins)}</b><div class=mu>XS wallet</div></div></div></div>
+  <div style="display:flex;gap:34px;flex-wrap:wrap"><div><div class=mu>DEPLOYMENT COST</div><b style="font-size:19px">${b.cost?money(b.cost)+" /mo":"FREE"}</b></div>
+  <div><div class=mu>BOT WALLET BALANCE</div><b style="font-size:19px">${money(me.coins)}</b><div class=mu>KSh wallet · ${usd(me.coins)}</div></div></div></div>
   <div class="card step" style="margin-top:14px"><span class=stepn>1</span><div style="flex:1"><h3 style="margin:4px 0">App Name <span class=mu>(optional)</span></h3>
   <p class=mu>Leave blank and we generate one for you.</p>
   <input name=__appName maxlength=32 pattern="[A-Za-z0-9-]*" placeholder="e.g. adezbot (optional)"></div></div>
@@ -839,7 +841,7 @@ const V={
   <label>Hosting duration</label><div class="durs planpills" id=durs>${planPills()}</div>
   <p class=mu id=deptotal></p><div id=depbal></div></div></div>
   <p class=err id=de></p><button id=depbtn style="width:100%;padding:16px;font-size:16px"></button>
-  <p class=mu style="text-align:center">Auto-refund in XS if the first deploy fails before going live.</p></form>
+  <p class=mu style="text-align:center">Auto-refund in KSh if the first deploy fails before going live.</p></form>
   <script>setPlan(${depPlan})<\/script>`},
  async mybots(){myDeps=await api("/deployments");
   const run=myDeps.filter(d=>["running","live","queued","building"].includes(d.status)).length;
@@ -855,7 +857,7 @@ const V={
   <div class="card stat"><div class=mu>Total Instances</div><div class=big>${myDeps.length}</div><span class=ic>${ic("bot",20)}</span></div>
   <div class="card stat"><div class=mu>Online</div><div class=big>${run}</div><span class=ic style="border-color:#34d39988">${ic("check",18)}</span></div>
   <div class="card stat"><div class=mu>Stopped / Expired</div><div class=big>${stopped}</div><span class=ic>${ic("warn",18)}</span></div>
-  <div class="card stat"><div class=mu>Bot Wallet</div><div class=big>${xs(me.coins)}</div><span class=ic>${ic("wallet",20)}</span></div></div>
+  <div class="card stat"><div class=mu>Bot Wallet</div><div class=big>${money(me.coins)}</div><span class=ic>${ic("wallet",20)}</span></div></div>
   <div class=card style="padding:14px"><div class=ftabs id=myftabs></div>
   <input placeholder="Search bots by name, platform or status…" value="${esc(myQuery)}" oninput="myQuery=this.value;renderMyList()" style="margin:12px 0 0"></div>
   <div id=mylist style="margin-top:14px"></div><script>renderMyList()<\/script>`},
@@ -871,23 +873,23 @@ const V={
     api("/boosting/orders").catch(()=>[])]);
   const head=`<div class=smmhero><span class=pill>${ic("globe",14)} ADEZCLOUD</span>
   <h1>SOCIAL MEDIA<br><span class=grad>BOOSTER</span></h1>
-  <p class=mu>Boost followers, likes, views and more across social media. Pay in XS from your wallet — no card needed.</p></div>
+  <p class=mu>Boost followers, likes, views and more across social media. Pay in KSh from your wallet — no card needed.</p></div>
   <div class="stats smmstats">
   <div class="card stat"><div class=mu>Orders handled</div><div class=big>${(cfgB.ordersHandled||0).toLocaleString()}</div></div>
-  <div class="card stat"><div class=mu>Your total spent</div><div class=big>${xs(cfgB.totalSpentXs||0)}</div></div>
-  <div class="card stat"><div class=mu>Balance</div><div class=big>${xs(me.coins)}</div></div></div>
+  <div class="card stat"><div class=mu>Your total spent</div><div class=big>${money(cfgB.totalSpentCents||0)}</div></div>
+  <div class="card stat"><div class=mu>Balance</div><div class=big>${money(me.coins)}</div></div></div>
   <details class="card notice"><summary>${ic("warn",17)} Important Notice — read before ordering</summary>
   <ul style="margin:12px 0 2px;padding-left:19px">
   <li class=mu>Your account or post must be <b style="color:var(--tx)">public</b> while the order runs.</li>
   <li class=mu>Double-check the link or username — orders sent to a wrong link cannot be moved.</li>
   <li class=mu>Do not change your username or delete the post during an order.</li>
   <li class=mu>Delivery time varies by service; some orders start in minutes, others take longer.</li>
-  <li class=mu>Delivered or in-progress orders are not refundable. Failed or provider-cancelled orders refund to your XS wallet automatically.</li></ul></details>
+  <li class=mu>Delivered or in-progress orders are not refundable. Failed or provider-cancelled orders refund to your KSh wallet automatically.</li></ul></details>
   <button class=orange style="width:100%;padding:16px;font-size:16px" onclick="go('topup')">${ic("wallet",16)} Top Up to Get Started</button>`;
   if(!j.configured)return head+`
   <div class="card emptybots" style="padding:40px 22px"><div class=emptychip>${ic("chart",38)}</div>
   <h2 style="margin:18px 0 6px">Services Temporarily Unavailable</h2>
-  <p class=mu>SMM boosting services are being set up and will open here soon. Your XS balance stays safe in your wallet.</p>
+  <p class=mu>SMM boosting services are being set up and will open here soon. Your KSh balance stays safe in your wallet.</p>
   <p style="margin-top:18px"><button class=g onclick="go('dashboard')">Back to Dashboard</button></p></div>
   ${orders.length?`<div class=sechead><h3>My boost orders</h3><a href="/smm-orders" onclick="go('smmorders');return false">View all</a></div>${orders.slice(0,5).map(boostCard).join("")}`:""}`;
   boostSvcs=j.services||[];boostMarkup=j.markup||boostMarkup;boostCoinRate=j.coinRate||1;
@@ -924,43 +926,42 @@ const V={
   <div class="stats smmstats">
   <div class="card stat"><div class=mu>Total Orders</div><div class=big>${orders.length}</div><span class=ic>${ic("clock",20)}</span></div>
   <div class="card stat"><div class=mu>In Progress</div><div class=big>${active}</div><span class=ic>${ic("globe",20)}</span></div>
-  <div class="card stat"><div class=mu>Total Spent</div><div class=big>${xs(spent)}</div><span class=ic>${ic("wallet",20)}</span></div></div>
+  <div class="card stat"><div class=mu>Total Spent</div><div class=big>${money(spent)}</div><span class=ic>${ic("wallet",20)}</span></div></div>
   ${orders.length?orders.map(boostCard).join("")
   :`<div class="card emptybots"><div class=emptychip>${ic("clock",40)}</div>
   <h2 style="margin:20px 0 6px">No SMM Orders Yet</h2>
-  <p class=mu>Your boosting orders will appear here with quantity, XS cost and live status.</p>
+  <p class=mu>Your boosting orders will appear here with quantity, KSh cost and live status.</p>
   <p style="margin-top:20px"><button onclick="go('boosting')" style="padding:14px 30px">${ic("globe",15)} Social Media Boosting</button></p></div>`}
   ${active?`<script>refreshActiveBoost()<\/script>`:""}`},
  async earnmoney(){const d=await api("/earn/tasks");const mine=d.claims||[];
   const st=t=>mine.find(c=>c.taskId===t.id&&c.status==="approved")?"approved":mine.find(c=>c.taskId===t.id&&c.status==="pending")?"pending":mine.find(c=>c.taskId===t.id&&c.status==="rejected")?"rejected":"";
-  return `<h2>Earn Money</h2><p class=mu>Complete a task, submit your proof through Support, and admin credits XS to your wallet after review. Each task can be earned once. 1 XS = KSh 1.39 — spend XS on bot hosting and SMM boosting.</p>
-  <div class=stats style="grid-template-columns:1fr 1fr"><div class="card stat"><div class=mu>Wallet balance</div><div class=big>${xs(d.balance)}</div></div>
-  <div class="card stat"><div class=mu>Earned from tasks</div><div class=big style="color:#34d399">${xs(d.earned)}</div></div></div>
-  <div class=grid>${d.tasks.map(t=>{const s=st(t);return `<div class=card><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">${esc(t.title)}</h3><span class=pill>+${xs(t.reward)}</span>${s?`<span class=pill>${s}</span>`:""}</div>
-  <p class=mu>${esc(t.desc)}</p><p class=mu>Reward: <b style="color:#34d399">${xs(t.reward)}</b> (${ksh(t.reward*XS_RATE)})</p>
-  ${s==="approved"?'<p class=ok>Approved — XS credited to your wallet.</p>':s==="pending"?'<p class=mu>Proof submitted via Support — waiting for admin review.</p>':`<form onsubmit="submitEarn(event,'${t.id}')"><label>Proof</label><textarea name=proof required minlength=8 maxlength=1000 rows=2 placeholder="${esc(t.proof)}"></textarea><p class=err></p><button>Submit proof via Support</button></form>`}
+  return `<h2>Earn Money</h2><p class=mu>Complete a task, submit your proof through Support, and admin credits KSh to your wallet after review. Each task can be earned once. Spend KSh on bot hosting and SMM boosting.</p>
+  <div class=stats style="grid-template-columns:1fr 1fr"><div class="card stat"><div class=mu>Wallet balance</div><div class=big>${money(d.balance)}</div></div>
+  <div class="card stat"><div class=mu>Earned from tasks</div><div class=big style="color:#34d399">${money(d.earned)}</div></div></div>
+  <div class=grid>${d.tasks.map(t=>{const s=st(t);return `<div class=card><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0;flex:1">${esc(t.title)}</h3><span class=pill>+${money(t.reward)}</span>${s?`<span class=pill>${s}</span>`:""}</div>
+  <p class=mu>${esc(t.desc)}</p><p class=mu>Reward: <b style="color:#34d399">${money(t.reward)}</b> (${usd(t.reward)})</p>
+  ${s==="approved"?'<p class=ok>Approved — KSh credited to your wallet.</p>':s==="pending"?'<p class=mu>Proof submitted via Support — waiting for admin review.</p>':`<form onsubmit="submitEarn(event,'${t.id}')"><label>Proof</label><textarea name=proof required minlength=8 maxlength=1000 rows=2 placeholder="${esc(t.proof)}"></textarea><p class=err></p><button>Submit proof via Support</button></form>`}
   </div>`}).join("")}</div>
   <h3 style="margin:22px 0 4px">My submissions</h3>
-  ${mine.length?mine.map(c=>`<div class=card style="margin:8px 0"><b>${esc(c.title)}</b> · +${xs(c.reward)} · <span class=pill>${esc(c.status)}</span><div class=mu style="word-break:break-all;margin-top:4px">${esc(c.proof)}</div><div class=mu>${fmtDate(c.createdAt)}${c.reason?" · Reason: "+esc(c.reason):""}</div></div>`).join(""):'<p class=mu>No submissions yet. Pick a task above and submit your proof.</p>'}`},
- calculator(){return `<h2>XS Calculator</h2><p class=mu>1 XS = KSh 1.39 = USD 0.01022</p>
-  <div class=card style="max-width:520px"><label>XS</label><input id=calcXs type=number min=0 value=50 oninput="calcFromXs()">
-  <label>KSh</label><input id=calcKsh type=number min=0 step=0.01 value=69.50 oninput="calcFromKsh()">
-  <label>USD</label><input id=calcUsd type=number min=0 step=0.0001 value=0.5110 oninput="calcFromUsd()">
-  <p class=mu id=calcOut>50 XS = KSh 69.50 = USD 0.5110</p>
-  <div class=durs style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr))">${PLANS.map(p=>`<div class=dur onclick="$('#calcXs').value=${p.coins};calcFromXs()"><b>${xs(p.coins)}</b><br><small class=mu>${p.label} · ${ksh(p.coins*XS_RATE)}</small></div>`).join("")}</div>
-  <p style="margin-top:16px"><button onclick="go('topup')">Top Up XS</button></p></div>`},
- async referral(){const r=await api("/referral");const link=r.link||(location.origin+"/?ref="+encodeURIComponent(me.username||me._id));const list=r.referrals||[];return `<h2>Referral</h2><p class=mu>New users get <b style="color:var(--tx)">3 XS</b> signup bonus. You get <b style="color:var(--tx)">5 XS</b> for every friend who signs up with your link. They will see <b style="color:var(--tx)">Invited by ${esc(me.name||me.username)}</b> on the landing and signup pages.</p><div class=card style="max-width:640px">
+  ${mine.length?mine.map(c=>`<div class=card style="margin:8px 0"><b>${esc(c.title)}</b> · +${money(c.reward)} · <span class=pill>${esc(c.status)}</span><div class=mu style="word-break:break-all;margin-top:4px">${esc(c.proof)}</div><div class=mu>${fmtDate(c.createdAt)}${c.reason?" · Reason: "+esc(c.reason):""}</div></div>`).join(""):'<p class=mu>No submissions yet. Pick a task above and submit your proof.</p>'}`},
+ calculator(){return `<h2>Currency Calculator</h2><p class=mu>USD 1 = KSh ${USD_KSH}</p>
+  <div class=card style="max-width:520px"><label>KSh</label><input id=calcKsh type=number min=0 step="0.01" value="69.50" oninput="calcFromKsh()">
+  <label>USD</label><input id=calcUsd type=number min=0 step="0.01" value="0.51" oninput="calcFromUsd()">
+  <p class=mu id=calcOut>KSh 69.50 = $0.51</p>
+  <div class=durs style="grid-template-columns:repeat(auto-fit,minmax(100px,1fr))">${PLANS.map(p=>`<div class=dur onclick="$('#calcKsh').value=${(p.coins/100).toFixed(2)};calcFromKsh()"><b>${money(p.coins)}</b><br><small class=mu>${p.label} · ${usd(p.coins)}</small></div>`).join("")}</div>
+  <p style="margin-top:16px"><button onclick="go('topup')">Top Up KSh</button></p></div>`},
+ async referral(){const r=await api("/referral");const link=r.link||(location.origin+"/?ref="+encodeURIComponent(me.username||me._id));const list=r.referrals||[];return `<h2>Referral</h2><p class=mu>New users get <b style="color:var(--tx)">KSh 4.17</b> signup bonus. You get <b style="color:var(--tx)">KSh 6.95</b> for every friend who signs up with your link. They will see <b style="color:var(--tx)">Invited by ${esc(me.name||me.username)}</b> on the landing and signup pages.</p><div class=card style="max-width:640px">
   <label>Your referral link${r.code?` · code @${esc(r.code)}`:""}</label><input id=rl value="${esc(link)}" readonly>
   <div style="display:flex;gap:9px;flex-wrap:wrap"><button onclick="copyRef(this)">${ic("copy",15)} Copy link</button>
-  <a href="https://wa.me/?text=${encodeURIComponent('Join ADEZCLOUD with my link and get 3 XS free: '+link)}" target=_blank rel=noopener><button class=g>${ic("chat",15)} Share on WhatsApp</button></a></div>
-  <div class=stats><div class="card stat"><div class=mu>People invited</div><div class=big>${r.count}</div></div><div class="card stat"><div class=mu>Referral bonus earned</div><div class=big>${xs(r.earnedXs||0)}</div></div></div>
+  <a href="https://wa.me/?text=${encodeURIComponent('Join ADEZCLOUD with my link and get KSh 4.17 free: '+link)}" target=_blank rel=noopener><button class=g>${ic("chat",15)} Share on WhatsApp</button></a></div>
+  <div class=stats><div class="card stat"><div class=mu>People invited</div><div class=big>${r.count}</div></div><div class="card stat"><div class=mu>Referral bonus earned</div><div class=big>${money(r.earnedCents||0)}</div></div></div>
   <h3 style="margin:18px 0 4px">Your referrals</h3>
-  ${list.length?list.map(u=>`<div class=refrow>${personAva(u)}<div class=grow><b>${esc(u.name)}</b><span class=mu>${u.username?"@"+esc(u.username)+" · ":""}Joined ${fmtDate(u.createdAt)}</span></div><b style="color:#34d399">+${xs(u.earnedXs??5)}</b></div>`).join(""):'<p class=mu>No referrals yet. Share your link above — when a friend signs up, their name will show here and you earn 5 XS.</p>'}
+  ${list.length?list.map(u=>`<div class=refrow>${personAva(u)}<div class=grow><b>${esc(u.name)}</b><span class=mu>${u.username?"@"+esc(u.username)+" · ":""}Joined ${fmtDate(u.createdAt)}</span></div><b style="color:#34d399">+${money(u.earnedCents??695)}</b></div>`).join(""):'<p class=mu>No referrals yet. Share your link above — when a friend signs up, their name will show here and you earn KSh 6.95.</p>'}
   </div>`},
- async coupon(){const h=await api("/coupon/history").catch(()=>({claims:[],totalXs:0}));const list=h.claims||[];return `<h2>Coupon</h2><form class=card style="max-width:640px" onsubmit="redeem(event)"><label>Coupon code</label><input name=code required placeholder="ADEZ50"><p class=err id=cpe></p><p class=ok id=cpo></p><button>Redeem coupon</button>
+ async coupon(){const h=await api("/coupon/history").catch(()=>({claims:[],totalCents:0}));const list=h.claims||[];return `<h2>Coupon</h2><form class=card style="max-width:640px" onsubmit="redeem(event)"><label>Coupon code</label><input name=code required placeholder="ADEZ50"><p class=err id=cpe></p><p class=ok id=cpo></p><button>Redeem coupon</button>
   <h3 style="margin:20px 0 4px">Your claimed coupons</h3>
-  <div class=stats><div class="card stat"><div class=mu>Coupons claimed</div><div class=big>${list.length}</div></div><div class="card stat"><div class=mu>Total earned</div><div class=big>${xs(h.totalXs||0)}</div></div></div>
-  ${list.length?list.map(c=>`<div class=refrow><div class=grow><b>${esc(c.code)}</b><span class=mu>Claimed ${c.at?fmtDate(c.at):"—"}</span></div><b style="color:#34d399">+${xs(c.coins)}</b></div>`).join(""):'<p class=mu>No coupons claimed yet. Redeem a code above and it will show here.</p>'}
+  <div class=stats><div class="card stat"><div class=mu>Coupons claimed</div><div class=big>${list.length}</div></div><div class="card stat"><div class=mu>Total earned</div><div class=big>${money(h.totalCents||0)}</div></div></div>
+  ${list.length?list.map(c=>`<div class=refrow><div class=grow><b>${esc(c.code)}</b><span class=mu>Claimed ${c.at?fmtDate(c.at):"—"}</span></div><b style="color:#34d399">+${money(c.coins)}</b></div>`).join(""):'<p class=mu>No coupons claimed yet. Redeem a code above and it will show here.</p>'}
   </form>`},
  support(){return `<h2>Support</h2><div class=grid><div class=card><h3>${ic("chat")} Message Support</h3><p class=mu>Chat with ADEZCLOUD admin here on the website. Replies show in the chat and in your notifications.</p><button onclick="toggleSupport(true)">Open Support Chat</button><p class=mu style="margin-top:12px">Email: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div><div class=card><h3>${waLogo(20)} WhatsApp Group</h3><p class=mu>Join the ADEZCLOUD WhatsApp group for support and updates.</p><a href="${WA_GROUP}" target=_blank rel=noopener><button>Join WhatsApp Group</button></a></div><div class=card><h3>${waLogo(20)} WhatsApp Channel</h3><p class=mu>Follow the ADEZCLOUD WhatsApp channel for updates and announcements.</p><a href="${WA_CHANNEL}" target=_blank rel=noopener><button>Follow WhatsApp Channel</button></a></div>
 </div>`},
@@ -985,7 +986,7 @@ const V={
   <h3 style="margin-top:0">Change Password</h3>
   <label>New password</label><input name=password type=password required minlength=6 placeholder="6+ characters">
   <p class=err id=pwe></p><p class=ok id=pwo></p><button class=g>Update password</button></form>
-  <div class=card style="max-width:560px;margin:14px auto"><h3 style="margin-top:0">XS Wallet</h3><p>Balance <b>${xs(me.coins)}</b></p>
+  <div class=card style="max-width:560px;margin:14px auto"><h3 style="margin-top:0">KSh Wallet</h3><p>Balance <b>${moneyUsd(me.coins)}</b></p>
   <button onclick="go('topup')">Top Up</button> <button class=g onclick="go('history')">History</button></div>
   <div class=card style="max-width:560px;margin:14px auto"><h3 style="margin-top:0">API Key</h3>
   <p class=mu>Connect your own website to ADEZCLOUD. See <a href="/api-docs" onclick="go('apidocs');return false">API Docs</a>.</p>
@@ -995,24 +996,24 @@ const V={
  apidocs(){const base=location.origin;const ep=(m,u,d,b)=>`<div class=card style="margin:12px 0"><b style="color:var(--acc)">${m}</b> <code>${base}${u}</code><p class=mu>${d}</p>${b?`<pre style="white-space:pre-wrap;background:#111827;padding:12px;border-radius:12px;overflow:auto">${b}</pre>`:""}</div>`;
   return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>API Docs</h2></div>
   <div class=card><h3 style="margin-top:0">Connect your website to ADEZCLOUD</h3>
-  <p class=mu>Generate your API key in <a href="/settings" onclick="go('profile');return false">Settings → API Key</a>, then send it on every request. Keep it secret — anyone with the key can spend your XS. Rate limit: 60 requests/minute.</p>
+  <p class=mu>Generate your API key in <a href="/settings" onclick="go('profile');return false">Settings → API Key</a>, then send it on every request. Keep it secret — anyone with the key can spend your KSh. Rate limit: 60 requests/minute.</p>
   <pre style="white-space:pre-wrap;background:#111827;padding:12px;border-radius:12px;overflow:auto">X-API-Key: adez_your_key_here
 Content-Type: application/json</pre>
   <p class=mu>JavaScript example:</p><pre style="white-space:pre-wrap;background:#111827;padding:12px;border-radius:12px;overflow:auto">const r = await fetch("${base}/api/v1/balance", {
   headers: { "X-API-Key": "adez_your_key_here" }
 });
-console.log(await r.json()); // { balance: 50, currency: "XS" }</pre></div>
-  ${ep("GET","/api/v1/balance","Your XS wallet balance.")}
-  ${ep("GET","/api/v1/templates","Bot templates available to deploy (id, name, cost XS/mo).")}
+console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "KES" }</pre></div>
+  ${ep("GET","/api/v1/balance","Your KSh wallet balance (USD shown too).")}
+  ${ep("GET","/api/v1/templates","Bot templates available to deploy (id, name, cost KSh/mo).")}
   ${ep("GET","/api/v1/bots","Your deployed bots and status.")}
-  ${ep("POST","/api/v1/deploy","Deploy a bot. Charges XS from your wallet.",`{ "bot": "KEITH MD", "session": "SESSION_ID_HERE",
+  ${ep("POST","/api/v1/deploy","Deploy a bot. Charges KSh from your wallet.",`{ "bot": "KEITH MD", "session": "SESSION_ID_HERE",
   "ownerNumber": "254712345678", "plan": 50 }`)}
-  ${ep("GET","/api/v1/smm/services","SMM services with price in XS per 1000.")}
-  ${ep("POST","/api/v1/smm/order","Place an SMM order. Charges XS.",`{ "service": "123", "link": "https://...",
+  ${ep("GET","/api/v1/smm/services","SMM services with price in KSh per 1000.")}
+  ${ep("POST","/api/v1/smm/order","Place an SMM order. Charges KSh.",`{ "service": "123", "link": "https://...",
   "quantity": 1000 }`)}
   ${ep("GET","/api/v1/smm/orders","Your SMM orders.")}
   ${ep("GET","/api/v1/smm/status/ORDER_ID","Check one SMM order status.")}
-  <div class=card><h3 style="margin-top:0">Errors</h3><p class=mu>401 invalid/revoked key · 400 bad request or not enough XS · 404 not found · 429 rate limit (60/min). Errors return JSON: { "error": "..." }.</p>
+  <div class=card><h3 style="margin-top:0">Errors</h3><p class=mu>401 invalid/revoked key · 400 bad request or not enough KSh · 404 not found · 429 rate limit (60/min). Errors return JSON: { "error": "..." }.</p>
   <button onclick="go('profile')">Get my API key</button></div>`},
  async history(){hist=await api("/transactions");
   const spent=hist.filter(x=>x.coins<0&&x.status=="success").reduce((a,x)=>a-x.coins,0);
@@ -1020,8 +1021,8 @@ console.log(await r.json()); // { balance: 50, currency: "XS" }</pre></div>
   return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>History</h2><span class=mu id=histcount></span>
   <span style="margin-left:auto"></span><button class=g onclick="draw()">${ic("refresh",15)} Refresh</button></div>
   <div class=stats style="grid-template-columns:1fr 1fr">
-  <div class="card stat"><div class=mu>Total received</div><div class=big style="color:#1E51EB">+${xs(received)}</div></div>
-  <div class="card stat"><div class=mu>Total spent</div><div class=big style="color:#f87171">-${xs(spent)}</div></div></div>
+  <div class="card stat"><div class=mu>Total received</div><div class=big style="color:#1E51EB">+${money(received)}</div></div>
+  <div class="card stat"><div class=mu>Total spent</div><div class=big style="color:#f87171">-${money(spent)}</div></div></div>
   <input placeholder="Search history by title, ref or status…" value="${esc(histQuery)}" oninput="histQuery=this.value;renderHistory()">
   <div class=chips id=histchips></div>
   <div class="card actcard"><div id=histlist></div></div>
@@ -1029,23 +1030,23 @@ console.log(await r.json()); // { balance: 50, currency: "XS" }</pre></div>
  async transactions(){return V.history()},
  privacy(){return legalPage("Privacy Policy",`
   <h3>What we collect</h3><p>Your name, username, email, wallet balance and transaction history, bot deployments and settings, and the SESSION_ID / environment variables you enter to run your bot.</p>
-  <h3>How we use it</h3><p>Only to run ADEZCLOUD: your account, XS wallet, bot deployment and recovery, SMM boosting orders, support and security. We do not sell your data.</p>
+  <h3>How we use it</h3><p>Only to run ADEZCLOUD: your account, KSh wallet, bot deployment and recovery, SMM boosting orders, support and security. We do not sell your data.</p>
   <h3>Payments</h3><p>Card and M-Pesa payments are processed by our payment provider; we do not store your card number or M-Pesa PIN. Manual M-Pesa codes you submit are stored to verify your top-up.</p>
   <h3>Your session</h3><p>Your WhatsApp SESSION_ID is stored only to run your bot. Never share it with anyone else. Deleting a bot removes it from My Bots; contact support to request account or data deletion.</p>
   <h3>Contact</h3><p>ADEZCLOUD, Kenya. Support email and phone are below.</p>`)},
  terms(){return legalPage("Terms of Service",`
-  <h3>The service</h3><p>ADEZCLOUD lets you deploy WhatsApp bots from templates added by admin, manage them from your dashboard, top up an XS wallet and order SMM boosting services.</p>
+  <h3>The service</h3><p>ADEZCLOUD lets you deploy WhatsApp bots from templates added by admin, manage them from your dashboard, top up a KSh wallet and order SMM boosting services.</p>
   <h3>Your account</h3><p>Keep your password and SESSION_ID private. You are responsible for activity under your account and for the bot and content you deploy. Do not use the service for spam, fraud, or anything illegal; accounts doing so may be stopped.</p>
-  <h3>Wallet and pricing</h3><p>All prices are in XS (1 XS = KSh 1.39); top-ups are paid in Kenya Shillings (KSh) via M-Pesa/card and credited as XS. Bot hosting is charged for the duration you choose. SMM boosting is charged per order at the price shown before you confirm. Wallet balance has no cash value outside ADEZCLOUD.</p>
+  <h3>Wallet and pricing</h3><p>All prices are in Kenya Shillings (KSh, USD shown too); top-ups are paid in KSh via M-Pesa and credited as KSh. Bot hosting is charged for the duration you choose. SMM boosting is charged per order at the price shown before you confirm. Wallet balance has no cash value outside ADEZCLOUD.</p>
   <h3>Availability</h3><p>We work to keep bots online 24/7, but hosting, WhatsApp, or provider outages can interrupt service. Bot recovery is available from your dashboard.</p>
   <h3>Changes</h3><p>We may update these terms and prices; continued use means you accept the updated terms.</p>`)},
  refund(){return legalPage("Refund Policy",`
   <h3>Automatic refunds</h3><ul>
-  <li>If your first bot deploy fails before the bot ever goes live, the XS charged is refunded to your wallet automatically.</li>
-  <li>If an SMM boosting order fails to place, or the provider cancels it, the XS charged is refunded to your wallet.</li></ul>
+  <li>If your first bot deploy fails before the bot ever goes live, the KSh charged is refunded to your wallet automatically.</li>
+  <li>If an SMM boosting order fails to place, or the provider cancels it, the KSh charged is refunded to your wallet.</li></ul>
   <h3>Not refundable</h3><p>Hosting time already used, bots that went live, delivered or in-progress boosting orders cannot be refunded.</p>
   <h3>Top-ups</h3><p>Unused wallet balance from a mistaken top-up can be reviewed by support within 7 days, with your M-Pesa transaction code or payment reference.</p>
-  <h3>How refunds are paid</h3><p>Refunds go back to your ADEZCLOUD XS wallet and show in your History. Contact support with your account email and transaction ref if a refund is missing.</p>`)},
+  <h3>How refunds are paid</h3><p>Refunds go back to your ADEZCLOUD KSh wallet and show in your History. Contact support with your account email and transaction ref if a refund is missing.</p>`)},
  async admin(){const[u,b,cp,py,st,sup,earn]=await Promise.all([api("/admin/users"),api("/bots"),api("/admin/coupons").catch(()=>[]),api("/admin/pays").catch(()=>[]),api("/admin/settings").catch(()=>({mpesaTill:"6669464"})),api("/admin/support").catch(()=>({chats:[],unread:0})),api("/admin/earn").catch(()=>({claims:[],pending:0}))]);bots=b;const supChats=sup.chats||[];
   return `<h2>Admin — Templates / Users / Wallet</h2>
   <form class=card onsubmit="saveSettingsAdmin(event)"><h3 style="margin-top:0">Site Settings</h3>
@@ -1069,18 +1070,18 @@ console.log(await r.json()); // { balance: 50, currency: "XS" }</pre></div>
  <label>Till number (PartyB, funds go here)</label><input name=darajaPartyB value="${esc(st.darajaPartyB||"")}" inputmode="numeric" placeholder="e.g. 6669464">
  <label>Passkey ${st.darajaPasskeyMasked?"(saved "+esc(st.darajaPasskeyMasked)+" — leave blank to keep)":""}</label><input name=darajaPasskey type=password autocomplete="off" placeholder="Paste Lipa na M-Pesa passkey">
  <label>Transaction type</label><select name=darajaTxType><option value="CustomerPayBillOnline" ${st.darajaTxType!=="CustomerBuyGoodsOnline"?"selected":""}>Paybill (CustomerPayBillOnline)</option><option value="CustomerBuyGoodsOnline" ${st.darajaTxType==="CustomerBuyGoodsOnline"?"selected":""}>Till / Buy Goods (CustomerBuyGoodsOnline)</option></select>
- <h4>Bonuses & Plans</h4><label>Signup bonus XS</label><input name=signupBonus type=number min="0" value="${st.signupBonus??3}">
- <label>Referral bonus XS</label><input name=referralBonus type=number min="0" value="${st.referralBonus??5}">
- <label>Plans JSON [{days,coins}]</label><textarea name=plans rows=3>${esc(JSON.stringify(st.plans||[]))}</textarea>
+ <h4>Bonuses & Plans</h4><label>Signup bonus (KSh)</label><input name=signupBonus type=number min="0" step="0.01" value="${((st.signupBonus??417)/100).toFixed(2)}">
+ <label>Referral bonus (KSh)</label><input name=referralBonus type=number min="0" step="0.01" value="${((st.referralBonus??695)/100).toFixed(2)}">
+ <label>Plans JSON [{days,priceKsh}]</label><textarea name=plans rows=3>${esc(JSON.stringify((st.plans||[]).map(p=>({days:p.days,priceKsh:p.priceKsh??+(p.coins/100).toFixed(2)}))))}</textarea>
  <label style="display:flex;gap:8px;align-items:center"><input type=checkbox name=autoRedeploy ${st.autoRedeploy===false?"":"checked"} style="width:auto;margin:0"> Auto redeploy bots when template repo updated</label>
  <p class=mu>Secrets are encrypted in database and only shown masked. ${st.autoRedeployState?.lastCheckedAt?"Last auto check: "+esc(new Date(st.autoRedeployState.lastCheckedAt).toLocaleString()):""}</p><p class=ok id=tillo></p>
  <button>Save Settings</button> <button type=button class=g onclick="testSettings(this)">Test SMM / Daraja</button> <button type=button class=g onclick="checkAutoNow(this)">Check repo updates</button></form>
  <h3>Earn Money submissions ${earn.pending?`<span class=pill>${earn.pending} pending</span>`:""}</h3>
-  <p class=mu>Proof submitted via Support. Approve to credit XS to the user wallet once; reject with a reason so they can submit new proof.</p>
-  ${(earn.claims||[]).length?(earn.claims||[]).map(c=>`<div class=card style="margin:8px 0"><b>${esc(c.title)}</b> · +${xs(c.reward)} · <span class=pill>${esc(c.status)}</span>
+  <p class=mu>Proof submitted via Support. Approve to credit KSh to the user wallet once; reject with a reason so they can submit new proof.</p>
+  ${(earn.claims||[]).length?(earn.claims||[]).map(c=>`<div class=card style="margin:8px 0"><b>${esc(c.title)}</b> · +${money(c.reward)} · <span class=pill>${esc(c.status)}</span>
   <div class=mu>${esc(c.name||"User")}${c.username?" @"+esc(c.username):""} · ${esc(c.email||"")} · ${fmtDate(c.createdAt)}</div>
   <div class=mu style="word-break:break-all;margin-top:4px">Proof: ${esc(c.proof)}</div>${c.reason?`<div class=mu>Reason: ${esc(c.reason)}</div>`:""}
-  ${c.status==="pending"?`<p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button onclick="adminEarnApprove('${c._id}')">Approve & credit ${xs(c.reward)}</button><button class=g style="color:#f87171" onclick="adminEarnReject('${c._id}')">Reject</button></p>`:""}</div>`).join(""):'<div class=card><p class=mu>No Earn Money submissions yet.</p></div>'}
+  ${c.status==="pending"?`<p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button onclick="adminEarnApprove('${c._id}')">Approve & credit ${money(c.reward)}</button><button class=g style="color:#f87171" onclick="adminEarnReject('${c._id}')">Reject</button></p>`:""}</div>`).join(""):'<div class=card><p class=mu>No Earn Money submissions yet.</p></div>'}
   <h3>Support Inbox ${sup.unread?`<span class=pill>${sup.unread} unread</span>`:""}</h3>
   <p class=mu>Messages from the website support chat (${esc(sup.supportEmail||SUPPORT_EMAIL)}). Reply here — the user sees it in their chat and gets a notification.</p>
   ${supChats.length?supChats.map(c=>`<div class="card adminchat"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(c.name||"User")}</b>${c.username?`<span class=mu>@${esc(c.username)}</span>`:""}<span class=mu>${esc(c.email||"")}${c.guest?" · guest":""}</span>${c.unreadAdmin?`<span class=pill>${c.unreadAdmin} NEW</span>`:""}<span class=mu>${esc(c.status||"open")} · ${supTime(c.lastAt)}</span><span style="margin-left:auto;display:flex;gap:8px">${c.unreadAdmin?`<button class=g onclick="adminSupportRead('${c._id}')">Mark read</button>`:""}<button class=g onclick="adminSupportStatus('${c._id}','${c.status==="closed"?"open":"closed"}')">${c.status==="closed"?"Reopen":"Close"}</button></span></div>
@@ -1091,15 +1092,15 @@ console.log(await r.json()); // { balance: 50, currency: "XS" }</pre></div>
  <label>Title</label><input name=title required maxlength="120"><label>Message</label><textarea name=body required maxlength="1000"></textarea>
  <label>Link (optional)</label><input name=link placeholder="/top-up or https://..."><p class=ok id=anno></p><button>Send Notification</button>
  <p class=mu>Shows in user bell notifications. Browser web-push needs VAPID keys/service worker — in-app bell is active now.</p></form>
-  <form class=card onsubmit="saveBot(event)" id=bf><h3 style="margin-top:0">+ Add Bot Template</h3><p class=mu>Description, branch (main), install/start commands and env vars are fetched automatically from the repo app.json / .env.example / package.json when you save.</p><input type=hidden name=id><label>Name</label><input name=name required><label>Bot pic URL</label><input name=pic placeholder="https://…"><label>Session generate link</label><input name=pairLink placeholder="https://…"><label>Cost (XS/mo)</label><input name=cost type=number min=0 required><label>${ghLogo(14)} GitHub repo URL</label><input name=repo required placeholder="https://github.com/owner/repo"><label style="display:flex;gap:8px;align-items:center"><input type=checkbox name=autoRedeploy checked style="width:auto;margin:0"> Auto redeploy deployed bots when this repo (main) gets a new commit</label><p class=err id=be></p><p class=ok id=bo></p><button id=bfbtn>Add / Save Template</button></form>
-  <h3>Templates</h3>${b.length?"":'<div class=card><p class=mu>No bot templates yet — add your first template above.</p></div>'}${b.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.name)}</b> ${xs(x.cost)}/mo <span class=mu>${esc(x.repoSlug||x.repo||"")} · ${x.deployCount||0} deploys${x.envVars?` · ${x.envVars.length} env vars`:""}</span>${x.desc?`<div class=mu>${esc(x.desc)}</div>`:""}<div class=mu>Auto redeploy: <b>${x.autoRedeploy===false?"OFF":"ON"}</b>${x.lastCommit?" · main commit "+esc(String(x.lastCommit).slice(0,7)):""}</div> <button class=g onclick="toggleTemplateAuto('${x._id}',${x.autoRedeploy===false})">${x.autoRedeploy===false?"Turn auto redeploy on":"Turn auto redeploy off"}</button> <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
-  <h3>Coupons</h3><form class=card onsubmit="makeCoupon(event)"><label>Code</label><input name=code required><label>Amount (XS)</label><input name=coins type=number required><label>Max uses</label><input name=maxUses type=number value=1><button>Create coupon</button></form>
+  <form class=card onsubmit="saveBot(event)" id=bf><h3 style="margin-top:0">+ Add Bot Template</h3><p class=mu>Description, branch (main), install/start commands and env vars are fetched automatically from the repo app.json / .env.example / package.json when you save.</p><input type=hidden name=id><label>Name</label><input name=name required><label>Bot pic URL</label><input name=pic placeholder="https://…"><label>Session generate link</label><input name=pairLink placeholder="https://…"><label>Cost (KSh/mo)</label><input name=cost type=number min=0 step="0.01" required><label>${ghLogo(14)} GitHub repo URL</label><input name=repo required placeholder="https://github.com/owner/repo"><label style="display:flex;gap:8px;align-items:center"><input type=checkbox name=autoRedeploy checked style="width:auto;margin:0"> Auto redeploy deployed bots when this repo (main) gets a new commit</label><p class=err id=be></p><p class=ok id=bo></p><button id=bfbtn>Add / Save Template</button></form>
+  <h3>Templates</h3>${b.length?"":'<div class=card><p class=mu>No bot templates yet — add your first template above.</p></div>'}${b.map(x=>`<div class=card style="margin:8px 0"><b>${esc(x.name)}</b> ${money(x.cost)}/mo <span class=mu>${esc(x.repoSlug||x.repo||"")} · ${x.deployCount||0} deploys${x.envVars?` · ${x.envVars.length} env vars`:""}</span>${x.desc?`<div class=mu>${esc(x.desc)}</div>`:""}<div class=mu>Auto redeploy: <b>${x.autoRedeploy===false?"OFF":"ON"}</b>${x.lastCommit?" · main commit "+esc(String(x.lastCommit).slice(0,7)):""}</div> <button class=g onclick="toggleTemplateAuto('${x._id}',${x.autoRedeploy===false})">${x.autoRedeploy===false?"Turn auto redeploy on":"Turn auto redeploy off"}</button> <button class=g onclick="edit('${x._id}')">Edit</button> <button class=g onclick="del('${x._id}')">Delete</button></div>`).join("")}
+  <h3>Coupons</h3><form class=card onsubmit="makeCoupon(event)"><label>Code</label><input name=code required><label>Amount (KSh)</label><input name=coins type=number min="0.01" step="0.01" required><label>Max uses</label><input name=maxUses type=number value=1><button>Create coupon</button></form>
   <h4>Coupon History (${cp.length} created)</h4>
-  ${cp.length?cp.map(c=>{const claims=c.claims||[];return `<div class=card style="margin:8px 0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>${esc(c.code)}</b><span>· ${xs(c.coins)} · used ${claims.length}/${c.maxUses} · claimed total ${xs(c.totalClaimedXs??claims.reduce((a,x)=>a+(+x.coins||0),0))}</span><span style="margin-left:auto;display:flex;gap:8px"><button class=g title="Copy coupon code" onclick="copyCouponCode(this,'${esc(c.code)}')">${ic("copy",15)} Copy</button><button class=g title="Delete coupon" style="color:#f87171" onclick="deleteCoupon('${c._id}','${esc(c.code)}')">${ic("trash",15)} Delete</button></span></div>
+  ${cp.length?cp.map(c=>{const claims=c.claims||[];return `<div class=card style="margin:8px 0"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b>${esc(c.code)}</b><span>· ${money(c.coins)} · used ${claims.length}/${c.maxUses} · claimed total ${money(c.totalClaimedCents??claims.reduce((a,x)=>a+(+x.coins||0),0))}</span><span style="margin-left:auto;display:flex;gap:8px"><button class=g title="Copy coupon code" onclick="copyCouponCode(this,'${esc(c.code)}')">${ic("copy",15)} Copy</button><button class=g title="Delete coupon" style="color:#f87171" onclick="deleteCoupon('${c._id}','${esc(c.code)}')">${ic("trash",15)} Delete</button></span></div>
   <div class=mu>Created ${c.createdAt?fmtDate(c.createdAt):"—"}${c.createdBy?.name?` by ${esc(c.createdBy.name)}${c.createdBy.username?" (@"+esc(c.createdBy.username)+")":""}`:""}</div>
-  ${claims.length?claims.map(x=>`<div class=refrow>${personAva(x)}<div class=grow><b>${esc(x.name||"User")}</b><span class=mu>${x.username?"@"+esc(x.username)+" · ":""}${x.email?esc(x.email)+" · ":""}Claimed ${x.at?fmtDate(x.at):"—"}</span></div><b style="color:#34d399">+${xs(x.coins??c.coins)}</b></div>`).join(""):'<p class=mu>Not claimed yet.</p>'}
+  ${claims.length?claims.map(x=>`<div class=refrow>${personAva(x)}<div class=grow><b>${esc(x.name||"User")}</b><span class=mu>${x.username?"@"+esc(x.username)+" · ":""}${x.email?esc(x.email)+" · ":""}Claimed ${x.at?fmtDate(x.at):"—"}</span></div><b style="color:#34d399">+${money(x.coins??c.coins)}</b></div>`).join(""):'<p class=mu>Not claimed yet.</p>'}
   </div>`}).join(""):'<p class=mu>No coupons created yet.</p>'}
-  <h3>Pending payments</h3>${py.filter(p=>p.status!="success").map(p=>`<div class=card style="margin:8px 0">${esc(p.ref)} · ${xs(p.coins)}${p.amount?" ("+ksh(p.amount)+" paid)":""} · ${esc(p.status)} <button onclick="approvePay('${p._id}')">Approve & credit</button></div>`).join("")||'<p class=mu>None.</p>'}
+  <h3>Pending payments</h3>${py.filter(p=>p.status!="success").map(p=>`<div class=card style="margin:8px 0">${esc(p.ref)} · ${money(p.coins)}${p.amount?" ("+ksh(p.amount)+" paid)":""} · ${esc(p.status)} <button onclick="approvePay('${p._id}')">Approve & credit</button></div>`).join("")||'<p class=mu>None.</p>'}
   <h3>Users</h3><input id=usearch placeholder="Search name, @username, email, role" oninput="filterUsers(this.value)" style="margin-bottom:10px"><div class=card id=userlist>${u.map(userRow).join("")||'<p class=mu>No users.</p>'}</div>`}
 };
 const isRun=d=>["running","live"].includes(d.status);
@@ -1114,11 +1115,11 @@ function expiryInfo(d){
 function depCard(x){
  const ex=expiryInfo(x), expired=ex&&ex.left<=0;
  const st=expired?"EXPIRED":isRun(x)?"RUNNING":String(x.status||"stopped").toUpperCase();
- const monthly=x.planDays?Math.round((x.planCoins||70)*35/x.planDays):50;
+ const monthly=x.planDays?Math.round((x.planCoins||6950)*35/x.planDays):6950;
  return `<div class="card depcard"><div class=dephead><span class=wa>WA</span><span class=depname>${esc(x.appName)}</span>
  <button class=sharebtn title="Copy app name" onclick="navigator.clipboard?.writeText('${esc(x.appName)}')">${ic("copy",14)}</button>
  <span class="status ${st=="RUNNING"?"run":""}">${st=="RUNNING"?"<i></i>":""}${st}</span></div>
- <div class=mu style="margin:7px 0 0">· ${esc(x.botName)} · ${xs(monthly)}/mo${x.restarts?" · "+x.restarts+" restarts":""}</div>
+ <div class=mu style="margin:7px 0 0">· ${esc(x.botName)} · ${money(monthly)}/mo${x.restarts?" · "+x.restarts+" restarts":""}</div>
  ${ex?`<div class=expiry><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class=mu>${ic("cal",14)} Expires ${esc(ex.when)}</span><b style="color:var(--acc)">${ex.pct}% · ${ex.label}</b></div>
  <div class=bar><i style="width:${ex.pct}%"></i></div></div>`:""}
  ${x.error?`<p class=err>${esc(x.error)}</p>`:""}
@@ -1143,8 +1144,8 @@ function renderMyList(){
   return (d.appName+" "+d.botName+" whatsapp "+d.status).toLowerCase().includes(myQuery.toLowerCase());});
  const el=$("#mylist");if(el)el.innerHTML=list.map(depCard).join("")||'<div class=card><p class=mu>No bots here yet.</p><button onclick="go(\'deploy\')">+ Deploy Bot</button></div>';
 }
-function renewBot(id,name){const d=$("#dlg");d.className="";clearInterval(logTimer);depPlan=50;
- d.innerHTML=`<h3>Renew ${esc(name)}</h3><p class=mu>Balance ${xs(me.coins)} · extends from current expiry</p>
+function renewBot(id,name){const d=$("#dlg");d.className="";clearInterval(logTimer);depPlan=6950;
+ d.innerHTML=`<h3>Renew ${esc(name)}</h3><p class=mu>Balance ${money(me.coins)} · extends from current expiry</p>
  <div class="durs planpills" id=durs>${planPills(esc(name))}</div>
  <p class=mu id=deptotal></p><p class=err id=de></p>
  <button id=depbtn style="width:100%;padding:15px" onclick="submitRenew('${id}')"></button>
@@ -1153,9 +1154,9 @@ function renewBot(id,name){const d=$("#dlg");d.className="";clearInterval(logTim
 async function submitRenew(id){try{await api(`/deployments/${id}/renew`,"POST",{planCoins:depPlan});$("#dlg").close();await refresh();draw()}catch(x){$("#de").textContent=x.message}}
 function setPlan(coins,name){depPlan=coins;const p=PLANS.find(x=>x.coins==coins)||PLANS[0];
  document.querySelectorAll("#durs .dur").forEach((el,i)=>el.classList.toggle("on",PLANS[i].coins==coins));
- const t=$("#deptotal");if(t)t.innerHTML=`Total for ${p.label.toLowerCase()} (${p.days} days): <b style="color:var(--tx)">${xs(p.coins)}</b>`;
- const b=$("#depbtn");if(b)b.textContent=(name?"Renew — ":"Deploy "+(curBot?curBot.name:"")+" — ")+xs(p.coins);
- const bal=$("#depbal");if(bal&&!name){const short=(me.coins||0)<p.coins;bal.innerHTML=`<p class=mu>Balance: <b style="color:var(--tx)">${xs(me.coins)}</b>${short?` · <span style="color:#f87171">Insufficient balance — you need ${xs(p.coins-(me.coins||0))} more</span>`:""}</p>${short?'<button type=button onclick="go(\'topup\')" style="width:100%">Top Up Wallet</button>':""}`;if(b)b.disabled=short}}
+ const t=$("#deptotal");if(t)t.innerHTML=`Total for ${p.label.toLowerCase()} (${p.days} days): <b style="color:var(--tx)">${money(p.coins)}</b>`;
+ const b=$("#depbtn");if(b)b.textContent=(name?"Renew — ":"Deploy "+(curBot?curBot.name:"")+" — ")+money(p.coins);
+ const bal=$("#depbal");if(bal&&!name){const short=(me.coins||0)<p.coins;bal.innerHTML=`<p class=mu>Balance: <b style="color:var(--tx)">${money(me.coins)}</b>${short?` · <span style="color:#f87171">Insufficient balance — you need ${money(p.coins-(me.coins||0))} more</span>`:""}</p>${short?'<button type=button onclick="go(\'topup\')" style="width:100%">Top Up Wallet</button>':""}`;if(b)b.disabled=short}}
 const PLATS=[
  {key:"facebook",label:"Facebook",color:"#1877F2",re:/facebook|\bfb\b/i,icon:'<path d="M13.6 21.9v-7.6h2.6l.4-3h-3V9.4c0-.9.3-1.5 1.6-1.5h1.5V5.2c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.6v7.6a10 10 0 0 0 2.8 0z"/>'},
  {key:"whatsapp",label:"WhatsApp",color:"#25D366",re:/whatsapp|\bwa\b/i,icon:'<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/>'},
@@ -1182,13 +1183,13 @@ function boostCard(o){
  const done=/complete/i.test(o.status||"")?100:(rem!=null&&q?Math.max(0,Math.min(100,Math.round((q-rem)/q*100))):null);
  return `<div class=card style="margin-bottom:10px">
  <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><b style="flex:1;min-width:180px">${esc(o.serviceName||o.service)}</b><span class="statuspill ${statusCls(o.status)}">${esc(o.status||"pending")}</span></div>
- <div class=mu style="margin-top:7px">${fmtDate(o.createdAt)} · Qty ${q.toLocaleString()} · ${xs(o.coins)}${o.category?" · "+esc(o.category):""}${o.providerOrder?" · Order #"+esc(o.providerOrder):""}${o.service?" · Service #"+esc(o.service):""}</div>
+ <div class=mu style="margin-top:7px">${fmtDate(o.createdAt)} · Qty ${q.toLocaleString()} · ${money(o.coins)}${o.category?" · "+esc(o.category):""}${o.providerOrder?" · Order #"+esc(o.providerOrder):""}${o.service?" · Service #"+esc(o.service):""}</div>
  <div class=mu style="word-break:break-all;margin-top:3px">${esc(o.link||"")}</div>
- <div class=mu style="margin-top:3px">${o.startCount!=null?"Start count "+esc(o.startCount)+" · ":""}${rem!=null?"Remains "+rem.toLocaleString():""}${o.refunded?" · refunded":""}${o.partialRefundXs?" · partial refund "+xs(o.partialRefundXs):""}</div>
+ <div class=mu style="margin-top:3px">${o.startCount!=null?"Start count "+esc(o.startCount)+" · ":""}${rem!=null?"Remains "+rem.toLocaleString():""}${o.refunded?" · refunded":""}${o.partialRefundCents?" · partial refund "+money(o.partialRefundCents):""}</div>
  ${done!=null?`<div class=prog><i style="width:${done}%"></i></div><div class=mu>${done}% delivered</div>`:""}
  ${o.error?`<p class=err>${esc(o.error)}</p>`:""}
  ${o.providerOrder?`<p style="margin:10px 0 0"><button class=g onclick="boostStatus('${o._id}')">${ic("refresh",14)} Refresh status</button></p>`:""}</div>`}
-function boostCharge(s,q){return Math.max(1,Math.ceil(Number(s.rate||0)*Number(q||0)/1000*boostMarkup*boostCoinRate/XS_RATE))}
+function boostCharge(s,q){return Math.max(1,Math.ceil(Number(s.rate||0)*Number(q||0)/1000*boostMarkup*boostCoinRate*100))}
 /* SMM search: every word must match (AND), with platform aliases.
    "Facebook likes" -> Facebook/FB services that also mention like/likes.
    "FB likes", "IG followers", "YT views", "WA members" work the same. */
@@ -1258,7 +1259,7 @@ function renderBoostSvcs(){
   <span style="flex:1;min-width:0"><span class=nm>${esc(x.name)}</span>
   <span class=meta style="display:block">${esc(x.category)} · Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}${x.refill?" · Refill":""}${x.cancel?" · Cancel allowed":""}</span>
   ${x.id===boostSel?'<span style="display:block;margin-top:7px"><span class=qbadge style="color:#fff;border-color:#1E51EB;background:#1E51EB">Selected</span></span>':""}</span>
-  <span class=svcprice><b>${xs(x.coinsPer1000)}</b><small>${ksh(x.coinsPer1000*XS_RATE)}</small><small>per 1,000</small></span></button>`).join("")
+  <span class=svcprice><b>${money(x.coinsPer1000)}</b><small>${usd(x.coinsPer1000)}</small><small>per 1,000</small></span></button>`).join("")
   ||'<div class=card><p class=mu style="margin:0">No services match your search / category.</p></div>';
  const more=$("#boostmore");
  if(more)more.innerHTML=list.length>boostShow?`<button class=g onclick="boostShow+=80;renderBoostSvcs()">Show more (${list.length-boostShow} more)</button>`:(list.length?`<span class=mu>Showing ${list.length} service${list.length===1?"":"s"}</span>`:"");
@@ -1273,7 +1274,7 @@ function pickBoostSvc(id){boostSel=String(id);const s=boostSvcs.find(x=>x.id===b
  if(innerWidth<980)$("#smmform")?.scrollIntoView({behavior:"smooth",block:"start"})}
 function boostSummary(){const s=boostSvcs.find(x=>x.id===boostSel),el=$("#bselsummary");if(!el)return;
  el.innerHTML=s?`<div style="padding:8px 12px;background:#111827;border-radius:10px;margin:8px 0 4px">
- <b>#${esc(s.id)} ${esc(s.name)}</b><div class=mu style="margin:4px 0">${esc(s.category)} · ${xs(s.coinsPer1000)} / 1,000</div></div>`
+ <b>#${esc(s.id)} ${esc(s.name)}</b><div class=mu style="margin:4px 0">${esc(s.category)} · ${money(s.coinsPer1000)} / 1,000</div></div>`
  :'<p class=mu>Select a service card first.</p>'}
 function boostTotal(){
  const s=boostSvcs.find(x=>x.id===boostSel),qEl=$("#bqty"),box=$("#bcharge"),btn=$("#bplace"),mm=$("#bminmax");
@@ -1281,14 +1282,14 @@ function boostTotal(){
  const q=Math.trunc(+qEl?.value||0),charge=q>0?boostCharge(s,q):0,bal=me?.coins||0;
  if(mm)mm.textContent="Min "+Number(s.min).toLocaleString()+" · Max "+Number(s.max).toLocaleString();
  const badQty=!(q>=s.min&&q<=s.max),short=charge>bal;
- box.innerHTML=`<div class=row><span>Rate</span><b>${xs(s.coinsPer1000)} / 1,000</b></div>
+ box.innerHTML=`<div class=row><span>Rate</span><b>${money(s.coinsPer1000)} / 1,000</b></div>
  <div class=row><span>Quantity</span><b>${q.toLocaleString()}</b></div>
- <div class=row><span>Your balance</span><b>${xs(bal)}</b></div>
- <div class="row total"><span>Charge</span><b>${xs(charge)} <small style="color:var(--mu);font-size:13px">(${ksh(charge*XS_RATE)})</small></b></div>
- <div class=row><span>Balance after</span><b style="color:${short?"#f87171":"var(--tx)"}">${xs(bal-charge)}</b></div>
+ <div class=row><span>Your balance</span><b>${money(bal)}</b></div>
+ <div class="row total"><span>Charge</span><b>${money(charge)} <small style="color:var(--mu);font-size:13px">(${usd(charge)})</small></b></div>
+ <div class=row><span>Balance after</span><b style="color:${short?"#f87171":"var(--tx)"}">${money(bal-charge)}</b></div>
  ${badQty?`<p class=err style="margin:8px 0 0">Quantity must be ${Number(s.min).toLocaleString()}–${Number(s.max).toLocaleString()}.</p>`:""}
- ${short&&!badQty?`<p class=err style="margin:8px 0 0">Insufficient balance — top up ${xs(charge-bal)} more.</p><button type=button class=orange style="width:100%;margin-top:10px" onclick="go('topup')">Top Up Wallet</button>`:""}`;
- if(btn){btn.disabled=badQty||short;btn.textContent=short?"Insufficient XS balance":"Place order — "+xs(charge)}
+ ${short&&!badQty?`<p class=err style="margin:8px 0 0">Insufficient balance — top up ${money(charge-bal)} more.</p><button type=button class=orange style="width:100%;margin-top:10px" onclick="go('topup')">Top Up Wallet</button>`:""}`;
+ if(btn){btn.disabled=badQty||short;btn.textContent=short?"Insufficient KSh balance":"Place order — "+money(charge)}
  return {s,q,charge,badQty,short};
 }
 async function boostOrder(e){e.preventDefault();
@@ -1297,13 +1298,13 @@ async function boostOrder(e){e.preventDefault();
  if(link&&!/^https?:\/\//i.test(link)&&/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(link))link="https://"+link;
  if(!/^https?:\/\/\S+\.\S+/i.test(link)){$("#boe").textContent="Enter a valid link starting https://";return}
  const ok=await adezConfirm(
-  "Service: #"+t.s.id+" "+t.s.name+"\nLink: "+link+"\nQuantity: "+t.q.toLocaleString()+"\nCharge: "+xs(t.charge)+" ("+ksh(t.charge*XS_RATE)+")\nBalance after: "+xs((me.coins||0)-t.charge)+"\n\nMake sure the account/post is public and the link is correct.",
-  {title:"Confirm SMM order",confirmText:"Place order — "+xs(t.charge)});
+  "Service: #"+t.s.id+" "+t.s.name+"\nLink: "+link+"\nQuantity: "+t.q.toLocaleString()+"\nCharge: "+money(t.charge)+" ("+ksh(t.charge/100)+")\nBalance after: "+money((me.coins||0)-t.charge)+"\n\nMake sure the account/post is public and the link is correct.",
+  {title:"Confirm SMM order",confirmText:"Place order — "+money(t.charge)});
  if(!ok)return;
  const btn=$("#bplace");btn.disabled=true;btn.textContent="Placing order…";$("#boe").textContent="";
  try{const o=await api("/boosting/order","POST",{service:t.s.id,link,quantity:t.q});
   await refresh();
-  await adezModal({title:"Order placed",message:"Order #"+(o.providerOrder||o._id)+"\n"+o.serviceName+"\nQuantity: "+Number(o.quantity).toLocaleString()+"\nCharged: "+xs(o.coins)+"\nStatus: "+o.status,confirmText:"Track order"});
+  await adezModal({title:"Order placed",message:"Order #"+(o.providerOrder||o._id)+"\n"+o.serviceName+"\nQuantity: "+Number(o.quantity).toLocaleString()+"\nCharged: "+money(o.coins)+"\nStatus: "+o.status,confirmText:"Track order"});
   go("smmorders");
  }catch(x){$("#boe").textContent=x.message;boostTotal()}}
 async function boostStatus(id){try{await api(`/boosting/orders/${id}/status`,"POST",{});draw()}catch(x){adezNotify(x.message)}}
@@ -1442,11 +1443,11 @@ function shell(inner){
  <span style="margin-left:auto"></span>
  ${me?`<button class=iconbtn data-menu onclick="toggleMenu('bellmenu');markNotifs()" aria-label="Notifications" style="position:relative">${ic("bell",20)}${unreadNotifs?`<span style="position:absolute;top:-4px;right:-4px;background:#f87171;color:#fff;border-radius:999px;font-size:10px;padding:1px 5px">${unreadNotifs}</span>`:""}</button>
  ${avatarSrc(me.avatar)?`<img class=avatar data-menu src="${avatarSrc(me.avatar)}" onclick="toggleMenu('profilemenu')">`:`<button class=avatar data-menu onclick="toggleMenu('profilemenu')">${esc((me.name||"A")[0].toUpperCase())}</button>`}
- <div class=menu id=bellmenu style="max-height:70vh;overflow:auto"><div class=hd><b>Notifications</b><div class=mu>Wallet ${xs(me.coins)}</div></div>
+ <div class=menu id=bellmenu style="max-height:70vh;overflow:auto"><div class=hd><b>Notifications</b><div class=mu>Wallet ${money(me.coins)}</div></div>
  ${notifs.map(n=>`<a href="${esc(n.link||"#")}" ${n.link&&n.link.startsWith("http")?'target=_blank rel=noopener':""} style="display:block"><b>${esc(n.title)}</b>${n.read?"":' <span class=pill>NEW</span>'}<div class=mu>${esc(n.body)}</div><div class=mu>${fmtDate(n.createdAt)}</div></a>`).join("")||'<div class=hd><span class=mu>No announcements yet.</span></div>'}
 </div>
  <div class=menu id=profilemenu><div class=hd><b>${esc(me.name||me.username)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div></div>
- <a href="#" onclick="go('topup');return false">${ic("wallet")} XS Wallet <b style="margin-left:auto;color:var(--acc)">${xs(me.coins)}</b></a>
+ <a href="#" onclick="go('topup');return false">${ic("wallet")} KSh Wallet <b style="margin-left:auto;color:var(--acc)">${money(me.coins)}</b></a>
  <a href="#" onclick="go('dashboard');return false">${ic("grid")} Dashboard</a>
  <a href="#" onclick="go('topup');return false">${ic("wallet")} Top Up</a>
  <a href="#" onclick="go('history');return false">${ic("clock")} History</a>
@@ -1455,7 +1456,7 @@ function shell(inner){
  :`<button class=g onclick="mode='login';go('auth')">Log in</button><button onclick="mode='register';go('auth')">Get started</button>`}</div>
  <div id=drawer><div id=scrim onclick="closeDrawer()"></div><aside class=side>
  <div class=logo><img class=mark src="/logo-icon.png?v=2" alt="ADEZCLOUD logo"><span>ADEZCLOUD</span><button class=iconbtn style="margin-left:auto" onclick="closeDrawer()" aria-label="Close">${ic("x",18)}</button></div>
- ${me?`<div class=usercard><b>${esc(me.name)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div><div style="margin-top:8px"><span class=pill>${xs(me.coins)}</span> <span class=pill>${esc(me.role)}</span></div></div>
+ ${me?`<div class=usercard><b>${esc(me.name)}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email)}</div><div style="margin-top:8px"><span class=pill>${money(me.coins)}</span> <span class=pill>${esc(me.role)}</span></div></div>
  <nav class=nav>${NAV.map(navItem).join("")}
  <h4>ACCOUNT</h4>${NAV2.map(navItem).join("")}${me.role=="admin"?navItem(["admin","shield","Admin"]):""}
  <h4>LEGAL</h4>${navItem(["privacy","shield","Privacy Policy"])}${navItem(["terms","file","Terms of Service"])}${navItem(["refund","wallet","Refund Policy"])}
@@ -1487,7 +1488,7 @@ async function dep(id){try{
  if(!has("DEVICE_MODE"))vars.push({key:"DEVICE_MODE",desc:"Device mode",value:"Android",required:true});else vars.forEach(e=>{if(e.key=="DEVICE_MODE"){e.required=true;e.value=e.value||"Android"}});
  if(!has("OWNER_NUMBER"))vars.push({key:"OWNER_NUMBER",desc:"Owner WhatsApp number",value:"",required:true});else vars.forEach(e=>{if(e.key=="OWNER_NUMBER")e.required=true});
  const rank=k=>(k=="SESSION"||k=="SESSION_ID")?0:k=="DEVICE_MODE"?1:k=="OWNER_NUMBER"?2:3;vars.sort((a,b)=>rank(a.key)-rank(b.key));
- curEnv=vars;depPlan=curBot.cost&&PLANS.some(p=>p.coins==curBot.cost)?curBot.cost:50;
+ curEnv=vars;depPlan=curBot.cost&&PLANS.some(p=>p.coins==curBot.cost)?curBot.cost:6950;
  go("deploybot");
  }catch(x){adezNotify(x.message)}}
 async function submitDeploy(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));
@@ -1495,17 +1496,16 @@ async function submitDeploy(e){e.preventDefault();const d=Object.fromEntries(new
  const btn=$("#depbtn");btn.disabled=true;btn.textContent="Deploying…";
  try{await api("/deploy","POST",{botId:curBot._id,appName,planCoins:depPlan,env:d});await refresh();go("mybots")}
  catch(x){$("#de").textContent=x.message;btn.disabled=false;setPlan(depPlan)}}
-const updAmt=()=>{const v=+$("#nc").value||0;$("#amt").textContent=ksh(v);const e=$("#amtXs");if(e){const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-v)<0.01);e.textContent=xs(xsForKsh(v))+(pk&&pk.bonus?" (includes +"+pk.bonus+" XS bonus)":"")}};
-const calcOut=v=>{$("#calcOut").textContent=xs(v)+" = "+ksh(v*XS_RATE)+" = USD "+(v*XS_USD).toFixed(4)};
-const calcFromXs=()=>{const v=+$("#calcXs").value||0;$("#calcKsh").value=(v*XS_RATE).toFixed(2);$("#calcUsd").value=(v*XS_USD).toFixed(4);calcOut(v)};
-const calcFromKsh=()=>{const v=+$("#calcKsh").value||0,x=Math.floor(v/XS_RATE);$("#calcXs").value=x;$("#calcUsd").value=(x*XS_USD).toFixed(4);calcOut(x)};
-const calcFromUsd=()=>{const v=+$("#calcUsd").value||0,x=Math.floor(v/XS_USD);$("#calcXs").value=x;$("#calcKsh").value=(x*XS_RATE).toFixed(2);calcOut(x)};
-async function stkPay(btn){if(!cfg.darajaConfigured){$("#pe").textContent="Auto payment temporarily unavailable — use manual M-Pesa below.";return}btn.disabled=true;$("#pe").textContent="";try{const j=await api("/pay/daraja/stk","POST",{amountKsh:Math.round(+$("#nc").value),phone:$("#stkphone").value});$("#stko").textContent=j.message+" Waiting for confirmation…";for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,5000));const st=await api("/pay/daraja/status/"+j.id).catch(()=>null);if(!st)continue;if(st.status==="success"){$("#stko").textContent="Payment received"+(st.mpesaReceipt?" ("+st.mpesaReceipt+")":"")+" — "+xs(st.coins)+" credited.";await refresh();draw();adezModal({title:"Payment confirmed",message:xs(st.coins)+" credited to your wallet."});return}if(st.status==="failed"){$("#pe").textContent=st.error||"Payment failed or cancelled — try again or use manual M-Pesa below.";btn.disabled=false;return}}$("#stko").textContent="Still waiting — if you completed payment, XS will credit automatically. Check History shortly."}catch(x){$("#pe").textContent=x.message}btn.disabled=false}
+const updAmt=()=>{const v=+$("#nc").value||0;$("#amt").textContent=ksh(v);const e=$("#amtGet");if(e){const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-v)<0.01);e.textContent=moneyUsd(creditCentsForKsh(v))+(pk&&pk.bonusKsh?" (includes +"+ksh(pk.bonusKsh)+" bonus)":"")}};
+const calcOut=cents=>{$("#calcOut").textContent=money(cents)+" = "+usd(cents)};
+const calcFromKsh=()=>{const v=+$("#calcKsh").value||0;$("#calcUsd").value=(v/USD_KSH).toFixed(2);calcOut(Math.round(v*100))};
+const calcFromUsd=()=>{const v=+$("#calcUsd").value||0;$("#calcKsh").value=(v*USD_KSH).toFixed(2);calcOut(Math.round(v*USD_KSH*100))};
+async function stkPay(btn){if(!cfg.darajaConfigured){$("#pe").textContent="Auto payment temporarily unavailable — use manual M-Pesa below.";return}btn.disabled=true;$("#pe").textContent="";try{const j=await api("/pay/daraja/stk","POST",{amountKsh:Math.round(+$("#nc").value),phone:$("#stkphone").value});$("#stko").textContent=j.message+" Waiting for confirmation…";for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,5000));const st=await api("/pay/daraja/status/"+j.id).catch(()=>null);if(!st)continue;if(st.status==="success"){$("#stko").textContent="Payment received"+(st.mpesaReceipt?" ("+st.mpesaReceipt+")":"")+" — "+money(st.coins)+" credited.";await refresh();draw();adezModal({title:"Payment confirmed",message:money(st.coins)+" credited to your wallet."});return}if(st.status==="failed"){$("#pe").textContent=st.error||"Payment failed or cancelled — try again or use manual M-Pesa below.";btn.disabled=false;return}}$("#stko").textContent="Still waiting — if you completed payment, KSh will credit automatically. Check History shortly."}catch(x){$("#pe").textContent=x.message}btn.disabled=false}
 async function copyTill(btn){const t=($("#tillnum")?.textContent||"6669464").trim();try{await navigator.clipboard.writeText(t)}catch{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}const old=btn.innerHTML;btn.innerHTML=ic("check",16)+" Copied";setTimeout(()=>btn.innerHTML=old,1400)}
 async function saveSettingsAdmin(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.autoRedeploy=e.target.autoRedeploy.checked;d.manualPayment=e.target.manualPayment.checked;try{d.plans=JSON.parse(d.plans)}catch{return adezNotify("Plans JSON invalid")}try{const j=await api("/admin/settings","PUT",d);cfg.mpesaTill=j.mpesaTill;cfg.manualPayment=j.manualPayment;cfg.plans=j.plans;cfg.iconUrl=j.iconUrl||"";applyCfgPlans();applySiteIcon();$("#tillo").textContent="Saved. SMM profit markup "+j.boostingProfitPercent+"% · SMM "+(j.boostingConfigured?"configured "+j.boostingKeyMasked:"not configured")+" · Daraja "+(j.darajaConfigured?"configured ("+j.darajaEnv+")":"not configured");e.target.boostingKey.value="";e.target.darajaConsumerKey.value="";e.target.darajaConsumerSecret.value="";e.target.darajaPasskey.value=""}catch(x){adezNotify(x.message)}}
 async function testSettings(btn){btn.disabled=true;btn.textContent="Testing…";try{const j=await api("/admin/settings/test","POST",{});adezNotify("SMM: "+(j.boostingConfigured?(j.boostingOk?"OK balance "+j.boostingBalance:"Error "+j.boostingError):"not configured")+"\nDaraja ("+(j.darajaEnv||"sandbox")+"): "+(j.darajaConfigured?(j.darajaOk?"OK — authentication works":"Error "+j.darajaError):"not configured"))}catch(x){adezNotify(x.message)}btn.disabled=false;btn.textContent="Test SMM / Daraja"}
 async function submitEarn(e,id){e.preventDefault();const f=e.target,btn=f.querySelector("button");btn.disabled=true;try{const j=await api("/earn/submit","POST",{taskId:id,proof:f.proof.value.trim()});adezNotify(j.note||"Proof submitted via Support.");draw()}catch(x){f.querySelector(".err").textContent=x.message;btn.disabled=false}}
-async function adminEarnApprove(id){if(!await adezConfirm("Approve this proof and credit XS to the user wallet?",{confirmText:"Approve & credit"}))return;try{await api("/admin/earn/"+id+"/approve","POST",{});draw()}catch(x){adezNotify(x.message)}}
+async function adminEarnApprove(id){if(!await adezConfirm("Approve this proof and credit KSh to the user wallet?",{confirmText:"Approve & credit"}))return;try{await api("/admin/earn/"+id+"/approve","POST",{});draw()}catch(x){adezNotify(x.message)}}
 async function adminEarnReject(id){const reason=await adezPrompt("Reason for rejecting (user will see it)");if(reason===null)return;try{await api("/admin/earn/"+id+"/reject","POST",{reason:reason||""});draw()}catch(x){adezNotify(x.message)}}
 async function adminSupportReply(e,id){e.preventDefault();const f=e.target,btn=f.querySelector("button");btn.disabled=true;try{await api("/admin/support/"+id+"/reply","POST",{body:f.body.value.trim()});draw()}catch(x){f.querySelector(".err").textContent=x.message;btn.disabled=false}}
 async function adminSupportRead(id){try{await api("/admin/support/"+id+"/read","POST",{});draw()}catch(x){adezNotify(x.message)}}
@@ -1513,7 +1513,7 @@ async function adminSupportStatus(id,status){try{await api("/admin/support/"+id+
 async function sendAnnouncement(e){e.preventDefault();try{await api("/admin/announcements","POST",Object.fromEntries(new FormData(e.target)));$("#anno").textContent="Notification sent.";e.target.reset()}catch(x){adezNotify(x.message)}}
 async function markNotifs(){if(!unreadNotifs)return;try{await api("/notifications/read","POST",{});unreadNotifs=0;notifs=notifs.map(n=>({...n,read:true}))}catch{}}
 async function mpesaCode(){try{const j=await api("/pay/mpesa-code","POST",{code:$("#mpcode").value,amountKsh:+$("#nc").value});$("#mpo").textContent=j.note}catch(x){$("#pe").textContent=x.message}}
-async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redeem","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#cpo").textContent="+"+xs(j.coins)+"! Balance "+xs(j.balance);setTimeout(draw,700)}catch(x){$("#cpe").textContent=x.message}}
+async function redeem(e){e.preventDefault();try{const j=await api("/coupon/redeem","POST",Object.fromEntries(new FormData(e.target)));await refresh();$("#cpo").textContent="+"+money(j.coins)+"! Balance "+money(j.balance);setTimeout(draw,700)}catch(x){$("#cpe").textContent=x.message}}
 let recDeps=[];
 function recPair(){const el=$("#recpair");if(!el)return;const name=(($("#recname")||{}).value||"").trim().toLowerCase();if(!name){el.innerHTML='<span class=mu>Type your exact bot app name to see its pair link.</span>';return}const d=recDeps.find(x=>String(x.appName||x.slug||"").toLowerCase()===name);if(!d){el.innerHTML='<span class=err>Wrong recovery bot name \u2014 no deployed bot with that exact name on your account.</span>';return}el.innerHTML=`<span class=ok>${esc(d.botName||"Bot")} found.</span> `+(safeUrl(d.pairLink)?`<a href="${safeUrl(d.pairLink)}" target=_blank rel=noopener>Get New Session ID \u2192</a>`:'<span class=mu>No pair link set for this bot yet.</span>')}
 async function recover(e){e.preventDefault();try{const d=await api("/recovery","POST",Object.fromEntries(new FormData(e.target)));$("#ro").textContent="Recovery started: "+d.appName+" ("+d.status+")"}catch(x){$("#re").textContent=x.message}}
@@ -1549,20 +1549,20 @@ async function uploadAvatar(inp){
  }catch(x){$("#avae").textContent=x.message||"Upload failed";$("#avao").textContent=""}
 }
 async function removeAvatar(){try{me=await api("/settings","PATCH",{avatar:""});draw()}catch(x){$("#avae").textContent=x.message}}
-async function saveBot(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),id=d.id;delete d.id;d.autoRedeploy=e.target.autoRedeploy.checked;const btn=$("#bfbtn");btn.disabled=true;btn.textContent="Fetching from repo…";try{const b=await api(id?"/admin/bots/"+id:"/admin/bots",id?"PUT":"POST",d);$("#bo").textContent="Saved. Fetched: "+(b.desc||"no description")+" · "+((b.envVars||[]).length)+" env vars · "+b.installCmd+" / "+b.startCmd;setTimeout(draw,900)}catch(x){$("#be").textContent=x.message;btn.disabled=false;btn.textContent="Add / Save Template"}}
-function edit(id){const b=bots.find(b=>b._id==id),f=$("#bf");for(const k of["name","pic","pairLink","cost","repo"])if(f[k])f[k].value=b[k]??"";if(f.autoRedeploy)f.autoRedeploy.checked=b.autoRedeploy!==false;f.id.value=id;f.scrollIntoView()}
+async function saveBot(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),id=d.id;delete d.id;d.autoRedeploy=e.target.autoRedeploy.checked;d.cost=Math.round((+d.cost||0)*100);const btn=$("#bfbtn");btn.disabled=true;btn.textContent="Fetching from repo…";try{const b=await api(id?"/admin/bots/"+id:"/admin/bots",id?"PUT":"POST",d);$("#bo").textContent="Saved. Fetched: "+(b.desc||"no description")+" · "+((b.envVars||[]).length)+" env vars · "+b.installCmd+" / "+b.startCmd;setTimeout(draw,900)}catch(x){$("#be").textContent=x.message;btn.disabled=false;btn.textContent="Add / Save Template"}}
+function edit(id){const b=bots.find(b=>b._id==id),f=$("#bf");for(const k of["name","pic","pairLink","repo"])if(f[k])f[k].value=b[k]??"";if(f.cost)f.cost.value=((b.cost||0)/100).toFixed(2);if(f.autoRedeploy)f.autoRedeploy.checked=b.autoRedeploy!==false;f.id.value=id;f.scrollIntoView()}
 async function del(id){if(await adezConfirm("Delete this template?")){await api("/admin/bots/"+id,"DELETE");draw()}}
 let adminUsers=[];
-function userRow(x){const sup=x.superAdmin,bad=x.banned;return `<div class=userrow data-q="${esc([x.name,x.username,x.email,x.role,bad?"banned":""].join(" ").toLowerCase())}" style="border-bottom:1px solid var(--bd);padding:12px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${esc(x.name)}</b> <span class=pill>${sup?"SUPER ADMIN":esc(x.role)}</span>${bad?' <span class=pill style="color:#f87171">BANNED</span>':""}<div class=mu>@${esc(x.username||"")} · ${esc(x.email)}${x.banReason?" · "+esc(x.banReason):""}</div></div><b>${xs(x.coins)}</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="c${x._id}" type=number placeholder="XS amount" style="width:120px;margin:0"><input id="r${x._id}" placeholder="Reason (optional)" style="flex:1;min-width:140px;margin:0"><button onclick="addc('${x._id}',1)">Add XS</button><button class=g onclick="addc('${x._id}',-1)">Deduct XS</button>${me.superAdmin&&!sup?`<button class=g onclick="setRole('${x._id}','${x.role==="admin"?"user":"admin"}')">${x.role==="admin"?"Demote to User":"Promote to Admin"}</button><button class=g onclick="setBan('${x._id}',${bad?"false":"true"})">${bad?"Unban":"Ban"}</button>`:""}</div></div>`}
+function userRow(x){const sup=x.superAdmin,bad=x.banned;return `<div class=userrow data-q="${esc([x.name,x.username,x.email,x.role,bad?"banned":""].join(" ").toLowerCase())}" style="border-bottom:1px solid var(--bd);padding:12px 0"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${esc(x.name)}</b> <span class=pill>${sup?"SUPER ADMIN":esc(x.role)}</span>${bad?' <span class=pill style="color:#f87171">BANNED</span>':""}<div class=mu>@${esc(x.username||"")} · ${esc(x.email)}${x.banReason?" · "+esc(x.banReason):""}</div></div><b>${money(x.coins)}</b></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input id="c${x._id}" type=number step="0.01" placeholder="KSh amount" style="width:120px;margin:0"><input id="r${x._id}" placeholder="Reason (optional)" style="flex:1;min-width:140px;margin:0"><button onclick="addc('${x._id}',1)">Add KSh</button><button class=g onclick="addc('${x._id}',-1)">Deduct KSh</button>${me.superAdmin&&!sup?`<button class=g onclick="setRole('${x._id}','${x.role==="admin"?"user":"admin"}')">${x.role==="admin"?"Demote to User":"Promote to Admin"}</button><button class=g onclick="setBan('${x._id}',${bad?"false":"true"})">${bad?"Unban":"Ban"}</button>`:""}</div></div>`}
 function filterUsers(q){q=q.toLowerCase();document.querySelectorAll(".userrow").forEach(el=>el.style.display=el.dataset.q.includes(q)?"":"none")}
-async function addc(id,sign){const amt=Math.abs(Math.trunc(+$("#c"+id).value));if(!amt)return adezNotify("Enter XS amount");try{await api(`/admin/users/${id}/coins`,"POST",{amount:sign*amt,reason:$("#r"+id).value});await refresh();draw()}catch(x){adezNotify(x.message)}}
+async function addc(id,sign){const amt=Math.abs(Math.round((+$("#c"+id).value||0)*100));if(!amt)return adezNotify("Enter KSh amount");try{await api(`/admin/users/${id}/coins`,"POST",{amount:sign*amt,reason:$("#r"+id).value});await refresh();draw()}catch(x){adezNotify(x.message)}}
 async function setRole(id,role){if(!await adezConfirm(role==="admin"?"Promote this user to admin?":"Demote this admin to user?"))return;try{await api(`/admin/users/${id}/role`,"POST",{role});draw()}catch(x){adezNotify(x.message)}}
 async function setBan(id,banned){const reason=banned?await adezPrompt("Ban reason (optional)")||"":"";if(banned&&!await adezConfirm("Ban this user? Login will be blocked."))return;try{await api(`/admin/users/${id}/ban`,"POST",{banned,reason});draw()}catch(x){adezNotify(x.message)}}
 function applySiteIcon(){const src=(cfg.iconUrl||"").trim()||"/logo-icon.png?v=2";document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>l.href=src);document.querySelectorAll('img[src^="/logo-icon.png"],img.siteicon').forEach(i=>{i.classList.add("siteicon");if(i.getAttribute("src")!==src)i.src=src})}
 function applyCfgPlans(){if(cfg.plans&&cfg.plans.length)PLANS=cfg.plans.map(p=>({label:p.days>=365?"12 Months":p.days>=180?"6 Months":p.days>=150?"5 Months":p.days>=90?"3 Months":p.days>=60?"2 Months":"1 Month",days:p.days,coins:p.coins}))}
 async function copyCouponCode(btn,code){try{await navigator.clipboard.writeText(code)}catch{const ta=document.createElement("textarea");ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}const o=btn.innerHTML;btn.innerHTML=ic("check",15)+" Copied";setTimeout(()=>btn.innerHTML=o,1400)}
 async function deleteCoupon(id,code){if(!await adezConfirm("Delete coupon "+code+"? Users will no longer be able to claim it.",{confirmText:"Delete"}))return;try{await api("/admin/coupons/"+id,"DELETE");draw()}catch(x){adezNotify(x.message)}}
-async function makeCoupon(e){e.preventDefault();try{await api("/admin/coupons","POST",Object.fromEntries(new FormData(e.target)));draw()}catch(x){adezNotify(x.message)}}
+async function makeCoupon(e){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.coins=Math.round((+d.coins||0)*100);try{await api("/admin/coupons","POST",d);draw()}catch(x){adezNotify(x.message)}}
 async function approvePay(id){try{await api(`/admin/pays/${id}/approve`,"POST",{});draw()}catch(x){adezNotify(x.message)}}
 (async()=>{const q=new URLSearchParams(location.search);
  if(q.get("ref"))localStorage.ref=q.get("ref");
