@@ -718,6 +718,22 @@ body.light .supportpill{background:#19262E}
 @media(max-width:760px){body.light .smmplats .plat{color:#14161A!important;border-bottom-color:#E4E6EE!important}body.light .smmplats .plat.on{background:#F4F7FA!important;color:#1FA84A!important}}
 .themebtn{background:transparent!important;color:inherit!important;border:1px solid #8884!important;padding:8px 13px;font-size:13px}
 body:not(.light) .themebtn{color:#EDF3F8!important}
+
+.flowrow{display:flex;align-items:center;gap:14px;padding:16px 10px;border-bottom:1px solid var(--bd);cursor:pointer}
+.flowrow:hover{background:rgba(50,199,75,.06)}
+.flowrow .pic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.flowrow b{flex:1;min-width:0}
+.flowrow .chev{color:var(--mu);font-size:20px}
+.backpill{background:#EFF4FA!important;color:#14161A!important;border:1px solid var(--bd);padding:8px 18px}
+body.dark .backpill{background:#162635!important;color:#EDF3F8!important}
+.idpill{background:#EFF4FA;color:#3A3F47;border-radius:9999px;padding:3px 10px;font-size:12px;font-weight:800;flex:none}
+body.dark .idpill{background:#162635;color:#D7E3EC}
+.svcpricegreen{color:#32C74B;font-weight:800;text-align:right;flex:none}
+.stepper{display:flex;align-items:center;gap:0}
+.stepper button{width:48px;height:48px;border-radius:12px;font-size:20px;flex:none}
+.stepper input{text-align:center;margin:5px 8px}
+.orangenote{background:#FFF3E0;border:1px solid #F5A62355;color:#8A5A00;border-radius:12px;padding:13px 15px;margin:14px 0;font-size:13.5px}
+body.dark .orangenote{background:#2A1E08;color:#FFD166}
 </style></head><body>
 <div id="splash"><div><div class=loadwrap><img class=splashlogo src="/logo-icon.png?v=5" alt="ADEZGAINS logo"></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
@@ -1273,12 +1289,66 @@ V.smmorders=async()=>{const orders=(await api("/boosting/orders").catch(()=>[]))
  const latest=orders[0];
  return balRow()+`<input class=ordsearch placeholder="Search by URL or order id" value="${esc(orderQuery)}" oninput="orderQuery=this.value;draw();setTimeout(()=>{const i=document.querySelector('.ordsearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)"><h2 style="margin:10px 0 0">My orders</h2><div class=dxtabs>${tabs.map(t=>`<button class="${orderFilter===t?"on":""}" onclick="orderFilter='${t}';draw()">${t}${t==="Pending"?" [ you have active order ]":""}</button>`).join("")}<button class=g onclick="refreshAllBoost(this)">Refresh</button></div>
  ${rows.length?rows.map(o=>{const done=/complete/i.test(o.status),delivered=done?o.quantity:(o.remains!=null?Math.max(0,o.quantity-o.remains):0);
-  return `<div class=dxrow onclick="boostStatus('${o._id}')"><span class=pic style="${done?"background:#32C74B":""}">${ic(done?"check":"globe",16)}</span><div style="min-width:0"><b>${esc(o.serviceName||"Service")}</b><div class=mu style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.link||"")}</div><div class=mu>${money(o.coins)} · ${fmtDate(o.createdAt)}</div></div><div style="margin-left:auto;text-align:right"><span style="color:${done?"#32C74B":/cancel|fail/i.test(o.status)?"#f87171":"#FFD166"}">● ${esc(o.status||"")}</span><div class=mu>${delivered.toLocaleString()} of ${Number(o.quantity||0).toLocaleString()}</div></div><span class=chev>›</span></div>`}).join("")
+  return `<div class=dxrow onclick="boostStatus('${o._id}')"><span class=pic style="${done?"background:#32C74B":""}">${ic(done?"check":"globe",16)}</span><div style="min-width:0"><b>${esc(o.serviceName||"Service")}</b><div class=mu style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.link||"")}</div><div class=mu>#${esc(o.providerOrder||o._id)} · ${Number(o.quantity||0).toLocaleString()} · ${money(o.coins)} · ${fmtDate(o.createdAt)}</div></div><div style="margin-left:auto;text-align:right"><span style="color:${done?"#32C74B":/cancel|fail/i.test(o.status)?"#f87171":"#FFD166"}">● ${esc(o.status||"")}</span><div class=mu>${delivered.toLocaleString()} of ${Number(o.quantity||0).toLocaleString()}</div></div><span class=chev>›</span></div>`}).join("")
  :`<p class=mu>No orders here yet.</p><button onclick="go('boosting')">New order</button>`}
  ${latest?`<div class=recenttoast id=recenttoast><span>${ic("check",16)}</span><span>Recent order: <b>${esc(latest.serviceName||"Service")}</b> · ${Number(latest.quantity||0).toLocaleString()} · ${esc(latest.status||"")}</span><button class=g style="padding:3px 10px" onclick="document.getElementById('recenttoast').remove()">×</button></div>`:""}`};
+
+/* Delix exact order flow: platform -> category -> service -> creating order */
+let flowStep=1,flowPlat="",flowCat="";
+function flowCats(){const m={};boostSvcs.filter(x=>platOf(x)===flowPlat).forEach(x=>{const c=x.category||"Other";m[c]=(m[c]||0)+1});return Object.entries(m)}
+function flowRender(){
+ const el=$("#flow");if(!el)return;
+ const q=boostQuery.trim().toLowerCase();
+ if(q){flowStep=3}
+ if(flowStep===1){
+  const counts={};boostSvcs.forEach(x=>{const k=platOf(x);counts[k]=(counts[k]||0)+1});
+  const plats=[...PLATS.filter(p=>counts[p.key]).map(p=>({...p,count:counts[p.key]})),...(counts.other?[{key:"other",label:"Other",color:"#64748B",count:counts.other,icon:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'}]:[])];
+  el.innerHTML=`<h2 style="margin:14px 0 4px">choose social media</h2>`+plats.map(p=>`<div class=flowrow onclick="flowPlat='${p.key}';flowStep=2;flowRender()"><span class=pic style="background:${p.color}">${platIcon(p,20)}</span><b>${esc(p.label.toUpperCase())}</b><span class=mu>${p.count}</span><span class=chev>›</span></div>`).join("");
+ }else if(flowStep===2){
+  const p=PLATS.find(x=>x.key===flowPlat);
+  el.innerHTML=`<button class=backpill onclick="flowStep=1;flowRender()">‹ Back</button>
+  <h2 style="margin:14px 0 4px">choose category</h2><p class=mu>${esc(p?p.label:"")}</p>`+
+  flowCats().map(([c,n],i)=>`<div class=flowrow onclick="flowCat=flowCats()[${i}][0];flowStep=3;flowRender()"><b>${esc(c)}</b><span class=mu>${n}</span><span class=chev>›</span></div>`).join("");
+ }else if(flowStep===3){
+  let list=q?boostSvcs.filter(x=>boostSearchMatch(x,q)):boostSvcs.filter(x=>platOf(x)===flowPlat&&(x.category||"Other")===flowCat);
+  el.innerHTML=`<button class=backpill onclick="boostQuery='';flowStep=${q?1:2};draw()">‹ Back</button>
+  <h2 style="margin:14px 0 4px">Select service</h2>
+  <p class=mu>${q?"Search results":esc(flowCat)} · <a href="/coupon" onclick="go('coupon');return false">Have a coupon?</a></p>`+
+  (list.slice(0,200).map(x=>`<div class=flowrow onclick="pickFlowSvc('${esc(x.id)}')"><span class=idpill>#${esc(x.id)}</span><b>${esc(x.name)}<span class=mu style="display:block;font-weight:500">Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}${x.refill?" · Refill":""}${x.cancel?" · Cancel allowed":""}</span></b><span class=svcpricegreen>${money(x.coinsPer1000)}<small style="display:block;color:var(--mu);font-weight:600">Ksh / 1000</small></span><span class=chev>›</span></div>`).join("")||'<p class=mu>No services here.</p>');
+ }else{
+  const s=boostSvcs.find(x=>x.id===boostSel);if(!s){flowStep=1;flowRender();return}
+  el.innerHTML=`<button class=backpill onclick="flowStep=3;flowRender()">‹ Back</button>
+  <h2 style="margin:14px 0 4px">Creating order</h2>
+  <form onsubmit="boostOrder(event)" style="max-width:640px">
+   <div class=flowrow style="cursor:default"><span class=idpill>#${esc(s.id)}</span><b>${esc(s.name)}</b><span class=svcpricegreen>${money(s.coinsPer1000)}<small style="display:block;color:var(--mu)">Ksh / 1000</small></span></div>
+   <label>Link</label><input id=blink required placeholder="https://…" autocomplete="off">
+   <label>Quantity</label>
+   <div class=stepper><button type=button class=g onclick="stepQty(-100)">−</button><input id=bqty type=number min=1 step=1 value="${Math.min(s.max,Math.max(s.min,1000))}" oninput="boostTotal()"><button type=button class=g onclick="stepQty(100)">+</button></div>
+   <p class=mu id=bminmax style="margin:6px 0 0"></p>
+   <div class=chargebox id=bcharge></div>
+   <div class=orangenote>Make sure the account or post is <b>public</b> and the link is correct before ordering. Do not change the username or delete the post while the order runs.</div>
+   <p class=err id=boe></p><p class=ok id=boo></p>
+   <button id=bplace style="width:100%;padding:15px;background:#32C74B">Create order</button>
+   <h3 style="margin:22px 0 6px">Description</h3>
+   <p class=mu>${esc(s.category||"")} · Min ${Number(s.min).toLocaleString()} · Max ${Number(s.max).toLocaleString()}${s.refill?" · Refill available":""}${s.cancel?" · Cancel allowed":""}. Price ${money(s.coinsPer1000)} per 1,000. Delivery time varies by service.</p>
+  </form>`;
+  boostTotal();
+ }
+ window.scrollTo({top:0});
+}
+function pickFlowSvc(id){boostSel=String(id);flowStep=4;flowRender()}
+function stepQty(d){const q=$("#bqty");if(!q)return;q.value=Math.max(1,(+q.value||0)+d);boostTotal()}
+const _boosting=V.boosting;
+V.boosting=async()=>{
+ const j=await api("/boosting/services").catch(e=>({configured:false,services:[],note:e.message}));
+ if(!j.configured)return balRow()+`<h2>choose social media</h2><p class=mu>Services temporarily unavailable.</p>`;
+ boostSvcs=j.services||[];boostMarkup=j.markup||boostMarkup;boostCoinRate=j.coinRate||1;
+ return balRow()+`<input class=ordsearch placeholder="Search service or order id" value="${esc(boostQuery)}" oninput="boostQuery=this.value;flowRender()"><div id=flow></div><script>flowRender()<\/script>`;
+};
+
 const _topup=V.topup;
 V.topup=async()=>`<h2 style="margin:0 0 6px">Choose payment system</h2>
- <div class=dxrow onclick="document.getElementById('payforms').scrollIntoView({behavior:'smooth'})"><span class=pic>KE</span><div><b>KENYA - M-PESA [ FROM 2 KES ]</b><div class=mu>STK Push instant · Till manual</div></div><span class=chev>›</span></div>
+ <div class=dxrow onclick="document.getElementById('payforms').scrollIntoView({behavior:'smooth'})"><span class=pic>KE</span><div><b>KENYA - M-PESA [ FROM 2 KES ]</b><div class=mu>STK Push instant · Till manual · bonus packages from KSh 1,390</div></div><span class=chev>›</span></div>
  <div id=payforms style="margin-top:18px">${await _topup()}</div>`;
 V.mass=async()=>{const j=await api("/boosting/services").catch(e=>({configured:false,services:[],note:e.message}));
  if(!j.configured)return `<h2>Mass order</h2><p class=mu>Services temporarily unavailable.</p>`;
@@ -1291,8 +1361,8 @@ V.mass=async()=>{const j=await api("/boosting/services").catch(e=>({configured:f
  <label>Category [ CLICK ]</label><select id=mcat onchange="massSvc()">${cats.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
  <label>Service [ CLICK ]</label><select id=msvc onchange="massPrice()"></select>
  <p class=mu id=mmeta></p>
- <label>Enter each order on a new line</label>
- <textarea id=mlinks rows=6 required placeholder="Enter each link on a new line"></textarea>
+ <label>${massMode==="classic"?"Classic: each line link quantity":"Enter each order on a new line"}</label>
+ <textarea id=mlinks rows=6 required placeholder="${massMode==='classic'?'https://link 1000':'Enter each link on a new line'}"></textarea>
  <label>Amount</label><input id=mqty type=number min=1 value=100 oninput="massPrice()">
  <p class=mu id=mminmax></p>
  <div style="display:flex;justify-content:space-between;margin:14px 0"><span>Price</span><b id=mprice>—</b></div>
@@ -1444,7 +1514,7 @@ function boostTotal(){
  <div class=row><span>Balance after</span><b style="color:${short?"#f87171":"var(--tx)"}">${money(bal-charge)}</b></div>
  ${badQty?`<p class=err style="margin:8px 0 0">Quantity must be ${Number(s.min).toLocaleString()}–${Number(s.max).toLocaleString()}.</p>`:""}
  ${short&&!badQty?`<p class=err style="margin:8px 0 0">Insufficient balance — top up ${money(charge-bal)} more.</p><button type=button class=orange style="width:100%;margin-top:10px" onclick="go('topup')">Top Up Wallet</button>`:""}`;
- if(btn){btn.disabled=badQty||short;btn.textContent=short?"Insufficient KSh balance":"Place order — "+money(charge)}
+ if(btn){btn.disabled=badQty||short;btn.textContent=short?"Insufficient KSh balance":"Create order — "+money(charge)}
  return {s,q,charge,badQty,short};
 }
 async function boostOrder(e){e.preventDefault();
