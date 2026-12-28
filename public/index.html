@@ -636,6 +636,31 @@ body.guest .dxrow:hover{background:#F4F7FA}
 body.guest .dxtabs button{background:#EFF4FA!important;color:#3A3F47!important}
 body.guest .dxtabs button.on{background:#32C74B!important;color:#fff!important}
 body.guest .pill{background:#E9F7EC!important;color:#28A93E!important;border-color:#CDEED4!important}
+
+/* Delix /menu page + mobile bottom bar */
+.mobbar{display:none}
+.menutop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 16px}
+.balcard{background:#111E2A;border:1px solid #1E3448;border-left:4px solid #FFD166;border-radius:14px;padding:10px 18px}
+.balcard small{display:block;color:#FFD166;font-size:11px;font-weight:800;letter-spacing:.14em}
+.balcard b{font-size:22px;color:#FFD166}
+.testus{text-align:center;font-weight:900;letter-spacing:.04em;line-height:1.25;margin:0 auto}
+.testus span{display:block;color:#32C74B}
+.addfundsbtn{padding:13px 24px;font-size:16px}
+.disccard{position:relative;overflow:hidden;background:#111E2A;border:1px solid #1E3448;border-radius:16px;padding:18px 20px;margin-bottom:10px;cursor:pointer}
+.disccard h3{margin:0 0 4px;font-size:19px}.disccard a{font-size:14px}
+.discblob{position:absolute;right:0;top:0;bottom:0;width:150px;background:linear-gradient(120deg,#32C74B,#00B8D9 35%,#FFC400 60%,#FF3DCE);border-radius:60px 0 0 60px;display:flex;align-items:center;justify-content:center}
+.discblob b{background:#0B141D;color:#fff;border-radius:50%;width:64px;height:64px;display:flex;align-items:center;justify-content:center;font-size:21px}
+.menulist .dxrow{font-size:16.5px;padding:19px 14px;color:#EDF3F8}
+.menulist .dxrow svg{color:#D7E3EC}
+.menusep{border-top:1px solid #1E3448;margin:12px 0}
+@media(max-width:760px){
+ .mobbar{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:57;background:#162635f2;backdrop-filter:blur(14px);border:1px solid #1E3448;border-radius:999px;padding:7px;box-shadow:0 16px 40px #000c}
+ .mobbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:#D7E3EC;font-size:12px;font-weight:700;padding:8px 2px;border-radius:999px;text-decoration:none}
+ .mobbar a.on{background:#0B141D;color:#32C74B}
+ .maincol{padding-bottom:110px}
+ .supportpill{bottom:92px}
+ .discblob{width:110px}.testus{font-size:14px}
+}
 </style></head><body>
 <div id="splash"><div><div class=loadwrap><img class=splashlogo src="/logo-icon.png?v=5" alt="ADEZGAINS logo"></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
@@ -703,6 +728,10 @@ eyeOff:'<path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a17.6 17.
 x:'<path d="M5 5l14 14M19 5 5 19"/>',
 tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.6"/>',
 fork:'<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="7" r="2.5"/><path d="M6 7.5v9M18 9.5c0 5-7 4-10 6"/>',
+cart:'<circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>',
+gift:'<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/>',
 github:'<path d="M12 3a9 9 0 0 0-2.8 17.5c.4.1.6-.2.6-.4v-1.5c-2.5.5-3-1.2-3-1.2-.4-1-1-1.3-1-1.3-.8-.6.1-.6.1-.6.9.1 1.4.9 1.4.9.8 1.4 2.1 1 2.7.8.1-.6.3-1 .6-1.3-2-.2-4.1-1-4.1-4.5 0-1 .4-1.8.9-2.5-.1-.2-.4-1.1.1-2.4 0 0 .8-.2 2.5.9a8.6 8.6 0 0 1 4.6 0c1.7-1.1 2.5-.9 2.5-.9.5 1.3.2 2.2.1 2.4.6.7.9 1.5.9 2.5 0 3.5-2.1 4.3-4.1 4.5.3.3.6.8.6 1.7V20c0 .2.2.5.6.4A9 9 0 0 0 12 3z"/>'};
 const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;flex:none">${I[n]||""}</svg>`;
 const ghLogo=(s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-3px;flex:none"><path d="M12 3a9 9 0 0 0-2.8 17.5c.4.1.6-.2.6-.4v-1.5c-2.5.5-3-1.2-3-1.2-.4-1-1-1.3-1-1.3-.8-.6.1-.6.1-.6.9.1 1.4.9 1.4.9.8 1.4 2.1 1 2.7.8.1-.6.3-1 .6-1.3-2-.2-4.1-1-4.1-4.5 0-1 .4-1.8.9-2.5-.1-.2-.4-1.1.1-2.4 0 0 .8-.2 2.5.9a8.6 8.6 0 0 1 4.6 0c1.7-1.1 2.5-.9 2.5-.9.5 1.3.2 2.2.1 2.4.6.7.9 1.5.9 2.5 0 3.5-2.1 4.3-4.1 4.5.3.3.6.8.6 1.7V20c0 .2.2.5.6.4A9 9 0 0 0 12 3z"/></svg>`;
@@ -753,8 +782,8 @@ async function sendSupport(e){e.preventDefault();const btn=document.getElementBy
   document.getElementById("supbody").value="";renderSupport(j.chat)}
  catch(x){err.textContent=x.message}finally{btn.disabled=false}}
 setTimeout(()=>{const n=document.getElementById("supname"),em=document.getElementById("supemail");if(n)n.value=localStorage.adezSupName||"";if(em)em.value=localStorage.adezSupEmail||"";pollSupUnread();setInterval(pollSupUnread,20000)},1200);
-const ROUTES={"/":"home","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/order":"boosting","/services":"services","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs","/earn-money":"earnmoney","/pay":"topup","/order/multi/simple":"mass","/mass-order":"mass","/bonus":"referral","/profile/referrals":"referral","/top/users":"top10","/developer":"apidocs","/orders/all":"smmorders","/profile/settings":"profile","/support/dialog":"support"};
-const PATHS={home:"/",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/order",services:"/services",smmorders:"/smm-orders",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/settings",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/api-docs",earnmoney:"/earn-money",mass:"/order/multi/simple",top10:"/top/users"};
+const ROUTES={"/":"home","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/order":"boosting","/services":"services","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs","/earn-money":"earnmoney","/pay":"topup","/order/multi/simple":"mass","/mass-order":"mass","/bonus":"referral","/profile/referrals":"referral","/top/users":"top10","/developer":"apidocs","/orders/all":"smmorders","/profile/settings":"profile","/support/dialog":"support","/menu":"menu","/legal":"terms"};
+const PATHS={home:"/",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/order",services:"/services",smmorders:"/smm-orders",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/settings",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/api-docs",earnmoney:"/earn-money",mass:"/order/multi/simple",top10:"/top/users",menu:"/menu"};
 const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
 function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const t=ROUTES[p];if(!t)return false;tab=t;smmOrderOpen=(p==="/smm-boost/order"||p==="/smm-order"||p==="/order");if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
 function focusSmmOrder(){if(!smmOrderOpen)return;setTimeout(()=>{const f=document.getElementById("smmform");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("blink")?.focus({preventScroll:true})}},80)}
@@ -1074,6 +1103,16 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
   <div class="card actcard"><div id=histlist></div></div>
   <script>renderHistory()<\/script>`},
  async transactions(){return V.history()},
+ menu(){const row=(t,icn,label)=>`<div class=dxrow onclick="go('${t}')">${ic(icn,22)}<span>${label}</span><span class=chev>›</span></div>`;
+ return `<div class=menutop><div class=balcard><small>${ic("wallet",13)} BALANCE</small><b>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh</b></div>
+ <div class=testus>TEST US,<span>START SMALL</span></div>
+ <button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>
+ <div class=disccard onclick="go('coupon')"><h3>Discount</h3><a href="#" onclick="return false">More info</a><div class=discblob><b>0%</b></div></div>
+ <div class=menulist>
+ ${row("mass","file","Mass order")}${row("apidocs","chip","API")}${row("top10","star","TOP-10")}${row("support","chat","Support")}${row("referral","gift","Bonus 12%")}${row("profile","gear","Profile")}
+ <div class=menusep></div>
+ ${row("terms","arrOut","legal")}${row("terms","arrOut","Terms of service")}${row("privacy","arrOut","Privacy policy")}${row("refund","arrOut","Refund policy")}
+ </div>`},
  privacy(){return legalPage("Privacy Policy",`
   <h3>What we collect</h3><p>Your name, username, email, wallet balance, transaction history and SMM order links.</p>
   <h3>How we use it</h3><p>Only to run ADEZGAINS: your account, KSh wallet, SMM boosting orders, support and security. We do not sell your data.</p>
@@ -1383,7 +1422,7 @@ function shell(inner){
  document.body.classList.toggle("guest",!me);
  const navItem=x=>`<a href="${pathFor(x[0])}" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],17)}</span>${x[2]}</a>`;
  const ticker=`<div class=ticker><div>${"Welcome to ADEZGAINS &nbsp;·&nbsp; Earn 12% on every deposit your referrals make &nbsp;·&nbsp; Deposit from as low as KSh 2 ($0.02) and start gaining &nbsp;·&nbsp; ".repeat(4)}</div></div>
- <div class=alertbar><span>Turn off <b>Flag for review</b> before ordering Instagram followers or they won't be delivered.</span></div>`;
+ <div class=alertbar><span style="flex:1">Turn off <b>"Flag for Review"</b> before ordering Instagram followers or they won't be delivered.</span><button class=g style="padding:4px 14px;font-size:12px;color:#FFD166!important;border-color:#FFD16688!important" onclick="go('support')">See How</button></div>`;
  if(!me)return ticker+`<div class=top><div class=logo><img class=mark src="/logo-icon.png?v=5" alt="ADEZGAINS logo"><span class=txt>ADEZGAINS</span></div><span style="margin-left:auto"></span><button class=g onclick="mode='login';go('auth')">SIGN IN</button><button onclick="mode='register';go('auth')">REGISTER</button></div>${inner}`;
  return ticker+`<div class=top>
  <div class=logo><img class=mark src="/logo-icon.png?v=5" alt="ADEZGAINS logo"><span class=txt>ADEZGAINS</span></div>
@@ -1403,7 +1442,8 @@ function shell(inner){
  <h4>MORE</h4>${NAV2.map(navItem).join("")}${me.role==="admin"?navItem(["admin","shield","Admin"]):""}
  <a href="#" onclick="out();return false"><span>${ic("power",17)}</span>Logout</a></nav></aside>
  <main class=maincol>${inner}</main></div>
- <button class=supportpill onclick="toggleSupport(true)"><span>●</span> SUPPORT</button>`;
+ <button class=supportpill onclick="toggleSupport(true)"><span>●</span> SUPPORT</button>
+ <nav class=mobbar><a href="/orders/all" class="${tab=="smmorders"?"on":""}" onclick="go('smmorders');return false">${ic("cart",21)}Orders</a><a href="/order" class="${tab=="boosting"?"on":""}" onclick="go('boosting');return false">${ic("plus",21)}Create</a><a href="/menu" class="${tab=="menu"?"on":""}" onclick="go('menu');return false">${ic("grid",21)}Menu</a></nav>`;
 }
 async function draw(){
  if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services"].includes(tab)?await V[tab]():V.home());if(tab=="home")loadPublicStats();return}
