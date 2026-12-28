@@ -1134,7 +1134,7 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
  <button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>
  <div class=disccard onclick="go('coupon')"><h3>Discount</h3><a href="#" onclick="return false">More info</a><div class=discblob><b>0%</b></div></div>
  <div class=menulist>
- ${row("mass","file","Mass order")}${row("apidocs","chip","API")}${row("top10","star","TOP-10")}${row("support","chat","Support")}${row("referral","gift","Bonus 12%")}${row("profile","gear","Profile")}
+ ${row("mass","file","Mass order")}${row("apidocs","chip","API")}${row("top10","star","TOP-10")}${row("support","chat","Support")}${row("referral","gift","Bonus 12%")}${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}
  <div class=menusep></div>
  ${row("terms","arrOut","legal")}${row("terms","arrOut","Terms of service")}${row("privacy","arrOut","Privacy policy")}${row("refund","arrOut","Refund policy")}
  </div>`},
@@ -1463,7 +1463,7 @@ function shell(inner){
  <a href="#" onclick="go('profile');return false">${ic("gear")} Profile</a>
  <a href="#" onclick="out();return false">${ic("power")} Logout</a></div></div>
  <div class=layout><aside class=rail><nav class=nav>${NAV.map(navItem).join("")}
- <h4>MORE</h4>${NAV2.map(navItem).join("")}${me.role==="admin"?navItem(["admin","shield","Admin"]):""}
+ <h4>MORE</h4>${NAV2.map(navItem).join("")}${me.role==="admin"||me.superAdmin?navItem(["admin","shield","Admin"]):""}
  <a href="#" onclick="out();return false"><span>${ic("power",17)}</span>Logout</a></nav></aside>
  <main class=maincol>${inner}</main></div>
  <button class=supportpill onclick="toggleSupport(true)"><span>●</span> SUPPORT</button>
