@@ -408,7 +408,11 @@ app.post("/api/admin/earn/:id/reject",auth(true),wrap(async(req,res)=>{const c=a
  await create("notifications",{title:"Earn Money proof not approved",body:"Your "+c.title+" proof was not approved."+(reason?" Reason: "+reason:"")+" You can submit new proof.",link:"/earn-money",target:"user",userId:c.userId,by:SUPPORT_EMAIL,readBy:[]});
  res.json({ok:1,claim:earnView(upd)})}));
 app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ manualPayment:x.manualPayment, mpesaTill:x.mpesaTill, usdKshRate: USD_KSH, topupPackages: TOPUP_PACKAGES, currency: "KES", superAdminEmails: SUPER_ADMIN_EMAILS, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, iconUrl:x.iconUrl, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, darajaConfigured: darajaOk(x), darajaEnv:x.darajaEnv, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup, boostingProfitPercent: x.boostingProfitPercent })}));
-app.get("/api/top-users", auth(), wrap(async (req,res)=>{ const now=new Date(); const orders=(await all("boostOrders")).filter(o=>{const d=new Date(o.createdAt||0);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()&&o.status!=="failed"}); const by={}; for(const o of orders)by[o.user]=(by[o.user]||0)+1; const users=await all("users"); const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([id,n])=>{const u=users.find(x=>x._id===id);return{name:(u&&(u.username||u.name))||"user",orders:n}}); res.json({users:top}); }));
+app.get("/api/top-users", auth(), wrap(async (req,res)=>{ const now=new Date(); const orders=(await all("boostOrders")).filter(o=>{const d=new Date(o.createdAt||0);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()&&o.status!=="failed"}); const by={}; for(const o of orders)by[o.user]=(by[o.user]||0)+1; const users=await all("users"); const ranked=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+ const mask=n=>{n=String(n||"user");return n.length<=2?n[0]+"***":n.slice(0,2)+"***"+n.slice(-1)};
+ const top=ranked.slice(0,10).map(([id,n])=>{const u=users.find(x=>x._id===id);const mine=id===req.user._id;return{name:mine?((u&&(u.username||u.name))||"you"):mask(u&&(u.username||u.name)),orders:n,you:mine}});
+ const myIdx=ranked.findIndex(([id])=>id===req.user._id);
+ res.json({users:top,yourPlace:myIdx>=0?myIdx+1:null,yourOrders:myIdx>=0?ranked[myIdx][1]:0}); }));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, orders] = await Promise.all([all("users"), all("boostOrders")]);
   res.json({ users: users.length, boostOrders: orders.length, orders: orders.length });
@@ -429,7 +433,8 @@ app.get("/api/referral", auth(), wrap(async (req, res) => {
   const earned=(await all("pays")).filter(x=>x.user===req.user._id&&x.type==="referral-bonus").reduce((a,x)=>a+(x.coins||0),0);
   const code = req.user.username || req.user._id; const refBonus=(await siteSettings()).referralBonus;
   res.json({ link: baseOf(req) + "/?ref=" + encodeURIComponent(code), code, username: req.user.username || "", count: referrals.length, commission: earned, earnedCents: earned, bonusPerReferral: refBonus,
-    referrals: referrals.map(u=>({ name: u.name || u.username || "User", username: u.username || "", avatar: u.avatar || "", createdAt: u.createdAt || "", earnedCents: refBonus })) });
+    referrals: referrals.map(u=>({ name: u.name || u.username || "User", username: u.username || "", avatar: u.avatar || "", createdAt: u.createdAt || "", earnedCents: refBonus })),
+    payouts:(await all("pays")).filter(x=>x.user===req.user._id&&/referral/.test(x.type||"")).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).map(x=>({coins:x.coins,title:x.title||x.type,createdAt:x.createdAt})) });
 }));
 const recordTx = (user, coins, type, title, extra={}) => create("pays", { user, ref: extra.ref || (type + "-" + newId().slice(0,8)), coins, amount: extra.amount ?? +(Math.abs(coins)/100).toFixed(2), status: extra.status || "success", type, title, ...extra });
 function txTitle(x, boostByRef) {
@@ -590,6 +595,12 @@ async function boostApi(params){
 }
 const boostCoinsWith=(cfg,rate,qty)=>Math.max(1,Math.ceil(Number(rate)*Number(qty)/1000*cfg.boostingMarkup*cfg.boostingCoinRate*100)); // KSh cents
 const boostCoins=async(rate,qty)=>boostCoinsWith(await siteSettings(),rate,qty);
+const DISCOUNT_TIERS=[[1000000,5],[500000,4],[200000,3],[100000,2],[50000,1]]; // spent cents -> %
+async function userDiscount(uid){const spent=(await all("boostOrders")).filter(o=>o.user===uid&&!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
+ const pct=(DISCOUNT_TIERS.find(([t])=>spent>=t)||[0,0])[1];
+ const next=[...DISCOUNT_TIERS].reverse().find(([t])=>spent<t);
+ return {pct,spentCents:spent,nextTier:next?{spentCents:next[0],pct:next[1]}:null,tiers:DISCOUNT_TIERS.map(([t,p])=>({spentCents:t,pct:p}))}}
+const applyDiscount=(coins,pct)=>Math.max(1,Math.ceil(coins*(100-pct)/100));
 async function boostServices(force){
   if(!force&&Date.now()-boostCache.at<5*60000&&boostCache.services.length) return boostCache.services;
   const cfg=await siteSettings();
@@ -609,7 +620,7 @@ app.get("/api/boosting/config",auth(),wrap(async(req,res)=>{
   const mine=orders.filter(o=>o.user===req.user._id);
   const totalSpentCents=mine.filter(o=>!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
   const bc=await siteSettings();res.json({configured:!!(bc.boostingUrl&&bc.boostingKey),markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,coinRate:bc.boostingCoinRate,currency:bc.boostingCurrency,usdRate:bc.boostingUsdRate,usdKshRate:USD_KSH,
-    ordersHandled:orders.filter(o=>o.status!=="failed").length,myOrders:mine.length,totalSpentCents,totalSpentKsh:+(totalSpentCents/100).toFixed(2),totalSpentUsd:+(totalSpentCents/100/USD_KSH).toFixed(2),balance:req.user.coins||0,balanceKsh:+((req.user.coins||0)/100).toFixed(2)});
+    ordersHandled:orders.filter(o=>o.status!=="failed").length,discount:await userDiscount(req.user._id),myOrders:mine.length,totalSpentCents,totalSpentKsh:+(totalSpentCents/100).toFixed(2),totalSpentUsd:+(totalSpentCents/100/USD_KSH).toFixed(2),balance:req.user.coins||0,balanceKsh:+((req.user.coins||0)/100).toFixed(2)});
 }));
 app.get("/api/public/services",wrap(async(req,res)=>{const bc=await siteSettings();if(!(bc.boostingUrl&&bc.boostingKey))return res.json({configured:false,services:[]});const services=await boostServices();res.json({configured:true,services})}));
 app.get("/api/boosting/services",auth(),wrap(async(req,res)=>{
@@ -622,8 +633,8 @@ app.post("/api/boosting/quote",auth(),wrap(async(req,res)=>{
   if(!svc) throw new Error("Service not found — refresh services");
   const qty=Math.trunc(+req.body.quantity);
   if(!(qty>=1)) throw new Error("Quantity required");
-  const coins=await boostCoins(svc.rate,qty),balance=req.user.coins||0;
-  res.json({service:svc.id,quantity:qty,min:svc.min,max:svc.max,coins,chargeCents:coins,chargeKsh:+(coins/100).toFixed(2),chargeUsd:+(coins/100/USD_KSH).toFixed(2),balance,balanceAfter:balance-coins,sufficient:balance>=coins,withinLimits:qty>=svc.min&&qty<=svc.max});
+  const disc=await userDiscount(req.user._id);const coins=applyDiscount(await boostCoins(svc.rate,qty),disc.pct),balance=req.user.coins||0;
+  res.json({service:svc.id,quantity:qty,min:svc.min,max:svc.max,coins,chargeCents:coins,chargeKsh:+(coins/100).toFixed(2),chargeUsd:+(coins/100/USD_KSH).toFixed(2),balance,balanceAfter:balance-coins,discountPct:disc.pct,sufficient:balance>=coins,withinLimits:qty>=svc.min&&qty<=svc.max});
 }));
 app.get("/api/boosting/orders",auth(),wrap(async(req,res)=>res.json((await all("boostOrders")).filter(o=>o.user===req.user._id))));
 app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
@@ -633,14 +644,15 @@ app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
   const svc=(await boostServices()).find(x=>x.id===serviceId);
   if(!svc) throw new Error("Service not found — refresh services");
   if(qty<svc.min||qty>svc.max) throw new Error(`Quantity must be ${svc.min}–${svc.max} for this service`);
-  const coins=await boostCoins(svc.rate,qty);
+  const disc=await userDiscount(req.user._id);const coins=applyDiscount(await boostCoins(svc.rate,qty),disc.pct);
   const me=await getById("users",req.user._id);
   if(!me||(me.coins||0)<coins) throw new Error(`Not enough KSh balance — need ${fmtKsh(coins)}, top up wallet first`);
   await incCoins(req.user._id,-coins);
-  const bcfg=await siteSettings();const order=await create("boostOrders",{user:req.user._id,service:svc.id,serviceName:svc.name,category:svc.category,quality:svc.quality,qualityLabel:svc.qualityLabel,qualityColor:svc.qualityColor,link,quantity:qty,rate:svc.rate,providerCurrency:bcfg.boostingCurrency,coinRate:bcfg.boostingCoinRate,coins,profitPercent:bcfg.boostingProfitPercent,markup:bcfg.boostingMarkup,status:"placing"});
+  const bcfg=await siteSettings();const order=await create("boostOrders",{user:req.user._id,service:svc.id,serviceName:svc.name,category:svc.category,quality:svc.quality,qualityLabel:svc.qualityLabel,qualityColor:svc.qualityColor,link,quantity:qty,rate:svc.rate,providerCurrency:bcfg.boostingCurrency,coinRate:bcfg.boostingCoinRate,coins,discountPct:disc.pct,profitPercent:bcfg.boostingProfitPercent,markup:bcfg.boostingMarkup,status:"placing"});
   try{
     const params={action:"add",service:svc.id,link,quantity:String(qty)};
     if(req.body.comments)params.comments=String(req.body.comments).slice(0,2000);
+    if(req.body.dripfeed&&svc.dripfeed){params.runs=String(Math.max(1,Math.trunc(+req.body.runs)||2));params.interval=String(Math.max(1,Math.trunc(+req.body.interval)||60))}
     const j=await boostApi(params);
     const pid=j.order??j.id; if(!pid) throw new Error("Provider did not return an order id");
     const saved=await update("boostOrders",order._id,{providerOrder:String(pid),status:"pending"});
@@ -668,6 +680,37 @@ app.post("/api/boosting/orders/:id/status",auth(),wrap(async(req,res)=>{
   }
   res.json(await update("boostOrders",o._id,patch));
 }));
+app.post("/api/boosting/orders/:id/refill",auth(),wrap(async(req,res)=>{
+  const o=await getById("boostOrders",req.params.id);
+  if(!o||o.user!==req.user._id||!o.providerOrder) throw new Error("Order not found");
+  const j=await boostApi({action:"refill",order:o.providerOrder});
+  res.json({ok:true,refill:j.refill||j.id||null,status:j.status||"refill requested"})}));
+app.post("/api/boosting/orders/:id/cancel",auth(),wrap(async(req,res)=>{
+  const o=await getById("boostOrders",req.params.id);
+  if(!o||o.user!==req.user._id||!o.providerOrder) throw new Error("Order not found");
+  const j=await boostApi({action:"cancel",order:o.providerOrder});
+  res.json({ok:true,cancel:j.cancel??true,note:"Refund applies when provider confirms cancellation — refresh status."})}));
+app.delete("/api/settings/account",auth(),jwtOnly,wrap(async(req,res)=>{
+  const u=await getById("users",req.user._id);
+  if(!u||!u.hash||!(await bcrypt.compare(req.body?.password||"",u.hash))) throw new Error("Password incorrect");
+  if(isSuper(u)) throw new Error("Super admin account cannot be deleted here");
+  await remove("users",u._id);res.json({ok:true,deleted:true})}));
+/* Standard SMM API v2: POST key + action */
+app.post("/api/v2",wrap(async(req,res)=>{
+  const key=String(req.body?.key||"");if(!key)return res.status(401).json({error:"key required"});
+  const u=await findOne("users",x=>x.apiKeyHash===apiKeyHash(key));
+  if(!u)return res.status(401).json({error:"Invalid API key"});
+  req.user=u;const action=String(req.body.action||"");
+  if(action==="balance")return res.json({balance:+((u.coins||0)/100).toFixed(2),currency:"KES"});
+  if(action==="services"){const svcs=await boostServices();return res.json(svcs.map(x=>({service:x.id,name:x.name,type:x.type,category:x.category,rate:+(x.coinsPer1000/100).toFixed(4),min:x.min,max:x.max,refill:x.refill,cancel:x.cancel})))}
+  if(action==="status"||action==="refill"||action==="cancel"){
+    const o=(await all("boostOrders")).find(x=>x.user===u._id&&(x.providerOrder===String(req.body.order)||x._id===String(req.body.order)));
+    if(!o)return res.status(404).json({error:"Order not found"});
+    if(action==="status")return res.json({charge:+(o.coins/100).toFixed(2),start_count:o.startCount??0,status:o.status,remains:o.remains??o.quantity,currency:"KES"});
+    const j=await boostApi({action,order:o.providerOrder});return res.json(j)}
+  if(action==="add"){req.body={service:req.body.service,link:req.body.link,quantity:req.body.quantity};
+    return res.status(400).json({error:"Use POST /api/v1/smm/order with X-API-Key to create orders"})}
+  return res.status(400).json({error:"Unknown action"})}));
 app.get("/api/admin/boosting/balance",auth(true),wrap(async(req,res)=>res.json(await boostApi({action:"balance"}))));
 
 

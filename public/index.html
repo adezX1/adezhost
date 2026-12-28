@@ -734,6 +734,20 @@ body.dark .idpill{background:#162635;color:#D7E3EC}
 .stepper input{text-align:center;margin:5px 8px}
 .orangenote{background:#FFF3E0;border:1px solid #F5A62355;color:#8A5A00;border-radius:12px;padding:13px 15px;margin:14px 0;font-size:13.5px}
 body.dark .orangenote{background:#2A1E08;color:#FFD166}
+
+.searchwrap{position:relative}.searchdrop{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card,#fff);border:1px solid var(--bd);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.18);z-index:60;max-height:340px;overflow:auto}
+body.dark .searchdrop{background:#0F1D2B}
+.searchdrop .flowrow{padding:11px 14px}
+.chipsrow{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chipsrow button{background:#EFF4FA!important;color:#14161A!important;border:1px solid var(--bd);padding:8px 16px}
+body.dark .chipsrow button{background:#162635!important;color:#EDF3F8!important}
+.chipsrow button.on{background:#32C74B!important;color:#fff!important}
+.gauge{height:14px;border-radius:999px;background:#E4E6EE;overflow:hidden}
+body.dark .gauge{background:#162635}
+.gauge i{display:block;height:100%;background:linear-gradient(90deg,#32C74B,#7BE495);border-radius:999px}
+.favbtn{background:transparent!important;color:var(--mu);font-size:20px;padding:4px 8px}
+.favbtn.on{color:#F5A623}
+.switch{position:relative;width:52px;height:28px;flex:none}
 </style></head><body>
 <div id="splash"><div><div class=loadwrap><img class=splashlogo src="/logo-icon.png?v=5" alt="ADEZGAINS logo"></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
@@ -1062,8 +1076,14 @@ const V={
     <h3 style="margin:2px 0 4px">Place order</h3>
     <div id=bselsummary></div>
     <label>Link</label><input id=blink required placeholder="https://instagram.com/username or post link" autocomplete="off">
-    <label>Quantity</label><input id=bqty type=number min=1 step=1 value=1000 oninput="boostTotal()">
+    <label>Amount</label><div class=chipsrow>${[100,500,1000,2500,5000].map(n=>`<button type=button onclick="setQty(${n})">${n.toLocaleString()}</button>`).join("")}<button type=button onclick="document.getElementById('bqty').focus()">Choose own</button></div>
+   <label>Quantity</label><input id=bqty type=number min=1 step=1 value=1000 oninput="boostTotal()">
     <p class=mu id=bminmax style="margin:6px 0 0"></p>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span><b>Speed</b><span class=mu style="display:block">${/instant|fast/i.test(s.name)?"Fast":"Normal"} · ${s.refill?"Refill":"No refill"} · ${s.cancel?"Cancel allowed":"No cancel"}</span></span><button type=button class="favbtn ${isFav(s.id)?"on":""}" title="Favorite" onclick="toggleFav('${esc(s.id)}',this)">★</button></div>
+   <div class=gauge><i style="width:${/instant|fast/i.test(s.name)?90:/slow/i.test(s.name)?30:60}%"></i></div>
+   ${s.dripfeed?`<label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;margin-top:14px"><input type=checkbox id=bdrip style="width:auto;margin:0"> Drip-feed</label>
+   <div id=bdripfields style="display:none"><label>Runs</label><input id=bruns type=number value=2 min=2><label>Interval (minutes)</label><input id=binterval type=number value=60 min=1></div>
+   <script>document.getElementById('bdrip').onchange=e=>document.getElementById('bdripfields').style.display=e.target.checked?'block':'none'<\/script>`:""}
     <div class=chargebox id=bcharge></div>
     <p class=err id=boe></p><p class=ok id=boo></p>
     <button id=bplace style="width:100%;padding:15px">Place order</button>
@@ -1185,7 +1205,7 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
  return `<div class=menutop><div class=balcard><small>${ic("wallet",13)} BALANCE</small><b>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh</b></div>
  <div class=testus>TEST US,<span>START SMALL</span></div>
  <button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>
- <div class=disccard onclick="go('coupon')"><h3>Discount</h3><a href="#" onclick="return false">More info</a><div class=discblob><b>0%</b></div></div>
+ <div class=disccard onclick="go('coupon')"><h3>Discount</h3><a href="#" onclick="return false">More info</a><div class=discblob><b>${window.discountPct||0}%</b></div></div>
  <div class=menulist>
  ${row("mass","file","Mass order")}${row("apidocs","chip","API")}${row("top10","star","TOP-10")}${row("support","chat","Support")}${row("referral","gift","Bonus 12%")}${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}
  <div class=menusep></div>
@@ -1322,9 +1342,15 @@ function flowRender(){
   <form onsubmit="boostOrder(event)" style="max-width:640px">
    <div class=flowrow style="cursor:default"><span class=idpill>#${esc(s.id)}</span><b>${esc(s.name)}</b><span class=svcpricegreen>${money(s.coinsPer1000)}<small style="display:block;color:var(--mu)">Ksh / 1000</small></span></div>
    <label>Link</label><input id=blink required placeholder="https://…" autocomplete="off">
+   <label>Amount</label><div class=chipsrow>${[100,500,1000,2500,5000].map(n=>`<button type=button onclick="setQty(${n})">${n.toLocaleString()}</button>`).join("")}<button type=button onclick="document.getElementById('bqty').focus()">Choose own</button></div>
    <label>Quantity</label>
    <div class=stepper><button type=button class=g onclick="stepQty(-100)">−</button><input id=bqty type=number min=1 step=1 value="${Math.min(s.max,Math.max(s.min,1000))}" oninput="boostTotal()"><button type=button class=g onclick="stepQty(100)">+</button></div>
    <p class=mu id=bminmax style="margin:6px 0 0"></p>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span><b>Speed</b><span class=mu style="display:block">${/instant|fast/i.test(s.name)?"Fast":"Normal"} · ${s.refill?"Refill":"No refill"} · ${s.cancel?"Cancel allowed":"No cancel"}</span></span><button type=button class="favbtn ${isFav(s.id)?"on":""}" title="Favorite" onclick="toggleFav('${esc(s.id)}',this)">★</button></div>
+   <div class=gauge><i style="width:${/instant|fast/i.test(s.name)?90:/slow/i.test(s.name)?30:60}%"></i></div>
+   ${s.dripfeed?`<label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;margin-top:14px"><input type=checkbox id=bdrip style="width:auto;margin:0"> Drip-feed</label>
+   <div id=bdripfields style="display:none"><label>Runs</label><input id=bruns type=number value=2 min=2><label>Interval (minutes)</label><input id=binterval type=number value=60 min=1></div>
+   <script>document.getElementById('bdrip').onchange=e=>document.getElementById('bdripfields').style.display=e.target.checked?'block':'none'<\/script>`:""}
    <div class=chargebox id=bcharge></div>
    <div class=orangenote>Make sure the account or post is <b>public</b> and the link is correct before ordering. Do not change the username or delete the post while the order runs.</div>
    <p class=err id=boe></p><p class=ok id=boo></p>
@@ -1343,8 +1369,116 @@ V.boosting=async()=>{
  const j=await api("/boosting/services").catch(e=>({configured:false,services:[],note:e.message}));
  if(!j.configured)return balRow()+`<h2>choose social media</h2><p class=mu>Services temporarily unavailable.</p>`;
  boostSvcs=j.services||[];boostMarkup=j.markup||boostMarkup;boostCoinRate=j.coinRate||1;
- return balRow()+`<input class=ordsearch placeholder="Search service or order id" value="${esc(boostQuery)}" oninput="boostQuery=this.value;flowRender()"><div id=flow></div><script>flowRender()<\/script>`;
+ const cfgB=await api("/boosting/config").catch(()=>({}));window.discountPct=cfgB.discount?.pct||0;window.discountInfo=cfgB.discount||null;
+ return balRow()+`<div class=searchwrap><input class=ordsearch placeholder="Search service or order id" value="${esc(boostQuery)}" oninput="boostQuery=this.value;searchDrop()" onfocus="searchDrop()"><div id=searchdrop></div></div><div id=flow></div><script>flowRender()<\/script>`;
 };
+
+
+/* Full Delix check additions */
+function isFav(id){try{return (JSON.parse(localStorage.favs||"[]")).includes(String(id))}catch{return false}}
+function toggleFav(id,btn){let f=[];try{f=JSON.parse(localStorage.favs||"[]")}catch{};id=String(id);
+ f=f.includes(id)?f.filter(x=>x!==id):[...f,id];localStorage.favs=JSON.stringify(f);if(btn)btn.classList.toggle("on",f.includes(id))}
+function setQty(n){const q=$("#bqty");if(q){q.value=n;boostTotal()}}
+function searchDrop(){const el=$("#searchdrop");if(!el)return;const q=boostQuery.trim().toLowerCase();
+ if(!q){el.innerHTML="";flowRender();return}
+ const list=boostSvcs.filter(x=>boostSearchMatch(x,q)).slice(0,8);
+ el.innerHTML=`<div class=searchdrop>${list.map(x=>`<div class=flowrow onclick="pickFlowSvc('${esc(x.id)}')"><span class=idpill>#${esc(x.id)}</span><b>${esc(x.name)}</b><span class=svcpricegreen>${money(x.coinsPer1000)}<small style="display:block;color:var(--mu)">Ksh / 1000</small></span></div>`).join("")||'<div class=flowrow>No services match</div>'}</div>`;
+ flowRender()}
+document.addEventListener("click",e=>{if(!e.target.closest(".searchwrap")){const d=$("#searchdrop");if(d)d.innerHTML=""}});
+let bonusTab="referral";
+const _ref2=V.referral;
+V.referral=async()=>{const r=await api("/referral");const link=r.link||(location.origin+"/?ref="+encodeURIComponent(me.username||me._id));
+ const tabs=`<div class=dxtabs>${[["referral","Referral"],["stats","Statistics"],["payouts","Payout history"]].map(([k,l])=>`<button class="${bonusTab===k?"on":""}" onclick="bonusTab='${k}';draw()">${l}</button>`).join("")}</div>`;
+ let body="";
+ if(bonusTab==="stats")body=`<div class=statgrid><div class=statcard><div class=mu>Invited</div><b style="font-size:24px">${r.count||0}</b></div>
+  <div class=statcard><div class=mu>Total income</div><b style="font-size:24px">${money(r.earnedCents||0)}</b></div></div>
+  ${(r.referrals||[]).map(u=>`<div class=dxrow><div><b>${esc(u.name)}</b><div class=mu>@${esc(u.username)} · ${fmtDate(u.createdAt)}</div></div></div>`).join("")||'<p class=mu>You have not invited any referrals yet</p>'}`;
+ else if(bonusTab==="payouts")body=(r.payouts||[]).length?r.payouts.map(x=>`<div class=dxrow><div><b>${esc(x.title||"Referral bonus")}</b><div class=mu>${fmtDate(x.createdAt)}</div></div><b style="color:#32C74B">+${money(x.coins)}</b></div>`).join(""):'<p class=mu>No referral payouts yet. Bonuses credit to your wallet automatically.</p>';
+ else body=`<p>Invite users and get <b style="color:#32C74B">12%</b> of their payments.<br><span class=mu>Funds are added to your balance automatically. Plus KSh 6.95 when they sign up.</span></p>
+  <label>Your invite link</label><div style="display:flex;gap:8px;max-width:560px"><input id=rl readonly value="${esc(link)}" style="margin:0"><button onclick="copyRef(this)">Copy</button></div>
+  <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px">
+  <a href="https://wa.me/?text=${encodeURIComponent('Join ADEZGAINS with my link: '+link)}" target=_blank rel=noopener><button class=g>Share on WhatsApp</button></a>
+  <a href="https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Join ADEZGAINS')}" target=_blank rel=noopener><button class=g>Share on Telegram</button></a>
+  <button class=g onclick="navigator.share?navigator.share({url:'${esc(link)}'}):copyRef(this)">Share</button></div>
+  <p>Balance - <b>${money(me.coins)}</b></p>`;
+ return `<h2 style="margin:0">Affiliate system</h2>${tabs}${body}`};
+let profTab="settings";
+const _profile=V.profile;
+V.profile=async()=>{
+ const head=`<div class=card style="max-width:640px;margin:0 auto 14px;display:flex;gap:14px;align-items:center">
+  ${avatarSrc(me.avatar)?`<img class=avatar src="${avatarSrc(me.avatar)}" style="width:56px;height:56px">`:`<span class=avatar style="width:56px;height:56px;display:grid;place-items:center">${esc((me.name||"A")[0].toUpperCase())}</span>`}
+  <div><b style="font-size:18px">${esc(me.name||"")}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email||"")}</div>
+  <div class=mu>Balance <b style="color:#32C74B">${money(me.coins)}</b> · Discount ${window.discountPct||0}%</div></div></div>
+  <div class=dxtabs style="max-width:640px;margin:0 auto 14px">
+  <button class="${profTab==="settings"?"on":""}" onclick="profTab='settings';draw()">Settings</button>
+  <button class="${profTab==="balance"?"on":""}" onclick="profTab='balance';draw()">Balance history</button></div>`;
+ if(profTab==="balance"){const hist=await api("/transactions").catch(()=>[]);
+  return head+`<div style="max-width:640px;margin:0 auto">${hist.length?hist.map(x=>`<div class=dxrow><div><b>${esc(x.title||x.type)}</b><div class=mu>${fmtDate(x.createdAt)} · ${esc(x.ref||"")} · ${esc(x.status||"")}</div></div><b style="color:${x.coins>=0?"#32C74B":"#f87171"}">${x.coins>=0?"+":""}${money(x.coins)}</b></div>`).join(""):'<p class=mu>No balance history yet.</p>'}</div>`}
+ return head+await _profile()+`<div class=card style="max-width:560px;margin:14px auto;border-color:#f8717155">
+  <h3 style="margin-top:0;color:#f87171">Delete account</h3>
+  <p class=mu>Permanently deletes your account. Wallet balance and order history cannot be recovered.</p>
+  <label>Password</label><input id=delpass type=password placeholder="Your password">
+  <p class=err id=dele></p><button style="background:#dc2626" onclick="deleteAccount()">Delete my account</button></div>`};
+async function deleteAccount(){if(!await adezConfirm("Delete your account permanently?",{confirmText:"Delete account"}))return;
+ try{await api("/settings/account","DELETE",{password:$("#delpass").value});out()}catch(x){$("#dele").textContent=x.message}}
+let apiTab="services";
+V.apidocs=async()=>{const base=location.origin;
+ const methods={services:["Services","GET "+base+"/api/v1/smm/services\nPOST "+base+"/api/v2  {key, action:\"services\"}","List services, rate in KSh per 1000."],
+  create:["Create","POST "+base+"/api/v1/smm/order\n{\"service\":\"123\",\"link\":\"https://…\",\"quantity\":1000}","Place order, charges KSh with your discount."],
+  status:["Status","GET "+base+"/api/v1/smm/status/ORDER_ID\nPOST "+base+"/api/v2  {key, action:\"status\", order}","Order status, remains, charge."],
+  balance:["Balance","GET "+base+"/api/v1/balance\nPOST "+base+"/api/v2  {key, action:\"balance\"}","Wallet balance in KSh."],
+  refill:["Refill","POST "+base+"/api/v2  {key, action:\"refill\", order}","Request refill for a refill service order."],
+  cancel:["Cancel","POST "+base+"/api/v2  {key, action:\"cancel\", order}","Request cancel; refund on provider confirmation."]};
+ const m=methods[apiTab];
+ return `<h2 style="margin:0">API</h2>
+ <div class=card style="margin:14px 0"><label>API URL</label>
+ <div style="display:flex;gap:8px"><input id=apiurl readonly value="${base}/api/v2" style="margin:0"><button onclick="navigator.clipboard.writeText('${base}/api/v2');this.textContent='Copied'">Copy</button></div>
+ <label style="margin-top:12px;display:block">Your API key</label><div id=apikeybox><p class=mu>Loading…</p></div>
+ <p class=mu>Send key as <code>X-API-Key</code> header (v1) or <code>key</code> field (v2). Rate limit 60/min. Keep it secret.</p></div>
+ <div class=dxtabs>${Object.entries(methods).map(([k,v])=>`<button class="${apiTab===k?"on":""}" onclick="apiTab='${k}';draw()">${v[0]}</button>`).join("")}</div>
+ <div class=card><h3 style="margin-top:0">${m[0]}</h3><p class=mu>${m[2]}</p>
+ <pre style="white-space:pre-wrap;background:#0B141D;color:#D7E3EC;padding:14px;border-radius:12px;overflow:auto">${esc(m[1])}</pre>
+ <pre style="white-space:pre-wrap;background:#0B141D;color:#D7E3EC;padding:14px;border-radius:12px;overflow:auto">const r = await fetch("${base}/api/v1/balance", {
+  headers: { "X-API-Key": "adez_your_key_here" }
+});
+console.log(await r.json());</pre></div>
+ <script>loadApiKey()<\/script>`};
+V.support=()=>`<h2 style="margin:0">Chat with us</h2>
+ <div class=dxrow onclick="toggleSupport(true)"><span class=pic>?</span><div><b>Ask anything</b><div class=mu>Write to us at support and we will try to help as soon as possible.</div></div><span class=chev>›</span></div>
+ <a class=dxrow href="https://wa.me/254111783552" target=_blank rel=noopener style="color:inherit">${waLogo(34)}<div><b>WhatsApp</b><div class=mu>+254 111 783 552</div></div><span class=chev>›</span></a>
+ <a class=dxrow href="${WA_GROUP}" target=_blank rel=noopener style="color:inherit">${waLogo(34)}<div><b>WhatsApp Group</b><div class=mu>Community support and updates</div></div><span class=chev>›</span></a>
+ <a class=dxrow href="${WA_CHANNEL}" target=_blank rel=noopener style="color:inherit">${waLogo(34)}<div><b>WhatsApp Channel</b><div class=mu>Announcements</div></div><span class=chev>›</span></a>
+ <div class=dxrow><span class=pic>${ic("chat",18)}</span><div><b>Telegram</b><div class=mu>Share ADEZGAINS on Telegram from Bonus 12% — support chat is here and on WhatsApp.</div></div></div>
+ <p class=mu>Email: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p>`;
+const _top10=V.top10;
+V.top10=async()=>{const j=await api("/top-users").catch(()=>({users:[]}));
+ const mon=new Date().toLocaleString("en-GB",{month:"long"});
+ return `<h2 style="margin:0">${mon} TOP-10 by orders</h2>
+ ${j.yourPlace?`<div class=card style="margin:14px 0;border-color:#32C74B"><b>Your place: #${j.yourPlace}</b> <span class=mu>· ${j.yourOrders} orders this month</span></div>`:'<p class=mu>Place an order to enter the TOP-10.</p>'}
+ ${j.users.length?j.users.map((u,i)=>`<div class=dxrow style="${u.you?"border-color:#32C74B":""}"><b style="font-size:20px;width:34px">${i+1}</b><div><b>${esc(u.name)}${u.you?" (you)":""}</b> <span class=mu>· ${u.orders.toLocaleString()} orders</span></div></div>`).join(""):'<p class=mu>No orders yet this month.</p>'}`};
+const _menu=V.menu;
+V.menu=async()=>{const cfgB=await api("/boosting/config").catch(()=>({}));window.discountPct=cfgB.discount?.pct||window.discountPct||0;
+ return `<div class=card style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+ ${avatarSrc(me.avatar)?`<img class=avatar src="${avatarSrc(me.avatar)}" style="width:52px;height:52px">`:`<span class=avatar style="width:52px;height:52px;display:grid;place-items:center">${esc((me.name||"A")[0].toUpperCase())}</span>`}
+ <div style="flex:1"><b>${esc(me.name||"")}</b><div class=mu>@${esc(me.username||"")} · ${money(me.coins)}</div></div>
+ <button class=g onclick="out()">Logout</button></div>`+_menu()};
+V.terms=()=>legalPage("Legal",`
+ <h3>Terms of Service</h3><p>ADEZGAINS lets you top up a KSh wallet and order SMM boosting services. Keep your password private; do not use the service for spam, fraud, or anything illegal.</p>
+ <h3>Wallet and pricing</h3><p>Prices are in KSh (USD shown too). Top-ups via M-Pesa credit your wallet. Discount tiers apply automatically by total spent: 1% from KSh 500, 2% from KSh 1,000, 3% from KSh 2,000, 4% from KSh 5,000, 5% from KSh 10,000.</p>
+ <h3>Privacy Policy</h3><p>We collect your name, username, email, wallet and order links only to run ADEZGAINS. We do not sell your data and never store your M-Pesa PIN.</p>
+ <h3>Refund Policy</h3><p>Failed or provider-cancelled orders refund to your KSh wallet automatically. Delivered or in-progress orders are not refundable.</p>
+ <h3>Contact</h3><p>Support: ${SUPPORT_EMAIL} · WhatsApp +254 111 783 552.</p>`);
+V.privacy=V.terms;V.refund=V.terms;
+/* Discount card on coupon page */
+const _coupon=V.coupon;
+V.coupon=async()=>{const cfgB=await api("/boosting/config").catch(()=>({}));const d=cfgB.discount||{pct:0,spentCents:0,tiers:[]};
+ window.discountPct=d.pct;
+ const next=d.nextTier,prog=next?Math.min(100,Math.round(d.spentCents/next.spentCents*100)):100;
+ return `<h2 style="margin:0">Discount ${d.pct}%</h2>
+ <div class=card style="margin:14px 0"><p style="margin-top:0">You have spent <b>${money(d.spentCents)}</b>.${next?` Spend <b>${money(next.spentCents-d.spentCents)}</b> more to reach <b>${next.pct}%</b> discount.`:" Maximum discount reached."}</p>
+ <div class=gauge><i style="width:${prog}%"></i></div>
+ ${(d.tiers||[]).map(t=>`<div class=dxrow><div><b>${t.pct}% discount</b><div class=mu>from ${money(t.spentCents)} spent</div></div><b style="color:${d.spentCents>=t.spentCents?"#32C74B":"var(--mu)"}">${d.spentCents>=t.spentCents?"Active":"Locked"}</b></div>`).join("")}
+ <p class=mu>Discount applies automatically to every SMM order.</p></div>`+await _coupon()};
 
 const _topup=V.topup;
 V.topup=async()=>`<h2 style="margin:0 0 6px">Choose payment system</h2>
@@ -1504,13 +1638,13 @@ function boostSummary(){const s=boostSvcs.find(x=>x.id===boostSel),el=$("#bselsu
 function boostTotal(){
  const s=boostSvcs.find(x=>x.id===boostSel),qEl=$("#bqty"),box=$("#bcharge"),btn=$("#bplace"),mm=$("#bminmax");
  if(!s||!box)return;
- const q=Math.trunc(+qEl?.value||0),charge=q>0?boostCharge(s,q):0,bal=me?.coins||0;
+ const q=Math.trunc(+qEl?.value||0),raw=q>0?boostCharge(s,q):0,charge=Math.max(1,Math.ceil(raw*(100-(window.discountPct||0))/100)),bal=me?.coins||0;
  if(mm)mm.textContent="Min "+Number(s.min).toLocaleString()+" · Max "+Number(s.max).toLocaleString();
  const badQty=!(q>=s.min&&q<=s.max),short=charge>bal;
  box.innerHTML=`<div class=row><span>Rate</span><b>${money(s.coinsPer1000)} / 1,000</b></div>
  <div class=row><span>Quantity</span><b>${q.toLocaleString()}</b></div>
  <div class=row><span>Your balance</span><b>${money(bal)}</b></div>
- <div class="row total"><span>Charge</span><b>${money(charge)} <small style="color:var(--mu);font-size:13px">(${usd(charge)})</small></b></div>
+ ${window.discountPct?`<div class=row><span>Discount ${window.discountPct}%</span><b style="color:#32C74B">-${money(raw-charge)}</b></div>`:""}<div class="row total"><span>Charge</span><b>${money(charge)} <small style="color:var(--mu);font-size:13px">(${usd(charge)})</small></b></div>
  <div class=row><span>Balance after</span><b style="color:${short?"#f87171":"var(--tx)"}">${money(bal-charge)}</b></div>
  ${badQty?`<p class=err style="margin:8px 0 0">Quantity must be ${Number(s.min).toLocaleString()}–${Number(s.max).toLocaleString()}.</p>`:""}
  ${short&&!badQty?`<p class=err style="margin:8px 0 0">Insufficient balance — top up ${money(charge-bal)} more.</p><button type=button class=orange style="width:100%;margin-top:10px" onclick="go('topup')">Top Up Wallet</button>`:""}`;
@@ -1527,7 +1661,7 @@ async function boostOrder(e){e.preventDefault();
   {title:"Confirm SMM order",confirmText:"Place order — "+money(t.charge)});
  if(!ok)return;
  const btn=$("#bplace");btn.disabled=true;btn.textContent="Placing order…";$("#boe").textContent="";
- try{const o=await api("/boosting/order","POST",{service:t.s.id,link,quantity:t.q});
+ try{const o=await api("/boosting/order","POST",{service:t.s.id,link,quantity:t.q,dripfeed:!!document.getElementById("bdrip")?.checked,runs:+document.getElementById("bruns")?.value||2,interval:+document.getElementById("binterval")?.value||60});
   await refresh();
   await adezModal({title:"Order placed",message:"Order #"+(o.providerOrder||o._id)+"\n"+o.serviceName+"\nQuantity: "+Number(o.quantity).toLocaleString()+"\nCharged: "+money(o.coins)+"\nStatus: "+o.status,confirmText:"Track order"});
   go("smmorders");
@@ -1560,7 +1694,7 @@ function shell(inner){
  <div class=topsearch><input placeholder="Search service or order id" onkeydown="if(event.key==='Enter'){boostQuery=this.value;go('boosting')}"></div>
  <span style="margin-left:auto"></span>
  <span class=balchip>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh <a href="#" onclick="go('topup');return false">+ Add funds</a></span>
- <span class=disc>Discount <b>0%</b></span>
+ <span class=disc onclick="go('coupon')" style="cursor:pointer">Discount <b>${window.discountPct||0}%</b></span>
  <button class=themebtn onclick="setTheme(adezTheme()==='light'?'dark':'light')" title="Theme">☀ ☾</button><button class=iconbtn data-menu onclick="toggleMenu('bellmenu');markNotifs()" aria-label="Notifications" style="position:relative">${ic("bell",19)}${unreadNotifs?`<span style="position:absolute;top:-4px;right:-4px;background:#f87171;color:#fff;border-radius:999px;font-size:10px;padding:1px 5px">${unreadNotifs}</span>`:""}</button>
  ${avatarSrc(me.avatar)?`<img class=avatar data-menu src="${avatarSrc(me.avatar)}" onclick="toggleMenu('profilemenu')">`:`<button class=avatar data-menu onclick="toggleMenu('profilemenu')">${esc((me.name||"A")[0].toUpperCase())}</button>`}
  <div class=menu id=bellmenu style="max-height:70vh;overflow:auto"><div class=hd><b>Notifications</b><div class=mu>Wallet ${money(me.coins)}</div></div>
