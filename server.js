@@ -123,6 +123,7 @@ const create = (c, o) => save(c, { _id: newId(), createdAt: new Date().toISOStri
 async function update(c, id, patch) { const cur = await getById(c, id); return cur ? save(c, { ...cur, ...patch, _id: cur._id, updatedAt: new Date().toISOString() }) : null; }
 async function remove(c, id) { if (dbMode === 'mongodb' && dbReady) await mcol(c).deleteOne({ _id: String(id) }); else if (dbMode === 'postgres' && dbReady) await pool.query("DELETE FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)]); else { memColl(c).delete(String(id)); persistFile(); } }
 async function incCoins(uid, d) { const u = await getById("users", uid); return u ? update("users", uid, { coins: (u.coins || 0) + d }) : null; }
+async function referralDeposit(uid, coins){ try{ const u=await getById("users",uid); if(!u||!u.referredBy||u.referredBy===uid||!(coins>0))return; const bonus=Math.floor(coins*0.12); if(bonus<1)return; await incCoins(u.referredBy,bonus); await create("pays",{user:u.referredBy,ref:"ref12-"+newId().slice(0,8),coins:bonus,amount:0,status:"success",type:"referral-bonus",title:"Bonus 12%: "+fmtKsh(bonus)+" from referral deposit"}); }catch{} }
 async function seed() {
   // One-time migration to KSh cents (internal coins field = KSh cents).
   // Docs flagged with the legacy unit convert at KSh 1.39/unit; older
@@ -165,7 +166,7 @@ const heroImage = require("./hero-image"); // homepage hero banner, embedded bas
 app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
 app.use(express.static("public"));
 // Real page URLs (SPA routes): serve the app shell, client opens the page from pathname
-const PAGE_ROUTES=["/","/dashboard","/admin","/top-up","/smm-boost","/smm-boost/order","/smm-order","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/referral","/coupon","/support","/privacy","/terms","/refund","/api-docs","/earn-money","/order","/services"];
+const PAGE_ROUTES=["/","/dashboard","/admin","/top-up","/smm-boost","/smm-boost/order","/smm-order","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/referral","/coupon","/support","/privacy","/terms","/refund","/api-docs","/earn-money","/order","/services","/pay","/order/multi/simple","/mass-order","/bonus","/top/users","/developer","/orders/all","/profile/settings","/profile/referrals","/support/dialog"];
 app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const isSuper = u => !!u && (!!u.superAdmin || isSuperAdminEmail(u.email));
@@ -407,6 +408,7 @@ app.post("/api/admin/earn/:id/reject",auth(true),wrap(async(req,res)=>{const c=a
  await create("notifications",{title:"Earn Money proof not approved",body:"Your "+c.title+" proof was not approved."+(reason?" Reason: "+reason:"")+" You can submit new proof.",link:"/earn-money",target:"user",userId:c.userId,by:SUPPORT_EMAIL,readBy:[]});
  res.json({ok:1,claim:earnView(upd)})}));
 app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ manualPayment:x.manualPayment, mpesaTill:x.mpesaTill, usdKshRate: USD_KSH, topupPackages: TOPUP_PACKAGES, currency: "KES", superAdminEmails: SUPER_ADMIN_EMAILS, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, iconUrl:x.iconUrl, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, darajaConfigured: darajaOk(x), darajaEnv:x.darajaEnv, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup, boostingProfitPercent: x.boostingProfitPercent })}));
+app.get("/api/top-users", auth(), wrap(async (req,res)=>{ const now=new Date(); const orders=(await all("boostOrders")).filter(o=>{const d=new Date(o.createdAt||0);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()&&o.status!=="failed"}); const by={}; for(const o of orders)by[o.user]=(by[o.user]||0)+1; const users=await all("users"); const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([id,n])=>{const u=users.find(x=>x._id===id);return{name:(u&&(u.username||u.name))||"user",orders:n}}); res.json({users:top}); }));
 app.get("/api/public-stats", wrap(async (_, res) => {
   const [users, orders] = await Promise.all([all("users"), all("boostOrders")]);
   res.json({ users: users.length, boostOrders: orders.length, orders: orders.length });
@@ -542,7 +544,7 @@ app.delete("/api/admin/coupons/:id",auth(true),wrap(async(req,res)=>{const c=awa
 app.post("/api/admin/coupons",auth(true),wrap(async(req,res)=>{const code=String(req.body.code||"").trim().toUpperCase();const coins=Math.trunc(+req.body.coins);if(!code||!(coins>=1))throw new Error("Code and KSh amount required");if(await findOne("coupons",x=>x.code===code))throw new Error("Code exists");res.json(await create("coupons",{code,coins,maxUses:Math.max(1,Math.trunc(+req.body.maxUses)||1),usedBy:[],claims:[],createdBy:{userId:req.user._id,name:req.user.name||req.user.username||"",username:req.user.username||"",email:req.user.email||""}}));}));
 app.post("/api/pay/mpesa-code",auth(),wrap(async(req,res)=>{if(!(await siteSettings()).manualPayment)throw new Error("Manual payment is turned off");const code=String(req.body.code||"").trim().toUpperCase();const amountKsh=+req.body.amountKsh||0;const coins=amountKsh?creditCentsForKsh(amountKsh):Math.floor(+req.body.coins);if(!code||!(coins>=100))throw new Error("M-Pesa code and amount required (minimum KSh 1)");const amount=amountKsh||+(coins/100).toFixed(2);await create("pays",{user:req.user._id,ref:"mpesa-"+code,coins,amount,status:"pending-verification",type:"mpesa-code",title:"M-Pesa top-up ("+code+")"});res.json({ok:1,status:"pending-verification",coins,amountKsh:amount,note:"Admin will verify your M-Pesa code and credit "+fmtKsh(coins)+" to your wallet."});}));
 app.get("/api/admin/pays",auth(true),wrap(async(req,res)=>res.json(await all("pays"))));
-app.post("/api/admin/pays/:id/approve",auth(true),wrap(async(req,res)=>{const p=await getById("pays",req.params.id);if(!p||p.status==="success")throw new Error("Payment not pending");await incCoins(p.user,p.coins);res.json(await update("pays",p._id,{status:"success"}));}));
+app.post("/api/admin/pays/:id/approve",auth(true),wrap(async(req,res)=>{const p=await getById("pays",req.params.id);if(!p||p.status==="success")throw new Error("Payment not pending");await incCoins(p.user,p.coins);await referralDeposit(p.user,p.coins);res.json(await update("pays",p._id,{status:"success"}));}));
 
 /* ---------- Boosting (SMM panel API v2 style, adaptable) ----------
    Provider API: POST BOOSTING_API_URL form-encoded key + action=services|add|status|balance.
@@ -683,7 +685,7 @@ const darajaLocks=new Set();
 async function darajaCredit(p,receipt,amountPaid){if(darajaLocks.has(p._id))return false;darajaLocks.add(p._id);
  try{const cur=await getById("pays",p._id);if(!cur||cur.status!=="pending")return false;
   if(amountPaid!==undefined&&Math.round(+amountPaid)!==Math.round(cur.amount)){await update("pays",cur._id,{status:"failed",error:"Paid amount mismatch"});return false}
-  await update("pays",cur._id,{status:"processing"});await incCoins(cur.user,cur.coins);
+  await update("pays",cur._id,{status:"processing"});await incCoins(cur.user,cur.coins);await referralDeposit(cur.user,cur.coins);
   await update("pays",cur._id,{status:"success",mpesaReceipt:receipt||cur.mpesaReceipt||"",paidAt:new Date().toISOString()});return true}
  finally{darajaLocks.delete(p._id)}}
 app.post("/api/pay/daraja/stk",auth(),wrap(async(req,res)=>{const x=await siteSettings();
