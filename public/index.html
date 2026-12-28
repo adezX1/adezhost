@@ -16,7 +16,7 @@
 <meta name="twitter:description" content="ADEZGAINS is an SMM services platform. Grow your social media with cheap and fast followers, likes, views, and subscribers for TikTok, Instagram, YouTube, Facebook, Telegram, and WhatsApp. One account, one KSh wallet, everything you need.">
 <meta name="twitter:image" content="https://adezhost.indevs.in/og.jpg?v=5">
 <meta name="theme-color" content="#050914">
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=2">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png?v=5">
 <link rel="apple-touch-icon" sizes="512x512" href="/logo-icon.png?v=5">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -451,6 +451,18 @@ body.guest{padding-bottom:0}
 .dxvs .good{border-color:#E8B51A}.dxvs li{margin:9px 0;color:var(--mu)}
 @media(max-width:640px){.dxhero{margin:8px;border-radius:18px;padding:38px 14px 24px}.dxsec{padding:26px 14px}}
 button{color:#111827}.dxstrip span{background:#FFC91A;color:#111827}
+
+/* Delix-style panel */
+button{border-radius:8px}.card{border-radius:10px}input,select,textarea{border-radius:6px}
+.dur{border-radius:10px;background:#0D1B33}.dur.on{background:#E8B51A;color:#111;border-color:#E8B51A}
+.topuppill{height:auto;min-height:96px;align-items:flex-start;text-align:left;padding:14px}
+.topuppill small{justify-content:flex-start;text-align:left}
+.nav a{border-radius:8px}.menu{border-radius:10px}.menu a{border-radius:8px}
+.auth{border-radius:10px}.balance{border-radius:10px}.usercard{border-radius:10px}
+.paymethods{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.paymethod{border:1px solid var(--bd);border-radius:10px;padding:14px;background:#0D1B33}
+.paymethod b{display:block;margin-bottom:4px}.paymethod.on{border-color:#E8B51A;box-shadow:inset 0 0 0 1px #E8B51A}
+.dxhead{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 </style></head><body>
 <div id="splash"><div><div class=loadwrap><img class=splashlogo src="/logo-icon.png?v=5" alt="ADEZGAINS logo"></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
@@ -583,7 +595,7 @@ const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#dra
 const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open"));
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
-const NAV=[["dashboard","grid","Dashboard"],["topup","wallet","Top Up Wallet"],["boosting","globe","Social Media Boosting"],["smmorders","clock","My SMM Orders"],["referral","users","Referral"],["transactions","clock","Transactions"],["history","clock","History"],["calculator","chart","Calculator"],["earnmoney","wallet","Earn Money"],["apidocs","key","API Docs"]];
+const NAV=[["dashboard","grid","Dashboard"],["topup","wallet","Add Funds"],["boosting","globe","New Order"],["smmorders","clock","Orders"],["referral","users","Referral"],["transactions","clock","Transactions"],["history","clock","History"],["calculator","chart","Calculator"],["earnmoney","wallet","Earn Money"],["apidocs","key","API Docs"]];
 const NAV2=[["coupon","ticket","Coupon"],["support","ring","Support"],["profile","gear","Settings"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;if(mode==="register"){localStorage.removeItem("ref");inviter=null}await refresh();go("dashboard")}catch(x){$("#ae").textContent=x.message}}
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
@@ -715,9 +727,11 @@ const V={
   <div class="card stat"><div class=mu>Referrals</div><div class=big>${s.referrals||0}</div><span class=ic>${ic("users",20)}</span></div>
   <div class="card stat"><div class=mu>Wallet</div><div class=big>${money(me.coins)}</div><span class=ic>${ic("wallet",20)}</span></div></div>
   ${recentActivity(s.recentActivity)}`},
- async topup(){cfg=await api("/config").catch(()=>cfg);return `<h2>Top Up KSh Wallet</h2><p class=mu>Balance ${moneyUsd(me.coins)} · USD 1 = KSh ${USD_KSH}</p>
+ async topup(){cfg=await api("/config").catch(()=>cfg);return `<div class=dxhead><div><h2 style="margin:0">Add Funds</h2><p class=mu style="margin:4px 0 0">Top up your ADEZGAINS balance</p></div><div class=card style="padding:12px 18px"><div class=mu>Balance</div><b style="font-size:22px">${moneyUsd(me.coins)}</b><div class=mu>USD 1 = KSh ${USD_KSH}</div></div></div>
+  <h3>Payment method</h3><div class=paymethods><div class="paymethod on"><b>M-Pesa Express</b><span class=mu>STK Push · instant</span></div><div class=paymethod><b>M-Pesa Till</b><span class=mu>Manual · verified by admin</span></div></div>
+  <h3>Amount</h3>
   <div class="durs topuppills">${TOPUP_PACKAGES.map(pk=>`<div class="dur topuppill" onclick="$('#nc').value=${pk.ksh};updAmt()"><b>${ksh(pk.ksh+pk.bonusKsh)}</b><span class="tp-bonus${pk.bonusKsh?"":" tp-none"}">${pk.bonusKsh?`+${ksh(pk.bonusKsh)} bonus`:""}</span><small class=mu>pay ${ksh(pk.ksh)} · ${usd(pk.ksh*100)}</small></div>`).join("")}</div>
-  <div class=card style="max-width:520px;margin-top:16px"><h3>Custom amount</h3><label>Amount to pay (KSh)</label><input id=nc type=number min=1 step=0.01 value=69.50 oninput="updAmt()"><p>You pay <b id=amt>${ksh(69.5)}</b> · You get <b id=amtGet>${moneyUsd(6950)}</b></p>
+  <div class=card style="max-width:720px;margin-top:16px"><h3>Custom amount</h3><label>Amount to pay (KSh)</label><input id=nc type=number min=1 step=0.01 value=69.50 oninput="updAmt()"><p>You pay <b id=amt>${ksh(69.5)}</b> · You get <b id=amtGet>${moneyUsd(6950)}</b></p>
   <p class=err id=pe></p>${cfg.darajaConfigured?`<h3>M-Pesa Express (STK Push)</h3><label>M-Pesa phone number</label><input id=stkphone inputmode="tel" placeholder="0712345678" value=""><p class=ok id=stko></p><button onclick="stkPay(this)">Pay with M-Pesa STK Push</button><p class=mu>A prompt will be sent to your phone — enter your M-Pesa PIN to complete. KSh is credited automatically.</p>`:`<div style="background:#081226;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:10px 0"><b>Auto payment temporarily unavailable</b><p class=mu style="margin:6px 0 0">${cfg.manualPayment===false?"Please contact support to top up.":"Use manual M-Pesa payment below — pay to the Till number and submit your M-Pesa transaction code for verification."}</p></div>`}
   ${cfg.manualPayment===false?"":`<hr style="border-color:var(--bd);margin:20px 0"><h3>Pay manually via M-Pesa Till</h3>
   <div style="display:flex;align-items:center;gap:12px;background:#081226;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:10px 0">
