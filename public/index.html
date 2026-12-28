@@ -760,11 +760,10 @@ body.dark .gauge{background:#162635}
   <div class="suprow"><textarea id="supbody" rows="2" maxlength="2000" placeholder="Type your message…" required></textarea><button type="submit" id="supsend">Send</button></div>
  </form>
 </div>
-<a id="wa" href="https://chat.whatsapp.com/H0Zfu0iqVFK8oQjG9W3KTf?s=cl&p=a&iam=2" target="_blank" rel="noopener" title="Join WhatsApp Group" aria-label="Join WhatsApp Group"><svg width="30" height="30" viewBox="0 0 512 512" fill="#fff" aria-hidden="true"><path d="M414.73 97.1A222.14 222.14 0 0 0 256.94 32C134 32 33.92 131.58 33.87 254a220.6 220.6 0 0 0 29.78 111L32 480l118.25-30.87a223.6 223.6 0 0 0 106.6 27h.09c122.93 0 223-99.59 223.06-222A220.18 220.18 0 0 0 414.73 97.1M256.94 438.66h-.08a185.75 185.75 0 0 1-94.36-25.72l-6.77-4-70.17 18.32 18.73-68.09-4.41-7A183.46 183.46 0 0 1 71.53 254c0-101.73 83.21-184.5 185.48-184.5a185 185 0 0 1 185.33 184.64c-.04 101.74-83.21 184.52-185.4 184.52m101.69-138.19c-5.57-2.78-33-16.2-38.08-18.05s-8.83-2.78-12.54 2.78-14.4 18-17.65 21.75-6.5 4.16-12.07 1.38-23.54-8.63-44.83-27.53c-16.57-14.71-27.75-32.87-31-38.42s-.35-8.56 2.44-11.32c2.51-2.49 5.57-6.48 8.36-9.72s3.72-5.56 5.57-9.26.93-6.94-.46-9.71-12.54-30.08-17.18-41.19c-4.53-10.82-9.12-9.35-12.54-9.52-3.25-.16-7-.2-10.69-.2a20.53 20.53 0 0 0-14.86 6.94c-5.11 5.56-19.51 19-19.51 46.28s20 53.68 22.76 57.38 39.3 59.73 95.21 83.76a323 323 0 0 0 31.78 11.68c13.35 4.22 25.5 3.63 35.1 2.2 10.71-1.59 33-13.42 37.63-26.38s4.64-24.06 3.25-26.37-5.11-3.71-10.69-6.48z"/></svg></a>
 <script>
 const $=s=>document.querySelector(s);
 const adezTheme=()=>localStorage.adezTheme||(innerWidth>760?"light":"dark");
-function applyTheme(){document.body.classList.toggle("light",adezTheme()==="light")}
+function applyTheme(){const l=adezTheme()==="light";document.body.classList.toggle("light",l);document.body.classList.toggle("dark",!l)}
 function setTheme(t){localStorage.adezTheme=t;applyTheme();draw()}
 applyTheme();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -919,7 +918,7 @@ function renderHistory(){
  const c=$("#histcount");if(c)c.textContent=list.length+" transaction"+(list.length==1?"":"s");
 }
 const balRow=()=>`<div class="menutop balrow"><div class=balcard><small>${ic("wallet",13)} BALANCE</small><b>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh</b></div><div class=testus>TEST US,<span>START SMALL</span></div><button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>`;
-const legalPage=(title,body)=>`<div class="wrap legal"><button class=g onclick="go(me?'dashboard':'home')">← Back</button><h1>${title}</h1><p class=mu>ADEZGAINS · ADEZ TECH · Kenya · Last updated 27 December 2026</p>${body}
+const legalPage=(title,body)=>`<div class="wrap legal" style="background:#0B141D;color:#EDF3F8;border-radius:24px;padding:28px;margin:24px auto"><button class=g onclick="go(me?'dashboard':'home')">← Back</button><h1>${title}</h1><p class=mu>ADEZGAINS · ADEZ TECH · Kenya · Last updated 27 December 2026</p>${body}
 <p>Questions? Email <a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a>, call or WhatsApp <a href="https://wa.me/254111783552">+254 111 783 552</a>.</p></div>`;
 const V={
  home(){const plats=["FACEBOOK","INSTAGRAM","TIKTOK","YOUTUBE","TELEGRAM","WHATSAPP","X"];
@@ -948,7 +947,7 @@ const V={
  ${card("Referrals","Earn KSh","Invite friends, earn referral bonus, and complete Earn Money tasks.")}</div>
  <p style="margin-top:18px"><button onclick="go('apidocs')">View API Docs</button> <button class=g onclick="mode='register';go('auth')">Start reselling</button></p></section>
 
- <section class=dxsec id=services-sec><div class=dxeye>Services</div><h2>Services price per 1,000</h2>
+ <section class=dxsec id=services-sec><div class=dxeye>Services</div><h2>choose social media</h2><p class=sub>Select service — price per 1,000 shown. Sign in to create order.</p>
  <p class=sub>Live services and exact KSh price per 1,000 are on the services page.</p>
  ${plats.map(x=>`<div class=dxrow><b>${x} services</b><span class=mu>Followers, likes, views and more</span><button class=g onclick="go('services')">Price per 1,000</button></div>`).join("")}
  <p style="margin-top:18px"><button onclick="go('services')">See all services</button></p></section>
@@ -980,7 +979,7 @@ const V={
  </div>`},
  async services(){const j=await api("/public/services").catch(e=>({configured:false,services:[],note:e.message}));
   const list=j.services||[];const cats=[...new Set(list.map(x=>x.category))];
-  return `<div class=dxsec><div class=dxeye>Services</div><h2>Services price per 1,000</h2>
+  return `<div class=dxsec><div class=dxeye>Services</div><h2>choose social media</h2><p class=sub>Select service — price per 1,000 shown. Sign in to create order.</p>
   <p class=sub>${j.configured?list.length.toLocaleString()+" live services. Prices in KSh per 1,000, USD shown too.":"Services are being set up. Create an account and check Order shortly."}</p>
   <p><button onclick="needAuth('boosting')">Order now</button> <button class=g onclick="go('home')">Home</button></p>
   ${cats.slice(0,80).map(c=>{const rows=list.filter(x=>x.category===c);const low=Math.min(...rows.map(x=>x.coinsPer1000||0));
@@ -990,7 +989,7 @@ const V={
  auth(){const err=new URLSearchParams(location.search).get("auth_error")||"",login=mode=="login";return `<div class=wrap><div class="card auth">
   <div class=authhead><img class=authmark src="/logo.jpg?v=5" alt="ADEZGAINS logo">
   <p class=authtag>SMM Boosting</p>
-  <h2>${login?"Let's Login":"Let's Sign Up"}</h2>
+  <h2>${login?"Welcome back":"Create account"}</h2>
   <p class=authsub>${login?"Login to your account to continue":"Create your account to continue"}</p></div>${inviterBanner()}
   ${err?`<p class=err style="text-align:center">${esc(err)}</p>`:""}
   ${login?`<form onsubmit="authSubmit(event)">
@@ -998,7 +997,7 @@ const V={
   <label>Password</label>${pwField("password","Enter your password")}
   <div class=forgotrow><a href="#" onclick="return forgotPassword()">Forgot password?</a></div>
   <p class=mu id=fm></p><p class=err id=ae></p>
-  <div class=authactions><a class=switch href="#" onclick="mode='register';draw();return false">Sign Up</a><button>LOG IN</button></div></form>`
+  <button style="width:100%">Sign in</button><p class=mu style="text-align:center">New to ADEZGAINS? <a href="#" onclick="mode='register';draw();return false">Create account</a></p></form>`
   :`<form onsubmit="authSubmit(event)">
   <label>Full Name</label><input name=name required placeholder="Enter your full name" autocomplete="name">
   <label>Username</label><input name=username required placeholder="Enter a username" autocomplete="username">
@@ -1433,7 +1432,7 @@ V.apidocs=async()=>{const base=location.origin;
  return `<h2 style="margin:0">API</h2>
  <div class=card style="margin:14px 0"><label>API URL</label>
  <div style="display:flex;gap:8px"><input id=apiurl readonly value="${base}/api/v2" style="margin:0"><button onclick="navigator.clipboard.writeText('${base}/api/v2');this.textContent='Copied'">Copy</button></div>
- <label style="margin-top:12px;display:block">Your API key</label><div id=apikeybox><p class=mu>Loading…</p></div>
+ <label style="margin-top:12px;display:block">Your API key</label><div id=apikeybox>${me?'<p class=mu>Loading…</p>':'<p class=mu>Sign in to generate your API key.</p><button onclick="mode=\'login\';go(\'auth\')">Sign in</button>'}</div>
  <p class=mu>Send key as <code>X-API-Key</code> header (v1) or <code>key</code> field (v2). Rate limit 60/min. Keep it secret.</p></div>
  <div class=dxtabs>${Object.entries(methods).map(([k,v])=>`<button class="${apiTab===k?"on":""}" onclick="apiTab='${k}';draw()">${v[0]}</button>`).join("")}</div>
  <div class=card><h3 style="margin-top:0">${m[0]}</h3><p class=mu>${m[2]}</p>
@@ -1686,9 +1685,9 @@ function bottomNav(){
 function shell(inner){
  document.body.classList.toggle("guest",!me);applyTheme();
  const navItem=x=>`<a href="${pathFor(x[0])}" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],17)}</span>${x[2]}</a>`;
- const ticker=`<div class=ticker><div>${"Welcome to ADEZGAINS &nbsp;·&nbsp; Earn 12% on every deposit your referrals make &nbsp;·&nbsp; Deposit from as low as KSh 2 ($0.02) and start gaining &nbsp;·&nbsp; ".repeat(4)}</div></div>
+ const ticker=`<div class=ticker><div>${"CHOOSE TRUST, CHOOSE ADEZGAINS &nbsp;·&nbsp; Welcome to ADEZGAINS &nbsp;·&nbsp; Earn 12% on every deposit your referrals make &nbsp;·&nbsp; Deposit from as low as KSh 2 ($0.02) and start gaining &nbsp;·&nbsp; ".repeat(4)}</div></div>
  <div class=alertbar><span style="flex:1">Turn off <b>"Flag for Review"</b> before ordering Instagram followers or they won't be delivered.</span><button class=g style="padding:4px 14px;font-size:12px;color:#FFD166!important;border-color:#FFD16688!important" onclick="go('support')">See How</button></div>`;
- if(!me)return ticker+`<div class=top><div class=logo><img class=mark src="/logo-icon.png?v=5" alt="ADEZGAINS logo"><span class=txt>ADEZGAINS</span></div><span style="margin-left:auto"></span><button class=g onclick="mode='login';go('auth')">SIGN IN</button><button onclick="mode='register';go('auth')">REGISTER</button></div>${inner}`;
+ if(!me)return ticker+`<div class=top><div class=logo><img class=mark src="/logo-icon.png?v=5" alt="ADEZGAINS logo"><span class=txt>ADEZGAINS</span></div><span style="margin-left:auto"></span><button class=themebtn onclick="setTheme(adezTheme()==='light'?'dark':'light')" title="Theme">☀ ☾</button><button class=g onclick="mode='login';go('auth')">SIGN IN</button><button onclick="mode='register';go('auth')">REGISTER</button></div>${inner}`;
  return ticker+`<div class=top>
  <div class=logo><img class=mark src="/logo-icon.png?v=5" alt="ADEZGAINS logo"><span class=txt>ADEZGAINS</span></div>
  <div class=topsearch><input placeholder="Search service or order id" onkeydown="if(event.key==='Enter'){boostQuery=this.value;go('boosting')}"></div>
@@ -1710,8 +1709,9 @@ function shell(inner){
  <button class=supportpill onclick="toggleSupport(true)"><span>●</span> SUPPORT</button>
  <nav class=mobbar><a href="/orders/all" class="${tab=="smmorders"?"on":""}" onclick="go('smmorders');return false">${ic("cart",21)}Orders</a><a href="/order" class="${tab=="boosting"?"on":""}" onclick="go('boosting');return false">${ic("plus",21)}Create</a><a href="/menu" class="${tab=="menu"?"on":""}" onclick="go('menu');return false">${ic("grid",21)}Menu</a></nav>`;
 }
-async function draw(){
- if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services"].includes(tab)?await V[tab]():V.home());if(tab=="home")loadPublicStats();return}
+const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",support:"Support | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",dashboard:"Dashboard | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
+async function draw(){document.title=TITLES[tab]||"ADEZGAINS — SMM Services";
+ if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services","boosting"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services"].includes(tab)?await V[tab]():tab==="boosting"?await V.services():V.home());if(tab=="home")loadPublicStats();return}
  if(tab=="home"||tab=="auth"){tab="dashboard";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
  $("#app").innerHTML=shell(`<div class=wrap id=main><div class=pageloading><div><div class=loadwrap><img src="/logo-icon.png?v=5" alt="ADEZGAINS logo"></div><div class=loadtx>LOADING</div></div></div></div>`);
  try{$("#main").innerHTML=await V[tab]();
