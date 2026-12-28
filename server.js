@@ -21,7 +21,7 @@ function loadJwtSecret() {
 const { secret: JWT_KEY, source: JWT_KEY_SOURCE } = loadJwtSecret();
 if (JWT_KEY_SOURCE !== "env") console.log("ADEZCLOUD JWT_SECRET env not set — using " + JWT_KEY_SOURCE + " secret; set JWT_SECRET env to pin it");
 // Super admins: ADMIN_EMAILS (comma-separated) + ADMIN_EMAIL, always including Arnold's two emails.
-const SUPER_ADMIN_EMAILS = [...new Set(["adezx80@gmail.com", "adeznexus@gmail.com", ADMIN_EMAIL, ...(process.env.ADMIN_EMAILS || "").split(",")].map(x => String(x || "").toLowerCase().trim()).filter(Boolean))];
+const SUPER_ADMIN_EMAILS = [...new Set(["adezx80@gmail.com", "adeznexus@gmail.com", "adeztech1@gmail.com", ADMIN_EMAIL, ...(process.env.ADMIN_EMAILS || "").split(",")].map(x => String(x || "").toLowerCase().trim()).filter(Boolean))];
 const isSuperAdminEmail = e => SUPER_ADMIN_EMAILS.includes(String(e || "").toLowerCase().trim());
 const GH_ID=(process.env.GITHUB_CLIENT_ID||"").trim(), GH_SECRET=(process.env.GITHUB_CLIENT_SECRET||"").trim();
 const GO_ID=(process.env.GOOGLE_CLIENT_ID||"").trim(), GO_SECRET=(process.env.GOOGLE_CLIENT_SECRET||"").trim();
