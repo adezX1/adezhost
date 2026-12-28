@@ -1,4 +1,4 @@
-// ADEZCLOUD — built by Arnold Adez
+// ADEZGAINS — built by Arnold Adez
 // SMM services only: wallet/top-up, SMM orders, support, earn/referral.
 // Hosting data: MongoDB (MONGODB_URI) > Postgres (DATABASE_URL) JSONB > JSON file fallback (Pxxl).
 require("dotenv").config();
@@ -19,7 +19,7 @@ function loadJwtSecret() {
   catch { return { secret: generated, source: "generated-memory" }; }
 }
 const { secret: JWT_KEY, source: JWT_KEY_SOURCE } = loadJwtSecret();
-if (JWT_KEY_SOURCE !== "env") console.log("ADEZCLOUD JWT_SECRET env not set — using " + JWT_KEY_SOURCE + " secret; set JWT_SECRET env to pin it");
+if (JWT_KEY_SOURCE !== "env") console.log("ADEZGAINS JWT_SECRET env not set — using " + JWT_KEY_SOURCE + " secret; set JWT_SECRET env to pin it");
 // Super admins: ADMIN_EMAILS (comma-separated) + ADMIN_EMAIL, always including Arnold's two emails.
 const SUPER_ADMIN_EMAILS = [...new Set(["adezx80@gmail.com", "adeznexus@gmail.com", "adeztech1@gmail.com", ADMIN_EMAIL, ...(process.env.ADMIN_EMAILS || "").split(",")].map(x => String(x || "").toLowerCase().trim()).filter(Boolean))];
 const isSuperAdminEmail = e => SUPER_ADMIN_EMAILS.includes(String(e || "").toLowerCase().trim());
@@ -45,13 +45,13 @@ const HUB_COLLS = ['users','coupons','pays','boostOrders','notifications','setti
 const mcol = c => mongoDb.collection('hub_' + c);
 const mem = new Map(), memColl = c => { if (!mem.has(c)) mem.set(c, new Map()); return mem.get(c); };
 const DATA_FILE = process.env.DATA_FILE || path.join(process.env.DATA_DIR || __dirname, "data.json");
-if (!DATABASE_URL || mongo.configured()) { try { const j = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); for (const [c, docs] of Object.entries(j)) for (const d of docs) memColl(c).set(d._id, d); console.log("ADEZCLOUD json store", DATA_FILE); } catch {} }
+if (!DATABASE_URL || mongo.configured()) { try { const j = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); for (const [c, docs] of Object.entries(j)) for (const d of docs) memColl(c).set(d._id, d); console.log("ADEZGAINS json store", DATA_FILE); } catch {} }
 function persistFile() { if (dbMode !== 'json-file') return; try { const o = {}; for (const [c, m] of mem) o[c] = [...m.values()]; fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); fs.writeFileSync(DATA_FILE, JSON.stringify(o)); } catch (e) { console.error("json persist", e.message); } }
 if (DATABASE_URL) { const { Pool } = require("pg"); pool = new Pool({ connectionString: DATABASE_URL, ssl: /localhost|127\.0\.0\.1/.test(DATABASE_URL) ? false : { rejectUnauthorized: false } }); }
 async function initPostgres() {
   for (let i = 0; i < 10; i++) try {
     await pool.query("CREATE TABLE IF NOT EXISTS adez_bot_hub_store(collection text NOT NULL,id text NOT NULL,data jsonb NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(collection,id))");
-    dbMode = 'postgres'; dbReady = true; dbError = null; console.log("ADEZCLOUD db ready (postgres)"); return true;
+    dbMode = 'postgres'; dbReady = true; dbError = null; console.log("ADEZGAINS db ready (postgres)"); return true;
   } catch (e) { dbError = e.message; console.error("db init retry", e.message); await new Promise(r => setTimeout(r, 3000)); }
   return false;
 }
@@ -80,7 +80,7 @@ async function migrateHubToMongo() {
   }
   await meta.updateOne({ _id: 'hub-migration-v1' },
     { $set: { at: new Date().toISOString(), copied, from: pool ? 'postgres' : 'json-file' } }, { upsert: true });
-  if (copied) console.log('ADEZCLOUD hub: migrated', copied, 'doc(s) to MongoDB');
+  if (copied) console.log('ADEZGAINS hub: migrated', copied, 'doc(s) to MongoDB');
 }
 async function initDb() {
   if (mongo.configured()) {
@@ -88,7 +88,7 @@ async function initDb() {
       mongoDb = await mongo.getMongo();
       await migrateHubToMongo();
       dbMode = 'mongodb'; dbReady = true; dbError = null;
-      console.log('ADEZCLOUD db ready (mongodb)');
+      console.log('ADEZGAINS db ready (mongodb)');
       return;
     } catch (e) {
       dbError = e.message; mongoDb = null;
@@ -146,26 +146,26 @@ async function seed() {
      if(st.referralBonus!==undefined) patch.referralBonus=Math.round((Number(st.referralBonus)||0)*LEGACY_CENTS);
      await save("settings",{...st,...patch,updatedAt:new Date().toISOString()});}}
   // Promote existing super-admin accounts in DB on every boot.
-  for (const u of await all("users")) if (isSuperAdminEmail(u.email) && (u.role !== "admin" || !u.superAdmin)) { await update("users", u._id, { role: "admin", superAdmin: true }); console.log("ADEZCLOUD super admin promoted:", u.email); }
+  for (const u of await all("users")) if (isSuperAdminEmail(u.email) && (u.role !== "admin" || !u.superAdmin)) { await update("users", u._id, { role: "admin", superAdmin: true }); console.log("ADEZGAINS super admin promoted:", u.email); }
 }
 const app = express();
 app.use(express.json({ limit: "7mb", verify: (req, _, buf) => (req.raw = buf) }));
 const ogImage = require("./og-image"); // link-preview banner, embedded base64
 app.get("/og.jpg", (_, res) => res.set({ "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=604800, immutable" }).send(ogImage.jpg));
 app.get("/og.webp", (_, res) => res.set({ "Content-Type": "image/webp", "Cache-Control": "public, max-age=604800, immutable" }).send(ogImage.webp));
-const logoImage = require("./logo-image"); // ADEZCLOUD logo, embedded base64
+const logoImage = require("./logo-image"); // ADEZGAINS logo, embedded base64
 const imgCache = { "Cache-Control": "public, max-age=604800, immutable" };
 app.get("/logo.jpg", (_, res) => res.set({ "Content-Type": "image/jpeg", ...imgCache }).send(logoImage.full));
 const iconHandler=async(_,res)=>{try{const x=await siteSettings();if(x.iconUrl)return res.redirect(302,x.iconUrl)}catch{}res.set({"Content-Type":"image/png","Cache-Control":"public, max-age=300"}).send(logoImage.icon)};
 app.get("/logo-icon.png", iconHandler);
 app.get("/favicon.png", iconHandler);
 app.get("/favicon.ico", iconHandler);
-app.get("/manifest.webmanifest", (_, res) => res.set({ "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" }).send(JSON.stringify({ name: "ADEZCLOUD", short_name: "ADEZCLOUD", start_url: "/", display: "standalone", background_color: "#0a1628", theme_color: "#0a1628", icons: [{ src: "/logo-icon.png", sizes: "512x512", type: "image/png", purpose: "any" }] })));
+app.get("/manifest.webmanifest", (_, res) => res.set({ "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=86400" }).send(JSON.stringify({ name: "ADEZGAINS", short_name: "ADEZGAINS", start_url: "/", display: "standalone", background_color: "#0a1628", theme_color: "#0a1628", icons: [{ src: "/logo-icon.png", sizes: "512x512", type: "image/png", purpose: "any" }] })));
 const heroImage = require("./hero-image"); // homepage hero banner, embedded base64
 app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
 app.use(express.static("public"));
 // Real page URLs (SPA routes): serve the app shell, client opens the page from pathname
-const PAGE_ROUTES=["/","/dashboard","/admin","/top-up","/smm-boost","/smm-boost/order","/smm-order","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/referral","/coupon","/support","/privacy","/terms","/refund","/api-docs","/earn-money"];
+const PAGE_ROUTES=["/","/dashboard","/admin","/top-up","/smm-boost","/smm-boost/order","/smm-order","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/referral","/coupon","/support","/privacy","/terms","/refund","/api-docs","/earn-money","/order","/services"];
 app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const isSuper = u => !!u && (!!u.superAdmin || isSuperAdminEmail(u.email));
@@ -194,7 +194,7 @@ app.delete("/api/settings/api-key",auth(),jwtOnly,wrap(async(req,res)=>{await up
 const token = u => jwt.sign({ id: u._id }, JWT_KEY, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), banned: !!u.banned, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZCLOUD", db: dbReady ? dbMode : (mongo.configured() ? "mongodb-connecting" : pool ? "postgres-connecting" : "json-file"), mongoConfigured: mongo.configured(), postgresConfigured: !!DATABASE_URL, dbError, currency: "KES", jwtConfigured: !!JWT_KEY, jwtSecretSource: JWT_KEY_SOURCE, superAdminEmails: SUPER_ADMIN_EMAILS, usdKshRate: USD_KSH, darajaConfigured: darajaOk(await siteSettings()),darajaEnv:(await siteSettings()).darajaEnv, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET) })));
+app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZGAINS", db: dbReady ? dbMode : (mongo.configured() ? "mongodb-connecting" : pool ? "postgres-connecting" : "json-file"), mongoConfigured: mongo.configured(), postgresConfigured: !!DATABASE_URL, dbError, currency: "KES", jwtConfigured: !!JWT_KEY, jwtSecretSource: JWT_KEY_SOURCE, superAdminEmails: SUPER_ADMIN_EMAILS, usdKshRate: USD_KSH, darajaConfigured: darajaOk(await siteSettings()),darajaEnv:(await siteSettings()).darajaEnv, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET) })));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, username, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");
@@ -245,7 +245,7 @@ app.get("/api/auth/github/callback",wrap(async(req,res)=>{
   const cb=baseOf(req)+"/api/auth/github/callback";
   const tr=await fetch("https://github.com/login/oauth/access_token",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({client_id:GH_ID,client_secret:GH_SECRET,code:req.query.code,redirect_uri:cb})}).then(r=>r.json());
   if(!tr.access_token) return res.redirect("/?auth_error="+encodeURIComponent("GitHub sign-in failed."));
-  const h={Authorization:"Bearer "+tr.access_token,Accept:"application/vnd.github+json","User-Agent":"ADEZCLOUD"};
+  const h={Authorization:"Bearer "+tr.access_token,Accept:"application/vnd.github+json","User-Agent":"ADEZGAINS"};
   const me=await fetch("https://api.github.com/user",{headers:h}).then(r=>r.json());
   let email=me.email;
   if(!email){const em=await fetch("https://api.github.com/user/emails",{headers:h}).then(r=>r.json()).catch(()=>[]); email=(Array.isArray(em)?(em.find(x=>x.primary&&x.verified)||em.find(x=>x.verified)||em[0]):null)?.email;}
@@ -277,7 +277,7 @@ async function siteSettings(){const d=await getById("settings","site").catch(()=
  return {manualPayment:d.manualPayment!==false,mpesaTill:String(d.mpesaTill||process.env.MPESA_TILL_NUMBER||DEFAULT_TILL),boostingUrl:String(d.boostingUrl||BOOST_URL||""),boostingKey:decSecret(d.boostingKeyEnc)||BOOST_KEY,boostingProfitPercent:(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.round(Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))*100)/100})(),
   boostingMarkup:1+(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})()/100,boostingCurrency:boostCurrencyOf(d,String(d.boostingUrl||BOOST_URL||"")),boostingUsdRate:Math.max(1,Number(d.boostingUsdRate)||Number(process.env.BOOSTING_USD_KSH_RATE)||USD_KSH),boostingCoinRate:(()=>{const cur=boostCurrencyOf(d,String(d.boostingUrl||BOOST_URL||""));return cur==="USD"?Math.max(1,Number(d.boostingUsdRate)||Number(process.env.BOOSTING_USD_KSH_RATE)||USD_KSH):Math.max(0.0001,Number(d.boostingCoinRate)||BOOST_COIN_RATE)})(),
   darajaConsumerKey:decSecret(d.darajaConsumerKeyEnc)||process.env.DARAJA_CONSUMER_KEY||"",darajaConsumerSecret:decSecret(d.darajaConsumerSecretEnc)||process.env.DARAJA_CONSUMER_SECRET||"",darajaShortcode:String(d.darajaShortcode||process.env.DARAJA_SHORTCODE||""),darajaPartyB:String(d.darajaPartyB||process.env.DARAJA_PARTY_B||""),darajaPasskey:decSecret(d.darajaPasskeyEnc)||process.env.DARAJA_PASSKEY||"",darajaEnv:(d.darajaEnv||process.env.DARAJA_ENV)==="live"?"live":"sandbox",darajaTxType:d.darajaTxType==="CustomerBuyGoodsOnline"?"CustomerBuyGoodsOnline":"CustomerPayBillOnline",
-  signupBonus:Math.max(0,Math.trunc(d.signupBonus??417)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??695)||0),siteName:String(!d.siteName||d.siteName==="ADEZ HOSTING"||d.siteName==="ADEZ XMD"?"ADEZCLOUD":d.siteName),supportEmail:String(!d.supportEmail||["adezx80@gmail.com","adeznexus@gmail.com"].includes(String(d.supportEmail).toLowerCase())?"support@adezhost.indevs.in":d.supportEmail),iconUrl:String(d.iconUrl||"").trim()}}
+  signupBonus:Math.max(0,Math.trunc(d.signupBonus??417)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??695)||0),siteName:String(!d.siteName||d.siteName==="ADEZ HOSTING"||d.siteName==="ADEZ XMD"?"ADEZGAINS":d.siteName),supportEmail:String(!d.supportEmail||["adezx80@gmail.com","adeznexus@gmail.com"].includes(String(d.supportEmail).toLowerCase())?"support@adezhost.indevs.in":d.supportEmail),iconUrl:String(d.iconUrl||"").trim()}}
 const darajaOk=x=>!!(x.darajaConsumerKey&&x.darajaConsumerSecret&&x.darajaShortcode&&x.darajaPasskey);
 const adminSettingsView=async()=>{const x=await siteSettings();const{boostingKey,darajaConsumerKey,darajaConsumerSecret,darajaPasskey,...rest}=x;return {...rest,boostingKeyMasked:mask(boostingKey),boostingConfigured:!!(x.boostingUrl&&boostingKey),darajaConsumerKeyMasked:mask(darajaConsumerKey),darajaConsumerSecretMasked:mask(darajaConsumerSecret),darajaPasskeyMasked:mask(darajaPasskey),darajaConfigured:darajaOk(x),darajaCallbackUrl:(process.env.BASE_URL||"https://adezhost.indevs.in")+"/api/pay/daraja/callback",autoRedeployState}};
 app.get("/api/admin/settings",auth(true),wrap(async(_,res)=>res.json(await adminSettingsView())));
@@ -303,7 +303,7 @@ app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   if(b.darajaTxType!==undefined)patch.darajaTxType=b.darajaTxType==="CustomerBuyGoodsOnline"?"CustomerBuyGoodsOnline":"CustomerPayBillOnline";
   if(b.signupBonus!==undefined)patch.signupBonus=Math.max(0,Math.round((+b.signupBonus||0)*100));
   if(b.referralBonus!==undefined)patch.referralBonus=Math.max(0,Math.round((+b.referralBonus||0)*100));
-  if(b.siteName!==undefined)patch.siteName=String(b.siteName||"ADEZCLOUD").slice(0,60);
+  if(b.siteName!==undefined)patch.siteName=String(b.siteName||"ADEZGAINS").slice(0,60);
   if(b.supportEmail!==undefined)patch.supportEmail=String(b.supportEmail||"").trim().slice(0,120);
   if(b.iconUrl!==undefined){const u=String(b.iconUrl||"").trim().slice(0,500);if(u&&!/^https?:\/\/[^\s"'<>]+$/i.test(u)&&!/^\/[^\s"'<>]*$/.test(u))throw new Error("Website icon must be a valid http(s):// link, or blank for default");patch.iconUrl=u;}
   await save("settings",patch);boostCache={at:0,services:[]};res.json({ok:1,...(await adminSettingsView())});
@@ -358,7 +358,7 @@ app.get("/api/admin/support",auth(true),wrap(async(_,res)=>{const list=(await al
  res.json({ok:1,supportEmail:SUPPORT_EMAIL,unread:list.reduce((a,c)=>a+(c.unreadAdmin||0),0),chats:list})}));
 app.post("/api/admin/support/:id/reply",auth(true),wrap(async(req,res)=>{const chat=await getById("supportChats",req.params.id);if(!chat)throw new Error("Chat not found");
  const body=String(req.body.body||"").trim().slice(0,2000);if(!body)throw new Error("Reply required");
- const msg={id:newId(),from:"admin",byName:"ADEZCLOUD Support",body,at:new Date().toISOString()};
+ const msg={id:newId(),from:"admin",byName:"ADEZGAINS Support",body,at:new Date().toISOString()};
  const upd=await update("supportChats",chat._id,{messages:[...(chat.messages||[]),msg].slice(-500),unreadUser:(chat.unreadUser||0)+1,unreadAdmin:0,status:"open",lastAt:msg.at});
  if(chat.userId)await create("notifications",{title:"Support reply",body:body.slice(0,140),link:"/support",target:"user",userId:chat.userId,by:SUPPORT_EMAIL,readBy:[]});
  res.json({ok:1,chat:supportView(upd)})}));
@@ -368,12 +368,12 @@ app.post("/api/admin/support/:id/status",auth(true),wrap(async(req,res)=>{const 
 // Earn Money (tasks paid in KSh): submit proof -> support inbox +
 // admin review; approve credits KSh once.
 const EARN_TASKS=[
- {id:"youtube",title:"YouTube video",reward:38920,desc:"Create a YouTube video about ADEZCLOUD — show SMM boosting, mention adezcloud.sryze.cc in the video and description.",proof:"Paste your YouTube video link"},
- {id:"tiktok",title:"TikTok video",reward:25715,desc:"Post a TikTok video about ADEZCLOUD — SMM boosting — and mention adezcloud.sryze.cc.",proof:"Paste your TikTok video link"},
- {id:"whatsapp-channel",title:"WhatsApp channel post",reward:25715,desc:"Share ADEZCLOUD on your WhatsApp channel — post about SMM boosting with the adezcloud.sryze.cc link.",proof:"Paste your WhatsApp channel link and describe the post (screenshot details / date)"},
- {id:"forum",title:"Forum post",reward:38920,desc:"Write a helpful forum post about ADEZCLOUD SMM boosting, with the adezcloud.sryze.cc link. No spam — real posts only.",proof:"Paste your forum post link"},
- {id:"guest-post",title:"Guest post / article",reward:38920,desc:"Publish a guest post or article about ADEZCLOUD on a blog or website, linking to adezcloud.sryze.cc.",proof:"Paste your article link"},
- {id:"review",title:"Review ADEZCLOUD",reward:26410,desc:"Write an honest review of ADEZCLOUD (SMM boosting, support) where people can read it.",proof:"Paste your review link"}];
+ {id:"youtube",title:"YouTube video",reward:38920,desc:"Create a YouTube video about ADEZGAINS — show SMM boosting, mention adezcloud.sryze.cc in the video and description.",proof:"Paste your YouTube video link"},
+ {id:"tiktok",title:"TikTok video",reward:25715,desc:"Post a TikTok video about ADEZGAINS — SMM boosting — and mention adezcloud.sryze.cc.",proof:"Paste your TikTok video link"},
+ {id:"whatsapp-channel",title:"WhatsApp channel post",reward:25715,desc:"Share ADEZGAINS on your WhatsApp channel — post about SMM boosting with the adezcloud.sryze.cc link.",proof:"Paste your WhatsApp channel link and describe the post (screenshot details / date)"},
+ {id:"forum",title:"Forum post",reward:38920,desc:"Write a helpful forum post about ADEZGAINS SMM boosting, with the adezcloud.sryze.cc link. No spam — real posts only.",proof:"Paste your forum post link"},
+ {id:"guest-post",title:"Guest post / article",reward:38920,desc:"Publish a guest post or article about ADEZGAINS on a blog or website, linking to adezcloud.sryze.cc.",proof:"Paste your article link"},
+ {id:"review",title:"Review ADEZGAINS",reward:26410,desc:"Write an honest review of ADEZGAINS (SMM boosting, support) where people can read it.",proof:"Paste your review link"}];
 const earnView=c=>({_id:c._id,taskId:c.taskId,title:c.title,reward:c.reward,proof:c.proof,status:c.status,reason:c.reason||"",createdAt:c.createdAt,reviewedAt:c.reviewedAt||null,userId:c.userId,name:c.name||"",username:c.username||"",email:c.email||""});
 app.get("/api/earn/tasks",auth(),wrap(async(req,res)=>{const mine=(await all("earnClaims")).filter(c=>c.userId===req.user._id).map(earnView);
  res.json({ok:1,tasks:EARN_TASKS,claims:mine,earned:mine.filter(c=>c.status==="approved").reduce((a,c)=>a+c.reward,0),balance:req.user.coins||0})}));
@@ -420,7 +420,7 @@ const findRefUser = async ref => { const r=String(ref||"").trim(); if(!r) return
 app.get("/api/referral/inviter", wrap(async (req, res) => {
   const u = await findRefUser(req.query.ref);
   if (!u) return res.json({ found: false });
-  res.json({ found: true, name: u.name || u.username || "ADEZCLOUD user", username: u.username || "", avatar: u.avatar || "" });
+  res.json({ found: true, name: u.name || u.username || "ADEZGAINS user", username: u.username || "", avatar: u.avatar || "" });
 }));
 app.get("/api/referral", auth(), wrap(async (req, res) => {
   const referrals = (await all("users")).filter(u => u.referredBy === req.user._id);
@@ -607,6 +607,7 @@ app.get("/api/boosting/config",auth(),wrap(async(req,res)=>{
   const bc=await siteSettings();res.json({configured:!!(bc.boostingUrl&&bc.boostingKey),markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,coinRate:bc.boostingCoinRate,currency:bc.boostingCurrency,usdRate:bc.boostingUsdRate,usdKshRate:USD_KSH,
     ordersHandled:orders.filter(o=>o.status!=="failed").length,myOrders:mine.length,totalSpentCents,totalSpentKsh:+(totalSpentCents/100).toFixed(2),totalSpentUsd:+(totalSpentCents/100/USD_KSH).toFixed(2),balance:req.user.coins||0,balanceKsh:+((req.user.coins||0)/100).toFixed(2)});
 }));
+app.get("/api/public/services",wrap(async(req,res)=>{const bc=await siteSettings();if(!(bc.boostingUrl&&bc.boostingKey))return res.json({configured:false,services:[]});const services=await boostServices();res.json({configured:true,services})}));
 app.get("/api/boosting/services",auth(),wrap(async(req,res)=>{
   const bc=await siteSettings();if(!(bc.boostingUrl&&bc.boostingKey)) return res.json({configured:false,services:[],legend:boostLegend([]),note:"Boosting API not configured yet — admin must add SMM API URL/key in Admin Settings."});
   const services=await boostServices(req.query.refresh==="1");
@@ -691,7 +692,7 @@ app.post("/api/pay/daraja/stk",auth(),wrap(async(req,res)=>{const x=await siteSe
  const amountKsh=Math.round(+req.body.amountKsh||0);const coins=creditCentsForKsh(amountKsh);
  if(!(amountKsh>=1&&coins>=100))throw new Error("Enter at least KSh 1");
  const ts=darajaStamp(),ref="ADEZ"+Date.now().toString(36).toUpperCase().slice(-8);
- const {ok,j}=await darajaPost(x,"/mpesa/stkpush/v1/processrequest",{BusinessShortCode:x.darajaShortcode,Password:darajaPw(x,ts),Timestamp:ts,TransactionType:x.darajaTxType,Amount:amountKsh,PartyA:phone,PartyB:x.darajaPartyB||x.darajaShortcode,PhoneNumber:phone,CallBackURL:baseOf(req)+"/api/pay/daraja/callback",AccountReference:ref,TransactionDesc:"ADEZCLOUD"});
+ const {ok,j}=await darajaPost(x,"/mpesa/stkpush/v1/processrequest",{BusinessShortCode:x.darajaShortcode,Password:darajaPw(x,ts),Timestamp:ts,TransactionType:x.darajaTxType,Amount:amountKsh,PartyA:phone,PartyB:x.darajaPartyB||x.darajaShortcode,PhoneNumber:phone,CallBackURL:baseOf(req)+"/api/pay/daraja/callback",AccountReference:ref,TransactionDesc:"ADEZGAINS"});
  if(!ok||String(j.ResponseCode)!=="0"||!j.CheckoutRequestID)throw new Error(j.errorMessage||j.ResponseDescription||j.CustomerMessage||"STK Push failed — try manual M-Pesa");
  const p=await create("pays",{user:req.user._id,ref,coins,amount:amountKsh,status:"pending",type:"daraja",title:"M-Pesa STK top-up",phone,checkoutRequestId:j.CheckoutRequestID,merchantRequestId:j.MerchantRequestID||""});
  res.json({ok:1,id:p._id,ref,status:"pending",coins,amountKsh,message:j.CustomerMessage||"Check your phone and enter M-Pesa PIN to complete payment."})}));
@@ -712,5 +713,5 @@ app.get("/api/pay/daraja/status/:id",auth(),wrap(async(req,res)=>{let p=await ge
   }catch{}}
  p=await getById("pays",p._id);
  res.json({ok:1,id:p._id,ref:p.ref,status:p.status,coins:p.coins,amountKsh:p.amount,mpesaReceipt:p.mpesaReceipt||"",error:p.error||"",balance:(await getById("users",req.user._id))?.coins||0})}));
-initDb().then(async () => { await seed(); console.log("ADEZCLOUD ready (SMM only), db:", dbMode); }).catch(e => console.error(e));
-app.listen(PORT, () => console.log("ADEZCLOUD on :" + PORT));
+initDb().then(async () => { await seed(); console.log("ADEZGAINS ready (SMM only), db:", dbMode); }).catch(e => console.error(e));
+app.listen(PORT, () => console.log("ADEZGAINS on :" + PORT));

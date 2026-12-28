@@ -1,4 +1,4 @@
-# ADEZCLOUD — built by Arnold Adez
+# ADEZGAINS — built by Arnold Adez
 SMM services only: SMM boosting orders, KSh wallet with M-Pesa top-up (Daraja STK + manual Till), Earn Money, referrals, coupons, support and admin SMM settings. No bot deployment.
 
 1. `npm install`
