@@ -27,10 +27,12 @@ const GH_ID=(process.env.GITHUB_CLIENT_ID||"").trim(), GH_SECRET=(process.env.GI
 const GO_ID=(process.env.GOOGLE_CLIENT_ID||"").trim(), GO_SECRET=(process.env.GOOGLE_CLIENT_SECRET||"").trim();
 const MAIL_OK=!!(process.env.BREVO_API_KEY||process.env.SMTP_USER||process.env.GMAIL_USER);
 const BOOST_URL=(process.env.BOOSTING_API_URL||"").trim(), BOOST_KEY=(process.env.BOOSTING_API_KEY||"").trim();
-const BOOST_MARKUP=Math.max(1,Number(process.env.BOOSTING_MARKUP)||1.5); // legacy multiplier, e.g. 1.5 = +50%
-const BOOST_PROFIT_PERCENT=Math.min(1000,Math.max(0,process.env.BOOSTING_PROFIT_PERCENT!==undefined?Number(process.env.BOOSTING_PROFIT_PERCENT)||0:(BOOST_MARKUP-1)*100)); // admin profit %, default 50
+const BOOST_MARKUP=Math.max(1,Number(process.env.BOOSTING_MARKUP)||1.3); // legacy multiplier, default +30% profit
+const BOOST_PROFIT_PERCENT=Math.min(1000,Math.max(0,process.env.BOOSTING_PROFIT_PERCENT!==undefined?Number(process.env.BOOSTING_PROFIT_PERCENT)||0:(BOOST_MARKUP-1)*100)); // admin profit %, default 30
 const BOOST_COIN_RATE=Math.max(0.0001,Number(process.env.BOOSTING_COIN_RATE)||1); // provider-currency units -> KSh
 const XS_RATE=1.39, XS_USD=0.01022; // 1 XS = KSh 1.39 = USD 0.01022 (BWM XD-style)
+const USD_KSH=+(XS_RATE/XS_USD).toFixed(4); // KSh per USD implied by XS rates (1.39/0.01022 ~= 136.01)
+const boostCurrencyOf=(d,url)=>{const c=String((d&&d.boostingCurrency)||process.env.BOOSTING_CURRENCY||"").toUpperCase();if(c==="USD"||c==="KES")return c;return /mrsmm\.org/i.test(url||"")?"USD":"KES"}; // MrSMM rates are USD/1000, Delix rates are KSh/1000
 const TOPUP_PACKAGES=[{xs:100,bonus:0,ksh:139},{xs:200,bonus:0,ksh:278},{xs:500,bonus:0,ksh:695},{xs:1000,bonus:250,ksh:1390},{xs:2000,bonus:500,ksh:2780},{xs:3000,bonus:750,ksh:4170}];
 const xsForKsh=a=>{const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-Number(a))<0.01);return pk?pk.xs+pk.bonus:Math.floor(Number(a)/XS_RATE)};
 const boostConfigured=()=>!!(BOOST_URL&&BOOST_KEY);
@@ -271,8 +273,8 @@ const mask=v=>v?("••••"+String(v).slice(-4)):"";
 async function siteSettings(){const d=await getById("settings","site").catch(()=>null)||{};
  const plans=(Array.isArray(d.plans)&&d.plans.length?d.plans:PLANS).map(x=>({days:Math.max(1,Math.trunc(+x.days)||35),coins:Math.max(0,Math.trunc(+x.coins)||0)})).map(x=>({...x,priceKsh:+(x.coins*XS_RATE).toFixed(2)}));
  return {manualPayment:d.manualPayment!==false,mpesaTill:String(d.mpesaTill||process.env.MPESA_TILL_NUMBER||DEFAULT_TILL),autoRedeploy:d.autoRedeploy!==false,autoRedeployMinutes:AUTO_REDEPLOY_MINUTES,
-  boostingUrl:String(d.boostingUrl||BOOST_URL||""),boostingKey:decSecret(d.boostingKeyEnc)||BOOST_KEY,boostingProfitPercent:(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})(),
-  boostingMarkup:1+(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})()/100,boostingCoinRate:Math.max(0.0001,Number(d.boostingCoinRate)||BOOST_COIN_RATE),
+  boostingUrl:String(d.boostingUrl||BOOST_URL||""),boostingKey:decSecret(d.boostingKeyEnc)||BOOST_KEY,boostingProfitPercent:(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.round(Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))*100)/100})(),
+  boostingMarkup:1+(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})()/100,boostingCurrency:boostCurrencyOf(d,String(d.boostingUrl||BOOST_URL||"")),boostingUsdRate:Math.max(1,Number(d.boostingUsdRate)||Number(process.env.BOOSTING_USD_KSH_RATE)||USD_KSH),boostingCoinRate:(()=>{const cur=boostCurrencyOf(d,String(d.boostingUrl||BOOST_URL||""));return cur==="USD"?Math.max(1,Number(d.boostingUsdRate)||Number(process.env.BOOSTING_USD_KSH_RATE)||USD_KSH):Math.max(0.0001,Number(d.boostingCoinRate)||BOOST_COIN_RATE)})(),
   darajaConsumerKey:decSecret(d.darajaConsumerKeyEnc)||process.env.DARAJA_CONSUMER_KEY||"",darajaConsumerSecret:decSecret(d.darajaConsumerSecretEnc)||process.env.DARAJA_CONSUMER_SECRET||"",darajaShortcode:String(d.darajaShortcode||process.env.DARAJA_SHORTCODE||""),darajaPartyB:String(d.darajaPartyB||process.env.DARAJA_PARTY_B||""),darajaPasskey:decSecret(d.darajaPasskeyEnc)||process.env.DARAJA_PASSKEY||"",darajaEnv:(d.darajaEnv||process.env.DARAJA_ENV)==="live"?"live":"sandbox",darajaTxType:d.darajaTxType==="CustomerBuyGoodsOnline"?"CustomerBuyGoodsOnline":"CustomerPayBillOnline",
   signupBonus:Math.max(0,Math.trunc(d.signupBonus??3)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??5)||0),plans,siteName:String(!d.siteName||d.siteName==="ADEZ HOSTING"||d.siteName==="ADEZ XMD"?"ADEZCLOUD":d.siteName),supportEmail:String(!d.supportEmail||["adezx80@gmail.com","adeznexus@gmail.com"].includes(String(d.supportEmail).toLowerCase())?"support@adezhost.indevs.in":d.supportEmail),iconUrl:String(d.iconUrl||"").trim()}}
 const darajaOk=x=>!!(x.darajaConsumerKey&&x.darajaConsumerSecret&&x.darajaShortcode&&x.darajaPasskey);
@@ -289,6 +291,8 @@ app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   if(b.boostingProfitPercent!==undefined){const pct=Number(b.boostingProfitPercent);if(!Number.isFinite(pct)||pct<0||pct>1000)throw new Error("SMM profit markup must be 0-1000%");patch.boostingProfitPercent=Math.round(pct*100)/100;patch.boostingMarkup=1+patch.boostingProfitPercent/100;}
   else if(b.boostingMarkup!==undefined){patch.boostingMarkup=Math.max(1,Number(b.boostingMarkup)||1.5);patch.boostingProfitPercent=Math.round((patch.boostingMarkup-1)*10000)/100;}
   if(b.boostingCoinRate!==undefined)patch.boostingCoinRate=Math.max(0.0001,Number(b.boostingCoinRate)||1);
+  if(b.boostingCurrency!==undefined){const c=String(b.boostingCurrency||"").toUpperCase();if(c!=="USD"&&c!=="KES")throw new Error("SMM provider currency must be USD or KES");patch.boostingCurrency=c;}
+  if(b.boostingUsdRate!==undefined){const v=Number(b.boostingUsdRate);if(!Number.isFinite(v)||v<1||v>10000)throw new Error("USD to KSh rate must be 1-10000");patch.boostingUsdRate=v;}
   if(b.darajaConsumerKey)patch.darajaConsumerKeyEnc=encSecret(String(b.darajaConsumerKey).trim());
   if(b.clearDaraja)patch.darajaConsumerKeyEnc=patch.darajaConsumerSecretEnc=patch.darajaPasskeyEnc="";
   if(b.darajaConsumerSecret)patch.darajaConsumerSecretEnc=encSecret(String(b.darajaConsumerSecret).trim());
@@ -306,7 +310,7 @@ app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   await save("settings",patch);boostCache={at:0,services:[]};res.json({ok:1,...(await adminSettingsView())});
 }));
 app.post("/api/admin/settings/test",auth(true),wrap(async(req,res)=>{const x=await siteSettings();const out={boostingConfigured:!!(x.boostingUrl&&x.boostingKey),darajaConfigured:darajaOk(x),darajaEnv:x.darajaEnv,mpesaTill:x.mpesaTill,plans:x.plans,signupBonus:x.signupBonus,referralBonus:x.referralBonus};
- if(out.boostingConfigured){try{const r=await boostApi({action:"balance"});out.boostingBalance=r.balance??r;out.boostingOk=true}catch(e){out.boostingOk=false;out.boostingError=e.message}}
+ if(out.boostingConfigured){try{const r=await boostApi({action:"balance"});out.boostingBalance=r.balance??r;out.boostingCurrency=r.currency||x.boostingCurrency;out.boostingOk=true}catch(e){out.boostingOk=false;out.boostingError=e.message}}
  if(out.darajaConfigured){try{await darajaToken(x);out.darajaOk=true}catch(e){out.darajaOk=false;out.darajaError=e.message}}
  res.json(out)}));
 app.post("/api/admin/announcements",auth(true),wrap(async(req,res)=>{const title=String(req.body.title||"").trim().slice(0,120),body=String(req.body.body||"").trim().slice(0,1000),link=String(req.body.link||"").trim();
@@ -915,7 +919,7 @@ app.post("/api/admin/pays/:id/approve",auth(true),wrap(async(req,res)=>{const p=
    Provider API: POST BOOSTING_API_URL form-encoded key + action=services|add|status|balance.
    Set BOOSTING_API_URL + BOOSTING_API_KEY in host env only — never in repo/chat.
    XS charged = ceil(rate * quantity/1000 * (1 + adminProfitPercent/100) * BOOSTING_COIN_RATE / XS_RATE).
-   BOOSTING_COIN_RATE converts provider currency to KSh (default 1). */
+   Provider currency setting: KES (Delix, coin rate 1) or USD (MrSMM, converted at boostingUsdRate KSh/USD, default ~136.01 from XS rates). */
 let boostCache={at:0,services:[]};
 /* BWM-style service colour categorisation. Provider names/categories carry the
    quality signal (e.g. "High Quality", "Low Quality", "Task", "Our Own");
@@ -971,13 +975,13 @@ app.get("/api/boosting/config",auth(),wrap(async(req,res)=>{
   const orders=await all("boostOrders");
   const mine=orders.filter(o=>o.user===req.user._id);
   const totalSpentXs=mine.filter(o=>!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
-  const bc=await siteSettings();res.json({configured:!!(bc.boostingUrl&&bc.boostingKey),markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,coinRate:bc.boostingCoinRate,xsRate:XS_RATE,
+  const bc=await siteSettings();res.json({configured:!!(bc.boostingUrl&&bc.boostingKey),markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,coinRate:bc.boostingCoinRate,currency:bc.boostingCurrency,usdRate:bc.boostingUsdRate,xsRate:XS_RATE,
     ordersHandled:orders.filter(o=>o.status!=="failed").length,myOrders:mine.length,totalSpentXs,totalSpentKsh:+(totalSpentXs*XS_RATE).toFixed(2),balance:req.user.coins||0});
 }));
 app.get("/api/boosting/services",auth(),wrap(async(req,res)=>{
   const bc=await siteSettings();if(!(bc.boostingUrl&&bc.boostingKey)) return res.json({configured:false,services:[],legend:boostLegend([]),note:"Boosting API not configured yet — admin must add SMM API URL/key in Admin Settings."});
   const services=await boostServices(req.query.refresh==="1");
-  res.json({configured:true,markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,coinRate:bc.boostingCoinRate,xsRate:XS_RATE,legend:boostLegend(services),categories:[...new Set(services.map(x=>x.category))],services});
+  res.json({configured:true,markup:bc.boostingMarkup,profitPercent:bc.boostingProfitPercent,coinRate:bc.boostingCoinRate,currency:bc.boostingCurrency,usdRate:bc.boostingUsdRate,xsRate:XS_RATE,legend:boostLegend(services),categories:[...new Set(services.map(x=>x.category))],services});
 }));
 app.post("/api/boosting/quote",auth(),wrap(async(req,res)=>{
   const svc=(await boostServices()).find(x=>x.id===String(req.body.service||""));
@@ -999,7 +1003,7 @@ app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
   const me=await getById("users",req.user._id);
   if(!me||(me.coins||0)<coins) throw new Error(`Not enough XS balance — need ${coins} XS, top up wallet first`);
   await incCoins(req.user._id,-coins);
-  const bcfg=await siteSettings();const order=await create("boostOrders",{user:req.user._id,service:svc.id,serviceName:svc.name,category:svc.category,quality:svc.quality,qualityLabel:svc.qualityLabel,qualityColor:svc.qualityColor,link,quantity:qty,rate:svc.rate,coins,profitPercent:bcfg.boostingProfitPercent,markup:bcfg.boostingMarkup,status:"placing"});
+  const bcfg=await siteSettings();const order=await create("boostOrders",{user:req.user._id,service:svc.id,serviceName:svc.name,category:svc.category,quality:svc.quality,qualityLabel:svc.qualityLabel,qualityColor:svc.qualityColor,link,quantity:qty,rate:svc.rate,providerCurrency:bcfg.boostingCurrency,coinRate:bcfg.boostingCoinRate,coins,profitPercent:bcfg.boostingProfitPercent,markup:bcfg.boostingMarkup,status:"placing"});
   try{
     const params={action:"add",service:svc.id,link,quantity:String(qty)};
     if(req.body.comments)params.comments=String(req.body.comments).slice(0,2000);
