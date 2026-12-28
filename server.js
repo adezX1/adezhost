@@ -1,9 +1,9 @@
 // ADEZCLOUD — built by Arnold Adez
-// Deploys run on the existing ADEZ HOST engine (engine.js).
+// SMM services only: wallet/top-up, SMM orders, support, earn/referral.
 // Hosting data: MongoDB (MONGODB_URI) > Postgres (DATABASE_URL) JSONB > JSON file fallback (Pxxl).
 require("dotenv").config();
 const express = require("express"), fs = require("fs"), path = require("path"), bcrypt = require("bcryptjs"), jwt = require("jsonwebtoken"), crypto = require("crypto");
-const { DATABASE_URL, JWT_SECRET, GITHUB_TOKEN, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 1, CURRENCY = "KES" } = process.env;
+const { DATABASE_URL, JWT_SECRET, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 1, CURRENCY = "KES" } = process.env;
 // JWT secret: use the JWT_SECRET env var when set (Render). Hosts without it
 // (Pxxl) get a generated secret persisted next to the data file, so login
 // tokens survive restarts instead of failing with
@@ -39,12 +39,9 @@ const creditCentsForKsh=a=>{const pk=TOPUP_PACKAGES.find(x=>Math.abs(x.ksh-Numbe
 const boostConfigured=()=>!!(BOOST_URL&&BOOST_KEY);
 const oauthStates=new Map();
 const baseOf=req=>(BASE_URL||`${req.protocol}://${req.get("host")}`).replace(/\/$/,"");
-const engineDb = require("./db");            // existing ADEZ HOST engine data layer (mh_docs / data/db.json)
-const E = require("./engine");               // existing ADEZ HOST deployment engine
-const edb = engineDb.db;
 let pool = null, mongoDb = null, dbMode = 'json-file', dbReady = false, dbError = null;
 const mongo = require('./mongo');
-const HUB_COLLS = ['users','bots','coupons','pays','deps','boostOrders','notifications','settings','supportChats','earnClaims'];
+const HUB_COLLS = ['users','coupons','pays','boostOrders','notifications','settings','supportChats','earnClaims'];
 const mcol = c => mongoDb.collection('hub_' + c);
 const mem = new Map(), memColl = c => { if (!mem.has(c)) mem.set(c, new Map()); return mem.get(c); };
 const DATA_FILE = process.env.DATA_FILE || path.join(process.env.DATA_DIR || __dirname, "data.json");
@@ -121,7 +118,7 @@ async function save(c, doc) {
   else { memColl(c).set(doc._id, doc); persistFile(); }
   return doc;
 }
-const MONEY_COLLS=["users","bots","coupons","pays","deps","boostOrders","earnClaims"];
+const MONEY_COLLS=["users","coupons","pays","boostOrders","earnClaims"];
 const create = (c, o) => save(c, { _id: newId(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), ...(MONEY_COLLS.includes(c)?{kshV2:true}:{}), ...o });
 async function update(c, id, patch) { const cur = await getById(c, id); return cur ? save(c, { ...cur, ...patch, _id: cur._id, updatedAt: new Date().toISOString() }) : null; }
 async function remove(c, id) { if (dbMode === 'mongodb' && dbReady) await mcol(c).deleteOne({ _id: String(id) }); else if (dbMode === 'postgres' && dbReady) await pool.query("DELETE FROM adez_bot_hub_store WHERE collection=$1 AND id=$2", [c, String(id)]); else { memColl(c).delete(String(id)); persistFile(); } }
@@ -135,9 +132,7 @@ async function seed() {
   for(const c of MONEY_COLLS){ for(const d of await all(c)){ if(d.kshV2) continue;
     const mult=d[LEGACY_FLAG]?LEGACY_CENTS:100;
     const patch={kshV2:true};
-    if(c==="bots") patch.cost=Math.round((Number(d.cost)||0)*mult);
-    else if(c==="deps") patch.planCoins=Math.round((Number(d.planCoins)||0)*mult);
-    else if(c==="earnClaims") patch.reward=Math.round((Number(d.reward)||0)*mult);
+    if(c==="earnClaims") patch.reward=Math.round((Number(d.reward)||0)*mult);
     else patch.coins=Math.round((Number(d.coins)||0)*mult);
     if(c==="coupons"&&Array.isArray(d.claims)) patch.claims=d.claims.map(cl=>({...cl,coins:Math.round((Number(cl.coins)||0)*mult)}));
     if(c==="boostOrders"&&d["partialRefund"+"X"+"s"]!==undefined) patch.partialRefundCents=Math.round((Number(d["partialRefund"+"X"+"s"])||0)*mult);
@@ -147,15 +142,12 @@ async function seed() {
   for(const d of await all("notifications")){ if(d.kshV2) continue; await update("notifications",d._id,{kshV2:true,title:cleanText(d.title),body:cleanText(d.body)}); }
   {const st=await getById("settings","site").catch(()=>null);
    if(st&&!st.kshV2){const patch={kshV2:true};
-     if(Array.isArray(st.plans)) patch.plans=st.plans.map(x=>({days:x.days,coins:Math.round((Number(x.coins)||0)*LEGACY_CENTS)}));
      if(st.signupBonus!==undefined) patch.signupBonus=Math.round((Number(st.signupBonus)||0)*LEGACY_CENTS);
      if(st.referralBonus!==undefined) patch.referralBonus=Math.round((Number(st.referralBonus)||0)*LEGACY_CENTS);
      await save("settings",{...st,...patch,updatedAt:new Date().toISOString()});}}
   // Promote existing super-admin accounts in DB on every boot.
   for (const u of await all("users")) if (isSuperAdminEmail(u.email) && (u.role !== "admin" || !u.superAdmin)) { await update("users", u._id, { role: "admin", superAdmin: true }); console.log("ADEZCLOUD super admin promoted:", u.email); }
-  {const _bots=await all("bots");const _xmd=_bots.find(b=>String(b.name).toLowerCase()==="adez xmd"||/adeztech2\/baileys/i.test(b.repo||""));const NEW_DESC="ADEZ XMD — Fast, powerful WhatsApp bot.";if(_xmd){if(["","ADEZ XMD WhatsApp bot by Arnold Adez","⚡ A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys.","A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys."].includes(String(_xmd.desc||"")))await update("bots",_xmd._id,{desc:NEW_DESC});}else{let meta={desc:NEW_DESC,branch:"main",install:"npm install",start:"npm start",envVars:[]};try{meta={...meta,...await fetchRepoMeta("https://github.com/adeztech2/baileys")}}catch{} await create("bots",{name:"ADEZ XMD",repo:"https://github.com/adeztech2/baileys",pic:"https://adezcloud.sryze.cc/logo.jpg",cost:6950,pairLink:"https://www.adezxmd.nx.kg",soon:false,autoRedeploy:true,...meta,desc:NEW_DESC}); console.log("ADEZ XMD template seeded");}}
 }
-const PLANS = [{days:35,coins:6950},{days:60,coins:13900},{days:90,coins:20850},{days:150,coins:34750},{days:180,coins:41700},{days:365,coins:83400}].map(p=>({...p,priceKsh:+(p.coins/100).toFixed(2),priceUsd:+(p.coins/100/USD_KSH).toFixed(2)})); // internal coins field = KSh cents
 const app = express();
 app.use(express.json({ limit: "7mb", verify: (req, _, buf) => (req.raw = buf) }));
 const ogImage = require("./og-image"); // link-preview banner, embedded base64
@@ -173,7 +165,7 @@ const heroImage = require("./hero-image"); // homepage hero banner, embedded bas
 app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
 app.use(express.static("public"));
 // Real page URLs (SPA routes): serve the app shell, client opens the page from pathname
-const PAGE_ROUTES=["/","/bots","/deploy","/deploy-bot","/my-bots","/dashboard","/admin","/top-up","/smm-boost","/smm-boost/order","/smm-order","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/recovery","/referral","/coupon","/support","/privacy","/terms","/refund","/api-docs","/earn-money"];
+const PAGE_ROUTES=["/","/dashboard","/admin","/top-up","/smm-boost","/smm-boost/order","/smm-order","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/referral","/coupon","/support","/privacy","/terms","/refund","/api-docs","/earn-money"];
 app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const isSuper = u => !!u && (!!u.superAdmin || isSuperAdminEmail(u.email));
@@ -192,11 +184,6 @@ const jwtOnly=async(req,res,next)=>{if(req.viaApiKey)return res.status(403).json
 // Public API v1 (connect your website): CORS + key auth via auth() on target routes
 app.use("/api/v1",(req,res,next)=>{res.set({"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type,X-API-Key,Authorization","Access-Control-Allow-Methods":"GET,POST,OPTIONS"});if(req.method==="OPTIONS")return res.sendStatus(204);next()});
 app.get("/api/v1/balance",auth(),(req,res)=>res.json({ok:true,balance:+((req.user.coins||0)/100).toFixed(2),balanceKsh:+((req.user.coins||0)/100).toFixed(2),balanceUsd:+((req.user.coins||0)/100/USD_KSH).toFixed(2),balanceCents:req.user.coins||0,currency:"KES",usdKshRate:USD_KSH,username:req.user.username||"",email:req.user.email}));
-app.get("/api/v1/bots",auth(),wrap(async(req,res)=>{const deps=(await all("deps")).filter(d=>d.user===req.user._id);res.json({ok:true,bots:deps.map(d=>({id:d._id,appName:d.appName,botName:d.botName,status:d.status,planDays:d.planDays,planEndsAt:d.planEndsAt||null,createdAt:d.createdAt}))})}));
-app.get("/api/v1/templates",(req,res,next)=>{req.url="/api/bots";next()});
-app.post("/api/v1/deploy",wrap(async(req,res,next)=>{const b=req.body||{};if(!b.botId&&(b.bot||b.botName||b.template)){const name=String(b.bot||b.botName||b.template).toLowerCase();const t=(await all("bots")).find(x=>x._id===name||String(x.name).toLowerCase()===name);if(!t)return res.status(404).json({error:"Bot template not found — GET /api/v1/templates"});b.botId=t._id}
- if(b.session&&!b.env)b.env={SESSION:b.session,OWNER_NUMBER:b.ownerNumber||b.owner_number||"",DEVICE_MODE:b.deviceMode||"Android"};
- if(b.plan&&!b.planCoins)b.planCoins=b.plan;req.body=b;req.url="/api/deploy";next()}));
 app.get("/api/v1/smm/services",(req,res,next)=>{req.url="/api/boosting/services";next()});
 app.post("/api/v1/smm/order",(req,res,next)=>{const b=req.body||{};if(b.service_id&&!b.service)b.service=b.service_id;req.body=b;req.url="/api/boosting/order";next()});
 app.get("/api/v1/smm/orders",(req,res,next)=>{req.url="/api/boosting/orders";next()});
@@ -207,7 +194,7 @@ app.delete("/api/settings/api-key",auth(),jwtOnly,wrap(async(req,res)=>{await up
 const token = u => jwt.sign({ id: u._id }, JWT_KEY, { expiresIn: "7d" });
 const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), banned: !!u.banned, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
-app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZCLOUD", db: dbReady ? dbMode : (mongo.configured() ? "mongodb-connecting" : pool ? "postgres-connecting" : "json-file"), mongoConfigured: mongo.configured(), postgresConfigured: !!DATABASE_URL, dbError, currency: "KES", jwtConfigured: !!JWT_KEY, jwtSecretSource: JWT_KEY_SOURCE, superAdminEmails: SUPER_ADMIN_EMAILS, usdKshRate: USD_KSH, darajaConfigured: darajaOk(await siteSettings()),darajaEnv:(await siteSettings()).darajaEnv, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), engine: true, engineConfigured: true, deploySpeed:{buildConcurrency:E.BUILD_CONCURRENCY,...E.deployStats}, engineDb: engineDb.mode(), storage: E.storeMode(), autoRedeploy:{enabled:(await siteSettings().catch(()=>({autoRedeploy:true}))).autoRedeploy,intervalMinutes:AUTO_REDEPLOY_MINUTES,lastCheckedAt:autoRedeployState.lastCheckedAt,lastResult:autoRedeployState.lastResult} })));
+app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZCLOUD", db: dbReady ? dbMode : (mongo.configured() ? "mongodb-connecting" : pool ? "postgres-connecting" : "json-file"), mongoConfigured: mongo.configured(), postgresConfigured: !!DATABASE_URL, dbError, currency: "KES", jwtConfigured: !!JWT_KEY, jwtSecretSource: JWT_KEY_SOURCE, superAdminEmails: SUPER_ADMIN_EMAILS, usdKshRate: USD_KSH, darajaConfigured: darajaOk(await siteSettings()),darajaEnv:(await siteSettings()).darajaEnv, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET) })));
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, username, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");
@@ -278,8 +265,6 @@ app.get("/api/auth/google/callback",wrap(async(req,res)=>{
 }));
 app.get("/api/me", auth(), (req, res) => res.json(pub(req.user)));
 const DEFAULT_TILL="6669464";
-const AUTO_REDEPLOY_MINUTES=15;
-let autoRedeployState={lastCheckedAt:null,lastResult:"not checked yet",checking:false};
 const SETTINGS_KEY=crypto.createHash("sha256").update(String(JWT_KEY)).digest();
 // Legacy key from before the generated-secret fallback (JWT_SECRET unset meant
 // the literal "adez"); kept only so already-encrypted admin secrets still decrypt.
@@ -288,19 +273,17 @@ const encSecret=v=>{if(!v)return "";const iv=crypto.randomBytes(12),c=crypto.cre
 const decSecret=v=>{if(!v||!String(v).startsWith("enc:"))return v||"";const[,iv,tag,data]=String(v).split(":");for(const key of [SETTINGS_KEY,SETTINGS_KEY_LEGACY]){try{const d=crypto.createDecipheriv("aes-256-gcm",key,Buffer.from(iv,"base64"));d.setAuthTag(Buffer.from(tag,"base64"));return Buffer.concat([d.update(Buffer.from(data,"base64")),d.final()]).toString("utf8")}catch{}}return ""};
 const mask=v=>v?("••••"+String(v).slice(-4)):"";
 async function siteSettings(){const d=await getById("settings","site").catch(()=>null)||{};
- const plans=(Array.isArray(d.plans)&&d.plans.length?d.plans:PLANS).map(x=>({days:Math.max(1,Math.trunc(+x.days)||35),coins:Math.max(0,Math.trunc(+x.coins)||0)})).map(x=>({...x,priceKsh:+(x.coins/100).toFixed(2),priceUsd:+(x.coins/100/USD_KSH).toFixed(2)}));
- return {manualPayment:d.manualPayment!==false,mpesaTill:String(d.mpesaTill||process.env.MPESA_TILL_NUMBER||DEFAULT_TILL),autoRedeploy:d.autoRedeploy!==false,autoRedeployMinutes:AUTO_REDEPLOY_MINUTES,
-  boostingUrl:String(d.boostingUrl||BOOST_URL||""),boostingKey:decSecret(d.boostingKeyEnc)||BOOST_KEY,boostingProfitPercent:(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.round(Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))*100)/100})(),
+
+ return {manualPayment:d.manualPayment!==false,mpesaTill:String(d.mpesaTill||process.env.MPESA_TILL_NUMBER||DEFAULT_TILL),boostingUrl:String(d.boostingUrl||BOOST_URL||""),boostingKey:decSecret(d.boostingKeyEnc)||BOOST_KEY,boostingProfitPercent:(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.round(Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))*100)/100})(),
   boostingMarkup:1+(()=>{const v=d.boostingProfitPercent!==undefined&&d.boostingProfitPercent!==null&&d.boostingProfitPercent!==""?Number(d.boostingProfitPercent):(Number(d.boostingMarkup)>=1?(Number(d.boostingMarkup)-1)*100:BOOST_PROFIT_PERCENT);return Math.min(1000,Math.max(0,Number.isFinite(v)?v:BOOST_PROFIT_PERCENT))})()/100,boostingCurrency:boostCurrencyOf(d,String(d.boostingUrl||BOOST_URL||"")),boostingUsdRate:Math.max(1,Number(d.boostingUsdRate)||Number(process.env.BOOSTING_USD_KSH_RATE)||USD_KSH),boostingCoinRate:(()=>{const cur=boostCurrencyOf(d,String(d.boostingUrl||BOOST_URL||""));return cur==="USD"?Math.max(1,Number(d.boostingUsdRate)||Number(process.env.BOOSTING_USD_KSH_RATE)||USD_KSH):Math.max(0.0001,Number(d.boostingCoinRate)||BOOST_COIN_RATE)})(),
   darajaConsumerKey:decSecret(d.darajaConsumerKeyEnc)||process.env.DARAJA_CONSUMER_KEY||"",darajaConsumerSecret:decSecret(d.darajaConsumerSecretEnc)||process.env.DARAJA_CONSUMER_SECRET||"",darajaShortcode:String(d.darajaShortcode||process.env.DARAJA_SHORTCODE||""),darajaPartyB:String(d.darajaPartyB||process.env.DARAJA_PARTY_B||""),darajaPasskey:decSecret(d.darajaPasskeyEnc)||process.env.DARAJA_PASSKEY||"",darajaEnv:(d.darajaEnv||process.env.DARAJA_ENV)==="live"?"live":"sandbox",darajaTxType:d.darajaTxType==="CustomerBuyGoodsOnline"?"CustomerBuyGoodsOnline":"CustomerPayBillOnline",
-  signupBonus:Math.max(0,Math.trunc(d.signupBonus??417)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??695)||0),plans,siteName:String(!d.siteName||d.siteName==="ADEZ HOSTING"||d.siteName==="ADEZ XMD"?"ADEZCLOUD":d.siteName),supportEmail:String(!d.supportEmail||["adezx80@gmail.com","adeznexus@gmail.com"].includes(String(d.supportEmail).toLowerCase())?"support@adezhost.indevs.in":d.supportEmail),iconUrl:String(d.iconUrl||"").trim()}}
+  signupBonus:Math.max(0,Math.trunc(d.signupBonus??417)||0),referralBonus:Math.max(0,Math.trunc(d.referralBonus??695)||0),siteName:String(!d.siteName||d.siteName==="ADEZ HOSTING"||d.siteName==="ADEZ XMD"?"ADEZCLOUD":d.siteName),supportEmail:String(!d.supportEmail||["adezx80@gmail.com","adeznexus@gmail.com"].includes(String(d.supportEmail).toLowerCase())?"support@adezhost.indevs.in":d.supportEmail),iconUrl:String(d.iconUrl||"").trim()}}
 const darajaOk=x=>!!(x.darajaConsumerKey&&x.darajaConsumerSecret&&x.darajaShortcode&&x.darajaPasskey);
 const adminSettingsView=async()=>{const x=await siteSettings();const{boostingKey,darajaConsumerKey,darajaConsumerSecret,darajaPasskey,...rest}=x;return {...rest,boostingKeyMasked:mask(boostingKey),boostingConfigured:!!(x.boostingUrl&&boostingKey),darajaConsumerKeyMasked:mask(darajaConsumerKey),darajaConsumerSecretMasked:mask(darajaConsumerSecret),darajaPasskeyMasked:mask(darajaPasskey),darajaConfigured:darajaOk(x),darajaCallbackUrl:(process.env.BASE_URL||"https://adezhost.indevs.in")+"/api/pay/daraja/callback",autoRedeployState}};
 app.get("/api/admin/settings",auth(true),wrap(async(_,res)=>res.json(await adminSettingsView())));
 app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   const cur=await getById("settings","site").catch(()=>null);const patch={...(cur||{}),_id:"site",updatedAt:new Date().toISOString()};const b=req.body||{};
   if(b.mpesaTill!==undefined){const till=String(b.mpesaTill||"").replace(/\s+/g,"");if(!/^\d{5,10}$/.test(till))throw new Error("Till number must be 5-10 digits");patch.mpesaTill=till;}
-  if(b.autoRedeploy!==undefined)patch.autoRedeploy=b.autoRedeploy===true||b.autoRedeploy==="true"||b.autoRedeploy==="on";
   if(b.manualPayment!==undefined)patch.manualPayment=b.manualPayment===true||b.manualPayment==="true"||b.manualPayment==="on";
   if(b.boostingUrl!==undefined){const u=String(b.boostingUrl||"").trim();if(u&&!/^https?:\/\//i.test(u))throw new Error("SMM API URL must start http(s)://");patch.boostingUrl=u;}
   if(b.boostingKey)patch.boostingKeyEnc=encSecret(String(b.boostingKey).trim());
@@ -323,10 +306,9 @@ app.put("/api/admin/settings",auth(true),wrap(async(req,res)=>{
   if(b.siteName!==undefined)patch.siteName=String(b.siteName||"ADEZCLOUD").slice(0,60);
   if(b.supportEmail!==undefined)patch.supportEmail=String(b.supportEmail||"").trim().slice(0,120);
   if(b.iconUrl!==undefined){const u=String(b.iconUrl||"").trim().slice(0,500);if(u&&!/^https?:\/\/[^\s"'<>]+$/i.test(u)&&!/^\/[^\s"'<>]*$/.test(u))throw new Error("Website icon must be a valid http(s):// link, or blank for default");patch.iconUrl=u;}
-  if(b.plans!==undefined){const arr=typeof b.plans==="string"?JSON.parse(b.plans):b.plans;if(!Array.isArray(arr)||!arr.length)throw new Error("Plans required");patch.plans=arr.map(x=>({days:Math.max(1,Math.trunc(+x.days)||35),coins:Math.max(0,x.priceKsh!==undefined?Math.round((+x.priceKsh||0)*100):Math.trunc(+x.coins)||0)}));}
   await save("settings",patch);boostCache={at:0,services:[]};res.json({ok:1,...(await adminSettingsView())});
 }));
-app.post("/api/admin/settings/test",auth(true),wrap(async(req,res)=>{const x=await siteSettings();const out={boostingConfigured:!!(x.boostingUrl&&x.boostingKey),darajaConfigured:darajaOk(x),darajaEnv:x.darajaEnv,mpesaTill:x.mpesaTill,plans:x.plans,signupBonus:x.signupBonus,referralBonus:x.referralBonus};
+app.post("/api/admin/settings/test",auth(true),wrap(async(req,res)=>{const x=await siteSettings();const out={boostingConfigured:!!(x.boostingUrl&&x.boostingKey),darajaConfigured:darajaOk(x),darajaEnv:x.darajaEnv,mpesaTill:x.mpesaTill,signupBonus:x.signupBonus,referralBonus:x.referralBonus};
  if(out.boostingConfigured){try{const r=await boostApi({action:"balance"});out.boostingBalance=r.balance??r;out.boostingCurrency=r.currency||x.boostingCurrency;out.boostingOk=true}catch(e){out.boostingOk=false;out.boostingError=e.message}}
  if(out.darajaConfigured){try{await darajaToken(x);out.darajaOk=true}catch(e){out.darajaOk=false;out.darajaError=e.message}}
  res.json(out)}));
@@ -386,12 +368,12 @@ app.post("/api/admin/support/:id/status",auth(true),wrap(async(req,res)=>{const 
 // Earn Money (tasks paid in KSh): submit proof -> support inbox +
 // admin review; approve credits KSh once.
 const EARN_TASKS=[
- {id:"youtube",title:"YouTube video",reward:38920,desc:"Create a YouTube video about ADEZCLOUD — show deploying a WhatsApp bot or SMM boosting, mention adezcloud.sryze.cc in the video and description.",proof:"Paste your YouTube video link"},
- {id:"tiktok",title:"TikTok video",reward:25715,desc:"Post a TikTok video about ADEZCLOUD — deploying a WhatsApp bot or boosting — and mention adezcloud.sryze.cc.",proof:"Paste your TikTok video link"},
- {id:"whatsapp-channel",title:"WhatsApp channel post",reward:25715,desc:"Share ADEZCLOUD on your WhatsApp channel — post about bot hosting / SMM boosting with the adezcloud.sryze.cc link.",proof:"Paste your WhatsApp channel link and describe the post (screenshot details / date)"},
- {id:"forum",title:"Forum post",reward:38920,desc:"Write a helpful forum post about ADEZCLOUD WhatsApp bot hosting or SMM boosting, with the adezcloud.sryze.cc link. No spam — real posts only.",proof:"Paste your forum post link"},
+ {id:"youtube",title:"YouTube video",reward:38920,desc:"Create a YouTube video about ADEZCLOUD — show SMM boosting, mention adezcloud.sryze.cc in the video and description.",proof:"Paste your YouTube video link"},
+ {id:"tiktok",title:"TikTok video",reward:25715,desc:"Post a TikTok video about ADEZCLOUD — SMM boosting — and mention adezcloud.sryze.cc.",proof:"Paste your TikTok video link"},
+ {id:"whatsapp-channel",title:"WhatsApp channel post",reward:25715,desc:"Share ADEZCLOUD on your WhatsApp channel — post about SMM boosting with the adezcloud.sryze.cc link.",proof:"Paste your WhatsApp channel link and describe the post (screenshot details / date)"},
+ {id:"forum",title:"Forum post",reward:38920,desc:"Write a helpful forum post about ADEZCLOUD SMM boosting, with the adezcloud.sryze.cc link. No spam — real posts only.",proof:"Paste your forum post link"},
  {id:"guest-post",title:"Guest post / article",reward:38920,desc:"Publish a guest post or article about ADEZCLOUD on a blog or website, linking to adezcloud.sryze.cc.",proof:"Paste your article link"},
- {id:"review",title:"Review ADEZCLOUD",reward:26410,desc:"Write an honest review of ADEZCLOUD (bot hosting, SMM boosting, support) where people can read it.",proof:"Paste your review link"}];
+ {id:"review",title:"Review ADEZCLOUD",reward:26410,desc:"Write an honest review of ADEZCLOUD (SMM boosting, support) where people can read it.",proof:"Paste your review link"}];
 const earnView=c=>({_id:c._id,taskId:c.taskId,title:c.title,reward:c.reward,proof:c.proof,status:c.status,reason:c.reason||"",createdAt:c.createdAt,reviewedAt:c.reviewedAt||null,userId:c.userId,name:c.name||"",username:c.username||"",email:c.email||""});
 app.get("/api/earn/tasks",auth(),wrap(async(req,res)=>{const mine=(await all("earnClaims")).filter(c=>c.userId===req.user._id).map(earnView);
  res.json({ok:1,tasks:EARN_TASKS,claims:mine,earned:mine.filter(c=>c.status==="approved").reduce((a,c)=>a+c.reward,0),balance:req.user.coins||0})}));
@@ -424,16 +406,15 @@ app.post("/api/admin/earn/:id/reject",auth(true),wrap(async(req,res)=>{const c=a
  const upd=await update("earnClaims",c._id,{status:"rejected",reason,reviewedAt:new Date().toISOString(),reviewedBy:req.user.email});
  await create("notifications",{title:"Earn Money proof not approved",body:"Your "+c.title+" proof was not approved."+(reason?" Reason: "+reason:"")+" You can submit new proof.",link:"/earn-money",target:"user",userId:c.userId,by:SUPPORT_EMAIL,readBy:[]});
  res.json({ok:1,claim:earnView(upd)})}));
-app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ manualPayment:x.manualPayment, mpesaTill:x.mpesaTill, usdKshRate: USD_KSH, topupPackages: TOPUP_PACKAGES, currency: "KES", superAdminEmails: SUPER_ADMIN_EMAILS, plans: x.plans, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, iconUrl:x.iconUrl, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, darajaConfigured: darajaOk(x), darajaEnv:x.darajaEnv, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup, boostingProfitPercent: x.boostingProfitPercent })}));
+app.get("/api/config", wrap(async (_, res) => {const x=await siteSettings();res.json({ manualPayment:x.manualPayment, mpesaTill:x.mpesaTill, usdKshRate: USD_KSH, topupPackages: TOPUP_PACKAGES, currency: "KES", superAdminEmails: SUPER_ADMIN_EMAILS, signupBonus:x.signupBonus, referralBonus:x.referralBonus, siteName:x.siteName, supportEmail:x.supportEmail, iconUrl:x.iconUrl, githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET), mailConfigured: MAIL_OK, darajaConfigured: darajaOk(x), darajaEnv:x.darajaEnv, boostingConfigured: !!(x.boostingUrl&&x.boostingKey), boostingMarkup: x.boostingMarkup, boostingProfitPercent: x.boostingProfitPercent })}));
 app.get("/api/public-stats", wrap(async (_, res) => {
-  const [users, bots, deps, orders] = await Promise.all([all("users"), all("bots"), all("deps"), all("boostOrders")]);
-  res.json({ users: users.length, templates: bots.length, deployments: deps.length, boostOrders: orders.length });
+  const [users, orders] = await Promise.all([all("users"), all("boostOrders")]);
+  res.json({ users: users.length, boostOrders: orders.length, orders: orders.length });
 }));
 app.get("/api/stats", auth(), wrap(async (req, res) => {
-  await syncDeps();
-  const deps = (await all("deps")).filter(d => d.user === req.user._id).map(depView);
   const referrals = (await all("users")).filter(u => u.referredBy === req.user._id).length;
-  res.json({ recentActivity: (await historyFor(req.user._id)).slice(0,5), coins: req.user.coins || 0, boostOrders: (await all("boostOrders")).filter(o=>o.user===req.user._id).length, totalBots: deps.length, activeBots: deps.filter(d => ["queued","building","live","running"].includes(d.status)).length, referrals, recent: deps.slice(0,5) });
+  const orders = (await all("boostOrders")).filter(o => o.user === req.user._id);
+  res.json({ recentActivity: (await historyFor(req.user._id)).slice(0,5), coins: req.user.coins || 0, boostOrders: orders.length, referrals, recent: orders.slice(0,5) });
 }));
 const findRefUser = async ref => { const r=String(ref||"").trim(); if(!r) return null; const rl=r.toLowerCase(); return findOne("users", u => u._id===r || (u.username||"")===rl || u.email===rl); };
 app.get("/api/referral/inviter", wrap(async (req, res) => {
@@ -460,15 +441,11 @@ function txTitle(x, boostByRef) {
   if (t === "earn") return "Earn Money reward";
   if (t === "signup-bonus") return "Signup bonus: KSh 4.17";
   if (t === "referral-bonus") return "Referral bonus: KSh 6.95";
-  if (t === "bot-deploy") return "Bot deploy";
-  if (t === "auto-redeploy") return "Auto redeploy (repo updated)";
-  if (t === "bot-renew") return "Bot renew";
   if (t === "refund") return "Refund";
   if (t === "admin-adjust") return "Wallet adjustment by admin";
   return "M-Pesa top-up";
 }
 const txCategory = t => t==="boosting"||t==="boost-refund" ? "boosting"
-  : ["bot-deploy","bot-renew","auto-redeploy"].includes(t) ? "bots"
   : ["share-out","share-in"].includes(t) ? "share"
   : ["refund","boost-refund"].includes(t) ? "refund"
   : ["mpesa-code","topup"].includes(t)||!t ? "topup" : "other";
@@ -477,14 +454,6 @@ async function historyFor(uid) {
   const orders = (await all("boostOrders")).filter(o => o.user === uid);
   const boostByRef = {}; for (const o of orders) boostByRef["boost-" + o._id.slice(0,8)] = o;
   const rows = pays.map(x => ({ _id:x._id, ref:x.ref, type:x.type||"topup", category:txCategory(x.type), title:txTitle(x,boostByRef), coins:x.coins||0, amount:x.amount, status:x.status||"success", createdAt:x.createdAt }));
-  // Older bot deploys charged before history records existed: derive from real deployments.
-  const covered = new Set(pays.map(x => x.depId).filter(Boolean));
-  for (const d of (await all("deps")).filter(d => d.user === uid && !d.recovery && d.planCoins > 0 && !covered.has(d._id))) {
-    rows.push({ _id:"dep-"+d._id, ref:"deploy-"+d._id.slice(0,8), type:"bot-deploy", category:"bots",
-      title:"Bot deploy: " + (d.botName||"Bot") + (d.appName ? " ("+d.appName+")" : ""), coins:-d.planCoins, status:d.refunded?"refunded":"success", createdAt:d.createdAt });
-    if (d.refunded) rows.push({ _id:"dep-refund-"+d._id, ref:"refund-"+d._id.slice(0,8), type:"refund", category:"refund",
-      title:"Refund: bot deploy " + (d.appName||d.botName||""), coins:d.planCoins, status:"success", createdAt:d.updatedAt||d.createdAt });
-  }
   return rows.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 app.get("/api/transactions", auth(), wrap(async (req, res) => res.json(await historyFor(req.user._id))));
@@ -515,199 +484,6 @@ app.patch("/api/settings", auth(), wrap(async (req, res) => {
   if (req.body.password) { if (String(req.body.password).length < 6) throw new Error("Password 6+ chars"); patch.hash = await bcrypt.hash(String(req.body.password), 10); }
   res.json(pub(await update("users", req.user._id, patch)));
 }));
-app.post("/api/recovery", auth(), wrap(async (req, res) => {
-  const appName = String(req.body.appName || "").trim().toLowerCase(), session = String(req.body.sessionId || "").trim();
-  if (!appName || !session) throw new Error("Exact bot app name and Session ID required");
-  const mine = d => d.user === req.user._id || req.user.role === "admin";
-  let dep = (await all("deps")).find(d => mine(d) && (String(d.appName || "").toLowerCase() === appName || String(d.slug || "").toLowerCase() === appName));
-  const proj = dep ? projOf(dep) : edb.projects.find(x => x.slug === appName && x.hubManaged && (x.userId === req.user._id || req.user.role === "admin"));
-  if (!dep && !proj) throw new Error("Wrong recovery bot name — no deployed bot with that exact name on your account. Check My Bots for the exact name, e.g. adez-keithmd-d06d28");
-  const bot = dep && dep.bot ? await getById("bots", dep.bot) : (await all("bots")).find(b => proj && b.repo && proj.repoUrl && b.repo.replace(/\.git$/, "") === proj.repoUrl.replace(/\.git$/, ""));
-  const envObj = { SESSION_ID: session, SESSION: session };
-  if (req.body.ownerNumber) envObj.OWNER_NUMBER = String(req.body.ownerNumber).replace(/[^0-9]/g, "");
-  if (proj) { // update session env + redeploy on the engine, keep app name and remaining days
-    ensureEngineUser(req.user, 1);
-    for (const [k, v] of Object.entries(envObj)) { const cur = (proj.env = proj.env || []).find(x => x.key === k); if (cur) cur.value = v; else proj.env.push({ key: k, value: v }); }
-    proj.desired = "running";
-    if (bot) { proj.repo = slugOf(bot.repo); proj.repoUrl = bot.repo; proj.branch = bot.branch || "main"; proj.installCmd = bot.installCmd || proj.installCmd || "npm install"; proj.startCmd = bot.startCmd || proj.startCmd || "npm start"; }
-    engineDb.save(); E.enqueueDeploy(proj);
-    if (!dep) dep = await create("deps", { user: proj.userId, bot: bot ? bot._id : "", botName: bot ? bot.name : appName, appName, pairLink: bot ? bot.pairLink : "", recovery: true, autoRedeploy: true, lastCommit: bot ? (bot.lastCommit || "") : "", engineProjectId: proj.id, slug: proj.slug, planEndsAt: proj.planEndsAt });
-    else dep = await update("deps", dep._id, { recovery: true, engineProjectId: proj.id, slug: proj.slug, status: "queued", error: "" });
-    return res.json(depView(dep));
-  }
-  // Deployment record exists but its engine project is gone (e.g. disk wiped): recreate it
-  // under the SAME exact app name/template — never a new generic bot.
-  if (!bot) throw new Error("Wrong recovery bot name — that bot template is no longer available. Contact support.");
-  dep = await update("deps", dep._id, { status: "queued", recovery: true, error: "" });
-  const daysLeft = dep.planEndsAt ? Math.max(1, Math.ceil((dep.planEndsAt - Date.now()) / 86400000)) : 35;
-  const created = createEngineProject(req.user, bot, dep, envObj, daysLeft);
-  dep = await update("deps", dep._id, { engineProjectId: created.id, slug: created.slug, planEndsAt: created.planEndsAt });
-  E.enqueueDeploy(created);
-  res.json(depView(dep));
-}));
-
-/* ---------- ADEZ HOST engine integration (bot deploy / My Bots / recovery) ---------- */
-const slugOf = repo => (String(repo).match(/github\.com\/([^/]+\/[^/]+)/) || [])[1] || "";
-function ensureEngineUser(u, planDays) {
-  const until = Date.now() + (planDays || 35) * 86400000;
-  let eu = edb.users.find(x => x.id === u._id);
-  if (!eu) { eu = { id: u._id, email: u.email, verified: true, blocked: false, trialEndsAt: until, paidUntil: until, storageGB: 8, hubManaged: true }; edb.users.push(eu); }
-  else { eu.verified = true; eu.blocked = false; eu.trialEndsAt = Math.max(eu.trialEndsAt || 0, until); eu.paidUntil = Math.max(eu.paidUntil || 0, until); if (!eu.storageGB) eu.storageGB = 8; }
-  engineDb.save(); return eu;
-}
-function createEngineProject(user, bot, dep, envObj, planDays) {
-  ensureEngineUser(user, planDays);
-  const proj = {
-    id: newId(), userId: user._id, name: dep.appName, slug: dep.appName,
-    kind: "service", exposeWeb: false,
-    repo: slugOf(bot.repo), repoUrl: bot.repo, branch: bot.branch || "main",
-    framework: "WhatsApp Bot (Baileys)",
-    installCmd: bot.installCmd || "npm install", buildCmd: bot.buildCmd || "", startCmd: bot.startCmd || "npm start",
-    env: Object.entries(envObj || {}).filter(([k]) => /^[A-Za-z0-9_]+$/.test(k)).map(([key, value]) => ({ key, value: String(value) })),
-    status: "queued", desired: "running", createdAt: Date.now(),
-    hubManaged: true, hubDepId: dep._id, planEndsAt: Date.now() + (planDays || 35) * 86400000, restarts: 0
-  };
-  edb.projects.push(proj); engineDb.save();
-  return proj;
-}
-const projOf = dep => edb.projects.find(x => x.id === dep.engineProjectId) || edb.projects.find(x => x.hubDepId === dep._id) || null;
-function depView(dep) {
-  const proj = projOf(dep);
-  const auto = { autoRedeploy: dep.autoRedeploy !== false, lastCommit: dep.lastCommit || "", lastAutoRedeployAt: dep.lastAutoRedeployAt || null };
-  if (!proj) return { ...dep, ...auto };
-  const status = proj.desired === "stopped" ? "stopped" : (E.isRunning(proj.id) ? "running" : proj.status);
-  return { ...dep, ...auto, status, engineProjectId: proj.id, slug: proj.slug, restarts: proj.restarts || 0,
-    startedAt: E.startedAt(proj.id), planEndsAt: proj.planEndsAt || dep.planEndsAt || null,
-    error: proj.status === "failed" ? (proj.lastError || dep.error || "") : (dep.refunded ? dep.error : "") };
-}
-async function syncDeps() { // refund coins once if the first engine deploy fails before ever going live
-  for (const dep of await all("deps")) {
-    const proj = projOf(dep); if (!proj) continue;
-    if (proj.status === "live" && !dep.everLive) await update("deps", dep._id, { everLive: true, status: "running" });
-    else if (proj.status === "failed" && !dep.everLive && !dep.refunded && dep.planCoins) {
-      await incCoins(dep.user, dep.planCoins);
-      await recordTx(dep.user, dep.planCoins, "refund", "Refund: bot deploy " + (dep.appName||dep.botName||""), { depId: dep._id });
-      await update("deps", dep._id, { refunded: true, status: "failed", error: (proj.lastError || "Deploy failed") + " — KSh refunded." });
-    }
-  }
-}
-const ownDep = async (req) => {
-  const dep = await getById("deps", req.params.id);
-  if (!dep || (dep.user !== req.user._id && req.user.role !== "admin")) throw new Error("Bot not found");
-  return dep;
-};
-app.get("/api/bots", auth(), wrap(async (req, res) => {
-  const b = await all("bots"), deps = await all("deps");
-  const counts = {}; for (const d of deps) counts[d.bot] = (counts[d.bot] || 0) + 1;
-  const view = x => ({ ...x, repoSlug: slugOf(x.repo), deployCount: counts[x._id] || 0 });
-  res.json(req.user.role === "admin" ? b.map(view) : b.map(x => { const { repo, branch, ...r } = view(x); return r; }));
-}));
-const normEnv = list => {
-  const seen = new Set(), out = [];
-  for (const e of list || []) {
-    const key = String(e.key || "").trim().toUpperCase();
-    if (!/^[A-Z_][A-Z0-9_]*$/.test(key) || seen.has(key)) continue;
-    seen.add(key);
-    const main = key === "SESSION" || key === "SESSION_ID";
-    out.push({ key, desc: String(e.desc || (main ? "Required – Your WhatsApp session ID (generated after linking the bot)." : "")).slice(0, 300), value: main ? "" : String(e.value || "").slice(0, 500), required: main || key === "DEVICE_MODE" || key === "OWNER_NUMBER" });
-  }
-  if (!seen.has("SESSION") && !seen.has("SESSION_ID")) out.unshift({ key: "SESSION_ID", desc: "Required – Your WhatsApp session ID (generated after linking the bot).", value: "", required: true });
-  if (!seen.has("DEVICE_MODE")) out.push({ key: "DEVICE_MODE", desc: "Device mode", value: "Android", required: true });
-  if (!seen.has("OWNER_NUMBER")) out.push({ key: "OWNER_NUMBER", desc: "Owner WhatsApp number", value: "", required: true });
-  const rank = k => (k === "SESSION" || k === "SESSION_ID") ? 0 : k === "DEVICE_MODE" ? 1 : k === "OWNER_NUMBER" ? 2 : 3;
-  return out.sort((a, b) => rank(a.key) - rank(b.key));
-};
-async function fetchRepoMeta(repo) {
-  const slug = repo.match(/github\.com\/([^/]+\/[^/]+)/)[1].replace(/\.git$/, "");
-  const headers = { "User-Agent": "ADEZCLOUD", ...(GITHUB_TOKEN ? { Authorization: "Bearer " + GITHUB_TOKEN } : {}) };
-  const raw = async f => { const r = await fetch(`https://raw.githubusercontent.com/${slug}/main/${f}`, { headers }).catch(() => null); return r && r.ok ? r.text() : null; };
-  let desc = "", env = [], installCmd = "npm install", startCmd = "npm start";
-  const appTxt = await raw("app.json");
-  if (appTxt) { try { const a = JSON.parse(appTxt); desc = a.description || ""; env = Object.entries(a.env || {}).map(([key, v]) => typeof v === "string" ? { key, desc: "", value: v } : { key, desc: v.description || "", value: v.value || "" }); } catch {} }
-  if (!env.length) for (const f of [".env.example", ".env.sample", "sample.env"]) {
-    const t = await raw(f); if (!t) continue;
-    let d = "";
-    for (const line of t.split(/\r?\n/)) { const l = line.trim(); if (l.startsWith("#")) { d = l.replace(/^#+\s*/, ""); continue; } const m = l.match(/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/); if (m) { env.push({ key: m[1], desc: d, value: m[2].replace(/^["']|["']$/g, "") }); d = ""; } }
-    if (env.length) break;
-  }
-  const pkgTxt = await raw("package.json");
-  if (pkgTxt) { try { const pk = JSON.parse(pkgTxt); if (!desc) desc = pk.description || ""; if (pk.scripts && pk.scripts.start) startCmd = "npm start"; else if (pk.main) startCmd = "node " + pk.main; } catch {} }
-  if (!desc || (!appTxt && !pkgTxt)) {
-    const r = await fetch(`https://api.github.com/repos/${slug}`, { headers }).catch(() => null);
-    if (r && r.status === 404) throw new Error("GitHub repo not found — check the URL and make sure it is public");
-    if (r && r.ok) { const j = await r.json().catch(() => ({})); if (!desc) desc = j.description || ""; }
-  }
-  return { desc: String(desc || "").slice(0, 500), branch: "main", category: "Multi-Device", installCmd, buildCmd: "", startCmd, envVars: normEnv(env) };
-}
-async function fetchLatestCommit(slug, branch) {
-  if (!slug) return null;
-  const headers = { "User-Agent": "ADEZCLOUD", Accept: "application/vnd.github+json", ...(GITHUB_TOKEN ? { Authorization: "Bearer " + GITHUB_TOKEN } : {}) };
-  const r = await fetch(`https://api.github.com/repos/${slug}/commits/${encodeURIComponent(branch || "main")}`, { headers }).catch(() => null);
-  if (!r || !r.ok) return null;
-  const j = await r.json().catch(() => ({}));
-  return j.sha || null;
-}
-/* Auto redeploy: every 15 min compare each template repo's main commit with the
-   commit each deployed bot last ran. New commit -> redeploy on the engine, which
-   re-clones the repo; env/session in proj.env are untouched. Toggles: global
-   (Admin settings), per template, and per bot (My Bots). First sight of a bot
-   only records the baseline commit, so enabling this never mass-redeploys. */
-async function checkAutoRedeploy(manual) {
-  if (autoRedeployState.checking) return { ok: 1, skipped: "already checking", ...autoRedeployState };
-  autoRedeployState.checking = true;
-  let checked = 0, redeployed = 0, baselined = 0;
-  try {
-    const settings = await siteSettings();
-    if (!settings.autoRedeploy && !manual) { autoRedeployState.lastResult = "disabled in Admin settings"; return { ok: 1, enabled: false, checked, redeployed }; }
-    const bots = await all("bots"), deps = await all("deps");
-    for (const bot of bots) {
-      if (bot.autoRedeploy === false) continue;
-      const slug = slugOf(bot.repo); if (!slug) continue;
-      const sha = await fetchLatestCommit(slug, bot.branch || "main");
-      if (!sha) continue;
-      checked++;
-      const isNew = bot.lastCommit && bot.lastCommit !== sha;
-      let meta = null;
-      if (isNew) { try { meta = await fetchRepoMeta(bot.repo); } catch {} }
-      if (bot.lastCommit !== sha || meta) await update("bots", bot._id, { lastCommit: sha, lastCheckedAt: new Date().toISOString(), ...(meta || {}) });
-      for (const dep of deps.filter(d => d.bot === bot._id)) {
-        if (dep.autoRedeploy === false) continue;
-        if (!dep.lastCommit) { await update("deps", dep._id, { lastCommit: sha }); baselined++; continue; }
-        if (dep.lastCommit === sha) continue;
-        const proj = projOf(dep); if (!proj) continue;
-        if (proj.desired === "stopped" || (proj.planEndsAt && proj.planEndsAt < Date.now())) continue; // catch up when running/renewed
-        if (meta) { proj.repo = slug; proj.repoUrl = bot.repo; proj.branch = meta.branch || "main"; proj.installCmd = meta.installCmd || proj.installCmd; proj.startCmd = meta.startCmd || proj.startCmd; }
-        proj.desired = "running"; engineDb.save();
-        if (!E.enqueueDeploy(proj)) continue; // already queued/building; retry next check
-        redeployed++;
-        await update("deps", dep._id, { lastCommit: sha, lastAutoRedeployAt: new Date().toISOString(), status: "queued", error: "" });
-        await recordTx(dep.user, 0, "auto-redeploy", "Auto redeploy: " + (dep.botName || bot.name) + " (" + dep.appName + ") — repo updated " + sha.slice(0, 7), { depId: dep._id, amount: 0 });
-        console.log("auto-redeploy", dep.appName, slug, sha.slice(0, 7));
-      }
-    }
-    autoRedeployState.lastCheckedAt = new Date().toISOString();
-    autoRedeployState.lastResult = `checked ${checked} template(s), redeployed ${redeployed} bot(s)`;
-    return { ok: 1, enabled: settings.autoRedeploy, checked, redeployed, baselined, lastCheckedAt: autoRedeployState.lastCheckedAt };
-  } catch (e) {
-    autoRedeployState.lastResult = "error: " + e.message;
-    if (manual) throw e;
-    return { ok: 0, error: e.message };
-  } finally { autoRedeployState.checking = false; }
-}
-const botFields = async b => {
-  if (!b.name || !b.repo || !(+b.cost >= 0)) throw new Error("Name, repo and cost required");
-  if (!/github\.com\/[^/]+\/[^/]+/.test(b.repo)) throw new Error("Repo must be a GitHub URL");
-  if (!okUrl(b.pic) || !okUrl(b.pairLink)) throw new Error("URLs must start with http(s)://");
-  const repo = b.repo.replace(/\.git$/, "").replace(/\/$/, "");
-  const meta = await fetchRepoMeta(repo);
-  const autoRedeploy = !(b.autoRedeploy === false || b.autoRedeploy === "false" || b.autoRedeploy === "off");
-  return { name: String(b.name).slice(0, 80), repo, pic: b.pic || "", cost: +b.cost, pairLink: b.pairLink || "", soon: false, autoRedeploy, ...meta };
-};
-app.post("/api/admin/bots", auth(true), wrap(async (req, res) => { const f = await botFields(req.body); f.lastCommit = await fetchLatestCommit(slugOf(f.repo), f.branch || "main") || ""; res.json(await create("bots", f)); }));
-app.put("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { const old = await getById("bots", req.params.id); if (!old) throw new Error("Bot not found"); const f = await botFields(req.body); f.lastCommit = old.repo === f.repo ? (old.lastCommit || "") : (await fetchLatestCommit(slugOf(f.repo), f.branch || "main") || ""); const b = await update("bots", req.params.id, f); res.json(b); }));
-app.post("/api/admin/bots/:id/auto-redeploy", auth(true), wrap(async (req, res) => { const b = await update("bots", req.params.id, { autoRedeploy: req.body?.enabled !== false }); if (!b) throw new Error("Bot not found"); res.json({ ok: 1, autoRedeploy: b.autoRedeploy }); }));
-app.post("/api/admin/auto-redeploy/check", auth(true), wrap(async (_, res) => res.json(await checkAutoRedeploy(true))));
-app.delete("/api/admin/bots/:id", auth(true), wrap(async (req, res) => { await remove("bots", req.params.id); res.json({ ok: 1 }); }));
 app.get("/api/admin/users", auth(true), wrap(async (req, res) => { const q=String(req.query.q||"").toLowerCase(); const list=(await all("users")).filter(u=>!q||[u.name,u.username,u.email,u.role].join(" ").toLowerCase().includes(q)); res.json(list.map(({ hash, ...u }) => ({...u,superAdmin:isSuper(u),banned:!!u.banned}))); }));
 app.post("/api/admin/users/:id/coins", auth(true), wrap(async (req, res) => {
   const n = Math.trunc(+req.body.amount); if (!n) throw new Error("Enter a non-zero KSh amount");
@@ -738,170 +514,6 @@ app.post("/api/admin/users/:id/ban", auth(true), wrap(async (req, res) => {
   await recordTx(target._id, 0, banned ? "admin-ban" : "admin-unban", (banned ? "Account banned by super admin" : "Account unbanned by super admin") + (reason ? ": " + reason : ""), { amount: 0, by: req.user.email });
   res.json(pub(u));
 }));
-async function fetchEnv(bot) {
-  if (!bot) throw new Error("Bot not found");
-  const slug = bot.repo.match(/github\.com\/([^/]+\/[^/]+)/)[1];
-  const headers = GITHUB_TOKEN ? { Authorization: "Bearer " + GITHUB_TOKEN } : {};
-  for (const f of ["app.json", ".env.example", ".env.sample", "sample.env"]) {
-    const r = await fetch(`https://raw.githubusercontent.com/${slug}/${bot.branch || "main"}/${f}`, { headers }).catch(() => null);
-    if (!r || !r.ok) continue;
-    const t = await r.text();
-    if (f === "app.json") return Object.entries(JSON.parse(t).env || {}).map(([key, v]) => typeof v === "string" ? { key, desc: "", value: v, required: true } : { key, desc: v.description || "", value: v.value || "", required: v.required !== false });
-    let desc = ""; const out = [];
-    for (const line of t.split(/\r?\n/)) { const l = line.trim(); if (l.startsWith("#")) { desc = l.replace(/^#+\s*/, ""); continue; } const m = l.match(/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/); if (m) { out.push({ key: m[1], desc, value: m[2].replace(/^["']|["']$/g, ""), required: false }); desc = ""; } }
-    return out;
-  }
-  return [];
-}
-app.get("/api/bots/:id/env", auth(), wrap(async (req, res) => { const bot = await getById("bots", req.params.id); if (!bot) throw new Error("Bot not found"); res.json(bot.envVars && bot.envVars.length ? normEnv(bot.envVars) : normEnv(await fetchEnv(bot))); }));
-app.post("/api/deploy", auth(), wrap(async (req, res) => {
-  const bot = await getById("bots", req.body.botId); if (!bot) throw new Error("Bot not found");
-  if (!slugOf(bot.repo)) throw new Error("Template repo is not a GitHub repo");
-  const plan = (await siteSettings()).plans.find(x => x.coins === Math.trunc(+req.body.planCoins)) || { days: 35, coins: bot.cost };
-  const charge = plan.coins;
-  const rawEnv = req.body.env || {};
-  if (!rawEnv.SESSION && !rawEnv.SESSION_ID) throw new Error("SESSION_ID is required — get it from the session generator");
-  if (!rawEnv.OWNER_NUMBER) throw new Error("OWNER_NUMBER is required");
-  const me = await getById("users", req.user._id);
-  if (!me || (me.coins || 0) < charge) throw new Error("Not enough KSh balance — top up wallet first");
-  await incCoins(req.user._id, -charge);
-  const env = {}; for (const [k, v] of Object.entries(req.body.env || {})) if (/^[A-Za-z0-9_]+$/.test(k)) env[k] = String(v);
-  if (env.SESSION_ID && !env.SESSION) env.SESSION = env.SESSION_ID;
-  if (!env.SESSION && !env.SESSION_ID) throw new Error("SESSION_ID is required — get it from the session generator");
-  env.DEVICE_MODE = env.DEVICE_MODE || "Android";
-  if (!env.OWNER_NUMBER) throw new Error("OWNER_NUMBER is required");
-  let appName = String(req.body.appName || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 32);
-  if (appName && appName.length < 3) throw new Error("Bot instance name must be at least 3 characters");
-  if (!appName) appName = ("adez-" + bot.name.toLowerCase().replace(/[^a-z0-9]/g, "")).slice(0, 22) + "-" + crypto.randomBytes(3).toString("hex");
-  else if ((await all("deps")).some(d => d.appName === appName) || edb.projects.some(x => x.slug === appName)) appName = appName.slice(0, 26) + "-" + crypto.randomBytes(2).toString("hex");
-  env.BOT_NAME = env.BOT_NAME || appName;
-  const dep = await create("deps", { user: req.user._id, bot: bot._id, botName: bot.name, appName, pairLink: bot.pairLink, status: "queued", autoRedeploy: req.body.autoRedeploy !== false, lastCommit: bot.lastCommit || "", planDays: plan.days, planCoins: charge });
-  if (charge > 0) await recordTx(req.user._id, -charge, "bot-deploy", "Bot deploy: " + bot.name + " (" + appName + ")", { depId: dep._id });
-  try {
-    const proj = createEngineProject(req.user, bot, dep, env, plan.days);
-    const saved = await update("deps", dep._id, { engineProjectId: proj.id, slug: proj.slug, planEndsAt: proj.planEndsAt });
-    if (!E.enqueueDeploy(proj)) throw new Error("Deploy already queued");
-    res.json(depView(saved));
-  } catch (e) { await incCoins(req.user._id, charge); if (charge > 0) await recordTx(req.user._id, charge, "refund", "Refund: bot deploy " + appName, { depId: dep._id }); await update("deps", dep._id, { status: "failed", refunded: true, error: e.message + " — KSh refunded." }); throw e; }
-}));
-app.get("/api/deployments", auth(), wrap(async (req, res) => { await syncDeps(); const deps = await all("deps"); res.json(deps.filter(d => d.user === req.user._id || req.user.role === "admin").map(depView)); }));
-app.post("/api/deployments/:id/:action", auth(), wrap(async (req, res) => {
-  const dep = await ownDep(req), proj = projOf(dep), action = req.params.action;
-  if (action === "auto-redeploy") {
-    const saved = await update("deps", dep._id, { autoRedeploy: req.body?.enabled !== false });
-    return res.json(depView(saved));
-  }
-  if (action === "renew") {
-    const plan = (await siteSettings()).plans.find(x => x.coins === Math.trunc(+req.body.planCoins));
-    if (!plan) throw new Error("Choose a renewal duration");
-    const me = await getById("users", req.user._id);
-    if (!me || (me.coins || 0) < plan.coins) throw new Error("Not enough KSh balance — top up wallet first");
-    await incCoins(req.user._id, -plan.coins);
-    await recordTx(req.user._id, -plan.coins, "bot-renew", "Bot renew: " + (dep.botName||"Bot") + " (" + dep.appName + ", " + plan.days + " days)", { depId: dep._id });
-    const base = Math.max(Date.now(), (proj && proj.planEndsAt) || dep.planEndsAt || 0);
-    const ends = base + plan.days * 86400000;
-    if (proj) { proj.planEndsAt = ends; proj.desired = "running"; engineDb.save(); }
-    ensureEngineUser(req.user, Math.ceil((ends - Date.now()) / 86400000));
-    const saved = await update("deps", dep._id, { planEndsAt: ends, planDays: (dep.planDays || 0) + plan.days, planCoins: (dep.planCoins || 0) + plan.coins, status: dep.status === "stopped" ? "stopped" : dep.status });
-    return res.json(depView(saved));
-  }
-  if (!proj) throw new Error("Engine project not found for this bot");
-  if (action === "stop") { proj.desired = "stopped"; E.stopService(proj.id); E.setStatus(proj, "stopped"); }
-  else if (action === "start" || action === "restart") {
-    proj.desired = "running"; engineDb.save();
-    if (proj.dir && fs.existsSync(proj.dir)) { await E.startService(proj); E.setStatus(proj, "live"); }
-    else E.enqueueDeploy(proj);
-  }
-  else if (action === "redeploy") { proj.desired = "running"; engineDb.save(); if (!E.enqueueDeploy(proj)) throw new Error("Deploy already queued/building"); const bot = await getById("bots", dep.bot).catch(() => null); if (bot?.lastCommit) await update("deps", dep._id, { lastCommit: bot.lastCommit }); }
-  else throw new Error("Unknown action");
-  engineDb.save(); res.json(depView(dep));
-}));
-app.delete("/api/deployments/:id", auth(), wrap(async (req, res) => {
-  const dep = await ownDep(req), proj = projOf(dep);
-  if (proj) { await E.removeProject(proj); edb.projects = edb.projects.filter(x => x.id !== proj.id); engineDb.save(); }
-  await remove("deps", dep._id); res.json({ ok: 1 });
-}));
-app.get("/api/deployments/:id/logs", auth(), wrap(async (req, res) => {
-  const dep = await ownDep(req), proj = projOf(dep);
-  res.json({ lines: proj ? E.getLogs(proj) : [], status: depView(dep).status });
-}));
-const pendingRedeploys = new Map();
-function queueRedeploy(proj) {
-  proj.desired = "running"; engineDb.save();
-  if (E.enqueueDeploy(proj)) return true;
-  if (!pendingRedeploys.has(proj.id)) { // busy building: redeploy once current build finishes
-    let tries = 0;
-    const timer = setInterval(() => {
-      if (++tries > 120 || !edb.projects.includes(proj) || proj.desired !== "running" || E.enqueueDeploy(proj)) {
-        clearInterval(timer); pendingRedeploys.delete(proj.id);
-      }
-    }, 15000);
-    if (timer.unref) timer.unref();
-    pendingRedeploys.set(proj.id, timer);
-  }
-  return false;
-}
-app.get("/api/deployments/:id/env", auth(), wrap(async (req, res) => {
-  const dep = await ownDep(req), proj = projOf(dep);
-  const bot = dep.bot ? await getById("bots", dep.bot).catch(() => null) : null;
-  const vars = ((proj && proj.env) || []).map(v => ({ key: v.key, hasValue: !!v.value })); // values never sent back
-  res.json({ vars, botName: dep.botName || (bot && bot.name) || "", appName: dep.appName || "",
-    pairLink: (bot && bot.pairLink) || dep.pairLink || "",
-    hasSession: vars.some(v => (v.key === "SESSION" || v.key === "SESSION_ID") && v.hasValue) });
-}));
-app.post("/api/deployments/:id/session", auth(), wrap(async (req, res) => {
-  const dep = await ownDep(req), proj = projOf(dep);
-  if (!proj) throw new Error("Engine project not found for this bot");
-  const session = String(req.body.sessionId || req.body.session || "").trim();
-  if (!session) throw new Error("Paste the new Session ID first");
-  if (session.length > 20000) throw new Error("Session ID is too long");
-  // Delete the old session completely, then save the new one under both keys
-  // (templates read SESSION or SESSION_ID — same as deploy/recovery).
-  proj.env = (proj.env || []).filter(v => v.key !== "SESSION" && v.key !== "SESSION_ID");
-  proj.env.unshift({ key: "SESSION_ID", value: session }, { key: "SESSION", value: session });
-  engineDb.save();
-  const queued = queueRedeploy(proj);
-  await update("deps", dep._id, { status: "queued", error: "" }).catch(() => {});
-  res.json({ ok: 1, redeployQueued: queued,
-    note: queued ? "Old Session ID deleted, new Session ID saved — bot is redeploying."
-                 : "Old Session ID deleted, new Session ID saved — bot will redeploy when the current build finishes." });
-}));
-app.put("/api/deployments/:id/env", auth(), wrap(async (req, res) => {
-  const dep = await ownDep(req), proj = projOf(dep);
-  if (!proj) throw new Error("Engine project not found for this bot");
-  const old = new Map((proj.env || []).map(v => [v.key, v.value]));
-  const del = new Set((Array.isArray(req.body.deleteKeys) ? req.body.deleteKeys : [])
-    .filter(k => k !== "SESSION" && k !== "SESSION_ID"));
-  const vars = Array.isArray(req.body.vars) ? req.body.vars : Object.entries(req.body.env || {}).map(([key, value]) => ({ key, value }));
-  // Merge into existing env: blank = keep current, omitted vars stay,
-  // only deleteKeys are removed, and the session is never dropped here.
-  const merged = new Map(old);
-  for (const v of vars) {
-    if (!/^[A-Za-z0-9_]+$/.test(v.key || "") || del.has(v.key)) continue;
-    if (v.value !== "" && v.value !== undefined) merged.set(v.key, String(v.value));
-    else if (!merged.has(v.key)) merged.set(v.key, "");
-  }
-  for (const k of del) merged.delete(k);
-  proj.env = [...merged.entries()].map(([key, value]) => ({ key, value }));
-  engineDb.save();
-  let queued = null;
-  if (req.body.redeploy) queued = queueRedeploy(proj);
-  res.json({ ok: 1, count: proj.env.length, redeployQueued: queued,
-    note: req.body.redeploy ? (queued ? "Vars saved — bot is redeploying." : "Vars saved — bot will redeploy when the current build finishes.")
-                             : "Restart or redeploy the bot to apply env changes." });
-}));
-
-async function couponClaims(c,users,pays){
-  const byId=new Map(users.map(u=>[u._id,u])); const claims=[...(c.claims||[])];
-  const seen=new Set(claims.map(x=>x.userId));
-  for(const p of pays.filter(x=>x.type==="coupon"&&x.ref==="coupon-"+c.code)){
-    if(seen.has(p.user))continue; const u=byId.get(p.user)||{};
-    claims.push({userId:p.user,name:u.name||u.username||"User",username:u.username||"",email:u.email||"",coins:p.coins??c.coins,at:p.createdAt||""}); seen.add(p.user);
-  }
-  for(const id of (c.usedBy||[])){ if(seen.has(id))continue; const u=byId.get(id)||{};
-    claims.push({userId:id,name:u.name||u.username||"User",username:u.username||"",email:u.email||"",coins:c.coins,at:""}); }
-  return claims.sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
-}
 app.post("/api/coupon/redeem",auth(),wrap(async(req,res)=>{
   const code=String(req.body.code||"").trim().toUpperCase(); const c=await findOne("coupons",x=>x.code===code);
   if(!c||(c.usedBy||[]).includes(req.user._id)||(c.usedBy||[]).length>=(c.maxUses||1))throw new Error("Coupon invalid or already used");
@@ -1100,8 +712,5 @@ app.get("/api/pay/daraja/status/:id",auth(),wrap(async(req,res)=>{let p=await ge
   }catch{}}
  p=await getById("pays",p._id);
  res.json({ok:1,id:p._id,ref:p.ref,status:p.status,coins:p.coins,amountKsh:p.amount,mpesaReceipt:p.mpesaReceipt||"",error:p.error||"",balance:(await getById("users",req.user._id))?.coins||0})}));
-initDb().then(async () => { await engineDb.init(); await seed(); E.boot(); setInterval(() => { E.enforce(); syncDeps().catch(() => {}); }, 60000);
-  setTimeout(() => checkAutoRedeploy().catch(() => {}), 2 * 60000);
-  setInterval(() => checkAutoRedeploy().catch(() => {}), AUTO_REDEPLOY_MINUTES * 60000);
-  console.log("ADEZ HOST engine ready, db:", engineDb.mode(), "auto-redeploy every", AUTO_REDEPLOY_MINUTES, "min"); }).catch(e => console.error(e));
+initDb().then(async () => { await seed(); console.log("ADEZCLOUD ready (SMM only), db:", dbMode); }).catch(e => console.error(e));
 app.listen(PORT, () => console.log("ADEZCLOUD on :" + PORT));
