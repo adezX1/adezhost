@@ -1295,7 +1295,7 @@ body #suppanel{left:auto!important;right:16px;bottom:78px}
 <div id="suppanel" role="dialog" aria-label="ADEZ AI assistant chat">
  <div class="suphead"><img class="siteicon" src="/logo-icon.png?v=5" alt=""><div style="flex:1;min-width:0"><b>ADEZ AI Assistant</b><span class="mu">Online · instant answers · human admin backup</span></div><button type="button" class="g" style="padding:7px 13px" onclick="toggleSupport(false)">Close</button></div>
  <div id="supmsgs"><p class="mu">Loading…</p></div>
- <div class="supchips">${["How to order?","M-Pesa top-up","Order status","Refund / refill","Bonus 12%","Discount","API","Human support"].map(c=>`<button type="button" onclick="supChip('${c}')">${c}</button>`).join("")}</div>
+ <div class="supchips"><button type="button" onclick="supChip('How to order?')">How to order?</button><button type="button" onclick="supChip('M-Pesa top-up')">M-Pesa top-up</button><button type="button" onclick="supChip('Order status')">Order status</button><button type="button" onclick="supChip('Refund / refill')">Refund / refill</button><button type="button" onclick="supChip('Bonus 12%')">Bonus 12%</button><button type="button" onclick="supChip('Discount')">Discount</button><button type="button" onclick="supChip('API')">API</button><button type="button" onclick="supChip('Human support')">Human support</button></div>
  <form class="supform" onsubmit="sendSupport(event)">
   <div id="supguest"><input id="supname" placeholder="Your name" maxlength="80" autocomplete="name"><input id="supemail" type="email" placeholder="Your email" maxlength="120" autocomplete="email"></div>
   <p class="err" id="supe" style="margin:0 0 8px"></p>
