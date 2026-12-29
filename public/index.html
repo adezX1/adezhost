@@ -908,6 +908,13 @@ body.dark .disccard h3,body.dark .balcard b{color:#EDF3F8!important}
  .ordstatus{font-weight:700;font-size:14px;white-space:nowrap}
  .recenttoast{display:none!important}
 }
+
+.catplat{display:flex;flex-direction:column;align-items:center;gap:8px;margin:14px 0 18px}
+.catplat .pic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#162635;color:#fff}
+body.light .catplat .pic{background:#EFF4FA;color:#14161A}
+.catplat b{font-size:17px;letter-spacing:.02em}
+.backarrow{border-radius:50%!important;width:42px;height:42px;padding:0!important;font-size:19px;display:grid;place-items:center}
+@media(max-width:760px){.cath{font-size:21px}}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
@@ -1481,8 +1488,8 @@ function flowRender(){
   el.innerHTML=`<h2 class=flowh1 style="margin:14px 0 4px">choose social media</h2>`+plats.map(p=>`<div class=flowrow onclick="flowPlat='${p.key}';flowStep=2;flowRender()"><span class=pic>${platIcon(p,20)}</span><b>${esc(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase())}</b><span class=chev>›</span></div>`).join("");
  }else if(flowStep===2){
   const p=PLATS.find(x=>x.key===flowPlat);
-  el.innerHTML=`<button class=backpill onclick="flowStep=1;flowRender()">‹ Back</button>
-  <h2 style="margin:14px 0 4px">choose category</h2><p class=mu>${esc(p?p.label:"")}</p>`+
+  el.innerHTML=`<button class="backpill backarrow" aria-label="Back" onclick="flowStep=1;flowRender()">←</button>
+  <h2 class=cath style="margin:6px 0 4px;text-align:center">choose category</h2><div class=catplat><span class=pic>${platIcon(p||PLATS[0],22)}</span><b>${esc(p?(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase()):"")}</b></div>`+
   flowCats().map((c,i)=>`<div class=flowrow onclick="flowCat=flowCats()[${i}].key;flowCatLabel=flowCats()[${i}].label;flowStep=3;flowRender()"><span class=pic>${platIcon(p||PLATS[0],18)}</span><b>${esc(c.label)}</b><span class=chev>›</span></div>`).join("");
  }else if(flowStep===3){
   let list=(q?boostSvcs.filter(x=>boostSearchMatch(x,q)):boostSvcs.filter(x=>platOf(x)===flowPlat&&catKey(x.category)===flowCat)).filter(x=>platOf(x)!=="other");
