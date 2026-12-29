@@ -169,6 +169,7 @@ app.use(express.static("public"));
 const PAGE_ROUTES=["/","/admin","/top-up","/smm-boost","/smm-boost/order","/smm-order","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/referral","/coupon","/discount","/support","/privacy","/terms","/refund","/api-docs","/earn-money","/order","/services","/pay","/order/multi/simple","/mass-order","/bonus","/top/users","/developer","/orders/all","/profile/settings","/profile/referrals","/support/dialog","/menu","/legal"];
 app.get("/dashboard",(req,res)=>res.redirect(302,"/order"));
 app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
+app.get(["/order/:slug","/order/:slug/:id"],(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
 const isSuper = u => !!u && (!!u.superAdmin || isSuperAdminEmail(u.email));
 const apiKeyHash=k=>crypto.createHash("sha256").update(String(k)).digest("hex");

@@ -930,6 +930,28 @@ body.light .catplat .pic{background:#EFF4FA;color:#14161A}
  body.light input{background:#EBECF2!important;color:#14161A!important}
  label{color:#93A7B8!important;font-size:13px}
 }
+
+/* Service rows + mobile overflow fix */
+.flowrow.svcrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:start;column-gap:12px;row-gap:0}
+.flowrow.svcrow .idpill{grid-column:1;grid-row:1;margin-top:2px}
+.flowrow.svcrow b{grid-column:2;grid-row:1;min-width:0;overflow-wrap:break-word;word-break:normal;line-height:1.4}
+.flowrow.svcrow .favbtn{grid-column:2;grid-row:2;justify-self:start;margin-top:9px}
+.flowrow.svcrow .svcpricegreen{grid-column:3;grid-row:1;white-space:nowrap;text-align:right}
+.flowrow.svcrow .chev{grid-column:4;grid-row:1}
+@media(max-width:760px){
+ .flowrow.svcrow{grid-template-columns:auto minmax(0,1fr) auto;padding:16px 4px!important;column-gap:10px}
+ .flowrow.svcrow .chev{display:none}
+ .flowrow.svcrow b{font-size:15.5px}
+ .dxrow b{min-width:0}
+ .dxrow>div,.flowrow>div,.ordrow>div{min-width:0;overflow-wrap:break-word}
+ .dxrow{flex-wrap:wrap}
+ input,select,textarea,button{max-width:100%}
+ pre{overflow-x:auto;max-width:100%}
+ .balrow .addfundsbtn{padding:12px 14px!important;font-size:14.5px!important}
+ .testus{font-size:13.5px!important;min-width:0}
+ .balcard{padding:7px 10px!important}
+ .balcard b,body.dark .balcard b{font-size:17px!important}
+}
 .seehow{background:transparent!important;color:#FFC400!important;border:1.5px solid #FFC400!important;border-radius:999px!important;padding:6px 18px!important;font-size:13px;font-weight:700;flex:none}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
@@ -1057,7 +1079,7 @@ setTimeout(()=>{const n=document.getElementById("supname"),em=document.getElemen
 const ROUTES={"/":"home","/dashboard":"boosting","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/order":"boosting","/services":"services","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/referral":"referral","/coupon":"coupon","/discount":"discount","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs","/earn-money":"earnmoney","/pay":"topup","/order/multi/simple":"mass","/mass-order":"mass","/bonus":"referral","/profile/referrals":"referral","/top/users":"top10","/developer":"apidocs","/orders/all":"smmorders","/profile/settings":"profile","/support/dialog":"support","/menu":"menu","/legal":"terms"};
 const PATHS={home:"/",admin:"/admin",topup:"/pay",boosting:"/order",services:"/services",smmorders:"/orders/all",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/profile/settings",referral:"/profile/referrals",coupon:"/coupon",discount:"/discount",support:"/support/dialog",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/developer",earnmoney:"/earn-money",mass:"/order/multi/simple",top10:"/top/users",menu:"/menu"};
 const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
-function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const t=ROUTES[p];if(!t)return false;tab=t;smmOrderOpen=(p==="/smm-boost/order"||p==="/smm-order"||p==="/order");if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
+function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const m=p.match(/^\/order\/([a-z0-9-]+)(?:\/(\d+))?$/i);if(m&&p!=="/order/multi/simple"){tab="boosting";smmOrderOpen=true;window.flowSlug=m[1].toLowerCase();window.flowSvcId=m[2]||"";return true}const t=ROUTES[p];if(!t)return false;tab=t;smmOrderOpen=(p==="/smm-boost/order"||p==="/smm-order"||p==="/order");if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
 function focusSmmOrder(){if(!smmOrderOpen)return;setTimeout(()=>{const f=document.getElementById("smmform");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("blink")?.focus({preventScroll:true})}},80)}
 const go=(t,push=true)=>{tab=t;smmOrderOpen=false;closeDrawer();closeMenus();if(push&&location.pathname!==pathFor(t))history.pushState({tab:t},"",pathFor(t));draw();scrollTo(0,0)};
 const needAuth=t=>{if(me)go(t);else{mode="login";go("auth")}};
@@ -1494,8 +1516,13 @@ const catKey=c=>{let t=catClean(c).toLowerCase().replace(/[^a-z0-9]+/g," ").trim
 const catLabel=(c,platKey)=>{let t=catClean(c);const p=PLATS.find(x=>x.key===platKey);if(p){const re=new RegExp("^"+p.label.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*[-–—:|/]*\\s*","i");const u=t.replace(re,"").trim();if(u)t=u}return t||catClean(c)||"General"};
 function dedupeCats(list,platKey){const m=new Map();list.forEach(x=>{const raw=x.category||"General";const k=catKey(raw);if(!m.has(k))m.set(k,{key:k,label:catLabel(raw,platKey||platOf(x)),count:0});const e=m.get(k);e.count++;const lab=catLabel(raw,platKey||platOf(x));if(lab.length<e.label.length)e.label=lab});return[...m.values()]}
 function flowCats(){return dedupeCats(boostSvcs.filter(x=>platOf(x)===flowPlat),flowPlat)}
+const slugify=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function resolveSlug(){const slug=window.flowSlug;if(!slug||!boostSvcs.length)return;const toks=slug.split("-").filter(Boolean);let best=null;
+ for(const p of PLAT_ORDER){const svcs=boostSvcs.filter(x=>platOf(x)===p);if(!svcs.length)continue;for(const c of dedupeCats(svcs,p)){const ct=(p+" "+c.key).split(/\s+/);const score=toks.filter(t=>ct.includes(t)).length+(slugify(p+" "+c.label)===slug?99:0);if(!best||score>best.score)best={score,plat:p,cat:c}}}
+ if(best&&best.score>0){flowPlat=best.plat;flowCat=best.cat.key;flowCatLabel=best.cat.label;flowStep=window.flowSvcId?4:3;if(window.flowSvcId)boostSel=String(window.flowSvcId)}
+ window.flowSlug="";window.flowSvcId=""}
 function flowRender(){
- const el=$("#flow");if(!el)return;
+ const el=$("#flow");if(!el)return;resolveSlug();
  const q=boostQuery.trim().toLowerCase();
  if(q){flowStep=3}
  if(flowStep===1){
@@ -1506,19 +1533,19 @@ function flowRender(){
   const p=PLATS.find(x=>x.key===flowPlat);
   el.innerHTML=`<button class="backpill backarrow" aria-label="Back" onclick="flowStep=1;flowRender()">←</button>
   <h2 class=cath style="margin:6px 0 4px;text-align:center">choose category</h2><div class=catplat><span class=pic>${platIcon(p||PLATS[0],22)}</span><b>${esc(p?(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase()):"")}</b></div>`+
-  flowCats().map((c,i)=>`<div class=flowrow onclick="flowCat=flowCats()[${i}].key;flowCatLabel=flowCats()[${i}].label;flowStep=3;flowRender()"><span class=pic>${platIcon(p||PLATS[0],18)}</span><b>${esc(c.label)}</b><span class=chev>›</span></div>`).join("");
+  flowCats().map((c,i)=>`<div class=flowrow onclick="flowCat=flowCats()[${i}].key;flowCatLabel=flowCats()[${i}].label;flowStep=3;history.pushState({},'', '/order/'+slugify(flowPlat+' '+flowCatLabel));flowRender()"><span class=pic>${platIcon(p||PLATS[0],18)}</span><b>${esc(c.label)}</b><span class=chev>›</span></div>`).join("");
  }else if(flowStep===3){
   let list=(q?boostSvcs.filter(x=>boostSearchMatch(x,q)):boostSvcs.filter(x=>platOf(x)===flowPlat&&catKey(x.category)===flowCat)).filter(x=>platOf(x)!=="other");
   el.innerHTML=`<button class=backpill onclick="boostQuery='';flowStep=${q?1:2};draw()">‹ Back</button>
   <h2 style="margin:14px 0 4px">Select service</h2>
   <p class=mu>${q?"Search results":esc(flowCatLabel||flowCat)} · <a href="/coupon" onclick="go('coupon');return false">I have a coupon</a></p>`+
-  (list.slice(0,200).map(x=>`<div class=flowrow onclick="pickFlowSvc('${esc(x.id)}')"><span class=idpill>#${esc(x.id)}</span><b>${esc(x.name)}<span class=mu style="display:block;font-weight:500">Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}${x.refill?" · Refill":""}${x.cancel?" · Cancel allowed":""}</span></b><button type=button class="favbtn mini ${isFav(x.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="event.stopPropagation();toggleFav('${esc(x.id)}',this)"><span class=favstar>${isFav(x.id)?"★":"☆"}</span>Favorite</button><span class=svcpricegreen>${money(x.coinsPer1000)}<small style="display:block;color:var(--mu);font-weight:600">Ksh / 1000</small></span><span class=chev>›</span></div>`).join("")||'<p class=mu>No services here.</p>');
+  (list.slice(0,200).map(x=>`<div class="flowrow svcrow" onclick="pickFlowSvc('${esc(x.id)}')"><span class=idpill>#${esc(x.id)}</span><b>${esc(x.name)}<span class=mu style="display:block;font-weight:500">Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}${x.refill?" · Refill":""}${x.cancel?" · Cancel allowed":""}</span></b><button type=button class="favbtn mini ${isFav(x.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="event.stopPropagation();toggleFav('${esc(x.id)}',this)"><span class=favstar>${isFav(x.id)?"★":"☆"}</span>Favorite</button><span class=svcpricegreen>${money(x.coinsPer1000)}<small style="display:block;color:var(--mu);font-weight:600">Ksh / 1000</small></span><span class=chev>›</span></div>`).join("")||'<p class=mu>No services here.</p>');
  }else{
   const s=boostSvcs.find(x=>x.id===boostSel);if(!s){flowStep=1;flowRender();return}
   el.innerHTML=`<button class=backpill onclick="flowStep=3;flowRender()">‹ Back</button>
   <h2 style="margin:14px 0 4px">Creating order</h2>
   <form onsubmit="boostOrder(event)" style="max-width:640px">
-   <div class=flowrow style="cursor:default"><span class=idpill>#${esc(s.id)}</span><b>${esc(s.name)}</b><span class=svcpricegreen>${money(s.coinsPer1000)}<small style="display:block;color:var(--mu)">Ksh / 1000</small></span></div>
+   <div class="flowrow svcrow" style="cursor:default"><span class=idpill>#${esc(s.id)}</span><b>${esc(s.name)}</b><span class=svcpricegreen>${money(s.coinsPer1000)}<small style="display:block;color:var(--mu)">Ksh / 1000</small></span></div>
    <label>Link</label><input id=blink required placeholder="https://…" autocomplete="off">
    <label>Amount</label><div class=chipsrow>${[100,500,1000,2500,5000].map(n=>`<button type=button onclick="setQty(${n})">${n.toLocaleString()}</button>`).join("")}<button type=button onclick="document.getElementById('bqty').focus()">Choose own</button></div>
    <label>Quantity</label>
@@ -1540,7 +1567,7 @@ function flowRender(){
  }
  window.scrollTo({top:0});
 }
-function pickFlowSvc(id){boostSel=String(id);flowStep=4;flowRender()}
+function pickFlowSvc(id){boostSel=String(id);flowStep=4;history.pushState({},'', '/order/'+slugify(flowPlat+' '+(flowCatLabel||flowCat))+'/'+id);flowRender()}
 function stepQty(d){const q=$("#bqty");if(!q)return;q.value=Math.max(1,(+q.value||0)+d);boostTotal()}
 const _boosting=V.boosting;
 V.boosting=async()=>{
@@ -1560,7 +1587,7 @@ function setQty(n){const q=$("#bqty");if(q){q.value=n;boostTotal()}}
 function searchDrop(){const el=$("#searchdrop");if(!el)return;const q=boostQuery.trim().toLowerCase();
  if(!q){el.innerHTML="";flowRender();return}
  const list=boostSvcs.filter(x=>boostSearchMatch(x,q)).slice(0,8);
- el.innerHTML=`<div class=searchdrop>${list.map(x=>`<div class=flowrow onclick="pickFlowSvc('${esc(x.id)}')"><span class=idpill>#${esc(x.id)}</span><b>${esc(x.name)}</b><span class=svcpricegreen>${money(x.coinsPer1000)}<small style="display:block;color:var(--mu)">Ksh / 1000</small></span></div>`).join("")||'<div class=flowrow>No services match</div>'}</div>`;
+ el.innerHTML=`<div class=searchdrop>${list.map(x=>`<div class="flowrow svcrow" onclick="pickFlowSvc('${esc(x.id)}')"><span class=idpill>#${esc(x.id)}</span><b>${esc(x.name)}</b><span class=svcpricegreen>${money(x.coinsPer1000)}<small style="display:block;color:var(--mu)">Ksh / 1000</small></span></div>`).join("")||'<div class=flowrow>No services match</div>'}</div>`;
  flowRender()}
 document.addEventListener("click",e=>{if(!e.target.closest(".searchwrap")){const d=$("#searchdrop");if(d)d.innerHTML=""}});
 let bonusTab="referral";
