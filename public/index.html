@@ -127,7 +127,7 @@ details.card{margin:10px 0}summary{cursor:pointer;font-weight:800}
 #bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mu);font-size:11.5px;font-weight:750;padding:8px 2px;border-radius:12px}
 #bottomnav a span{font-size:19px;line-height:1}#bottomnav a.on{background:#E9F7EC;color:var(--acc);border:1px solid #32C74B55}
 body.guest{padding-bottom:24px}body.guest #wa{bottom:16px}
-/* Dashboard quick actions / services */
+/* Quick actions / services */
 .sechead{display:flex;align-items:center;justify-content:space-between;margin:26px 0 13px}.sechead h3{margin:0;font-size:19px}
 .sechead a{font-weight:800;font-size:13.5px}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px;align-items:stretch}
@@ -872,8 +872,8 @@ async function sendSupport(e){e.preventDefault();const btn=document.getElementBy
   document.getElementById("supbody").value="";renderSupport(j.chat)}
  catch(x){err.textContent=x.message}finally{btn.disabled=false}}
 setTimeout(()=>{const n=document.getElementById("supname"),em=document.getElementById("supemail");if(n)n.value=localStorage.adezSupName||"";if(em)em.value=localStorage.adezSupEmail||"";pollSupUnread();setInterval(pollSupUnread,20000)},1200);
-const ROUTES={"/":"home","/dashboard":"dashboard","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/order":"boosting","/services":"services","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs","/earn-money":"earnmoney","/pay":"topup","/order/multi/simple":"mass","/mass-order":"mass","/bonus":"referral","/profile/referrals":"referral","/top/users":"top10","/developer":"apidocs","/orders/all":"smmorders","/profile/settings":"profile","/support/dialog":"support","/menu":"menu","/legal":"terms"};
-const PATHS={home:"/",dashboard:"/dashboard",admin:"/admin",topup:"/top-up",boosting:"/order",services:"/services",smmorders:"/smm-orders",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/settings",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/api-docs",earnmoney:"/earn-money",mass:"/order/multi/simple",top10:"/top/users",menu:"/menu"};
+const ROUTES={"/":"home","/dashboard":"boosting","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/order":"boosting","/services":"services","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs","/earn-money":"earnmoney","/pay":"topup","/order/multi/simple":"mass","/mass-order":"mass","/bonus":"referral","/profile/referrals":"referral","/top/users":"top10","/developer":"apidocs","/orders/all":"smmorders","/profile/settings":"profile","/support/dialog":"support","/menu":"menu","/legal":"terms"};
+const PATHS={home:"/",admin:"/admin",topup:"/top-up",boosting:"/order",services:"/services",smmorders:"/orders/all",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/settings",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/api-docs",earnmoney:"/earn-money",mass:"/order/multi/simple",top10:"/top/users",menu:"/menu"};
 const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
 function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const t=ROUTES[p];if(!t)return false;tab=t;smmOrderOpen=(p==="/smm-boost/order"||p==="/smm-order"||p==="/order");if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
 function focusSmmOrder(){if(!smmOrderOpen)return;setTimeout(()=>{const f=document.getElementById("smmform");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("blink")?.focus({preventScroll:true})}},80)}
@@ -888,8 +888,8 @@ const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.r
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
 const NAV=[["boosting","globe","New order"],["smmorders","clock","My orders"],["mass","file","Mass order"],["referral","ticket","Bonus 12%"],["profile","gear","Profile"],["apidocs","key","API"],["support","chat","Support"],["top10","chart","TOP-10"]];
-const NAV2=[["dashboard","grid","Dashboard"],["topup","wallet","Add Funds"],["transactions","clock","Transactions"],["earnmoney","wallet","Earn Money"],["coupon","ticket","Coupon"],["calculator","chart","Calculator"]];
-async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;if(mode==="register"){localStorage.removeItem("ref");inviter=null}await refresh();go("dashboard")}catch(x){$("#ae").textContent=x.message}}
+const NAV2=[["topup","wallet","Add Funds"],["transactions","clock","Transactions"],["earnmoney","wallet","Earn Money"],["coupon","ticket","Coupon"],["calculator","chart","Calculator"]];
+async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;if(mode==="register"){localStorage.removeItem("ref");inviter=null}await refresh();go("boosting")}catch(x){$("#ae").textContent=x.message}}
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
 function togglePw(b){const i=b.parentElement.querySelector("input"),show=i.type=="password";i.type=show?"text":"password";b.innerHTML=ic(show?"eyeOff":"eye",20);b.setAttribute("aria-label",show?"Hide password":"Show password");b.title=show?"Hide password":"Show password";i.focus()}
 function forgotPassword(){const m=$("#fm");if(m)m.innerHTML='Password reset by email is not available yet. Contact support on <a href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a> to reset your password.';return false}
@@ -918,7 +918,7 @@ function renderHistory(){
  const c=$("#histcount");if(c)c.textContent=list.length+" transaction"+(list.length==1?"":"s");
 }
 const balRow=()=>`<div class="menutop balrow"><div class=balcard><small>${ic("wallet",13)} BALANCE</small><b>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh</b></div><div class=testus>TEST US,<span>START SMALL</span></div><button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>`;
-const legalPage=(title,body)=>`<div class="wrap legal" style="background:#0B141D;color:#EDF3F8;border-radius:24px;padding:28px;margin:24px auto"><button class=g onclick="go(me?'dashboard':'home')">← Back</button><h1>${title}</h1><p class=mu>ADEZGAINS · ADEZ TECH · Kenya · Last updated 27 December 2026</p>${body}
+const legalPage=(title,body)=>`<div class="wrap legal" style="background:#0B141D;color:#EDF3F8;border-radius:24px;padding:28px;margin:24px auto"><button class=g onclick="go(me?'boosting':'home')">← Back</button><h1>${title}</h1><p class=mu>ADEZGAINS · ADEZ TECH · Kenya · Last updated 27 December 2026</p>${body}
 <p>Questions? Email <a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a>, call or WhatsApp <a href="https://wa.me/254111783552">+254 111 783 552</a>.</p></div>`;
 const V={
  home(){const plats=["FACEBOOK","INSTAGRAM","TIKTOK","YOUTUBE","TELEGRAM","WHATSAPP","X"];
@@ -932,7 +932,7 @@ const V={
  <div class=trustcounts style="margin-top:26px"><div class="featcard trustcount"><div class=n id=ps-users>–</div><div class=l>Registered users</div></div><div class="featcard trustcount"><div class=n id=ps-orders>–</div><div class=l>Boost orders</div></div></div></section>
 
  <section class=dxsec id=personal><div class=dxeye>For self usage</div><h2>Get likes and followers on your personal profile</h2>
- <div class=dxgrid>${card("Simple UI","Easy to use","Pick a platform, paste your link, choose quantity and track the order from your dashboard.")}
+ <div class=dxgrid>${card("Simple UI","Easy to use","Pick a platform, paste your link, choose quantity and track the order from My orders.")}
  ${card("Fast start","Orders that move","Services show minimum, maximum and price per 1,000 before you confirm.")}
  ${card("No password","Safe ordering","We only need your public link or username. Never share your account password.")}</div></section>
 
@@ -1008,18 +1008,6 @@ const V={
   <p class=err id=ae></p>
   <div class=authactions><a class=switch href="#" onclick="mode='login';draw();return false">Log In</a><button>SIGN UP</button></div></form>`}
   <p class=authback><a href="#" onclick="go('home');return false">← Back to home</a></p></div></div>`},
- async dashboard(){const s=await api("/stats");
-  return `<h1 style="margin-bottom:4px">Welcome back, ${esc(me.name||me.username)}</h1><p class=mu style="margin-top:0">@${esc(me.username||"")} · ADEZGAINS dashboard</p>
-  <div class=balance><div><div class=mu style="color:#3A3F47">TOTAL BALANCE</div><div class=big>${money(me.coins)}</div><div class=mu style="color:#3A3F47">KSh wallet · ${usd(me.coins)}</div></div>
-  <div style="display:flex;gap:9px;flex-wrap:wrap"><button onclick="go('topup')">${ic("wallet",15)} Top Up</button></div></div>
-  <div class=qgrid style="margin-top:14px">
-  <div class=qcard onclick="go('boosting')"><span class=qic>${ic("mega",24)}</span><span class=qtext><b>SMM Boost</b><span class=mu>Likes, follows &amp; more</span></span></div>
-  <div class=qcard onclick="go('smmorders')"><span class=qic>${ic("clock",24)}</span><span class=qtext><b>My SMM Orders</b><span class=mu>Track order status</span></span></div></div>
-  <div class=stats>
-  <div class="card stat"><div class=mu>SMM Orders</div><div class=big>${s.boostOrders||0}</div><span class=ic>${ic("chart",20)}</span></div>
-  <div class="card stat"><div class=mu>Referrals</div><div class=big>${s.referrals||0}</div><span class=ic>${ic("users",20)}</span></div>
-  <div class="card stat"><div class=mu>Wallet</div><div class=big>${money(me.coins)}</div><span class=ic>${ic("wallet",20)}</span></div></div>
-  ${recentActivity(s.recentActivity)}`},
  async topup(){cfg=await api("/config").catch(()=>cfg);return `<div class=dxhead><div><h2 style="margin:0">Add Funds</h2><p class=mu style="margin:4px 0 0">Top up your ADEZGAINS balance</p></div><div class=card style="padding:12px 18px"><div class=mu>Balance</div><b style="font-size:22px">${moneyUsd(me.coins)}</b><div class=mu>USD 1 = KSh ${USD_KSH}</div></div></div>
   <h3>Payment method</h3><div class=paymethods><div class="paymethod on"><b>M-Pesa Express</b><span class=mu>STK Push · instant</span></div><div class=paymethod><b>M-Pesa Till</b><span class=mu>Manual · verified by admin</span></div></div>
   <h3>Amount</h3>
@@ -1060,8 +1048,8 @@ const V={
   <div class="card emptybots" style="padding:40px 22px"><div class=emptychip>${ic("chart",38)}</div>
   <h2 style="margin:18px 0 6px">Services Temporarily Unavailable</h2>
   <p class=mu>SMM boosting services are being set up and will open here soon. Your KSh balance stays safe in your wallet.</p>
-  <p style="margin-top:18px"><button class=g onclick="go('dashboard')">Back to Dashboard</button></p></div>
-  ${orders.length?`<div class=sechead><h3>My boost orders</h3><a href="/smm-orders" onclick="go('smmorders');return false">View all</a></div>${orders.slice(0,5).map(boostCard).join("")}`:""}`;
+  <p style="margin-top:18px"><button class=g onclick="go('smmorders')">My orders</button></p></div>
+  ${orders.length?`<div class=sechead><h3>My boost orders</h3><a href="/orders/all" onclick="go('smmorders');return false">View all</a></div>${orders.slice(0,5).map(boostCard).join("")}`:""}`;
   boostSvcs=j.services||[];boostMarkup=j.markup||boostMarkup;boostCoinRate=j.coinRate||1;
   if(!boostSvcs.find(x=>x.id===boostSel))boostSel=boostSvcs[0]?.id||"";
   return head+`
@@ -1086,16 +1074,16 @@ const V={
     <div class=chargebox id=bcharge></div>
     <p class=err id=boe></p><p class=ok id=boo></p>
     <button id=bplace style="width:100%;padding:15px">Place order</button>
-    <p class=mu style="text-align:center;margin:10px 0 0"><a href="/smm-orders" onclick="go('smmorders');return false">Track my SMM orders</a></p>
+    <p class=mu style="text-align:center;margin:10px 0 0"><a href="/orders/all" onclick="go('smmorders');return false">Track my SMM orders</a></p>
    </form>
   </div>
-  <div class=sechead><h3>My boost orders</h3><a href="/smm-orders" onclick="go('smmorders');return false">View all</a></div>${orders.slice(0,5).map(boostCard).join("")||'<p class=mu>No boost orders yet.</p>'}
+  <div class=sechead><h3>My boost orders</h3><a href="/orders/all" onclick="go('smmorders');return false">View all</a></div>${orders.slice(0,5).map(boostCard).join("")||'<p class=mu>No boost orders yet.</p>'}
   <script>renderBoostSvcs();focusSmmOrder()<\/script>`},
  async smmorders(){
   const orders=(await api("/boosting/orders").catch(()=>[])).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
   const spent=orders.filter(o=>!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
   const active=orders.filter(o=>/pending|placing|progress|processing/i.test(o.status||"")).length;
-  return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>My SMM Orders</h2>
+  return `<div class=pagehead><button class=g onclick="go('boosting')">← Back</button><h2>My SMM Orders</h2>
   <span style="margin-left:auto"></span><button class=g id=refreshall onclick="refreshAllBoost(this)">${ic("refresh",15)} Refresh all</button>
   <button onclick="go('boosting')">${ic("globe",15)} New Order</button></div>
   <div class="stats smmstats">
@@ -1140,7 +1128,7 @@ const V={
   </form>`},
  support(){return `<h2>Support</h2><div class=grid><div class=card><h3>${ic("chat")} Message Support</h3><p class=mu>Chat with ADEZGAINS admin here on the website. Replies show in the chat and in your notifications.</p><button onclick="toggleSupport(true)">Open Support Chat</button><p class=mu style="margin-top:12px">Email: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div><div class=card><h3>${waLogo(20)} WhatsApp Group</h3><p class=mu>Join the ADEZGAINS WhatsApp group for support and updates.</p><a href="${WA_GROUP}" target=_blank rel=noopener><button>Join WhatsApp Group</button></a></div><div class=card><h3>${waLogo(20)} WhatsApp Channel</h3><p class=mu>Follow the ADEZGAINS WhatsApp channel for updates and announcements.</p><a href="${WA_CHANNEL}" target=_blank rel=noopener><button>Follow WhatsApp Channel</button></a></div>
 </div>`},
- profile(){return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>Settings</h2></div>
+ profile(){return `<div class=pagehead><button class=g onclick="go('boosting')">← Back</button><h2>Settings</h2></div>
   <div class=profhead><div class=profava>
   ${avatarSrc(me.avatar)?`<img src="${avatarSrc(me.avatar)}" alt="">`:`<span class=biginit>${esc((me.name||"A")[0].toUpperCase())}</span>`}
   <button class=cambtn title="Upload avatar" onclick="document.getElementById('avafile').click()">${ic("cam",17)}</button>
@@ -1170,7 +1158,7 @@ const V={
   <script>loadApiKey()<\/script>`},
 
  apidocs(){const base=location.origin;const ep=(m,u,d,b)=>`<div class=card style="margin:12px 0"><b style="color:var(--acc)">${m}</b> <code>${base}${u}</code><p class=mu>${d}</p>${b?`<pre style="white-space:pre-wrap;background:#F4F5F8;padding:12px;border-radius:12px;overflow:auto">${b}</pre>`:""}</div>`;
-  return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>API Docs</h2></div>
+  return `<div class=pagehead><button class=g onclick="go('boosting')">← Back</button><h2>API Docs</h2></div>
   <div class=card><h3 style="margin-top:0">Connect your website to ADEZGAINS</h3>
   <p class=mu>Generate your API key in <a href="/settings" onclick="go('profile');return false">Settings → API Key</a>, then send it on every request. Keep it secret — anyone with the key can spend your KSh. Rate limit: 60 requests/minute.</p>
   <pre style="white-space:pre-wrap;background:#F4F5F8;padding:12px;border-radius:12px;overflow:auto">X-API-Key: adez_your_key_here
@@ -1190,7 +1178,7 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
  async history(){hist=await api("/transactions");
   const spent=hist.filter(x=>x.coins<0&&x.status=="success").reduce((a,x)=>a-x.coins,0);
   const received=hist.filter(x=>x.coins>0&&x.status=="success").reduce((a,x)=>a+x.coins,0);
-  return `<div class=pagehead><button class=g onclick="go('dashboard')">← Back</button><h2>History</h2><span class=mu id=histcount></span>
+  return `<div class=pagehead><button class=g onclick="go('boosting')">← Back</button><h2>History</h2><span class=mu id=histcount></span>
   <span style="margin-left:auto"></span><button class=g onclick="draw()">${ic("refresh",15)} Refresh</button></div>
   <div class=stats style="grid-template-columns:1fr 1fr">
   <div class="card stat"><div class=mu>Total received</div><div class=big style="color:#32C74B">+${money(received)}</div></div>
@@ -1301,12 +1289,12 @@ const PLATS=[
 let orderFilter="All",massMode="simple",orderQuery="";
 const _smmorders=V.smmorders;
 V.smmorders=async()=>{const orders=(await api("/boosting/orders").catch(()=>[])).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
- const tabs=["All","In Progress","Pending","Cancelled","Partial","Completed"];
- const match=o=>orderFilter==="All"||(orderFilter==="In Progress"&&/progress|processing/i.test(o.status))||(orderFilter==="Pending"&&/pending|placing/i.test(o.status))||(orderFilter==="Cancelled"&&/cancel|fail/i.test(o.status))||(orderFilter==="Partial"&&/partial/i.test(o.status))||(orderFilter==="Completed"&&/complete/i.test(o.status));
+ const tabs=["All","In progress","Completed","Canceled","Partial"];
+ const match=o=>orderFilter==="All"||(orderFilter==="In progress"&&/progress|processing|pending|placing/i.test(o.status))||(orderFilter==="Canceled"&&/cancel|fail/i.test(o.status))||(orderFilter==="Partial"&&/partial/i.test(o.status))||(orderFilter==="Completed"&&/complete/i.test(o.status));
  const q=orderQuery.trim().toLowerCase();
  const rows=orders.filter(match).filter(o=>!q||((o.link||"")+" "+(o.serviceName||"")+" "+(o.providerOrder||"")+" "+(o._id||"")).toLowerCase().includes(q));
  const latest=orders[0];
- return balRow()+`<input class=ordsearch placeholder="Search by URL or order id" value="${esc(orderQuery)}" oninput="orderQuery=this.value;draw();setTimeout(()=>{const i=document.querySelector('.ordsearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)"><h2 style="margin:10px 0 0">My orders</h2><div class=dxtabs>${tabs.map(t=>`<button class="${orderFilter===t?"on":""}" onclick="orderFilter='${t}';draw()">${t}${t==="Pending"?" [ you have active order ]":""}</button>`).join("")}<button class=g onclick="refreshAllBoost(this)">Refresh</button></div>
+ return balRow()+`<input class=ordsearch placeholder="Search by URL or order id" value="${esc(orderQuery)}" oninput="orderQuery=this.value;draw();setTimeout(()=>{const i=document.querySelector('.ordsearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)"><h2 style="margin:10px 0 0">My orders</h2><div class=dxtabs>${tabs.map(t=>`<button class="${orderFilter===t?"on":""}" onclick="orderFilter='${t}';draw()">${t}</button>`).join("")}<button class=g onclick="refreshAllBoost(this)">Refresh</button></div>
  ${rows.length?rows.map(o=>{const done=/complete/i.test(o.status),delivered=done?o.quantity:(o.remains!=null?Math.max(0,o.quantity-o.remains):0);
   return `<div class=dxrow onclick="boostStatus('${o._id}')"><span class=pic style="${done?"background:#32C74B":""}">${ic(done?"check":"globe",16)}</span><div style="min-width:0"><b>${esc(o.serviceName||"Service")}</b><div class=mu style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.link||"")}</div><div class=mu>#${esc(o.providerOrder||o._id)} · ${Number(o.quantity||0).toLocaleString()} · ${money(o.coins)} · ${fmtDate(o.createdAt)}</div></div><div style="margin-left:auto;text-align:right"><span style="color:${done?"#32C74B":/cancel|fail/i.test(o.status)?"#f87171":"#FFD166"}">● ${esc(o.status||"")}</span><div class=mu>${delivered.toLocaleString()} of ${Number(o.quantity||0).toLocaleString()}</div></div><span class=chev>›</span></div>`}).join("")
  :`<p class=mu>No orders here yet.</p><button onclick="go('boosting')">New order</button>`}
@@ -1680,7 +1668,7 @@ async function refreshActiveBoost(){try{const orders=await api("/boosting/orders
  if(changed&&tab==="smmorders")draw()}catch{}}
 function bottomNav(){
  const item=(t,icn,label)=>`<a href="${pathFor(t)}" class="${tab==t?"on":""}" onclick="needAuth('${t}');return false"><span>${ic(icn,20)}</span>${label}</a>`;
- return `<nav id=bottomnav>${item("boosting","globe","SMM Boosting")}${item("topup","wallet","Top Up")}${item("dashboard","grid","Dashboard")}</nav>`;
+ return `<nav id=bottomnav>${item("boosting","globe","SMM Boosting")}${item("topup","wallet","Top Up")}${item("menu","grid","Menu")}</nav>`;
 }
 function shell(inner){
  document.body.classList.toggle("guest",!me);applyTheme();
@@ -1709,10 +1697,10 @@ function shell(inner){
  <button class=supportpill onclick="toggleSupport(true)"><span>●</span> SUPPORT</button>
  <nav class=mobbar><a href="/orders/all" class="${tab=="smmorders"?"on":""}" onclick="go('smmorders');return false">${ic("cart",21)}Orders</a><a href="/order" class="${tab=="boosting"?"on":""}" onclick="go('boosting');return false">${ic("plus",21)}Create</a><a href="/menu" class="${tab=="menu"?"on":""}" onclick="go('menu');return false">${ic("grid",21)}Menu</a></nav>`;
 }
-const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",support:"Support | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",dashboard:"Dashboard | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
+const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",support:"Support | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
 async function draw(){document.title=TITLES[tab]||"ADEZGAINS — SMM Services";
  if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services","boosting"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services"].includes(tab)?await V[tab]():tab==="boosting"?await V.services():V.home());if(tab=="home")loadPublicStats();return}
- if(tab=="home"||tab=="auth"){tab="dashboard";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
+ if(tab=="home"||tab=="auth"){tab="boosting";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
  $("#app").innerHTML=shell(`<div class=wrap id=main><div class=pageloading><div><div class=loadwrap><img src="/logo-icon.png?v=5" alt="ADEZGAINS logo"></div><div class=loadtx>LOADING</div></div></div></div>`);
  try{$("#main").innerHTML=await V[tab]();
   // run inline render scripts injected by views
@@ -1786,7 +1774,7 @@ async function clearPays(){if(!await adezConfirm("Clear all failed/pending payme
 (async()=>{const q=new URLSearchParams(location.search);
  if(q.get("ref"))localStorage.ref=q.get("ref");
  if(localStorage.ref){try{const iv=await api("/referral/inviter?ref="+encodeURIComponent(localStorage.ref));if(iv&&iv.found)inviter=iv;else localStorage.removeItem("ref")}catch{}}
- if(q.get("token")){localStorage.t=q.get("token");history.replaceState({},"","/dashboard")}
+ if(q.get("token")){localStorage.t=q.get("token");history.replaceState({},"","/order")}
  cfg=await api("/config").catch(()=>cfg);applySiteIcon();
  if(localStorage.t){try{await refresh()}catch{localStorage.removeItem("t")}}
  routeFromPath();
