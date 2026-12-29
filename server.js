@@ -681,6 +681,30 @@ app.post("/api/boosting/quote",auth(),wrap(async(req,res)=>{
   res.json({service:svc.id,quantity:qty,min:svc.min,max:svc.max,coins,chargeCents:coins,chargeKsh:+(coins/100).toFixed(2),chargeUsd:+(coins/100/USD_KSH).toFixed(2),balance,balanceAfter:balance-coins,discountPct:disc.pct,sufficient:balance>=coins,withinLimits:qty>=svc.min&&qty<=svc.max});
 }));
 app.get("/api/boosting/orders",auth(),wrap(async(req,res)=>res.json((await all("boostOrders")).filter(o=>o.user===req.user._id))));
+
+const isProviderFundsError=e=>/not enough funds|insufficient (funds|balance)|low balance|balance (is )?too low|not enough balance|insufficient_funds/i.test(String(e?.message||e||""));
+async function notifyAdmins(title,body,link="/admin"){try{for(const a of (await all("users")).filter(x=>x.role==="admin"||isSuper(x)))await create("notifications",{title,body,link,target:"user",userId:a._id,by:"ADEZGAINS",readBy:[]})}catch{}}
+async function placeProviderOrder(o){
+  const params={action:"add",service:o.service,link:o.link,quantity:String(o.quantity)};
+  if(o.comments)params.comments=o.comments;
+  if(o.dripfeed){params.runs=String(o.runs||2);params.interval=String(o.interval||60)}
+  const j=await boostApi(params);const pid=j.order??j.id;
+  if(!pid)throw new Error("Provider did not return an order id");
+  return update("boostOrders",o._id,{providerOrder:String(pid),status:"pending",providerPending:false,error:"",placedAt:new Date().toISOString()});
+}
+let providerRetryBusy=false;
+async function retryPendingProviderOrders(){
+  if(providerRetryBusy)return;providerRetryBusy=true;
+  try{
+    const pending=(await all("boostOrders")).filter(o=>o.providerPending&&!o.providerOrder&&o.status==="pending");
+    for(const o of pending){
+      try{await placeProviderOrder(o);await create("notifications",{title:"Order now processing",body:"Your order "+(o.serviceName||"")+" is now processing.",link:"/orders/all",target:"user",userId:o.user,by:"ADEZGAINS",readBy:[]}).catch(()=>{})}
+      catch(e){if(!isProviderFundsError(e))await update("boostOrders",o._id,{lastRetryError:e.message,lastRetryAt:new Date().toISOString()}).catch(()=>{})}
+    }
+  }catch{}finally{providerRetryBusy=false}
+}
+setInterval(()=>retryPendingProviderOrders(),5*60000).unref?.();
+setTimeout(()=>retryPendingProviderOrders(),30000).unref?.();
 app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
   const serviceId=String(req.body.service||"");let link=String(req.body.link||"").trim();const qty=Math.trunc(+req.body.quantity);
   if(link&&!/^https?:\/\//i.test(link)&&/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(link))link="https://"+link;
@@ -692,17 +716,18 @@ app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
   const me=await getById("users",req.user._id);
   if(!me||(me.coins||0)<coins) throw new Error(`Not enough KSh balance — need ${fmtKsh(coins)}, top up wallet first`);
   await incCoins(req.user._id,-coins);
-  const bcfg=await siteSettings();const order=await create("boostOrders",{user:req.user._id,service:svc.id,serviceName:svc.name,category:svc.category,quality:svc.quality,qualityLabel:svc.qualityLabel,qualityColor:svc.qualityColor,link,quantity:qty,rate:svc.rate,providerCurrency:bcfg.boostingCurrency,coinRate:bcfg.boostingCoinRate,coins,discountPct:disc.pct,profitPercent:bcfg.boostingProfitPercent,markup:bcfg.boostingMarkup,status:"placing"});
+  const bcfg=await siteSettings();const order=await create("boostOrders",{user:req.user._id,service:svc.id,serviceName:svc.name,category:svc.category,quality:svc.quality,qualityLabel:svc.qualityLabel,qualityColor:svc.qualityColor,link,quantity:qty,rate:svc.rate,providerCurrency:bcfg.boostingCurrency,coinRate:bcfg.boostingCoinRate,coins,discountPct:disc.pct,profitPercent:bcfg.boostingProfitPercent,markup:bcfg.boostingMarkup,status:"placing",comments:req.body.comments?String(req.body.comments).slice(0,2000):"",dripfeed:!!(req.body.dripfeed&&svc.dripfeed),runs:Math.max(1,Math.trunc(+req.body.runs)||2),interval:Math.max(1,Math.trunc(+req.body.interval)||60)});
   try{
-    const params={action:"add",service:svc.id,link,quantity:String(qty)};
-    if(req.body.comments)params.comments=String(req.body.comments).slice(0,2000);
-    if(req.body.dripfeed&&svc.dripfeed){params.runs=String(Math.max(1,Math.trunc(+req.body.runs)||2));params.interval=String(Math.max(1,Math.trunc(+req.body.interval)||60))}
-    const j=await boostApi(params);
-    const pid=j.order??j.id; if(!pid) throw new Error("Provider did not return an order id");
-    const saved=await update("boostOrders",order._id,{providerOrder:String(pid),status:"pending"});
-    await create("pays",{user:req.user._id,ref:"boost-"+saved._id.slice(0,8),coins:-coins,amount:+(coins/100).toFixed(2),status:"success",type:"boosting",title:"SMM Boost: "+svc.name,orderId:saved._id});
+    const saved=await placeProviderOrder(order);
+  await create("pays",{user:req.user._id,ref:"boost-"+order._id.slice(0,8),coins:-coins,amount:+(coins/100).toFixed(2),status:"success",type:"boosting",title:"SMM Boost: "+svc.name,orderId:order._id});
     res.json({...saved,balance:(me.coins||0)-coins});
   }catch(e){
+    if(isProviderFundsError(e)){
+      await create("pays",{user:req.user._id,ref:"boost-"+order._id.slice(0,8),coins:-coins,amount:+(coins/100).toFixed(2),status:"success",type:"boosting",title:"SMM Boost: "+svc.name,orderId:order._id});
+      const saved=await update("boostOrders",order._id,{status:"pending",providerPending:true,refunded:false,error:"Order created — Pending. Provider balance is low; it will start automatically after top-up."});
+      await notifyAdmins("Provider balance low — order pending","Top up provider account. Pending order: "+svc.name+" x"+qty+" ("+fmtKsh(coins)+"). It will retry automatically.","/admin");
+      return res.json({...saved,pendingProvider:true,message:"Order created — Pending",balance:(me.coins||0)-coins});
+    }
     await incCoins(req.user._id,coins);
     await update("boostOrders",order._id,{status:"failed",refunded:true,error:e.message+" — KSh refunded."});
     await recordTx(req.user._id,0,"boosting","SMM Boost failed (refunded): "+svc.name,{status:"failed",orderId:order._id});
@@ -712,7 +737,7 @@ app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
 app.post("/api/boosting/orders/:id/status",auth(),wrap(async(req,res)=>{
   const o=await getById("boostOrders",req.params.id);
   if(!o||(o.user!==req.user._id&&req.user.role!=="admin")) throw new Error("Order not found");
-  if(!o.providerOrder) return res.json(o);
+  if(!o.providerOrder){if(o.providerPending){await retryPendingProviderOrders();return res.json(await getById("boostOrders",o._id))}return res.json(o)}
   const j=await boostApi({action:"status",order:o.providerOrder});
   const status=String(j.status||o.status);
   const patch={status,startCount:j.start_count??o.startCount??null,remains:j.remains??o.remains??null,providerCharge:j.charge??o.providerCharge??null};
@@ -755,7 +780,7 @@ app.post("/api/v2",wrap(async(req,res)=>{
   if(action==="add"){req.body={service:req.body.service,link:req.body.link,quantity:req.body.quantity};
     return res.status(400).json({error:"Use POST /api/v1/smm/order with X-API-Key to create orders"})}
   return res.status(400).json({error:"Unknown action"})}));
-app.get("/api/admin/boosting/balance",auth(true),wrap(async(req,res)=>res.json(await boostApi({action:"balance"}))));
+app.get("/api/admin/boosting/balance",auth(true),wrap(async(req,res)=>{const b=await boostApi({action:"balance"});retryPendingProviderOrders();res.json(b)}));
 
 
 /* Safaricom Daraja M-Pesa Express (STK Push). Credentials admin-only, encrypted. */
