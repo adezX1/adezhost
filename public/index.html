@@ -1255,6 +1255,7 @@ body.light .ovrow{border-bottom-color:#E6EAF0}
 .ovrow span{color:#93A7B8;flex:none}
 .ovrow b{text-align:right;word-break:break-all;font-weight:600}
 .ovrepeat{width:100%;margin-top:20px;padding:16px!important;background:#32C74B!important;color:#fff!important;border-radius:999px!important;font-size:16.5px;font-weight:800}
+.paybal{background:var(--sf2,#111c28);border:1px solid var(--bd);border-radius:14px;padding:12px 16px}.paydiv{border:0;border-top:1px solid var(--bd);margin:16px 0}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
@@ -1516,8 +1517,7 @@ const V={
   <p class=err id=ae></p>
   <div class=authactions><a class=switch href="#" onclick="mode='login';draw();return false">Log In</a><button>SIGN UP</button></div></form>`}
   <p class=authback><a href="#" onclick="go('home');return false">← Back to home</a></p></div></div>`},
- async topup(){cfg=await api("/config").catch(()=>cfg);return `<div class=dxhead><div><h2 style="margin:0">Add Funds</h2><p class=mu style="margin:4px 0 0">Top up your ADEZGAINS balance</p></div><div class=card style="padding:12px 18px"><div class=mu>Balance</div><b style="font-size:22px">${moneyUsd(me.coins)}</b><div class=mu>USD 1 = KSh ${USD_KSH}</div></div></div>
-  <div class=card style="max-width:720px;margin-top:16px"><h3>Custom amount</h3><label>Amount to pay (KSh)</label><input id=nc type=number min=50 step=1 value=50 oninput="updAmt()"><p>You pay <b id=amt>${ksh(50)}</b> · You get <b id=amtGet>${moneyUsd(5000)}</b></p><p class=mu>Minimum top-up KSh 50</p>
+ async topup(){cfg=await api("/config").catch(()=>cfg);return `<div class="card paycard" style="max-width:720px"><h2 style="margin:0">Add Funds</h2><p class=mu style="margin:4px 0 14px">Top up your ADEZGAINS balance</p><div class=paybal><div class=mu>Balance</div><b style="font-size:22px">${moneyUsd(me.coins)}</b><div class=mu>USD 1 = KSh ${USD_KSH}</div></div><hr class=paydiv><h3>Custom amount</h3><label>Amount to pay (KSh)</label><input id=nc type=number min=50 step=1 value=50 oninput="updAmt()"><p>You pay <b id=amt>${ksh(50)}</b> · You get <b id=amtGet>${moneyUsd(5000)}</b></p><p class=mu>Minimum top-up KSh 50</p>
   <p class=err id=pe></p>${cfg.darajaConfigured?`<h3>M-Pesa Express (STK Push)</h3><label>M-Pesa phone number</label><input id=stkphone inputmode="tel" placeholder="0712345678" value=""><p class=ok id=stko></p><button onclick="stkPay(this)">Pay with M-Pesa STK Push</button><p class=mu>A prompt will be sent to your phone — enter your M-Pesa PIN to complete. KSh is credited automatically.</p>`:`<div style="background:#F4F5F8;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:10px 0"><b>Auto payment temporarily unavailable</b><p class=mu style="margin:6px 0 0">${cfg.manualPayment===false?"Please contact support to top up.":"Use manual M-Pesa payment below — pay to the Till number and submit your M-Pesa transaction code for verification."}</p></div>`}
   </div>`},
  async boosting(){
