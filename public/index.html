@@ -956,6 +956,15 @@ body.light .catplat .pic{background:#EFF4FA;color:#14161A}
  .balcard b,body.dark .balcard b{font-size:17px!important}
 }
 .seehow{background:transparent!important;color:#FFC400!important;border:1.5px solid #FFC400!important;border-radius:999px!important;padding:6px 18px!important;font-size:13px;font-weight:700;flex:none}
+.pickfield{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:14px 16px;margin:5px 0 13px;background:#EBECF2;color:#14161A;border:1px solid #D8DAE5;border-radius:14px;font:inherit;cursor:pointer}
+body.dark .pickfield{background:#162635;color:#EDF3F8;border-color:#2A4359}
+.pickfield span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pickfield i{font-style:normal;color:#32C74B;font-weight:800}
+.pickov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
+.pickbox{width:min(640px,100%);max-height:86vh;display:flex;flex-direction:column;background:#0B141D;color:#EDF3F8;border:1px solid #2A4359;border-radius:22px 22px 0 0;padding:18px}
+@media(min-width:761px){.pickov{align-items:center}.pickbox{border-radius:22px}}
+.pickbox h3{margin:0 0 12px}.picklist{overflow:auto}
+.pickitem{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:15px 8px;border-bottom:1px solid #1E3448;cursor:pointer}
+.pickitem:active{background:#162635}.pickitem b{color:#32C74B;white-space:nowrap}.pickitem small{display:block;color:#9FB3C4;margin-top:3px}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
@@ -1696,8 +1705,8 @@ V.mass=async()=>{const j=await api("/boosting/services").catch(e=>({configured:f
  <button class="${massMode==="simple"?"on":""}" onclick="massMode='simple';draw()">Simple order</button>
  <button class="${massMode==="classic"?"on":""}" onclick="massMode='classic';draw()">Classic order</button></div>
  <form onsubmit="massOrder(event)" style="max-width:640px">
- <label>Category [ CLICK ]</label><select id=mcat onchange="massSvc()">${cats.map(c=>`<option value="${esc(c.key)}">${esc(c.label)}</option>`).join("")}</select>
- <label>Service [ CLICK ]</label><select id=msvc onchange="massPrice()"></select>
+ <label>Category</label><input type=hidden id=mcat value="${esc(cats[0]?.key||"")}"><button type=button class=pickfield onclick="massPick('cat')"><span id=mcatlab>${esc(cats[0]?.label||"Choose category")}</span><i>›</i></button>
+ <label>Service</label><input type=hidden id=msvc><button type=button class=pickfield onclick="massPick('svc')"><span id=msvclab>Choose service</span><i>›</i></button>
  <p class=mu id=mmeta></p>
  <label>${massMode==="classic"?"Classic: each line link quantity":"Enter each order on a new line"}</label>
  <textarea id=mlinks rows=6 required placeholder="${massMode==='classic'?'https://link 1000':'Enter each link on a new line'}"></textarea>
@@ -1707,8 +1716,17 @@ V.mass=async()=>{const j=await api("/boosting/services").catch(e=>({configured:f
  <p class=err id=moe></p><p class=ok id=moo></p>
  <button id=mplace style="width:100%;padding:15px">Create order</button></form>
  <script>massSvc()<\/script>`};
-function massSvc(){const c=$("#mcat").value,list=boostSvcs.filter(x=>platOf(x)!=="other"&&catKey(x.category)===c);
- $("#msvc").innerHTML=list.map(x=>`<option value="${x.id}">${esc(x.name)} — ${money(boostCharge(x,1000))}/1000</option>`).join("");massPrice()}
+function massList(){const c=$("#mcat").value;return boostSvcs.filter(x=>platOf(x)!=="other"&&catKey(x.category)===c)}
+function massSvc(){const list=massList();$("#msvc").value=list[0]?.id||"";$("#msvclab").textContent=list[0]?list[0].name+" — "+money(boostCharge(list[0],1000))+"/1000":"No services";massPrice()}
+function massPick(kind){const cats=dedupeCats(boostSvcs.filter(x=>platOf(x)!=="other"));
+ const items=kind==="cat"?cats.map(c=>({v:c.key,t:c.label})):massList().map(x=>({v:x.id,t:x.name,p:money(boostCharge(x,1000))+"/1000",sub:"ID "+x.id+" · min "+x.min+" · max "+Number(x.max).toLocaleString()}));
+ const ov=document.createElement("div");ov.className="pickov";ov.id="pickov";
+ ov.innerHTML=`<div class=pickbox><h3>${kind==="cat"?"Choose category":"Select service"}</h3><input id=pickq placeholder="Search" oninput="pickFilter(this.value)"><div class=picklist id=picklist></div><button type=button onclick="document.getElementById('pickov').remove()" style="margin-top:14px;padding:13px;background:#162635;color:#EDF3F8">Close</button></div>`;
+ document.body.appendChild(ov);window._pickItems=items;window._pickKind=kind;pickFilter("");setTimeout(()=>$("#pickq")?.focus(),50)}
+function pickFilter(q){q=(q||"").toLowerCase();const list=(window._pickItems||[]).filter(x=>x.t.toLowerCase().includes(q)).slice(0,200);
+ $("#picklist").innerHTML=list.length?list.map(x=>`<div class=pickitem onclick="pickChoose('${String(x.v).replace(/'/g,"\\'")}')"><div>${esc(x.t)}${x.sub?`<small>${esc(x.sub)}</small>`:""}</div>${x.p?`<b>${esc(x.p)}</b>`:"<span>›</span>"}</div>`).join(""):`<p class=mu>No results</p>`}
+function pickChoose(v){const it=(window._pickItems||[]).find(x=>String(x.v)===String(v));document.getElementById("pickov")?.remove();if(!it)return;
+ if(window._pickKind==="cat"){$("#mcat").value=it.v;$("#mcatlab").textContent=it.t;massSvc()}else{$("#msvc").value=it.v;$("#msvclab").textContent=it.t+" — "+it.p;massPrice()}}
 function massPrice(){const s=boostSvcs.find(x=>x.id===$("#msvc")?.value);if(!s)return;
  const q=+$ ('#mqty')?.value||0,lines=($("#mlinks")?.value||"").split("\n").filter(x=>x.trim()).length||1;
  $("#mmeta").textContent="Service ID "+s.id;$("#mminmax").textContent="min "+s.min+" · max "+Number(s.max).toLocaleString();
