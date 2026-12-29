@@ -600,7 +600,7 @@ const DISCOUNT_TIERS=[[1000000,5],[500000,4],[200000,3],[100000,2],[50000,1]]; /
 async function userDiscount(uid){const spent=(await all("boostOrders")).filter(o=>o.user===uid&&!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
  const pct=(DISCOUNT_TIERS.find(([t])=>spent>=t)||[0,0])[1];
  const next=[...DISCOUNT_TIERS].reverse().find(([t])=>spent<t);
- return {pct,spentCents:spent,nextTier:next?{spentCents:next[0],pct:next[1]}:null,tiers:DISCOUNT_TIERS.map(([t,p])=>({spentCents:t,pct:p}))}}
+ return {pct,spentCents:spent,nextTier:next?{spentCents:next[0],pct:next[1]}:null,tiers:[...DISCOUNT_TIERS].reverse().map(([t,p])=>({spentCents:t,pct:p}))}}
 const applyDiscount=(coins,pct)=>Math.max(1,Math.ceil(coins*(100-pct)/100));
 async function boostServices(force){
   if(!force&&Date.now()-boostCache.at<5*60000&&boostCache.services.length) return boostCache.services;

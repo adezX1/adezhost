@@ -835,8 +835,19 @@ body.dark .themebtn{color:#EDF3F8!important;border-color:#2A4359!important}
 body.dark .disc b{background:#162635!important;color:#4ADE80!important}
 body.dark .legal{background:#0B141D!important;color:#EDF3F8!important}
 @media(max-width:760px){.disc{display:inline-flex!important}}
+
+/* Accurate fixes: dark rows/cards never white-on-white */
+body.dark .dxrow,body.dark .menulist .dxrow,body.dark .flowrow,body.dark .searchdrop .flowrow{background:#111E2A!important;color:#EDF3F8!important;border-color:#1E3448!important}
+body.dark .dxrow:hover,body.dark .menulist .dxrow:hover,body.dark .flowrow:hover{background:#162635!important;color:#FFFFFF!important}
+body.dark .dxrow b,body.dark .menulist .dxrow span,body.dark .flowrow b{color:#EDF3F8!important}
+body.dark .dxrow .mu,body.dark .flowrow .mu{color:#B8C9D6!important}
+body.dark .chip,body.dark .dur,body.dark .sharebox,body.dark dialog,body.dark .iconbtn,body.dark .balance,body.dark .homebottom,body.dark .pricecard,body.dark .tutcard,body.dark .inviter,body.dark .qcard,body.dark .herocard,body.dark .faq details,body.dark .topuppill,body.dark .svcsearch,body.dark .boostcat{background:#111E2A!important;color:#EDF3F8!important;border-color:#2A4359!important}
+body.dark .chip.on,body.dark .dur.on{background:#32C74B!important;color:#FFFFFF!important}
+body.dark .menu a{color:#EDF3F8!important}body.dark .menu a:hover{background:#162635!important;color:#FFFFFF!important}
+body.dark .disccard,body.dark .balcard{background:#111E2A!important;color:#EDF3F8!important}
+body.dark .disccard h3,body.dark .balcard b{color:#EDF3F8!important}
+#splash{display:none!important}
 </style></head><body>
-<div id="splash"><div><div class=loadwrap><img class=splashlogo src="/logo-icon.png?v=5" alt="ADEZGAINS logo"></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
  <div class="suphead"><img class="siteicon" src="/logo-icon.png?v=5" alt=""><div style="flex:1;min-width:0"><b>ADEZGAINS Support</b><span class="mu">support@adezhost.indevs.in</span></div><button type="button" class="g" style="padding:7px 13px" onclick="toggleSupport(false)">Close</button></div>
@@ -1405,7 +1416,7 @@ function flowRender(){
  if(q){flowStep=3}
  if(flowStep===1){
   const counts={};boostSvcs.forEach(x=>{const k=platOf(x);counts[k]=(counts[k]||0)+1});
-  const plats=PLATS.filter(p=>counts[p.key]).slice().sort(platSort);
+  const plats=PLAT_ORDER.map(k=>PLATS.find(p=>p.key===k)).filter(p=>p&&counts[p.key]);
   el.innerHTML=`<h2 style="margin:14px 0 4px">choose social media</h2>`+plats.map(p=>`<div class=flowrow onclick="flowPlat='${p.key}';flowStep=2;flowRender()"><span class=pic>${platIcon(p,20)}</span><b>${esc(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase())}</b><span class=chev>›</span></div>`).join("");
  }else if(flowStep===2){
   const p=PLATS.find(x=>x.key===flowPlat);
@@ -1559,7 +1570,7 @@ V.discount=async()=>{const cfgB=me?await api("/boosting/config").catch(()=>({}))
  return `<h2 style="margin:0">Discount ${d.pct}%</h2>
  <div class=card style="margin:14px 0"><p style="margin-top:0">${me?`You have spent <b>${money(d.spentCents||0)}</b>.${next?` Spend <b>${money(next.spentCents-(d.spentCents||0))}</b> more to reach <b>${next.pct}%</b> discount.`:" Maximum discount reached."}`:"Sign in to see your spent total and current discount."}</p>
  <div class=gauge><i style="width:${prog}%"></i></div>
- ${(d.tiers||[]).map(t=>`<div class=dxrow><span class=discring style="width:26px;height:26px;border-radius:50%;flex:none;background:conic-gradient(#32C74B,#00B8D9,#FFC400,#FF3DCE,#32C74B);-webkit-mask:radial-gradient(circle,transparent 52%,#000 54%);mask:radial-gradient(circle,transparent 52%,#000 54%)"></span><div><b>${t.pct}% discount</b><div class=mu>from ${money(t.spentCents)} spent</div></div><b style="margin-left:auto;color:${(d.spentCents||0)>=t.spentCents?"#32C74B":"var(--mu)"}">${(d.spentCents||0)>=t.spentCents?"Active":"Inactive"}</b></div>`).join("")}
+ ${[...(d.tiers||[])].sort((a,b)=>a.pct-b.pct).map(t=>`<div class=dxrow><span class=discring style="width:26px;height:26px;border-radius:50%;flex:none;background:conic-gradient(#32C74B,#00B8D9,#FFC400,#FF3DCE,#32C74B);-webkit-mask:radial-gradient(circle,transparent 52%,#000 54%);mask:radial-gradient(circle,transparent 52%,#000 54%)"></span><div><b>${t.pct}% discount</b><div class=mu>from ${money(t.spentCents)} spent</div></div><b style="margin-left:auto;color:${(d.spentCents||0)>=t.spentCents?"#32C74B":"var(--mu)"}">${(d.spentCents||0)>=t.spentCents?"Active":"Inactive"}</b></div>`).join("")}
  <p class=mu>Discount applies automatically to every SMM order.</p>${me?"":'<button onclick="mode=\'login\';go(\'auth\')">Sign in</button>'}</div>`};
 const _topup=V.topup;
 V.topup=async()=>`<h2 style="margin:0 0 6px">Choose payment system</h2>
@@ -1682,7 +1693,7 @@ function renderBoostSvcs(){
  const counts={};boostSvcs.forEach(x=>{const k=platOf(x);counts[k]=(counts[k]||0)+1});
  if(boostPlatform&&!counts[boostPlatform])boostPlatform="";
  if(boostPlatform==="other")boostPlatform="";
- const plats=PLATS.filter(p=>counts[p.key]).slice().sort(platSort);
+ const plats=PLAT_ORDER.map(k=>PLATS.find(p=>p.key===k)).filter(p=>p&&counts[p.key]);
  const pl=$("#boostplats");
  if(pl)pl.innerHTML=plats.map(p=>`<button type=button class="plat ${boostPlatform===p.key?"on":""}" onclick="pickBoostPlatform('${p.key}')"><span class=pic>${platIcon(p)}</span>${esc(p.label)}</button>`).join("");
  const inPlat=boostPlatform?boostSvcs.filter(x=>platOf(x)===boostPlatform):[];
@@ -1770,7 +1781,6 @@ function shell(inner){
  if(!me)return ticker+`<div class=top><div class=logo><img class=mark src="/logo-icon.png?v=5" alt="ADEZGAINS logo"><span class=txt>ADEZGAINS</span></div><span style="margin-left:auto"></span><button class=themebtn onclick="setTheme(adezTheme()==='light'?'dark':'light')" title="Theme">☀ ☾</button><button class=g onclick="mode='login';go('auth')">SIGN IN</button><button onclick="mode='register';go('auth')">REGISTER</button></div>${inner}`;
  return ticker+`<div class=top>
  <div class=logo><img class=mark src="/logo-icon.png?v=5" alt="ADEZGAINS logo"><span class=txt>ADEZGAINS</span></div>
- <div class=topsearch><input placeholder="Search service or order id" onkeydown="if(event.key==='Enter'){boostQuery=this.value;go('boosting')}"></div>
  <span style="margin-left:auto"></span>
  <span class=balchip>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh <a href="#" onclick="go('topup');return false">+ Add funds</a></span>
  <button type=button class="disc discpill" onclick="go('discount')" title="Discount"><span class=discring></span>Discount <b>${window.discountPct||0}%</b></button>
@@ -1793,7 +1803,7 @@ const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boostin
 async function draw(){document.title=TITLES[tab]||"ADEZGAINS — SMM Services";
  if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services","boosting","discount"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services","discount"].includes(tab)?await V[tab]():tab==="boosting"?await V.services():V.home());if(tab=="home")loadPublicStats();return}
  if(tab=="home"||tab=="auth"){tab="boosting";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
- $("#app").innerHTML=shell(`<div class=wrap id=main><div class=pageloading><div><div class=loadwrap><img src="/logo-icon.png?v=5" alt="ADEZGAINS logo"></div><div class=loadtx>LOADING</div></div></div></div>`);
+ $("#app").innerHTML=shell(`<div class=wrap id=main></div>`);
  try{$("#main").innerHTML=await V[tab]();
   // run inline render scripts injected by views
   document.querySelectorAll("#main script").forEach(s=>{try{eval(s.textContent)}catch{}});
@@ -1873,6 +1883,6 @@ async function clearPays(){if(!await adezConfirm("Clear all failed/pending payme
  if(q.get("auth_error")){tab="auth";mode="login"}
  const ref=q.get("reference");if(me&&ref){try{await api("/pay/verify?reference="+encodeURIComponent(ref));await refresh()}catch{}tab="topup";history.replaceState({tab},"","/top-up")}
  await draw();
- setTimeout(()=>{const s=$("#splash");s.style.opacity=0;setTimeout(()=>s.remove(),450)},900);
+ 
 })();
 </script></body></html>
