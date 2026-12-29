@@ -1425,7 +1425,7 @@ const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#dra
 const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open"));
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
-const NAV=[["boosting","globe","New order"],["smmorders","clock","My orders"],["mass","file","Mass order"],["referral","ticket","Bonus 12%"],["profile","gear","Profile"],["apidocs","key","API"],["support","chat","Support"],["top10","chart","TOP-10"]];
+const NAV=[["boosting","globe","New order"],["smmorders","clock","My orders"],["mass","file","Mass order"],["referral","ticket","Bonus 12%"],["profile","gear","Profile"],["apidocs","key","API"],["support","chat","Support"]];
 const NAV2=[["topup","wallet","Add Funds"],["discount","ticket","Discount"],["transactions","clock","Transactions"],["earnmoney","wallet","Earn Money"],["coupon","ticket","Coupon"],["calculator","chart","Calculator"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;if(mode==="register"){localStorage.removeItem("ref");inviter=null}await refresh();go("boosting")}catch(x){$("#ae").textContent=x.message}}
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
@@ -1717,7 +1717,7 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
  <button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>
  <div class=disccard onclick="go('discount')"><h3>Discount</h3><a href="#" onclick="return false">More info</a><div class=discblob><b>${window.discountPct||0}%</b></div></div>
  <div class=menulist>
- ${row("mass","file","Mass order")}${row("apidocs","chip","API")}${row("top10","star","TOP-10")}${row("support","chat","Support")}${row("referral","gift","Bonus 12%")}<div class=dxrow onclick="window.open('https://wa.me/254111783552','_blank')">${ic("chat",22)}<span>Support via whatsapp</span><span class=chev>›</span></div>${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}${row("discount","ticket","Discount "+(window.discountPct||0)+"%")}
+ ${row("mass","file","Mass order")}${row("apidocs","chip","API")}${row("support","chat","Support")}${row("referral","gift","Bonus 12%")}<div class=dxrow onclick="window.open('https://wa.me/254111783552','_blank')">${ic("chat",22)}<span>Support via whatsapp</span><span class=chev>›</span></div>${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}${row("discount","ticket","Discount "+(window.discountPct||0)+"%")}
  <div class=dxrow style="color:#f87171" onclick="out()">${ic("power",22)}<span>Logout</span><span class=chev>›</span></div>
  <div class=menusep></div>
  ${row("terms","arrOut","legal")}${row("terms","arrOut","Terms of service")}${row("privacy","arrOut","Privacy policy")}${row("refund","arrOut","Refund policy")}
