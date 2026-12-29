@@ -1196,6 +1196,20 @@ body.light .cartpill{background:#E7F8EC}
 .cocharge{margin:6px 0 14px!important}
 .cocreate{width:100%;padding:16px!important;background:#32C74B!important;color:#fff!important;border-radius:999px!important;font-size:17px;font-weight:800}
 .cospeed{display:flex;justify-content:space-between;align-items:center;margin:18px 0 0}
+
+.cobelow{margin-top:20px}
+.coidrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cocopy{padding:7px 14px!important;border-radius:999px!important;background:#162635!important;color:#32C74B!important;border:1px solid #2A4359!important;font-weight:700}
+body.light .cocopy{background:#EFF4FA!important}
+.cofav{margin-left:auto}
+.cogauge{display:flex;flex-direction:column;align-items:center;margin:18px 0 6px}
+.cogauge b{font-size:16px;margin-top:-8px}
+.copills{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+.copill{border:1px solid #2A4359;border-radius:999px;padding:8px 15px;font-weight:700;color:#9FB3C4}
+.copill.on{color:#32C74B;border-color:#1E5B3A;background:#123524}
+body.light .copill.on{background:#E7F8EC}
+.codesc p{color:#9FB3C4;line-height:1.55;margin:6px 0}
+body.light .codesc p{color:#5B6B7A}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
@@ -1802,9 +1816,13 @@ function flowRender(){
    <div class="chargebox cocharge" id=bcharge></div>
    <p class=err id=boe></p><p class=ok id=boo></p>
    <button id=bplace class=cocreate>Create order</button>
-   <div class=cospeed><span><b>Speed</b><span class=mu style="display:block">${/instant|fast/i.test(s.name)?"Fast":"Normal"} · ${s.refill?"Refill":"No refill"} · ${s.cancel?"Cancel allowed":"No cancel"}</span></span><button type=button class="favbtn ${isFav(s.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="toggleFav('${esc(s.id)}',this)"><span class=favstar>${isFav(s.id)?"★":"☆"}</span>Favorite</button></div>
-   <h3 style="margin:22px 0 6px">Description</h3>
-   <p class=mu>${esc(s.category||"")} · Min ${Number(s.min).toLocaleString()} · Max ${Number(s.max).toLocaleString()}${s.refill?" · Refill available":""}${s.cancel?" · Cancel allowed":""}. Price ${money(s.coinsPer1000)} per 1,000. Delivery time varies by service.</p>
+   <div class=cobelow>
+    <div class=coidrow><span>Service ID: <b>${esc(s.id)}</b></span><button type=button class=cocopy onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(s.id)}');this.textContent='Copied'">Copy</button><button type=button class="favbtn cofav ${isFav(s.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="toggleFav('${esc(s.id)}',this)"><span class=favstar>${isFav(s.id)?"★":"☆"}</span>Favorite</button></div>
+    <div class=cogauge><svg viewBox="0 0 200 115" width="190" height="110" aria-label="Speed"><path d="M15 105 A88 88 0 0 1 185 105" fill="none" stroke="#2A4359" stroke-width="15" stroke-linecap="round"/><path d="M15 105 A88 88 0 0 1 ${/instant|fast/i.test(s.name)?"168 52":"100 17"}" fill="none" stroke="#32C74B" stroke-width="15" stroke-linecap="round"/><line x1="100" y1="105" x2="${/instant|fast/i.test(s.name)?"152":"100"}" y2="${/instant|fast/i.test(s.name)?"58":"42"}" stroke="#EDF3F8" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="105" r="8" fill="#EDF3F8"/></svg><b>Speed: ${/instant|fast/i.test(s.name)?"Fast":"Normal"}</b></div>
+    <div class=copills><span class="copill ${s.refill?"on":""}">${s.refill?"♻ Refill":"No refill"}</span><span class="copill ${s.cancel?"on":""}">${s.cancel?"Cancel allowed":"No cancel"}</span></div>
+    <h3 style="margin:22px 0 8px">Description</h3>
+    <div class=codesc><p>${esc(s.category||"")}</p><p>Min ${Number(s.min).toLocaleString()} · Max ${Number(s.max).toLocaleString()}</p><p>Price ${money(s.coinsPer1000)} per 1,000</p><p>${s.refill?"Refill available":"No refill"} · ${s.cancel?"Cancel allowed":"No cancel"}</p><p>Delivery time varies by service. Make sure the account or post is public and the link is correct.</p></div>
+   </div>
   </form>`;
   const bd=document.getElementById('bdrip');if(bd)bd.onchange=e=>document.getElementById('bdripfields').style.display=e.target.checked?'block':'none';
   boostTotal();
