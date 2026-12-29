@@ -339,6 +339,44 @@ async function ownChat(req){const u=await optionalUser(req);req.user=u;
  if(u)return{user:u,chat:(await all("supportChats")).find(c=>c.userId===u._id)||null};
  const g=String(req.body?.guestId||req.query.guestId||"");if(g.length<16)return{user:null,chat:null};
  return{user:null,chat:(await all("supportChats")).find(c=>c.guestHash===guestHash(g))||null}}
+
+// ADEZ AI support assistant: instant answers for common SMM/payment/order
+// questions; anything it cannot answer escalates to human admin support.
+function aiSupportReply(body,user){
+ const q=" "+String(body||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ")+" ";
+ const has=(...w)=>w.some(x=>q.includes(x));
+ if(has("human","admin","agent","real person","talk to someone","escalate","whatsapp"))
+  return{escalate:true,body:"I have passed this to human support. An admin will reply here in this chat. For urgent help, WhatsApp +254 111 783 552."};
+ if(has("hello","hi ","hey","habari","niaje","sasa"))
+  return{body:"Hello! I am ADEZ AI, the ADEZGAINS assistant. Ask me about ordering, M-Pesa top-up, order status, refunds, referral Bonus 12%, discount or API. Tap a quick question below, or type 'human' for admin support."};
+ if(has("top up","topup","deposit","add funds","mpesa","m pesa","stk","pay","payment","till","balance not","not credited","pin"))
+  return{body:"To add funds: open Add Funds (/pay), enter amount (minimum KSh 50, default 50), enter your M-Pesa phone number and tap Pay with M-Pesa STK Push. Enter your M-Pesa PIN on your phone — balance credits automatically after confirmation. If money was deducted but balance did not update, send your M-Pesa transaction code here and type 'human'."};
+ if(has("order status","my order","track","pending","in progress","processing","stuck","delay","slow","not delivered","completed","partial","cancel"))
+  return{body:"Check your order in My orders (/orders/all): tap the order to see delivered quantity, status, date and paid amount. Pending/In Progress means it is still running — start time depends on the service. Completed means full quantity delivered. Partial/Canceled orders refund the undelivered part to your wallet. If an order is stuck for long, send the Order ID here and type 'human'."};
+ if(has("how to order","place order","create order","buy","order followers","order likes","order views","new order"))
+  return{body:"To order: go to New order (/order), choose social media, choose category, select a service, pick Amount, paste your public link, then tap Create order. Make sure the account/post is PUBLIC and the link is correct — wrong or private links cannot be delivered or refunded. Do not order the same link twice at once."};
+ if(has("refund","money back","failed","dropped","drop","refill"))
+  return{body:"Failed or provider-canceled orders refund automatically to your KSh wallet. Partial orders refund the undelivered part. If a service has Refill and numbers drop within the refill period, open the order and use Refill where available. Delivered orders are not refundable. Send the Order ID and type 'human' if a refund is missing."};
+ if(has("price","cost","how much","cheap","rate","per 1000"))
+  return{body:"Prices are shown per 1,000 on every service in New order (/order), in KSh (USD shown too). Total price updates when you pick the Amount before creating the order. Discount tiers also reduce prices automatically as you spend more."};
+ if(has("discount","silver","gold","vip","tier"))
+  return{body:"Discount is automatic by total spent: Member 0%, Silver 3% from KSh 4,999 spent, Gold 5% from KSh 19,999, VIP 8% from KSh 49,999. See your progress on the Discount page (/discount)."};
+ if(has("referral","bonus","invite","earn 12","commission"))
+  return{body:"Bonus 12%: share your invite link from Bonus 12% (/profile/referrals). You earn 12% of every deposit your referrals make, credited automatically, plus KSh 6.95 when they sign up. Statistics and payout history are on the same page."};
+ if(has("api","developer","api key"))
+  return{body:"API is on the API page (/developer): copy your API key and API URL (…/api/v2). Methods: Services, Create, Status, Balance, Refill, Cancel, with examples for each. Keep your key secret."};
+ if(has("password","login","sign in","account","register","sign up","forgot"))
+  return{body:"Sign up or log in with email/username + password on the Login page. If you forgot your password, type 'human' here or WhatsApp +254 111 783 552 with your account email and admin will help reset it. Never share your password or M-Pesa PIN with anyone."};
+ if(has("coupon","promo","code"))
+  return{body:"Redeem a coupon on the Coupon page (/coupon): enter the code and tap Redeem. Coupons are single-use. Discount tiers are separate and apply automatically."};
+ if(has("mass order","bulk"))
+  return{body:"Mass order (/order/multi/simple) lets you place many orders: Simple mode picks category + service + links + amount; Classic mode is one order per line. Price shows before you create."};
+ if(has("private","public","link","username changed"))
+  return{body:"Your account/post must be PUBLIC before ordering, and the link must be correct. Do not change the username or delete the post while the order runs — that stops delivery and cannot be refunded."};
+ if(has("thank","asante","ok","sawa"))
+  return{body:"You are welcome! Anything else about orders, payments or your balance? Type 'human' anytime for admin support."};
+ return{escalate:true,body:"I could not answer that one, so I have passed it to human support. An admin will reply here in this chat. Meanwhile you can ask me about ordering, M-Pesa top-up, order status, refunds, Bonus 12%, discount or API — or WhatsApp +254 111 783 552."};
+}
 app.post("/api/support/messages",wrap(async(req,res)=>{const{user,chat:found}=await ownChat(req);supportRate(req);
  const body=String(req.body.body||"").trim().slice(0,2000);if(!body)throw new Error("Message required");
  let chat=found;
@@ -351,8 +389,10 @@ app.post("/api/support/messages",wrap(async(req,res)=>{const{user,chat:found}=aw
   chat=await create("supportChats",{userId:user?user._id:null,guestHash:user?"":guestHash(req.body.guestId),name,email,username,status:"open",messages:[],unreadAdmin:0,unreadUser:0,lastAt:new Date().toISOString()})}
  const msg={id:newId(),from:"user",byName:chat.name||"User",body,at:new Date().toISOString()};
  const wasUnread=chat.unreadAdmin||0;
- chat=await update("supportChats",chat._id,{messages:[...(chat.messages||[]),msg].slice(-500),unreadAdmin:wasUnread+1,status:"open",lastAt:msg.at});
- if(!wasUnread){const admins=(await all("users")).filter(x=>x.role==="admin"||isSuper(x));
+ const ai=aiSupportReply(body,user);
+ const aiMsg={id:newId(),from:"ai",byName:"ADEZ AI",body:ai.body,at:new Date().toISOString()};
+ chat=await update("supportChats",chat._id,{messages:[...(chat.messages||[]),msg,aiMsg].slice(-500),unreadAdmin:wasUnread+(ai.escalate?1:0),unreadUser:(chat.unreadUser||0)+1,status:"open",lastAt:aiMsg.at});
+ if(ai.escalate&&!wasUnread){const admins=(await all("users")).filter(x=>x.role==="admin"||isSuper(x));
   for(const a of admins)await create("notifications",{title:"New support message",body:(chat.name||"A user")+": "+body.slice(0,140),link:"/admin",target:"user",userId:a._id,by:SUPPORT_EMAIL,readBy:[]})}
  res.json({ok:1,supportEmail:SUPPORT_EMAIL,chat:supportView(chat)})}));
 app.get("/api/support/messages",wrap(async(req,res)=>{const{chat}=await ownChat(req);

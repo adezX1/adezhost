@@ -608,7 +608,7 @@ a{color:#32C74B}
 .rail h4{color:#5E7688;font-size:11px;letter-spacing:.12em;margin:16px 14px 6px}
 .maincol{flex:1;min-width:0;padding:18px 22px 60px;max-width:1100px}
 .wrap{max-width:1100px!important}
-.supportpill{position:fixed;left:14px;bottom:16px;z-index:56;background:#19262E;color:#fff;border:1px solid #32C74B66;border-radius:999px;padding:9px 16px;font-weight:800;font-size:13px;cursor:pointer}
+.supportpill{display:none!important;position:fixed;left:14px;bottom:16px;z-index:56;background:#19262E;color:#fff;border:1px solid #32C74B66;border-radius:999px;padding:9px 16px;font-weight:800;font-size:13px;cursor:pointer}
 .supportpill span{color:#32C74B}
 .dxrow{display:flex;align-items:center;gap:14px;padding:15px 16px;border-bottom:1px solid #162635;cursor:pointer;border-radius:12px}
 .dxrow:hover{background:#111E2A}
@@ -663,7 +663,7 @@ body.guest .pill{background:#E9F7EC!important;color:#28A93E!important;border-col
  .mobbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;color:#D7E3EC;font-size:12px;font-weight:700;padding:8px 2px;border-radius:999px;text-decoration:none}
  .mobbar a.on{background:#0B141D;color:#32C74B}
  .maincol{padding-bottom:110px}
- .supportpill{bottom:92px}
+ .supportpill{display:none!important;bottom:92px}
  .discblob{width:110px}.testus{font-size:14px}
 }
 
@@ -718,7 +718,7 @@ body.light .balcard b{color:#14161A}body.light .disc b{background:#EFF4FA}
 body.light .mobbar{background:#FFFFFFf2;border-color:#E4E6EE;box-shadow:0 16px 40px rgba(20,22,26,.16)}
 body.light .mobbar a{color:#3A3F47}body.light .mobbar a.on{background:#E9F7EC;color:#1FA84A}
 body.light pre{background:#F4F7FA!important;color:#14161A!important}
-body.light .supportpill{background:#19262E}
+body.light .supportpill{display:none!important;background:#19262E}
 @media(max-width:760px){body.light .smmplats .plat{color:#14161A!important;border-bottom-color:#E4E6EE!important}body.light .smmplats .plat.on{background:#F4F7FA!important;color:#1FA84A!important}}
 .themebtn{background:transparent!important;color:inherit!important;border:1px solid #8884!important;padding:8px 13px;font-size:13px}
 body:not(.light) .themebtn{color:#EDF3F8!important}
@@ -880,7 +880,7 @@ body.dark .disccard h3,body.dark .balcard b{color:#EDF3F8!important}
  body.light .flowrow .pic{background:#EFF4FA!important;color:#14161A!important}
  .flowrow b{font-size:17px;font-weight:600}
  .flowrow .chev{color:#93A7B8!important;font-size:22px}
- .supportpill{display:none!important}
+ .supportpill{display:none!important;display:none!important}
  .mobbar{left:14px!important;right:14px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;background:rgba(30,46,62,.96)!important;border:1px solid #2A4359!important;border-radius:999px!important;padding:7px!important}
  .mobbar a{color:#EDF3F8!important;font-size:13px!important;padding:7px 2px!important;gap:3px}
  .mobbar a.on{background:#2A3F52!important;color:#32C74B!important}
@@ -1230,7 +1230,7 @@ body.light .ordsub{color:#14161A}
 .ordsub .ordstatus{font-weight:600}
 .ordrow .chev{flex:none;color:#8FA6B8;font-size:20px;margin-left:auto}
 @media(max-width:760px){
- .supportpill{display:inline-flex!important;align-items:center;gap:7px;left:14px;bottom:calc(88px + env(safe-area-inset-bottom));background:#0B141D!important;border:1.5px solid #32C74B!important;color:#fff!important;padding:8px 15px!important;font-size:12.5px!important;letter-spacing:.06em;z-index:57}
+ .supportpill{display:none!important;display:inline-flex!important;align-items:center;gap:7px;left:14px;bottom:calc(88px + env(safe-area-inset-bottom));background:#0B141D!important;border:1.5px solid #32C74B!important;color:#fff!important;padding:8px 15px!important;font-size:12.5px!important;letter-spacing:.06em;z-index:57}
  .ordrow{padding:15px 2px!important;gap:13px}
  .ordicon,.ordicon .pic{width:46px!important;height:46px!important}
  .ordmain b{font-size:14.5px!important}
@@ -1256,11 +1256,19 @@ body.light .ovrow{border-bottom-color:#E6EAF0}
 .ovrow b{text-align:right;word-break:break-all;font-weight:600}
 .ovrepeat{width:100%;margin-top:20px;padding:16px!important;background:#32C74B!important;color:#fff!important;border-radius:999px!important;font-size:16.5px;font-weight:800}
 .paybal{background:var(--sf2,#111c28);border:1px solid var(--bd);border-radius:14px;padding:12px 16px}.paydiv{border:0;border-top:1px solid var(--bd);margin:16px 0}
+.supchips{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 10px;background:inherit}
+.supchips button{padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:#162635;color:#EDF3F8;border:1px solid #2A4359;cursor:pointer}
+body.light .supchips button{background:#EDF7EF;color:#14161A;border-color:#BFE6C9}
+.suptyping{display:flex;gap:5px;align-items:center}
+.suptyping i{width:7px;height:7px;border-radius:50%;background:#32C74B;animation:supblink 1s infinite}
+.suptyping i:nth-child(2){animation-delay:.18s}.suptyping i:nth-child(3){animation-delay:.36s}
+@keyframes supblink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
- <div class="suphead"><img class="siteicon" src="/logo-icon.png?v=5" alt=""><div style="flex:1;min-width:0"><b>ADEZGAINS Support</b><span class="mu">support@adezhost.indevs.in</span></div><button type="button" class="g" style="padding:7px 13px" onclick="toggleSupport(false)">Close</button></div>
+ <div class="suphead"><img class="siteicon" src="/logo-icon.png?v=5" alt=""><div style="flex:1;min-width:0"><b>ADEZ AI Support</b><span class="mu">Online · instant answers · human admin backup</span></div><button type="button" class="g" style="padding:7px 13px" onclick="toggleSupport(false)">Close</button></div>
  <div id="supmsgs"><p class="mu">Loading…</p></div>
+ <div class="supchips">${["How to order?","M-Pesa top-up","Order status","Refund / refill","Bonus 12%","Discount","API","Human support"].map(c=>`<button type="button" onclick="supChip('${c}')">${c}</button>`).join("")}</div>
  <form class="supform" onsubmit="sendSupport(event)">
   <div id="supguest"><input id="supname" placeholder="Your name" maxlength="80" autocomplete="name"><input id="supemail" type="email" placeholder="Your email" maxlength="120" autocomplete="email"></div>
   <p class="err" id="supe" style="margin:0 0 8px"></p>
@@ -1363,7 +1371,7 @@ async function supApi(p,m="GET",b){const r=await fetch("/api"+p,{method:m,header
 const supTime=d=>{const t=new Date(d);return isNaN(t)?"":t.toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",hour12:true})};
 function renderSupport(chat){const box=document.getElementById("supmsgs");if(!box)return;
  const msgs=chat?.messages||[];
- box.innerHTML=(msgs.length?msgs.map(m=>`<div class="supmsg ${m.from==="admin"?"them":"me"}">${esc(m.body)}<small>${esc(m.from==="admin"?"ADEZGAINS Support":(m.byName||"You"))} · ${supTime(m.at)}</small></div>`).join(""):'<p class="mu">Hi! Message ADEZGAINS Support here. Admin receives it in the Admin panel and replies in this chat.</p>');
+ box.innerHTML=(msgs.length?msgs.map(m=>`<div class="supmsg ${m.from==="user"?"me":"them"}">${esc(m.body)}<small>${esc(m.from==="ai"?"ADEZ AI":m.from==="admin"?"ADEZGAINS Support":(m.byName||"You"))} · ${supTime(m.at)}</small></div>`).join(""):'<p class="mu">Hi! I am ADEZ AI. Ask me about ordering, M-Pesa top-up, order status, refunds, Bonus 12%, discount or API. Type human for admin support.</p>');
  box.scrollTop=box.scrollHeight;updateSupBadge(0)}
 function updateSupBadge(n){const b=document.getElementById("supbadge");if(!b)return;b.textContent=n;b.style.display=n>0?"":"none"}
 async function loadSupport(){try{const j=await supApi("/support/messages?guestId="+encodeURIComponent(guestId()));renderSupport(j.chat)}catch(e){const box=document.getElementById("supmsgs");if(box)box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
@@ -1372,7 +1380,10 @@ function toggleSupport(force){supOpen=force!==undefined?!!force:!supOpen;const p
  const g=document.getElementById("supguest");if(g)g.style.display=me?"none":"";
  if(supOpen){loadSupport();clearInterval(supTimer);supTimer=setInterval(loadSupport,8000);setTimeout(()=>document.getElementById("supbody")?.focus(),60)}
  else{clearInterval(supTimer);pollSupUnread()}}
-async function sendSupport(e){e.preventDefault();const btn=document.getElementById("supsend"),err=document.getElementById("supe");err.textContent="";btn.disabled=true;
+function supChip(q){const b=document.getElementById("supbody");if(b)b.value=q;sendSupport(new Event("submit"))}
+async function sendSupport(e){e.preventDefault();
+ const box=document.getElementById("supmsgs");let typ=null;
+ if(box){const body0=document.getElementById("supbody").value.trim();if(body0){box.insertAdjacentHTML("beforeend",`<div class="supmsg me">${esc(body0)}<small>You</small></div><div class="supmsg them" id="suptyping"><span class="suptyping"><i></i><i></i><i></i></span><small>ADEZ AI is typing…</small></div>`);box.scrollTop=box.scrollHeight;typ=document.getElementById("suptyping");await new Promise(r=>setTimeout(r,900))}}const btn=document.getElementById("supsend"),err=document.getElementById("supe");err.textContent="";btn.disabled=true;
  try{const body=document.getElementById("supbody").value.trim();if(!body)return;
   const payload={body,guestId:guestId()};
   if(!me){payload.name=document.getElementById("supname").value.trim();payload.email=document.getElementById("supemail").value.trim();
@@ -2234,7 +2245,6 @@ function shell(inner){
  <h4>MORE</h4>${NAV2.map(navItem).join("")}${me.role==="admin"||me.superAdmin?navItem(["admin","shield","Admin"]):""}
  <a href="#" onclick="out();return false"><span>${ic("power",17)}</span>Logout</a></nav></aside>
  <main class=maincol>${inner}</main></div>
- <button class=supportpill onclick="toggleSupport(true)"><span>●</span> SUPPORT</button>
  <nav class=mobbar><a href="/orders/all" class="${tab=="smmorders"?"on":""}" onclick="go('smmorders');return false">${ic("cart",21)}Orders</a><a href="/order" class="${tab=="boosting"?"on":""}" onclick="go('boosting');return false">${ic("plus",21)}Create</a><a href="/menu" class="${tab=="menu"?"on":""}" onclick="go('menu');return false">${ic("grid",21)}Menu</a></nav>`;
 }
 const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",orderview:"Order | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",support:"Support | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Coupon | ADEZGAINS",discount:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
