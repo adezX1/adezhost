@@ -930,6 +930,7 @@ body.light .catplat .pic{background:#EFF4FA;color:#14161A}
  body.light input{background:#EBECF2!important;color:#14161A!important}
  label{color:#93A7B8!important;font-size:13px}
 }
+.seehow{background:transparent!important;color:#FFC400!important;border:1.5px solid #FFC400!important;border-radius:999px!important;padding:6px 18px!important;font-size:13px;font-weight:700;flex:none}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
@@ -1856,11 +1857,12 @@ function bottomNav(){
  const item=(t,icn,label)=>`<a href="${pathFor(t)}" class="${tab==t?"on":""}" onclick="needAuth('${t}');return false"><span>${ic(icn,20)}</span>${label}</a>`;
  return `<nav id=bottomnav>${item("boosting","globe","SMM Boosting")}${item("topup","wallet","Top Up")}${item("menu","grid","Menu")}</nav>`;
 }
+function seeHow(){adezModal({title:"Turn off Flag for Review",message:"Before ordering Instagram followers:\n\n1. Open Instagram and go to your profile.\n2. Tap the menu (☰) → Settings and privacy.\n3. Open Followers and invite friends / Follow and invite friends.\n4. Turn OFF \"Flag for review\".\n5. Keep your account public, then place your order.\n\nIf Flag for Review stays on, followers may not be delivered.",confirmText:"Got it"})}
 function shell(inner){
  document.body.classList.toggle("guest",!me);applyTheme();
  const navItem=x=>`<a href="${pathFor(x[0])}" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],17)}</span>${x[2]}</a>`;
  const ticker=`<div class=ticker><div>${'<span class=tg>Earn 12% on every deposit your referrals make</span> &nbsp;<span class=tdot>●</span>&nbsp; <span class=tw>Deposit from as low as KSh 2 ($0.02) and start gaining</span> &nbsp;<span class=tdot>●</span>&nbsp; <span class=tg>CHOOSE TRUST, CHOOSE ADEZGAINS</span> &nbsp;<span class=tdot>●</span>&nbsp; '.repeat(4)}</div></div>
- <div class=alertbar><span style="flex:1">Turn off <b>"Flag for Review"</b> before ordering Instagram followers or they won't be delivered.</span><button class=g style="padding:4px 14px;font-size:12px;color:#FFD166!important;border-color:#FFD16688!important" onclick="go('support')">See How</button></div>`;
+ <div class=alertbar><span style="flex:1">Turn off <b>"Flag for Review"</b> before ordering Instagram followers or they won't be delivered.</span><button class=seehow onclick="seeHow()">See How</button></div>`;
  if(!me)return ticker+`<div class=top><div class=logo><img class=mark src="/logo-icon.png?v=5" alt="ADEZGAINS logo"><span class=txt>ADEZGAINS</span></div><span style="margin-left:auto"></span><button class=themebtn onclick="setTheme(adezTheme()==='light'?'dark':'light')" title="Theme">☀ ☾</button><button class=g onclick="mode='login';go('auth')">SIGN IN</button><button onclick="mode='register';go('auth')">REGISTER</button></div>${inner}`;
  return ticker+`<div class=top>
  <div class=logo><img class=mark src="/logo-icon.png?v=5" alt="ADEZGAINS logo"><span class=txt>ADEZGAINS</span></div>
