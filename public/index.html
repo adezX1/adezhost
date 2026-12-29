@@ -1824,14 +1824,14 @@ V.smmorders=async()=>{const orders=(await api("/boosting/orders").catch(()=>[]))
  return balRow()+`<div class=searchwrap><input class=ordsearch placeholder="URL or order id" value="${esc(orderQuery)}" oninput="orderQuery=this.value;draw();setTimeout(()=>{const i=document.querySelector('.ordsearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)"></div><h2 class=ordh style="margin:10px 0 0">My orders</h2><div class="dxtabs ordtabs"><button class="g filterbtn" aria-label="Filter">${ic("menu",16)}</button>${tabs.map(t=>`<button class="${orderFilter===t?"on":""}" onclick="orderFilter='${t}';draw()">${t}</button>`).join("")}</div>
  ${rows.length?rows.map(o=>{const done=/complete/i.test(o.status),delivered=done?o.quantity:(o.remains!=null?Math.max(0,o.quantity-o.remains):0);
   const pl=PLATS.find(x=>x.key===platOf({name:o.serviceName||"",category:""}));
-  return `<div class="dxrow ordrow" onclick="location.href='/orders/view/${o._id}'"><span class=ordicon>${pl?platBadge(pl,22):`<span class=pic>${ic("globe",20)}</span>`}${done?'<span class=ordcheck>✓</span>':""}</span><div class=ordmain><b>${esc(o.serviceName||"Service")}</b><div class=ordsub>${delivered.toLocaleString()} of ${Number(o.quantity||0).toLocaleString()} &nbsp;·&nbsp; <span class=ordstatus style="color:${done?"#32C74B":/cancel|fail/i.test(o.status)?"#f87171":"#FFD166"}">${esc(done?"Completed":o.status||"")}</span></div></div><span class=chev>›</span></div>`}).join("")
+  return `<div class="dxrow ordrow" onclick="location.href='/orders/view/${o.orderNo||o._id}'"><span class=ordicon>${pl?platBadge(pl,22):`<span class=pic>${ic("globe",20)}</span>`}${done?'<span class=ordcheck>✓</span>':""}</span><div class=ordmain><b>${esc(o.serviceName||"Service")}</b><div class=ordsub>${delivered.toLocaleString()} of ${Number(o.quantity||0).toLocaleString()} &nbsp;·&nbsp; <span class=ordstatus style="color:${done?"#32C74B":/cancel|fail/i.test(o.status)?"#f87171":"#FFD166"}">${esc(done?"Completed":o.status||"")}</span></div></div><span class=chev>›</span></div>`}).join("")
  :`<p class=mu>No orders here yet.</p><button onclick="go('boosting')">New order</button>`}
  ${latest?`<div class=recenttoast id=recenttoast><span>${ic("check",16)}</span><span>Recent order: <b>${esc(latest.serviceName||"Service")}</b> · ${Number(latest.quantity||0).toLocaleString()} · ${esc(latest.status||"")}</span><button class=g style="padding:3px 10px" onclick="document.getElementById('recenttoast').remove()">×</button></div>`:""}`};
 
 
 let repeatOrder=null;
 function doRepeat(svc,link,qty){repeatOrder={svc:String(svc||""),link:link||"",qty:qty||100};boostSel=repeatOrder.svc;flowStep=4;tab="boosting";history.pushState({},"","/order");draw().then(()=>setTimeout(()=>{const l=document.getElementById("blink"),q=document.getElementById("bqty");if(l)l.value=repeatOrder.link;if(q){q.value=repeatOrder.qty;boostTotal()}},350))}
-V.orderview=async()=>{const orders=await api("/boosting/orders").catch(()=>[]);const o=orders.find(x=>String(x._id)===String(window.orderViewId)||String(x.providerOrder)===String(window.orderViewId));
+V.orderview=async()=>{const orders=await api("/boosting/orders").catch(()=>[]);const o=orders.find(x=>String(x._id)===String(window.orderViewId)||String(x.providerOrder)===String(window.orderViewId)||String(x.orderNo)===String(window.orderViewId));
  if(!o)return balRow()+`<button class="backpill backarrow" aria-label="Back" onclick="go('smmorders')">←</button><h2>Order not found</h2><button onclick="go('smmorders')">My orders</button>`;
  const done=/complete/i.test(o.status||""),delivered=done?o.quantity:(o.remains!=null?Math.max(0,o.quantity-o.remains):0);
  const pl=PLATS.find(x=>x.key===platOf({name:o.serviceName||"",category:o.category||""}));
@@ -1841,7 +1841,7 @@ V.orderview=async()=>{const orders=await api("/boosting/orders").catch(()=>[]);c
  <h2>${esc(o.serviceName||"Service")}</h2><div class=ovqty>${delivered.toLocaleString()} of ${Number(o.quantity||0).toLocaleString()}</div>
  <div class=ovstatus style="color:${done?"#32C74B":/cancel|fail/i.test(o.status||"")?"#f87171":"#FFD166"}">${st}</div></div>
  <div class=ovrows>
- <div class=ovrow><span>Order ID</span><b>${esc(o.providerOrder||o._id)}</b></div>
+ <div class=ovrow><span>Order ID</span><b>${esc(o.orderNo||o._id)}</b></div>
  <div class=ovrow><span>Date</span><b>${fmtDate(o.createdAt)}</b></div>
  <div class=ovrow><span>Link</span><b>${esc(o.link||"")}</b></div>
  <div class=ovrow><span>Paid</span><b>${money(o.coins)}</b></div>
@@ -2220,7 +2220,7 @@ async function boostOrder(e){e.preventDefault();
  const btn=$("#bplace");btn.disabled=true;btn.textContent="Placing order…";$("#boe").textContent="";
  try{const o=await api("/boosting/order","POST",{service:t.s.id,link,quantity:t.q,dripfeed:!!document.getElementById("bdrip")?.checked,runs:+document.getElementById("bruns")?.value||2,interval:+document.getElementById("binterval")?.value||60});
   await refresh();
-  await adezModal({title:o.pendingProvider?"Order created":"Order placed",message:"Order #"+(o.providerOrder||o._id)+"\n"+o.serviceName+"\nQuantity: "+Number(o.quantity).toLocaleString()+"\nCharged: "+money(o.coins)+"\nStatus: "+(o.pendingProvider?"Pending — will start automatically":o.status),confirmText:"Track order"});
+  await adezModal({title:o.pendingProvider?"Order created":"Order placed",message:"Order #"+(o.orderNo||o._id)+"\n"+o.serviceName+"\nQuantity: "+Number(o.quantity).toLocaleString()+"\nCharged: "+money(o.coins)+"\nStatus: "+(o.pendingProvider?"Pending — will start automatically":o.status),confirmText:"Track order"});
   go("smmorders");
  }catch(x){$("#boe").textContent=x.message;boostTotal()}}
 async function boostStatus(id){try{await api(`/boosting/orders/${id}/status`,"POST",{});draw()}catch(x){adezNotify(x.message)}}
