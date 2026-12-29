@@ -1237,6 +1237,24 @@ body.light .ordsub{color:#14161A}
  .ordsub{font-size:13.5px}
 }
 @media(max-width:380px){.ordicon,.ordicon .pic{width:42px!important;height:42px!important}.ordmain b{font-size:13.5px!important}.ordtabs button{padding:8px 11px!important;font-size:14px!important}}
+
+/* Order view exact screenshot */
+.ovtop{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 14px;font-size:15px}
+.ovtop b{font-size:16px}
+.ovhead{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:10px 0 18px}
+.ovhead .ordicon,.ovhead .ordicon .pic{width:64px!important;height:64px!important}
+.ovhead .ordcheck{width:23px;height:23px;font-size:13px}
+.ovhead h2{margin:4px 0 0;font-size:19px;line-height:1.35}
+.ovqty{font-size:16px;color:#C7D5E0}
+body.light .ovqty{color:#14161A}
+.ovstatus{font-size:16px;font-weight:700}
+.ovrows{border-top:1px solid #1E3448;margin-top:6px}
+body.light .ovrows{border-top-color:#E6EAF0}
+.ovrow{display:flex;justify-content:space-between;gap:18px;padding:16px 2px;border-bottom:1px solid #1E3448;font-size:15px}
+body.light .ovrow{border-bottom-color:#E6EAF0}
+.ovrow span{color:#93A7B8;flex:none}
+.ovrow b{text-align:right;word-break:break-all;font-weight:600}
+.ovrepeat{width:100%;margin-top:20px;padding:16px!important;background:#32C74B!important;color:#fff!important;border-radius:999px!important;font-size:16.5px;font-weight:800}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
@@ -1365,7 +1383,7 @@ setTimeout(()=>{const n=document.getElementById("supname"),em=document.getElemen
 const ROUTES={"/":"home","/dashboard":"boosting","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/order":"boosting","/services":"services","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/referral":"referral","/coupon":"coupon","/discount":"discount","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs","/earn-money":"earnmoney","/pay":"topup","/order/multi/simple":"mass","/mass-order":"mass","/bonus":"referral","/profile/referrals":"referral","/top/users":"top10","/developer":"apidocs","/orders/all":"smmorders","/profile/settings":"profile","/support/dialog":"support","/menu":"menu","/legal":"terms"};
 const PATHS={home:"/",admin:"/admin",topup:"/pay",boosting:"/order",services:"/services",smmorders:"/orders/all",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/profile/settings",referral:"/profile/referrals",coupon:"/coupon",discount:"/discount",support:"/support/dialog",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/developer",earnmoney:"/earn-money",mass:"/order/multi/simple",top10:"/top/users",menu:"/menu"};
 const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
-function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const m=p.match(/^\/order\/([a-z0-9-]+)(?:\/(\d+))?$/i);if(m&&p!=="/order/multi/simple"){tab="boosting";smmOrderOpen=true;window.flowSlug=m[1].toLowerCase();window.flowSvcId=m[2]||"";return true}const t=ROUTES[p];if(!t)return false;tab=t;smmOrderOpen=(p==="/smm-boost/order"||p==="/smm-order"||p==="/order");if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
+function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const ov=p.match(/^\/orders\/view\/(.+)$/);if(ov){tab="orderview";window.orderViewId=decodeURIComponent(ov[1]);return true}const m=p.match(/^\/order\/([a-z0-9-]+)(?:\/(\d+))?$/i);if(m&&p!=="/order/multi/simple"){tab="boosting";smmOrderOpen=true;window.flowSlug=m[1].toLowerCase();window.flowSvcId=m[2]||"";return true}const t=ROUTES[p];if(!t)return false;tab=t;smmOrderOpen=(p==="/smm-boost/order"||p==="/smm-order"||p==="/order");if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
 function focusSmmOrder(){if(!smmOrderOpen)return;setTimeout(()=>{const f=document.getElementById("smmform");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("blink")?.focus({preventScroll:true})}},80)}
 const go=(t,push=true)=>{tab=t;smmOrderOpen=false;closeDrawer();closeMenus();if(push&&location.pathname!==pathFor(t))history.pushState({tab:t},"",pathFor(t));draw();scrollTo(0,0)};
 const needAuth=t=>{if(me)go(t);else{mode="login";go("auth")}};
@@ -1788,10 +1806,30 @@ V.smmorders=async()=>{const orders=(await api("/boosting/orders").catch(()=>[]))
  return balRow()+`<div class=searchwrap><input class=ordsearch placeholder="URL or order id" value="${esc(orderQuery)}" oninput="orderQuery=this.value;draw();setTimeout(()=>{const i=document.querySelector('.ordsearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)"></div><h2 class=ordh style="margin:10px 0 0">My orders</h2><div class="dxtabs ordtabs"><button class="g filterbtn" aria-label="Filter">${ic("menu",16)}</button>${tabs.map(t=>`<button class="${orderFilter===t?"on":""}" onclick="orderFilter='${t}';draw()">${t}</button>`).join("")}</div>
  ${rows.length?rows.map(o=>{const done=/complete/i.test(o.status),delivered=done?o.quantity:(o.remains!=null?Math.max(0,o.quantity-o.remains):0);
   const pl=PLATS.find(x=>x.key===platOf({name:o.serviceName||"",category:""}));
-  return `<div class="dxrow ordrow" onclick="boostStatus('${o._id}')"><span class=ordicon>${pl?platBadge(pl,22):`<span class=pic>${ic("globe",20)}</span>`}${done?'<span class=ordcheck>✓</span>':""}</span><div class=ordmain><b>${esc(o.serviceName||"Service")}</b><div class=ordsub>${delivered.toLocaleString()} of ${Number(o.quantity||0).toLocaleString()} &nbsp;·&nbsp; <span class=ordstatus style="color:${done?"#32C74B":/cancel|fail/i.test(o.status)?"#f87171":"#FFD166"}">${esc(done?"Completed":o.status||"")}</span></div></div><span class=chev>›</span></div>`}).join("")
+  return `<div class="dxrow ordrow" onclick="location.href='/orders/view/${o._id}'"><span class=ordicon>${pl?platBadge(pl,22):`<span class=pic>${ic("globe",20)}</span>`}${done?'<span class=ordcheck>✓</span>':""}</span><div class=ordmain><b>${esc(o.serviceName||"Service")}</b><div class=ordsub>${delivered.toLocaleString()} of ${Number(o.quantity||0).toLocaleString()} &nbsp;·&nbsp; <span class=ordstatus style="color:${done?"#32C74B":/cancel|fail/i.test(o.status)?"#f87171":"#FFD166"}">${esc(done?"Completed":o.status||"")}</span></div></div><span class=chev>›</span></div>`}).join("")
  :`<p class=mu>No orders here yet.</p><button onclick="go('boosting')">New order</button>`}
  ${latest?`<div class=recenttoast id=recenttoast><span>${ic("check",16)}</span><span>Recent order: <b>${esc(latest.serviceName||"Service")}</b> · ${Number(latest.quantity||0).toLocaleString()} · ${esc(latest.status||"")}</span><button class=g style="padding:3px 10px" onclick="document.getElementById('recenttoast').remove()">×</button></div>`:""}`};
 
+
+let repeatOrder=null;
+function doRepeat(svc,link,qty){repeatOrder={svc:String(svc||""),link:link||"",qty:qty||100};boostSel=repeatOrder.svc;flowStep=4;tab="boosting";history.pushState({},"","/order");draw().then(()=>setTimeout(()=>{const l=document.getElementById("blink"),q=document.getElementById("bqty");if(l)l.value=repeatOrder.link;if(q){q.value=repeatOrder.qty;boostTotal()}},350))}
+V.orderview=async()=>{const orders=await api("/boosting/orders").catch(()=>[]);const o=orders.find(x=>String(x._id)===String(window.orderViewId)||String(x.providerOrder)===String(window.orderViewId));
+ if(!o)return balRow()+`<button class="backpill backarrow" aria-label="Back" onclick="go('smmorders')">←</button><h2>Order not found</h2><button onclick="go('smmorders')">My orders</button>`;
+ const done=/complete/i.test(o.status||""),delivered=done?o.quantity:(o.remains!=null?Math.max(0,o.quantity-o.remains):0);
+ const pl=PLATS.find(x=>x.key===platOf({name:o.serviceName||"",category:o.category||""}));
+ const st=done?"Order completed":/cancel/i.test(o.status||"")?"Order canceled":/fail/i.test(o.status||"")?"Order failed":/partial/i.test(o.status||"")?"Order partial":"Order "+esc(o.status||"pending");
+ return balRow()+`<div class=ovtop><button class="backpill backarrow" aria-label="Back" onclick="go('smmorders')">←</button><span>Service ID</span><b>${esc(o.service||"—")}</b></div>
+ <div class=ovhead><span class=ordicon>${pl?platBadge(pl,30):`<span class=pic>${ic("globe",26)}</span>`}${done?'<span class=ordcheck>✓</span>':""}</span>
+ <h2>${esc(o.serviceName||"Service")}</h2><div class=ovqty>${delivered.toLocaleString()} of ${Number(o.quantity||0).toLocaleString()}</div>
+ <div class=ovstatus style="color:${done?"#32C74B":/cancel|fail/i.test(o.status||"")?"#f87171":"#FFD166"}">${st}</div></div>
+ <div class=ovrows>
+ <div class=ovrow><span>Order ID</span><b>${esc(o.providerOrder||o._id)}</b></div>
+ <div class=ovrow><span>Date</span><b>${fmtDate(o.createdAt)}</b></div>
+ <div class=ovrow><span>Link</span><b>${esc(o.link||"")}</b></div>
+ <div class=ovrow><span>Paid</span><b>${money(o.coins)}</b></div>
+ </div>
+ <button class=ovrepeat onclick="doRepeat('${esc(o.service||"")}','${esc(o.link||"").replace(/'/g,"\\'")}',${Number(o.quantity||100)})">Repeat order</button>
+ ${o.providerOrder&&!done?`<p style="margin:12px 0 0"><button class=g onclick="boostStatus('${o._id}')">Refresh status</button></p>`:""}`};
 /* Delix exact order flow: platform -> category -> service -> creating order */
 let flowStep=1,flowPlat="",flowCat="",flowCatLabel="";
 const PLAT_ORDER=["whatsappnumbers","facebook","tiktok","instagram","threads","youtube","telegram","x","whatsapp","audiomack","spotify","boomplay"];
@@ -2209,7 +2247,7 @@ function shell(inner){
  <button class=supportpill onclick="toggleSupport(true)"><span>●</span> SUPPORT</button>
  <nav class=mobbar><a href="/orders/all" class="${tab=="smmorders"?"on":""}" onclick="go('smmorders');return false">${ic("cart",21)}Orders</a><a href="/order" class="${tab=="boosting"?"on":""}" onclick="go('boosting');return false">${ic("plus",21)}Create</a><a href="/menu" class="${tab=="menu"?"on":""}" onclick="go('menu');return false">${ic("grid",21)}Menu</a></nav>`;
 }
-const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",support:"Support | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Coupon | ADEZGAINS",discount:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
+const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",orderview:"Order | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",support:"Support | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Coupon | ADEZGAINS",discount:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
 async function draw(){if(tab==="menu"&&innerWidth>760){tab="boosting";if(location.pathname!=="/order")history.replaceState({tab},"","/order")}document.title=TITLES[tab]||"ADEZGAINS — SMM Services";
  if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services","boosting","discount"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services","discount"].includes(tab)?await V[tab]():tab==="boosting"?await V.services():V.home());if(tab=="home")loadPublicStats();return}
  if(tab=="home"||tab=="auth"){tab="boosting";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
