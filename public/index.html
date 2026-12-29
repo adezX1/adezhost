@@ -1473,7 +1473,7 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
   <h3>Users</h3><input id=usearch placeholder="Search name, @username, email, role" oninput="filterUsers(this.value)" style="margin-bottom:10px"><div class=card id=userlist>${u.map(userRow).join("")||'<p class=mu>No users.</p>'}</div>`}
 };
 const PLATS=[
- {key:"whatsappnumbers",label:"Whatsapp numbers",color:"#14161A",re:/whatsapp\s*(numbers?|virtual|otp)|virtual\s*(whatsapp|numbers?)|whatsapp[^a-z0-9]+(number|otp|verification)/i,icon:'<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/>'},
+ {key:"whatsappnumbers",label:"Whatsapp numbers",color:"#25D366",re:/whatsapp\s*(numbers?|virtual|otp)|virtual\s*(whatsapp|numbers?)|whatsapp[^a-z0-9]+(number|otp|verification)/i,icon:'<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/>'},
  {key:"facebook",label:"Facebook",color:"#1877F2",re:/facebook|\bfb\b/i,icon:'<path d="M13.6 21.9v-7.6h2.6l.4-3h-3V9.4c0-.9.3-1.5 1.6-1.5h1.5V5.2c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.6v7.6a10 10 0 0 0 2.8 0z"/>'},
  {key:"whatsapp",label:"WhatsApp",color:"#25D366",re:/whatsapp|\bwa\b/i,icon:'<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/>'},
  {key:"tiktok",label:"TikTok",color:"#000000",re:/tiktok|tik tok/i,icon:'<path d="M16.6 3c.4 2.3 1.9 3.8 4.4 4v3c-1.7 0-3.2-.5-4.4-1.4v6.6c0 3.6-2.6 5.8-5.9 5.8A5.7 5.7 0 0 1 5 15.3c0-3.2 2.6-5.7 6-5.5v3.1c-1.6-.3-3 .8-3 2.4 0 1.4 1.1 2.6 2.6 2.6 1.6 0 2.9-1.2 2.9-3.1V3h3.1z"/>'},
@@ -1489,8 +1489,8 @@ const PLATS=[
  {key:"threads",label:"Threads",color:"#000000",re:/threads/i,icon:'<path d="M12 2.1c5.5 0 9.9 4.4 9.9 9.9s-4.4 9.9-9.9 9.9S2.1 17.5 2.1 12 6.5 2.1 12 2.1zm4.9 8.3c-.3-2.6-2.3-4.2-5-4.2-2 0-3.6.9-4.5 2.4l1.8 1c.5-.9 1.5-1.5 2.7-1.5 1.6 0 2.8.9 3 2.4-1-.3-2.1-.5-3.2-.4-2.7.2-4.4 1.7-4.3 3.9.1 2 1.7 3.5 4 3.5 1.9 0 3.4-1 4-2.7.3.9 1.1 1.5 2.1 1.5 1.6 0 2.6-1.4 2.6-3.4 0-.8-.1-1.7-.3-2.5h-2.9zm-1.9 3.9c-.2 1.2-1.3 2.1-2.8 2.1-1.2 0-2-.7-2-1.7 0-1.1 1-1.9 2.5-2 .8-.1 1.6 0 2.3.3v1.3z"/>'},
  {key:"reddit",label:"Reddit",color:"#FF4500",re:/reddit/i,icon:'<path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm6.8 14.6c.1 2.9-3 5.2-6.8 5.2s-6.9-2.3-6.8-5.2a2.4 2.4 0 0 1 4.1-1.7 9.9 9.9 0 0 0 5.4 0 2.4 2.4 0 0 1 4.1 1.7zM9.2 13.4a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm5.6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm-2.8 4.4c1 0 2-.3 2.7-.8a.5.5 0 0 0-.6-.8c-1.2.8-3 .8-4.2 0a.5.5 0 0 0-.6.8c.7.5 1.7.8 2.7.8zm4.9-9.5a2.3 2.3 0 0 0-2.3 2.1l-3.9-.8 1.3-3.1 2.5.6a2.1 2.1 0 1 0 2.4 1.2z"/>'},
  {key:"soundcloud",label:"SoundCloud",color:"#FF5500",re:/soundcloud/i,icon:'<path d="M2.2 13.6 2 15l.2 1.4a.5.5 0 0 0 1 0L3.4 15l-.2-1.4a.5.5 0 0 0-1 0zm2.6-1.8-.3 3.2.3 3.2a.6.6 0 0 0 1.1 0L6.2 15l-.3-3.2a.6.6 0 0 0-1.1 0zm2.7-1.5L7.2 15l.3 4.7a.7.7 0 0 0 1.3 0L9.1 15l-.3-4.7a.7.7 0 0 0-1.3 0zm2.8-1.2L10 15l.3 5.9a.7.7 0 0 0 1.4 0L12 15l-.3-5.9a.7.7 0 0 0-1.4 0zm11.7 4.7a4.9 4.9 0 0 0-4.7-5 5.6 5.6 0 0 0-2.2.5l-.2 4.7.2 4.8c0 .3.2.5.5.5h1.6a4.9 4.9 0 0 0 4.8-5.5z"/>'},
- {key:"audiomack",label:"Audiomack",color:"#14161A",re:/audiomack/i,icon:'<path d="M12 3v10.6a4 4 0 1 0 2 3.5V7h4V3h-6z"/>'},
- {key:"boomplay",label:"Boomplay",color:"#14161A",re:/boomplay/i,icon:'<path d="M8 5v14l11-7z"/>'}
+ {key:"audiomack",label:"Audiomack",color:"#FFA200",re:/audiomack/i,icon:'<path d="M12 3v10.6a4 4 0 1 0 2 3.5V7h4V3h-6z"/>'},
+ {key:"boomplay",label:"Boomplay",color:"#00B7C3",re:/boomplay/i,icon:'<path d="M8 5v14l11-7z"/>'}
 ];
 
 let orderFilter="All",massMode="simple",orderQuery="";
@@ -1528,12 +1528,12 @@ function flowRender(){
  if(flowStep===1){
   const counts={};boostSvcs.forEach(x=>{const k=platOf(x);counts[k]=(counts[k]||0)+1});
   const plats=PLAT_ORDER.map(k=>PLATS.find(p=>p.key===k)).filter(p=>p&&counts[p.key]);
-  el.innerHTML=`<h2 class=flowh1 style="margin:14px 0 4px">choose social media</h2>`+plats.map(p=>`<div class=flowrow onclick="flowPlat='${p.key}';flowStep=2;flowRender()"><span class=pic>${platIcon(p,20)}</span><b>${esc(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase())}</b><span class=chev>›</span></div>`).join("");
+  el.innerHTML=`<h2 class=flowh1 style="margin:14px 0 4px">choose social media</h2>`+plats.map(p=>`<div class=flowrow onclick="flowPlat='${p.key}';flowStep=2;flowRender()">${platBadge(p,22)}<b>${esc(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase())}</b><span class=chev>›</span></div>`).join("");
  }else if(flowStep===2){
   const p=PLATS.find(x=>x.key===flowPlat);
   el.innerHTML=`<button class="backpill backarrow" aria-label="Back" onclick="flowStep=1;flowRender()">←</button>
-  <h2 class=cath style="margin:6px 0 4px;text-align:center">choose category</h2><div class=catplat><span class=pic>${platIcon(p||PLATS[0],22)}</span><b>${esc(p?(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase()):"")}</b></div>`+
-  flowCats().map((c,i)=>`<div class=flowrow onclick="flowCat=flowCats()[${i}].key;flowCatLabel=flowCats()[${i}].label;flowStep=3;history.pushState({},'', '/order/'+slugify(flowPlat+' '+flowCatLabel));flowRender()"><span class=pic>${platIcon(p||PLATS[0],18)}</span><b>${esc(c.label)}</b><span class=chev>›</span></div>`).join("");
+  <h2 class=cath style="margin:6px 0 4px;text-align:center">choose category</h2><div class=catplat>${platBadge(p||PLATS[0],26)}<b>${esc(p?(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase()):"")}</b></div>`+
+  flowCats().map((c,i)=>`<div class=flowrow onclick="flowCat=flowCats()[${i}].key;flowCatLabel=flowCats()[${i}].label;flowStep=3;history.pushState({},'', '/order/'+slugify(flowPlat+' '+flowCatLabel));flowRender()">${platBadge(p||PLATS[0],20)}<b>${esc(c.label)}</b><span class=chev>›</span></div>`).join("");
  }else if(flowStep===3){
   let list=(q?boostSvcs.filter(x=>boostSearchMatch(x,q)):boostSvcs.filter(x=>platOf(x)===flowPlat&&catKey(x.category)===flowCat)).filter(x=>platOf(x)!=="other");
   el.innerHTML=`<button class=backpill onclick="boostQuery='';flowStep=${q?1:2};draw()">‹ Back</button>
@@ -1742,7 +1742,8 @@ V.support=()=>`<h2 style="margin:0">Chat with us</h2>
  <p class=mu style="margin-top:18px">Email: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div>`;
 
 const platOf=x=>{const t=((x?.category||"")+" "+(x?.name||""));if(/whatsapp\s*(numbers?|virtual|otp)|virtual\s*(whatsapp|numbers?)/i.test(t))return"whatsappnumbers";if(/threads/i.test(t))return"threads";const p=PLATS.find(p=>p.re.test(t));return p?p.key:"other"};
-const platIcon=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${p.icon}</svg>`;
+const platIcon=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"${p.key==="tiktok"?' style="filter:drop-shadow(-1.4px 0 #25F4EE) drop-shadow(1.4px 0 #FE2C55)"':""}>${p.icon}</svg>`;
+const platBadge=(p,s=20)=>`<span class="pic brandpic" style="background:${p.key==="instagram"?"linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)":p.color}!important;color:#fff!important;border:0!important">${platIcon(p,s)}</span>`;
 const statusCls=s=>/complete/i.test(s)?"ok":/cancel|fail|error/i.test(s)?"bad":/partial/i.test(s)?"warn":/progress|processing|pending|placing/i.test(s)?"run":"";
 function boostCard(o){
  const q=o.quantity||0,rem=o.remains==null?null:Number(o.remains);
@@ -1806,7 +1807,7 @@ function renderBoostSvcs(){
  if(boostPlatform==="other")boostPlatform="";
  const plats=PLAT_ORDER.map(k=>PLATS.find(p=>p.key===k)).filter(p=>p&&counts[p.key]);
  const pl=$("#boostplats");
- if(pl)pl.innerHTML=plats.map(p=>`<button type=button class="plat ${boostPlatform===p.key?"on":""}" onclick="pickBoostPlatform('${p.key}')"><span class=pic>${platIcon(p)}</span>${esc(p.label)}</button>`).join("");
+ if(pl)pl.innerHTML=plats.map(p=>`<button type=button class="plat ${boostPlatform===p.key?"on":""}" onclick="pickBoostPlatform('${p.key}')">${platBadge(p,18)}${esc(p.label)}</button>`).join("");
  const inPlat=boostPlatform?boostSvcs.filter(x=>platOf(x)===boostPlatform):[];
  const q=boostQuery.trim().toLowerCase();
  const showSvcs=!!(boostPlatform||q);["#smmserviceshead","#smmservices","#svcsearch"].forEach(sel=>{const e=$(sel);if(e)e.style.display=showSvcs?"":"none"});
