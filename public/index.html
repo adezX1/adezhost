@@ -1326,10 +1326,19 @@ body .mobbar a:nth-child(2) svg{background:#2F7CFF!important;color:#fff!importan
 body .svcpriceblue,body .cartpill{color:#2F7CFF!important}
 body .cartpill{background:#0E2745!important;border-color:#1D4E89!important}
 body .ordcheck{background:#2F7CFF!important;color:#FFFFFF!important;border-color:#07182E!important}
+/* ADEZ AI assistant badge: opens AI chat (no support page) */
+#aibadge{position:fixed;right:16px;bottom:18px;z-index:69;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(180deg,#2F7CFF,#1F6BF0)!important;color:#fff!important;border:1px solid #7FB0FF!important;border-radius:999px!important;padding:12px 18px!important;font-weight:800;font-size:14px;box-shadow:0 12px 30px rgba(47,124,255,.45);cursor:pointer}
+#aibadge .aiic{width:24px;height:24px;border-radius:50%;background:#fff;color:#2F7CFF;display:grid;place-items:center;font-size:14px;font-weight:900;flex:none}
+#aibadge .aidot{width:8px;height:8px;border-radius:50%;background:#fff;flex:none}
+#aibadge.hide{display:none!important}
+#supbadge{background:#fff;color:#1F6BF0;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:900}
+body #suppanel{left:auto!important;right:16px;bottom:78px}
+@media(max-width:760px){#aibadge{right:14px;bottom:calc(92px + env(safe-area-inset-bottom));padding:11px 16px!important}body #suppanel{left:10px!important;right:10px;width:auto;bottom:calc(150px + env(safe-area-inset-bottom))}}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
-<div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
- <div class="suphead"><img class="siteicon" src="/logo-icon.png?v=5" alt=""><div style="flex:1;min-width:0"><b>ADEZ AI Support</b><span class="mu">Online · instant answers · human admin backup</span></div><button type="button" class="g" style="padding:7px 13px" onclick="toggleSupport(false)">Close</button></div>
+<button type="button" id="aibadge" onclick="toggleSupport(true)" aria-label="Open ADEZ AI assistant"><span class="aiic">✦</span> ADEZ AI <span class="aidot"></span><span id="supbadge" style="display:none"></span></button>
+<div id="suppanel" role="dialog" aria-label="ADEZ AI assistant chat">
+ <div class="suphead"><img class="siteicon" src="/logo-icon.png?v=5" alt=""><div style="flex:1;min-width:0"><b>ADEZ AI Assistant</b><span class="mu">Online · instant answers · human admin backup</span></div><button type="button" class="g" style="padding:7px 13px" onclick="toggleSupport(false)">Close</button></div>
  <div id="supmsgs"><p class="mu">Loading…</p></div>
  <div class="supchips">${["How to order?","M-Pesa top-up","Order status","Refund / refill","Bonus 12%","Discount","API","Human support"].map(c=>`<button type="button" onclick="supChip('${c}')">${c}</button>`).join("")}</div>
  <form class="supform" onsubmit="sendSupport(event)">
@@ -1439,7 +1448,7 @@ function renderSupport(chat){const box=document.getElementById("supmsgs");if(!bo
 function updateSupBadge(n){const b=document.getElementById("supbadge");if(!b)return;b.textContent=n;b.style.display=n>0?"":"none"}
 async function loadSupport(){try{const j=await supApi("/support/messages?guestId="+encodeURIComponent(guestId()));renderSupport(j.chat)}catch(e){const box=document.getElementById("supmsgs");if(box)box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}}
 async function pollSupUnread(){if(supOpen)return;try{const j=await supApi("/support/unread?guestId="+encodeURIComponent(guestId()));updateSupBadge(j.unread||0)}catch{}}
-function toggleSupport(force){supOpen=force!==undefined?!!force:!supOpen;const p=document.getElementById("suppanel");p.classList.toggle("open",supOpen);
+function toggleSupport(force){supOpen=force!==undefined?!!force:!supOpen;const p=document.getElementById("suppanel");p.classList.toggle("open",supOpen);document.getElementById("aibadge")?.classList.toggle("hide",supOpen);
  const g=document.getElementById("supguest");if(g)g.style.display=me?"none":"";
  if(supOpen){loadSupport();clearInterval(supTimer);supTimer=setInterval(loadSupport,8000);setTimeout(()=>document.getElementById("supbody")?.focus(),60)}
  else{clearInterval(supTimer);pollSupUnread()}}
@@ -1455,8 +1464,8 @@ async function sendSupport(e){e.preventDefault();
   document.getElementById("supbody").value="";renderSupport(j.chat)}
  catch(x){err.textContent=x.message}finally{btn.disabled=false}}
 setTimeout(()=>{const n=document.getElementById("supname"),em=document.getElementById("supemail");if(n)n.value=localStorage.adezSupName||"";if(em)em.value=localStorage.adezSupEmail||"";pollSupUnread();setInterval(pollSupUnread,20000)},1200);
-const ROUTES={"/":"home","/dashboard":"boosting","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/order":"boosting","/services":"services","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/referral":"referral","/coupon":"coupon","/discount":"discount","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs","/earn-money":"earnmoney","/pay":"topup","/order/multi/simple":"mass","/mass-order":"mass","/bonus":"referral","/profile/referrals":"referral","/top/users":"top10","/developer":"apidocs","/orders/all":"smmorders","/profile/settings":"profile","/support/dialog":"support","/menu":"menu","/legal":"terms"};
-const PATHS={home:"/",admin:"/admin",topup:"/pay",boosting:"/order",services:"/services",smmorders:"/orders/all",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/profile/settings",referral:"/profile/referrals",coupon:"/coupon",discount:"/discount",support:"/support/dialog",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/developer",earnmoney:"/earn-money",mass:"/order/multi/simple",top10:"/top/users",menu:"/menu"};
+const ROUTES={"/":"home","/dashboard":"boosting","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/order":"boosting","/services":"services","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/referral":"referral","/coupon":"coupon","/discount":"discount","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs","/earn-money":"earnmoney","/pay":"topup","/order/multi/simple":"mass","/mass-order":"mass","/bonus":"referral","/profile/referrals":"referral","/top/users":"top10","/developer":"apidocs","/orders/all":"smmorders","/profile/settings":"profile","/menu":"menu","/legal":"terms"};
+const PATHS={home:"/",admin:"/admin",topup:"/pay",boosting:"/order",services:"/services",smmorders:"/orders/all",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/profile/settings",referral:"/profile/referrals",coupon:"/coupon",discount:"/discount",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/developer",earnmoney:"/earn-money",mass:"/order/multi/simple",top10:"/top/users",menu:"/menu"};
 const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
 function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const ov=p.match(/^\/orders\/view\/(.+)$/);if(ov){tab="orderview";window.orderViewId=decodeURIComponent(ov[1]);return true}const m=p.match(/^\/order\/([a-z0-9-]+)(?:\/(\d+))?$/i);if(m&&p!=="/order/multi/simple"){tab="boosting";smmOrderOpen=true;window.flowSlug=m[1].toLowerCase();window.flowSvcId=m[2]||"";return true}const t=ROUTES[p];if(!t)return false;tab=t;smmOrderOpen=(p==="/smm-boost/order"||p==="/smm-order"||p==="/order");if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
 function focusSmmOrder(){if(!smmOrderOpen)return;setTimeout(()=>{const f=document.getElementById("smmform");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("blink")?.focus({preventScroll:true})}},80)}
@@ -1470,7 +1479,7 @@ const openDrawer=()=>$("#drawer")?.classList.add("open"),closeDrawer=()=>$("#dra
 const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.remove("open"));
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
-const NAV=[["boosting","globe","New order"],["smmorders","clock","My orders"],["mass","file","Mass order"],["referral","ticket","Bonus 12%"],["profile","gear","Profile"],["apidocs","key","API"],["support","chat","Support"]];
+const NAV=[["boosting","globe","New order"],["smmorders","clock","My orders"],["mass","file","Mass order"],["referral","ticket","Bonus 12%"],["profile","gear","Profile"],["apidocs","key","API"]];
 const NAV2=[["topup","wallet","Add Funds"],["discount","ticket","Discount"],["transactions","clock","Transactions"],["earnmoney","wallet","Earn Money"],["coupon","ticket","Coupon"],["calculator","chart","Calculator"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;if(mode==="register"){localStorage.removeItem("ref");inviter=null}await refresh();go("boosting")}catch(x){$("#ae").textContent=x.message}}
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
@@ -1556,7 +1565,7 @@ const V={
   <div class=contact><a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a><br><a href="tel:+254111783552">+254 111 783 552</a><br>Nairobi, Kenya</div>
   <div class=social><a href="${WA_GROUP}" target=_blank rel=noopener aria-label="WhatsApp Group">${waLogo(20)}</a><a href="${WA_CHANNEL}" target=_blank rel=noopener aria-label="WhatsApp Channel">${waLogo(20)}</a></div></div>
   <div><h4>SERVICES</h4><a href="/services" onclick="go('services');return false">All Services</a><a href="/order" onclick="needAuth('boosting');return false">Order</a><a href="#" onclick="go('apidocs');return false">API Docs</a></div>
-  <div><h4>COMPANY</h4><a href="#" onclick="go('terms');return false">Terms</a><a href="#" onclick="go('privacy');return false">Privacy</a><a href="#" onclick="go('refund');return false">Refunds</a><a href="#" onclick="go('support');return false">Support</a></div>
+  <div><h4>COMPANY</h4><a href="#" onclick="go('terms');return false">Terms</a><a href="#" onclick="go('privacy');return false">Privacy</a><a href="#" onclick="go('refund');return false">Refunds</a></div>
   <div><h4>GET STARTED</h4><div class=getbtns><button onclick="mode='register';go('auth')">Create free account</button><button class=g onclick="mode='login';go('auth')">Log in</button></div></div>
  </div><div class=copy>Copyright 2026 ADEZGAINS · CEO Arnold Adez · Nairobi, Kenya</div></section>
  </div>`},
@@ -1694,8 +1703,6 @@ const V={
   <div class=stats><div class="card stat"><div class=mu>Coupons claimed</div><div class=big>${list.length}</div></div><div class="card stat"><div class=mu>Total earned</div><div class=big>${money(h.totalCents||0)}</div></div></div>
   ${list.length?list.map(c=>`<div class=refrow><div class=grow><b>${esc(c.code)}</b><span class=mu>Claimed ${c.at?fmtDate(c.at):"—"}</span></div><b style="color:#2F7CFF">+${money(c.coins)}</b></div>`).join(""):'<p class=mu>No coupons claimed yet. Redeem a code above and it will show here.</p>'}
   </form>`},
- support(){return `<h2>Support</h2><div class=grid><div class=card><h3>${ic("chat")} Message Support</h3><p class=mu>Chat with ADEZGAINS admin here on the website. Replies show in the chat and in your notifications.</p><button onclick="toggleSupport(true)">Open Support Chat</button><p class=mu style="margin-top:12px">Email: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div><div class=card><h3>${waLogo(20)} WhatsApp Group</h3><p class=mu>Join the ADEZGAINS WhatsApp group for support and updates.</p><a href="${WA_GROUP}" target=_blank rel=noopener><button>Join WhatsApp Group</button></a></div><div class=card><h3>${waLogo(20)} WhatsApp Channel</h3><p class=mu>Follow the ADEZGAINS WhatsApp channel for updates and announcements.</p><a href="${WA_CHANNEL}" target=_blank rel=noopener><button>Follow WhatsApp Channel</button></a></div>
-</div>`},
  profile(){return `<div class=pagehead profhead2><button class="g backarrow" aria-label="Back" onclick="go('boosting')">←</button><h2>Profile</h2></div>
   <div class=profhead><div class=profava>
   ${avatarSrc(me.avatar)?`<img src="${avatarSrc(me.avatar)}" alt="">`:`<span class=biginit>${esc((me.name||"A")[0].toUpperCase())}</span>`}
@@ -1762,7 +1769,7 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
  <button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>
  <div class=disccard onclick="go('discount')"><h3>Discount</h3><a href="#" onclick="return false">More info</a><div class=discblob><b>${window.discountPct||0}%</b></div></div>
  <div class=menulist>
- ${row("mass","file","Mass order")}${row("apidocs","chip","API")}${row("support","chat","Support")}${row("referral","gift","Bonus 12%")}<div class=dxrow onclick="window.open('https://wa.me/254111783552','_blank')">${ic("chat",22)}<span>Support via whatsapp</span><span class=chev>›</span></div>${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}${row("discount","ticket","Discount "+(window.discountPct||0)+"%")}
+ ${row("mass","file","Mass order")}${row("apidocs","chip","API")}${row("referral","gift","Bonus 12%")}${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}${row("discount","ticket","Discount "+(window.discountPct||0)+"%")}
  <div class=dxrow style="color:#f87171" onclick="out()">${ic("power",22)}<span>Logout</span><span class=chev>›</span></div>
  <div class=menusep></div>
  ${row("terms","arrOut","legal")}${row("terms","arrOut","Terms of service")}${row("privacy","arrOut","Privacy policy")}${row("refund","arrOut","Refund policy")}
@@ -2040,13 +2047,6 @@ V.apidocs=async()=>{const base=location.origin;
 });
 console.log(await r.json());</pre></div>
  <script>loadApiKey()<\/script>`};
-V.support=()=>`<h2 style="margin:0">Chat with us</h2>
- <div class=dxrow onclick="toggleSupport(true)"><span class=pic>?</span><div><b>Ask anything</b><div class=mu>Write to us at support and we will try to help as soon as possible.</div></div><span class=chev>›</span></div>
- <a class=dxrow href="https://wa.me/254111783552" target=_blank rel=noopener style="color:inherit">${waLogo(34)}<div><b>WhatsApp</b><div class=mu>+254 111 783 552</div></div><span class=chev>›</span></a>
- <a class=dxrow href="${WA_GROUP}" target=_blank rel=noopener style="color:inherit">${waLogo(34)}<div><b>WhatsApp Group</b><div class=mu>Community support and updates</div></div><span class=chev>›</span></a>
- <a class=dxrow href="${WA_CHANNEL}" target=_blank rel=noopener style="color:inherit">${waLogo(34)}<div><b>WhatsApp Channel</b><div class=mu>Announcements</div></div><span class=chev>›</span></a>
- <div class=dxrow><span class=pic>${ic("chat",18)}</span><div><b>Telegram</b><div class=mu>Share ADEZGAINS on Telegram from Bonus 12% — support chat is here and on WhatsApp.</div></div></div>
- <p class=mu>Email: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p>`;
 const _top10=V.top10;
 V.top10=async()=>{const j=await api("/top-users").catch(()=>({users:[]}));
  const mon=new Date().toLocaleString("en-GB",{month:"long"});
@@ -2135,13 +2135,6 @@ V.referral=async()=>{const r=await api("/referral");const link=r.link||(location
  <div class=statcard><div class=mu>Total income</div><b style="font-size:24px">${money(r.earnedCents||0)}</b></div></div>
  ${(r.referrals||[]).length?r.referrals.map(u=>`<div class=dxrow><div><b>${esc(u.name)}</b><div class=mu>@${esc(u.username)} · ${fmtDate(u.createdAt)}</div></div></div>`).join("")
  :`<p class=mu style="text-align:center;margin-top:40px">You have not invited any referrals yet</p>`}`};
-const _support=V.support;
-V.support=()=>`<h2 style="margin:0">Chat with us</h2>
- <div style="text-align:center;padding:50px 10px"><div style="font-size:40px;color:#2F7CFF">?</div>
- <h3>Ask anything</h3><p class=mu>Write to us at support and we will try to help as soon as possible.</p>
- <button onclick="toggleSupport(true)">Open support chat</button>
- <p class=mu style="margin-top:18px">Email: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div>`;
-
 const platOf=x=>{const t=((x?.category||"")+" "+(x?.name||""));if(/whatsapp\s*(numbers?|virtual|otp)|virtual\s*(whatsapp|numbers?)/i.test(t))return"whatsappnumbers";if(/threads/i.test(t))return"threads";if(/^\s*(tt|tiktok)\b/i.test(t))return"tiktok";if(/^\s*(yt|youtube)\b/i.test(t))return"youtube";const p=PLATS.find(p=>p.re.test(t));return p?p.key:"other"};
 const platIcon=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"${p.key==="tiktok"?' style="filter:drop-shadow(-1.4px 0 #25F4EE) drop-shadow(1.4px 0 #FE2C55)"':""}>${p.icon}</svg>`;
 const platBadge=(p,s=20)=>`<span class="pic brandpic" style="background:${p.key==="instagram"?"linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5)":p.color}!important;color:#fff!important;border:0!important">${platIcon(p,s)}</span>`;
@@ -2310,10 +2303,10 @@ function shell(inner){
  <main class=maincol>${inner}</main></div>
  <nav class=mobbar><a href="/orders/all" class="${tab=="smmorders"?"on":""}" onclick="go('smmorders');return false">${ic("cart",21)}Orders</a><a href="/order" class="${tab=="boosting"?"on":""}" onclick="go('boosting');return false">${ic("plus",21)}Create</a><a href="/menu" class="${tab=="menu"?"on":""}" onclick="go('menu');return false">${ic("grid",21)}Menu</a></nav>`;
 }
-const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",orderview:"Order | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",support:"Support | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Coupon | ADEZGAINS",discount:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
+const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",orderview:"Order | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Coupon | ADEZGAINS",discount:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
 const setTitle=()=>{document.title=tab==="auth"?(mode==="register"?"Sign up | ADEZGAINS":"Login | ADEZGAINS"):(TITLES[tab]||"ADEZGAINS — SMM Services")};
 async function draw(){if(tab==="menu"&&innerWidth>760){tab="boosting";if(location.pathname!=="/order")history.replaceState({tab},"","/order")}setTitle();
- if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services","boosting","discount"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}setTitle();$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services","discount"].includes(tab)?await V[tab]():tab==="boosting"?await V.services():V.home());if(tab=="home")loadPublicStats();return}
+ if(!me){if(!["home","auth","privacy","terms","refund","apidocs","services","boosting","discount"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}setTitle();$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","apidocs","services","discount"].includes(tab)?await V[tab]():tab==="boosting"?await V.services():V.home());if(tab=="home")loadPublicStats();return}
  if(tab=="admin"&&!(me.role==="admin"||me.superAdmin)){tab="boosting";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
  if(tab=="home"||tab=="auth"){tab="boosting";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}setTitle();
  $("#app").innerHTML=shell(`<div class=wrap id=main></div>`);

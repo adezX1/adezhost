@@ -166,8 +166,9 @@ const heroImage = require("./hero-image"); // homepage hero banner, embedded bas
 app.get("/hero.webp", (_, res) => res.set({ "Content-Type": "image/webp", ...imgCache }).send(heroImage.webp));
 app.use(express.static("public"));
 // Real page URLs (SPA routes): serve the app shell, client opens the page from pathname
-const PAGE_ROUTES=["/","/admin","/top-up","/smm-boost","/smm-boost/order","/smm-order","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/referral","/coupon","/discount","/support","/privacy","/terms","/refund","/api-docs","/earn-money","/order","/services","/pay","/order/multi/simple","/mass-order","/bonus","/top/users","/developer","/orders/all","/profile/settings","/profile/referrals","/support/dialog","/menu","/legal"];
+const PAGE_ROUTES=["/","/admin","/top-up","/smm-boost","/smm-boost/order","/smm-order","/boosting","/smm-orders","/calculator","/login","/signup","/register","/history","/transactions","/settings","/profile","/referral","/coupon","/discount","/privacy","/terms","/refund","/api-docs","/earn-money","/order","/services","/pay","/order/multi/simple","/mass-order","/bonus","/top/users","/developer","/orders/all","/profile/settings","/profile/referrals","/menu","/legal"];
 app.get("/dashboard",(req,res)=>res.redirect(302,"/order"));
+app.get(["/support","/support/dialog"],(req,res)=>res.redirect(302,"/order"));
 app.get(PAGE_ROUTES,(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 app.get(["/orders/view/:id","/order/:slug","/order/:slug/:id"],(req,res)=>res.sendFile(path.join(__dirname,"public","index.html")));
 const wrap = f => (req, res) => f(req, res).catch(e => res.status(400).json({ error: e.message }));
@@ -405,7 +406,7 @@ app.post("/api/admin/support/:id/reply",auth(true),wrap(async(req,res)=>{const c
  const body=String(req.body.body||"").trim().slice(0,2000);if(!body)throw new Error("Reply required");
  const msg={id:newId(),from:"admin",byName:"ADEZGAINS Support",body,at:new Date().toISOString()};
  const upd=await update("supportChats",chat._id,{messages:[...(chat.messages||[]),msg].slice(-500),unreadUser:(chat.unreadUser||0)+1,unreadAdmin:0,status:"open",lastAt:msg.at});
- if(chat.userId)await create("notifications",{title:"Support reply",body:body.slice(0,140),link:"/support",target:"user",userId:chat.userId,by:SUPPORT_EMAIL,readBy:[]});
+ if(chat.userId)await create("notifications",{title:"Support reply",body:body.slice(0,140),link:"/order",target:"user",userId:chat.userId,by:SUPPORT_EMAIL,readBy:[]});
  res.json({ok:1,chat:supportView(upd)})}));
 app.post("/api/admin/support/:id/read",auth(true),wrap(async(req,res)=>{const chat=await update("supportChats",req.params.id,{unreadAdmin:0});if(!chat)throw new Error("Chat not found");res.json({ok:1,chat:supportView(chat)})}));
 app.post("/api/admin/support/:id/status",auth(true),wrap(async(req,res)=>{const st=req.body.status==="closed"?"closed":"open";const chat=await update("supportChats",req.params.id,{status:st});if(!chat)throw new Error("Chat not found");res.json({ok:1,chat:supportView(chat)})}));
