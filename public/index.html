@@ -1148,6 +1148,35 @@ body{overflow-x:hidden}
  .addfundsbtn{height:39px;padding:0 13px!important;font-size:13.5px!important}
  .flowrow{min-height:70px;gap:12px!important}.flowrow .pic{width:44px!important;height:44px!important;flex-basis:44px}.flowrow b{font-size:14.5px!important}
 }
+
+/* Category page exact screenshot proportions */
+.cath{font-size:21px!important;font-weight:700;text-align:center}
+.catplat{gap:12px!important;margin:18px 0 22px!important}
+.catplat .pic{width:58px!important;height:58px!important}
+.catplat b{font-size:23px!important;font-weight:700;letter-spacing:.01em}
+.flowrow.catrow{display:flex;align-items:center;gap:12px;padding:19px 4px!important;min-height:64px;border-bottom:1px solid #1E3448}
+body.light .flowrow.catrow{border-bottom-color:#E6EAF0}
+.flowrow.catrow b{flex:1;min-width:0;font-size:16.5px!important;font-weight:600;line-height:1.35;overflow-wrap:break-word}
+.flowrow.catrow .chev{margin-left:auto;font-size:20px!important;color:#8FA6B8;flex:none}
+@media(max-width:380px){.cath{font-size:19px!important}.catplat .pic{width:52px!important;height:52px!important}.catplat b{font-size:20px!important}.flowrow.catrow{padding:16px 2px!important;min-height:58px}.flowrow.catrow b{font-size:15px!important}}
+
+/* Select service exact screenshot */
+.svctitle{text-align:center;font-size:22px!important;font-weight:700;margin:4px 0 6px}
+.svccat{text-align:center;color:#9FB3C4;font-size:15px;margin:0 0 16px}
+body.light .svccat{color:#5B6B7A}
+.svcpricehead{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#9FB3C4;padding:0 4px 10px;border-bottom:1px solid #1E3448}
+body.light .svcpricehead{color:#5B6B7A;border-bottom-color:#E6EAF0}
+.flowrow.svc2row{display:flex;align-items:center;gap:10px;padding:17px 4px!important;border-bottom:1px solid #1E3448;cursor:pointer}
+body.light .flowrow.svc2row{border-bottom-color:#E6EAF0}
+.svc2main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.svc2main b{font-size:16px!important;font-weight:600;line-height:1.35;overflow-wrap:break-word}
+.svc2main .mu{font-size:12.5px}
+.cartpill{display:inline-flex;align-items:center;gap:6px;background:#123524;color:#32C74B;border:1px solid #1E5B3A;border-radius:999px;padding:6px 13px;font-weight:800;font-size:14px;margin-top:3px}
+body.light .cartpill{background:#E7F8EC}
+.hotbadge{flex:none;background:#FF5A1F;color:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800}
+.flowrow.svc2row .favbtn{flex:none;padding:6px 9px}
+.flowrow.svc2row .chev{flex:none;color:#8FA6B8;font-size:20px}
+@media(max-width:380px){.svctitle{font-size:20px!important}.svc2main b{font-size:15px!important}.flowrow.svc2row{padding:15px 2px!important}}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
@@ -1708,8 +1737,8 @@ const PLAT_ORDER=["whatsappnumbers","facebook","tiktok","instagram","threads","y
 const platSort=(a,b)=>{const ia=PLAT_ORDER.indexOf(a.key),ib=PLAT_ORDER.indexOf(b.key);return (ia<0?99:ia)-(ib<0?99:ib)};
 const catClean=c=>String(c||"").replace(/\s+/g," ").trim();
 const catKey=c=>{let t=catClean(c).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();for(const p of PLATS){const lab=p.label.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(t===lab)return t;if(t.startsWith(lab+" ")){t=t.slice(lab.length).trim();break}}return t||"general"};
-const catLabel=(c,platKey)=>{let t=catClean(c);const p=PLATS.find(x=>x.key===platKey);if(p){const re=new RegExp("^"+p.label.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*[-–—:|/]*\\s*","i");const u=t.replace(re,"").trim();if(u)t=u}return t||catClean(c)||"General"};
-function dedupeCats(list,platKey){const m=new Map();list.forEach(x=>{const raw=x.category||"General";const k=catKey(raw);if(!m.has(k))m.set(k,{key:k,label:catLabel(raw,platKey||platOf(x)),count:0});const e=m.get(k);e.count++;const lab=catLabel(raw,platKey||platOf(x));if(lab.length<e.label.length)e.label=lab});return[...m.values()]}
+const catLabel=(c,platKey)=>catClean(c)||"General";
+function dedupeCats(list,platKey){const m=new Map();list.forEach(x=>{const raw=x.category||"General";const k=catKey(raw);if(!m.has(k))m.set(k,{key:k,label:catLabel(raw,platKey||platOf(x)),count:0});const e=m.get(k);e.count++;const lab=catLabel(raw,platKey||platOf(x));if(lab.length>e.label.length)e.label=lab});return[...m.values()]}
 function flowCats(){return dedupeCats(boostSvcs.filter(x=>platOf(x)===flowPlat),flowPlat)}
 const slugify=t=>String(t||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 function resolveSlug(){const slug=window.flowSlug;if(!slug||!boostSvcs.length)return;const toks=slug.split("-").filter(Boolean);let best=null;
@@ -1727,14 +1756,16 @@ function flowRender(){
  }else if(flowStep===2){
   const p=PLATS.find(x=>x.key===flowPlat);
   el.innerHTML=`<button class="backpill backarrow" aria-label="Back" onclick="flowStep=1;flowRender()">←</button>
-  <h2 class=cath style="margin:6px 0 4px;text-align:center">choose category</h2><div class=catplat>${platBadge(p||PLATS[0],26)}<b>${esc(p?(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase()):"")}</b></div>`+
-  flowCats().map((c,i)=>`<div class=flowrow onclick="flowCat=flowCats()[${i}].key;flowCatLabel=flowCats()[${i}].label;flowStep=3;history.pushState({},'', '/order/'+slugify(flowPlat+' '+flowCatLabel));flowRender()">${platBadge(p||PLATS[0],20)}<b>${esc(c.label)}</b><span class=chev>›</span></div>`).join("");
+  <h2 class=cath style="margin:6px 0 4px;text-align:center">choose category</h2><div class=catplat>${platBadge(p||PLATS[0],30)}<b>${esc(p?(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase()):"")}</b></div>`+
+  flowCats().map((c,i)=>`<div class="flowrow catrow" onclick="flowCat=flowCats()[${i}].key;flowCatLabel=flowCats()[${i}].label;flowStep=3;history.pushState({},'', '/order/'+slugify(flowPlat+' '+flowCatLabel));flowRender()"><b>${esc(c.label)}</b><span class=chev>›</span></div>`).join("");
  }else if(flowStep===3){
   let list=(q?boostSvcs.filter(x=>boostSearchMatch(x,q)):boostSvcs.filter(x=>platOf(x)===flowPlat&&catKey(x.category)===flowCat)).filter(x=>platOf(x)!=="other");
-  el.innerHTML=`<button class=backpill onclick="boostQuery='';flowStep=${q?1:2};draw()">‹ Back</button>
-  <h2 style="margin:14px 0 4px">Select service</h2>
-`+
-  (list.slice(0,200).map(x=>`<div class="flowrow svcrow" onclick="pickFlowSvc('${esc(x.id)}')"><span class=idpill>#${esc(x.id)}</span><b>${esc(x.name)}<span class=mu style="display:block;font-weight:500">Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}${x.refill?" · Refill":""}${x.cancel?" · Cancel allowed":""}</span></b><button type=button class="favbtn mini ${isFav(x.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="event.stopPropagation();toggleFav('${esc(x.id)}',this)"><span class=favstar>${isFav(x.id)?"★":"☆"}</span>Favorite</button><span class=svcpricegreen>${money(x.coinsPer1000)}<small style="display:block;color:var(--mu);font-weight:600">Ksh / 1000</small></span><span class=chev>›</span></div>`).join("")||'<p class=mu>No services here.</p>');
+  const cheapest=list.length?Math.min(...list.map(x=>Number(x.coinsPer1000)||Infinity)):0;
+  el.innerHTML=`<button class="backpill backarrow" aria-label="Back" onclick="boostQuery='';flowStep=${q?1:2};draw()">←</button>
+  <h2 class=svctitle>Select service</h2>
+  <div class=svccat>${esc(flowCatLabel||(list[0]?list[0].category:""))}</div>
+  <div class=svcpricehead>Price for 1000</div>`+
+  (list.slice(0,200).map(x=>`<div class="flowrow svc2row" onclick="pickFlowSvc('${esc(x.id)}')"><div class=svc2main><b>${esc(x.name)}</b><span class=mu>Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}${x.refill?" · Refill":""}${x.cancel?" · Cancel allowed":""}</span><span class=cartpill>🛒 ${money(x.coinsPer1000)}</span></div>${Number(x.coinsPer1000)===cheapest?'<span class=hotbadge>🔥 Hot</span>':''}<button type=button class="favbtn mini ${isFav(x.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="event.stopPropagation();toggleFav('${esc(x.id)}',this)"><span class=favstar>${isFav(x.id)?"★":"☆"}</span></button><span class=chev>›</span></div>`).join("")||'<p class=mu>No services here.</p>');
  }else{
   const s=boostSvcs.find(x=>x.id===boostSel);if(!s){flowStep=1;flowRender();return}
   el.innerHTML=`<button class=backpill onclick="flowStep=3;flowRender()">‹ Back</button>
