@@ -698,12 +698,19 @@ async function retryPendingProviderOrders(){
   try{
     const pending=(await all("boostOrders")).filter(o=>o.providerPending&&!o.providerOrder&&o.status==="pending");
     for(const o of pending){
+      const since=new Date(o.pendingSince||o.createdAt||0).getTime();
+      if(since&&Date.now()-since>=20*60000){
+        if(!o.refunded){await incCoins(o.user,o.coins||0);await recordTx(o.user,o.coins||0,"refund","Refund: order canceled after 20 minutes pending — "+(o.serviceName||""),{orderId:o._id})}
+        await update("boostOrders",o._id,{status:"canceled",providerPending:false,refunded:true,canceledAt:new Date().toISOString(),error:"Order canceled automatically after 20 minutes pending — "+fmtKsh(o.coins||0)+" refunded to your account."});
+        await create("notifications",{title:"Order canceled — refunded",body:"Your order "+(o.serviceName||"")+" was pending for 20 minutes, so it was canceled and "+fmtKsh(o.coins||0)+" refunded to your account.",link:"/orders/all",target:"user",userId:o.user,by:"ADEZGAINS",readBy:[]}).catch(()=>{});
+        continue;
+      }
       try{await placeProviderOrder(o);await create("notifications",{title:"Order now processing",body:"Your order "+(o.serviceName||"")+" is now processing.",link:"/orders/all",target:"user",userId:o.user,by:"ADEZGAINS",readBy:[]}).catch(()=>{})}
       catch(e){if(!isProviderFundsError(e))await update("boostOrders",o._id,{lastRetryError:e.message,lastRetryAt:new Date().toISOString()}).catch(()=>{})}
     }
   }catch{}finally{providerRetryBusy=false}
 }
-setInterval(()=>retryPendingProviderOrders(),5*60000).unref?.();
+setInterval(()=>retryPendingProviderOrders(),60000).unref?.();
 setTimeout(()=>retryPendingProviderOrders(),30000).unref?.();
 app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
   const serviceId=String(req.body.service||"");let link=String(req.body.link||"").trim();const qty=Math.trunc(+req.body.quantity);
@@ -724,8 +731,8 @@ app.post("/api/boosting/order",auth(),wrap(async(req,res)=>{
   }catch(e){
     if(isProviderFundsError(e)){
       await create("pays",{user:req.user._id,ref:"boost-"+order._id.slice(0,8),coins:-coins,amount:+(coins/100).toFixed(2),status:"success",type:"boosting",title:"SMM Boost: "+svc.name,orderId:order._id});
-      const saved=await update("boostOrders",order._id,{status:"pending",providerPending:true,refunded:false,error:"Order created — Pending. Provider balance is low; it will start automatically after top-up."});
-      await notifyAdmins("Provider balance low — order pending","Top up provider account. Pending order: "+svc.name+" x"+qty+" ("+fmtKsh(coins)+"). It will retry automatically.","/admin");
+      const saved=await update("boostOrders",order._id,{status:"pending",providerPending:true,refunded:false,pendingSince:new Date().toISOString(),error:"Order created — Pending. It will start automatically, or cancel and refund after 20 minutes."});
+      await notifyAdmins("Provider balance low — order pending","Top up provider account. Pending order: "+svc.name+" x"+qty+" ("+fmtKsh(coins)+"). It will retry automatically and cancel with refund after 20 minutes.","/admin");
       return res.json({...saved,pendingProvider:true,message:"Order created — Pending",balance:(me.coins||0)-coins});
     }
     await incCoins(req.user._id,coins);
