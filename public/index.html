@@ -1124,7 +1124,7 @@ function renderHistory(){
  const el=$("#histlist");if(el)el.innerHTML=list.length?list.map(actRow).join(""):'<p class=mu style="padding:14px 6px">No transactions match.</p>';
  const c=$("#histcount");if(c)c.textContent=list.length+" transaction"+(list.length==1?"":"s");
 }
-const balRow=()=>`<div class="menutop balrow"><button type=button class=discpill onclick="go('discount')"><span class=discring></span>Discount <b>${window.discountPct||0}%</b></button><div class=balcard><small>${ic("wallet",13)} BALANCE</small><b>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh</b></div><div class=testus>TEST US,<span>START SMALL</span></div><button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>`;
+const balRow=()=>`<div class="menutop balrow"><button type=button class=discpill onclick="go('discount')"><span class=discring></span>Discount <b>${window.discountPct||0}%</b></button><div class=balcard><small>${ic("wallet",13)} BALANCE</small><b>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh</b></div><button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>`;
 const legalPage=(title,body)=>`<div class="wrap legal" style="background:#0B141D;color:#EDF3F8;border-radius:24px;padding:28px;margin:24px auto"><button class=g onclick="go(me?'boosting':'home')">← Back</button><h1>${title}</h1><p class=mu>ADEZGAINS · ADEZ TECH · Kenya · Last updated 27 December 2026</p>${body}
 <p>Questions? Email <a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a>, call or WhatsApp <a href="https://wa.me/254111783552">+254 111 783 552</a>.</p></div>`;
 const V={
@@ -1396,7 +1396,7 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
  async transactions(){return V.history()},
  menu(){const row=(t,icn,label)=>`<div class=dxrow onclick="go('${t}')">${ic(icn,22)}<span>${label}</span><span class=chev>›</span></div>`;
  return `<div class=menutop><div class=balcard><small>${ic("wallet",13)} BALANCE</small><b>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh</b></div>
- <div class=testus>TEST US,<span>START SMALL</span></div>
+ 
  <button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>
  <div class=disccard onclick="go('discount')"><h3>Discount</h3><a href="#" onclick="return false">More info</a><div class=discblob><b>${window.discountPct||0}%</b></div></div>
  <div class=menulist>
@@ -1541,7 +1541,7 @@ function flowRender(){
   let list=(q?boostSvcs.filter(x=>boostSearchMatch(x,q)):boostSvcs.filter(x=>platOf(x)===flowPlat&&catKey(x.category)===flowCat)).filter(x=>platOf(x)!=="other");
   el.innerHTML=`<button class=backpill onclick="boostQuery='';flowStep=${q?1:2};draw()">‹ Back</button>
   <h2 style="margin:14px 0 4px">Select service</h2>
-  <p class=mu>${q?"Search results":esc(flowCatLabel||flowCat)} · <a href="/coupon" onclick="go('coupon');return false">I have a coupon</a></p>`+
+`+
   (list.slice(0,200).map(x=>`<div class="flowrow svcrow" onclick="pickFlowSvc('${esc(x.id)}')"><span class=idpill>#${esc(x.id)}</span><b>${esc(x.name)}<span class=mu style="display:block;font-weight:500">Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}${x.refill?" · Refill":""}${x.cancel?" · Cancel allowed":""}</span></b><button type=button class="favbtn mini ${isFav(x.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="event.stopPropagation();toggleFav('${esc(x.id)}',this)"><span class=favstar>${isFav(x.id)?"★":"☆"}</span>Favorite</button><span class=svcpricegreen>${money(x.coinsPer1000)}<small style="display:block;color:var(--mu);font-weight:600">Ksh / 1000</small></span><span class=chev>›</span></div>`).join("")||'<p class=mu>No services here.</p>');
  }else{
   const s=boostSvcs.find(x=>x.id===boostSel);if(!s){flowStep=1;flowRender();return}
