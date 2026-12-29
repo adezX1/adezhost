@@ -1263,6 +1263,24 @@ body.light .supchips button{background:#EDF7EF;color:#14161A;border-color:#BFE6C
 .suptyping i{width:7px;height:7px;border-radius:50%;background:#32C74B;animation:supblink 1s infinite}
 .suptyping i:nth-child(2){animation-delay:.18s}.suptyping i:nth-child(3){animation-delay:.36s}
 @keyframes supblink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+
+/* Test fixes: light/dark contrast TOP10/pay/discount */
+body.light{--bg:#FFFFFF;--bg2:#F4F5F8;--card:#FFFFFF;--card2:#F4F5F8;--inset:#EBECF2;--chip:#E9F7EC;--tx:#14161A;--tile:#3A3F47;--mu:#4B5158;--bd:#D8DAE5;--sf2:#F4F5F8}
+body.dark{--bg:#0B141D;--bg2:#0F1D2B;--card:#111E2A;--card2:#162635;--inset:#162635;--chip:#162635;--tx:#EDF3F8;--tile:#D7E3EC;--mu:#B8C9D6;--bd:#2A4359;--sf2:#162635}
+body.light h1,body.light h2,body.light h3,body.light h4,body.light b,body.light strong,body.light p,body.light li,body.light td,body.light th{color:#14161A}
+body.light .mu,body.light label,body.light small{color:#4B5158!important}
+body.light .card,body.light .dxrow,body.light .flowrow{background:#FFFFFF!important;color:#14161A!important;border-color:#E4E6EE!important}
+body.light .dxrow:hover,body.light .flowrow:hover{background:#F4F7FA!important}
+body.light .dxrow .chev,body.light .flowrow .chev{color:#7A7F8A!important}
+body.light .paybal{background:#F4F5F8!important;color:#14161A!important;border-color:#D8DAE5!important}
+body.light .paybal b{color:#14161A!important}body.light .paybal .mu{color:#4B5158!important}
+body.light .paydiv{border-top-color:#D8DAE5!important}
+body.light .gauge{background:#E4E6EE!important}
+body.dark .dxrow,body.dark .flowrow{background:#111E2A!important;color:#EDF3F8!important;border-color:#1E3448!important}
+body.dark .dxrow b,body.dark .flowrow b,body.dark .card b{color:#EDF3F8!important}
+body.dark .paybal{background:#162635!important;color:#EDF3F8!important;border-color:#2A4359!important}
+body.dark .paybal b{color:#EDF3F8!important}body.dark .paybal .mu{color:#B8C9D6!important}
+body.dark .gauge{background:#162635!important}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
@@ -1536,7 +1554,7 @@ const V={
     api("/boosting/services").catch(e=>({configured:false,services:[],note:e.message})),
     api("/boosting/config").catch(()=>({})),
     api("/boosting/orders").catch(()=>[])]);
-  const head=balRow()+`<input class=ordsearch placeholder="Search service or order id" value="${esc(boostQuery)}" oninput="boostQuery=this.value;boostShow=80;renderBoostSvcs()"><div class=smmhero><span class=pill>${ic("globe",14)} ADEZGAINS</span>
+  const head=balRow()+`<div class=smmhero><span class=pill>${ic("globe",14)} ADEZGAINS</span>
   <h2 style="margin:0">choose social media</h2>
   <p class=mu>Boost followers, likes, views and more across social media. Pay in KSh from your wallet — no card needed.</p></div>
   <div class="stats smmstats">
@@ -1563,7 +1581,6 @@ const V={
   <div class=sechead><h3>Categories</h3><span class=mu>Tap a platform to filter</span></div>
   <div class=smmplats id=boostplats></div>
   <div class=sechead id=smmserviceshead style="display:none"><h3>Services</h3><span class=mu id=boostcount></span></div>
-  <input class=svcsearch id=svcsearch style="display:none" placeholder="Search e.g. Facebook, Facebook likes, TikTok followers, ID…" value="${esc(boostQuery)}" oninput="boostQuery=this.value;boostShow=80;renderBoostSvcs()">
   <div class=smmgrid id=smmservices style="display:none">
    <div><div class=svcgrid id=boostlist></div><p id=boostmore style="text-align:center;margin-top:14px"></p></div>
    <form class="card smmform" id=smmform onsubmit="boostOrder(event)">
@@ -1722,7 +1739,7 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
   <h3>Not refundable</h3><p>Delivered or in-progress boosting orders cannot be refunded.</p>
   <h3>Top-ups</h3><p>Unused wallet balance from a mistaken top-up can be reviewed by support within 7 days, with your M-Pesa transaction code or payment reference.</p>
   <h3>How refunds are paid</h3><p>Refunds go back to your ADEZGAINS KSh wallet and show in your History. Contact support with your account email and transaction ref if a refund is missing.</p>`)},
- async admin(){const[u,cp,py,st,sup,earn]=await Promise.all([api("/admin/users"),api("/admin/coupons").catch(()=>[]),api("/admin/pays").catch(()=>[]),api("/admin/settings").catch(()=>({mpesaTill:"6669464"})),api("/admin/support").catch(()=>({chats:[],unread:0})),api("/admin/earn").catch(()=>({claims:[],pending:0}))]);const supChats=sup.chats||[];
+ async admin(){if(!(me&&(me.role==="admin"||me.superAdmin)))return `<h2>Admin</h2><p class=mu>Admins only.</p>`;const[u,cp,py,st,sup,earn]=await Promise.all([api("/admin/users"),api("/admin/coupons").catch(()=>[]),api("/admin/pays").catch(()=>[]),api("/admin/settings").catch(()=>({mpesaTill:"6669464"})),api("/admin/support").catch(()=>({chats:[],unread:0})),api("/admin/earn").catch(()=>({claims:[],pending:0}))]);const supChats=sup.chats||[];
   return `<h2>Admin — SMM / Users / Wallet</h2>
   <form class=card onsubmit="saveSettingsAdmin(event)"><h3 style="margin-top:0">Site Settings</h3>
  <label>Site name</label><input name=siteName value="${esc(st.siteName||"ADEZGAINS")}">
@@ -1849,6 +1866,7 @@ function flowRender(){
  const el=$("#flow");if(!el)return;resolveSlug();
  const q=boostQuery.trim().toLowerCase();
  if(q){flowStep=3}
+ document.title=["New order | ADEZGAINS","choose category | ADEZGAINS","Select service | ADEZGAINS","Creating order | ADEZGAINS"][flowStep-1]||"New order | ADEZGAINS";
  if(flowStep===1){
   const counts={};boostSvcs.forEach(x=>{const k=platOf(x);counts[k]=(counts[k]||0)+1});
   const plats=PLAT_ORDER.map(k=>PLATS.find(p=>p.key===k)).filter(p=>p&&counts[p.key]);
@@ -2248,11 +2266,13 @@ function shell(inner){
  <nav class=mobbar><a href="/orders/all" class="${tab=="smmorders"?"on":""}" onclick="go('smmorders');return false">${ic("cart",21)}Orders</a><a href="/order" class="${tab=="boosting"?"on":""}" onclick="go('boosting');return false">${ic("plus",21)}Create</a><a href="/menu" class="${tab=="menu"?"on":""}" onclick="go('menu');return false">${ic("grid",21)}Menu</a></nav>`;
 }
 const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",orderview:"Order | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",support:"Support | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Coupon | ADEZGAINS",discount:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
-async function draw(){if(tab==="menu"&&innerWidth>760){tab="boosting";if(location.pathname!=="/order")history.replaceState({tab},"","/order")}document.title=TITLES[tab]||"ADEZGAINS — SMM Services";
- if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services","boosting","discount"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services","discount"].includes(tab)?await V[tab]():tab==="boosting"?await V.services():V.home());if(tab=="home")loadPublicStats();return}
- if(tab=="home"||tab=="auth"){tab="boosting";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
+const setTitle=()=>{document.title=tab==="auth"?(mode==="register"?"Sign up | ADEZGAINS":"Login | ADEZGAINS"):(TITLES[tab]||"ADEZGAINS — SMM Services")};
+async function draw(){if(tab==="menu"&&innerWidth>760){tab="boosting";if(location.pathname!=="/order")history.replaceState({tab},"","/order")}setTitle();
+ if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services","boosting","discount"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}setTitle();$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services","discount"].includes(tab)?await V[tab]():tab==="boosting"?await V.services():V.home());if(tab=="home")loadPublicStats();return}
+ if(tab=="admin"&&!(me.role==="admin"||me.superAdmin)){tab="boosting";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
+ if(tab=="home"||tab=="auth"){tab="boosting";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}setTitle();
  $("#app").innerHTML=shell(`<div class=wrap id=main></div>`);
- try{$("#main").innerHTML=await V[tab]();
+ try{$("#main").innerHTML=await V[tab]();document.querySelectorAll(".ordsearch").forEach((e,i)=>{if(i>0)e.closest(".searchwrap")?.remove()||e.remove()});
   // run inline render scripts injected by views
   document.querySelectorAll("#main script").forEach(s=>{try{eval(s.textContent)}catch{}});
 }
