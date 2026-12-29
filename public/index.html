@@ -890,6 +890,24 @@ body.dark .disccard h3,body.dark .balcard b{color:#EDF3F8!important}
  .menulist .dxrow span:first-of-type{flex:1}
  .maincol{padding:14px 16px 110px!important}
 }
+
+@media(max-width:760px){
+ .ordh{display:none!important}
+ .ordtabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;padding:14px 0 6px;scrollbar-width:none}
+ .ordtabs::-webkit-scrollbar{display:none}
+ .ordtabs button{flex:none;background:#1C2B3A!important;color:#EDF3F8!important;border:0!important;border-radius:999px!important;padding:10px 18px!important;font-size:14.5px}
+ .ordtabs button.on{background:#000!important;color:#fff!important;border:1px solid #2A4359!important}
+ body.light .ordtabs button{background:#EBECF2!important;color:#14161A!important}
+ body.light .ordtabs button.on{background:#000!important;color:#fff!important}
+ .ordtabs .filterbtn{padding:10px 14px!important}
+ .ordrow{background:transparent!important;padding:18px 6px!important;gap:14px;border-bottom:1px solid #1E3448!important}
+ .ordrow .pic{width:46px!important;height:46px!important;border-radius:50%;display:grid;place-items:center;flex:none;background:#162635;color:#fff}
+ .ordrow b{font-size:15.5px}
+ .ordqty{color:#EDF3F8;font-weight:700;font-size:14.5px;white-space:nowrap}
+ body.light .ordqty{color:#14161A}
+ .ordstatus{font-weight:700;font-size:14px;white-space:nowrap}
+ .recenttoast{display:none!important}
+}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
@@ -1433,14 +1451,14 @@ const PLATS=[
 let orderFilter="All",massMode="simple",orderQuery="";
 const _smmorders=V.smmorders;
 V.smmorders=async()=>{const orders=(await api("/boosting/orders").catch(()=>[])).slice().sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
- const tabs=["All","In progress","Completed","Canceled","Partial"];
- const match=o=>orderFilter==="All"||(orderFilter==="In progress"&&/progress|processing|pending|placing/i.test(o.status))||(orderFilter==="Canceled"&&/cancel|fail/i.test(o.status))||(orderFilter==="Partial"&&/partial/i.test(o.status))||(orderFilter==="Completed"&&/complete/i.test(o.status));
+ const tabs=["All","In Progress","Pending","Completed","Canceled","Partial"];
+ const match=o=>orderFilter==="All"||(orderFilter==="In Progress"&&/progress|processing/i.test(o.status))||(orderFilter==="Pending"&&/pending|placing/i.test(o.status))||(orderFilter==="Canceled"&&/cancel|fail/i.test(o.status))||(orderFilter==="Partial"&&/partial/i.test(o.status))||(orderFilter==="Completed"&&/complete/i.test(o.status));
  const q=orderQuery.trim().toLowerCase();
  const rows=orders.filter(match).filter(o=>!q||((o.link||"")+" "+(o.serviceName||"")+" "+(o.providerOrder||"")+" "+(o._id||"")).toLowerCase().includes(q));
  const latest=orders[0];
- return balRow()+`<input class=ordsearch placeholder="Search by URL or order id" value="${esc(orderQuery)}" oninput="orderQuery=this.value;draw();setTimeout(()=>{const i=document.querySelector('.ordsearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)"><h2 style="margin:10px 0 0">My orders</h2><div class=dxtabs>${tabs.map(t=>`<button class="${orderFilter===t?"on":""}" onclick="orderFilter='${t}';draw()">${t}</button>`).join("")}<button class=g onclick="refreshAllBoost(this)">Refresh</button></div>
+ return balRow()+`<div class=searchwrap><input class=ordsearch placeholder="URL or order id" value="${esc(orderQuery)}" oninput="orderQuery=this.value;draw();setTimeout(()=>{const i=document.querySelector('.ordsearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)},0)"></div><h2 class=ordh style="margin:10px 0 0">My orders</h2><div class="dxtabs ordtabs"><button class="g filterbtn" aria-label="Filter">${ic("menu",16)}</button>${tabs.map(t=>`<button class="${orderFilter===t?"on":""}" onclick="orderFilter='${t}';draw()">${t}</button>`).join("")}<button class=g onclick="refreshAllBoost(this)">Refresh</button></div>
  ${rows.length?rows.map(o=>{const done=/complete/i.test(o.status),delivered=done?o.quantity:(o.remains!=null?Math.max(0,o.quantity-o.remains):0);
-  return `<div class=dxrow onclick="boostStatus('${o._id}')"><span class=pic style="${done?"background:#32C74B":""}">${ic(done?"check":"globe",16)}</span><div style="min-width:0"><b>${esc(o.serviceName||"Service")}</b><div class=mu style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.link||"")}</div><div class=mu>#${esc(o.providerOrder||o._id)} · ${Number(o.quantity||0).toLocaleString()} · ${money(o.coins)} · ${fmtDate(o.createdAt)}</div></div><div style="margin-left:auto;text-align:right"><span style="color:${done?"#32C74B":/cancel|fail/i.test(o.status)?"#f87171":"#FFD166"}">● ${esc(o.status||"")}</span><div class=mu>${delivered.toLocaleString()} of ${Number(o.quantity||0).toLocaleString()}</div></div><span class=chev>›</span></div>`}).join("")
+  return `<div class="dxrow ordrow" onclick="boostStatus('${o._id}')"><span class=pic style="${done?"background:#32C74B;color:#04150A":""}">${ic(done?"check":"globe",18)}</span><div style="min-width:0"><b>${esc(o.serviceName||"Service")}</b><div class=mu style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(o.link||"")}</div><div class=mu>#${esc(o.providerOrder||o._id)} · ${Number(o.quantity||0).toLocaleString()} · ${money(o.coins)} · ${fmtDate(o.createdAt)}</div></div><div style="margin-left:auto;text-align:right"><div class=ordqty>${delivered.toLocaleString()} of ${Number(o.quantity||0).toLocaleString()}</div><span class=ordstatus style="color:${done?"#32C74B":/cancel|fail/i.test(o.status)?"#f87171":"#FFD166"}">${esc(done?"Completed":o.status||"")}</span></div><span class=chev>›</span></div>`}).join("")
  :`<p class=mu>No orders here yet.</p><button onclick="go('boosting')">New order</button>`}
  ${latest?`<div class=recenttoast id=recenttoast><span>${ic("check",16)}</span><span>Recent order: <b>${esc(latest.serviceName||"Service")}</b> · ${Number(latest.quantity||0).toLocaleString()} · ${esc(latest.status||"")}</span><button class=g style="padding:3px 10px" onclick="document.getElementById('recenttoast').remove()">×</button></div>`:""}`};
 
