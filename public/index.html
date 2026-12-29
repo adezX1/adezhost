@@ -1558,19 +1558,19 @@ V.menu=async()=>{const cfgB=await api("/boosting/config").catch(()=>({}));window
 </div>`+_menu()};
 V.terms=()=>legalPage("Legal",`
  <h3>Terms of Service</h3><p>ADEZGAINS lets you top up a KSh wallet and order SMM boosting services. Keep your password private; do not use the service for spam, fraud, or anything illegal.</p>
- <h3>Wallet and pricing</h3><p>Prices are in KSh (USD shown too). Top-ups via M-Pesa credit your wallet. Discount tiers apply automatically by total spent: 1% from KSh 500, 2% from KSh 1,000, 3% from KSh 2,000, 4% from KSh 5,000, 5% from KSh 10,000.</p>
+ <h3>Wallet and pricing</h3><p>Prices are in KSh (USD shown too). Top-ups via M-Pesa credit your wallet. Discount tiers apply automatically by total spent: Member 0%, Silver 3% from KSh 4,999, Gold 5% from KSh 19,999, VIP 8% from KSh 49,999.</p>
  <h3>Privacy Policy</h3><p>We collect your name, username, email, wallet and order links only to run ADEZGAINS. We do not sell your data and never store your M-Pesa PIN.</p>
  <h3>Refund Policy</h3><p>Failed or provider-cancelled orders refund to your KSh wallet automatically. Delivered or in-progress orders are not refundable.</p>
  <h3>Contact</h3><p>Support: ${SUPPORT_EMAIL} · WhatsApp +254 111 783 552.</p>`);
 V.privacy=V.terms;V.refund=V.terms;
 /* Discount tiers page (/discount) — separate from Coupon */
-V.discount=async()=>{const cfgB=me?await api("/boosting/config").catch(()=>({})):{};const d=cfgB.discount||{pct:0,spentCents:0,tiers:[{pct:1,spentCents:50000},{pct:2,spentCents:100000},{pct:3,spentCents:200000},{pct:4,spentCents:500000},{pct:5,spentCents:1000000}],nextTier:{pct:1,spentCents:50000}};
+V.discount=async()=>{const cfgB=me?await api("/boosting/config").catch(()=>({})):{};const d=cfgB.discount||{pct:0,tier:'Member',spentCents:0,tiers:[{name:'Member',pct:0,spentCents:0},{name:'Silver',pct:3,spentCents:499900},{name:'Gold',pct:5,spentCents:1999900},{name:'VIP',pct:8,spentCents:4999900}],nextTier:{name:'Silver',pct:3,spentCents:499900}};
  window.discountPct=d.pct;window.discountInfo=d;
  const next=d.nextTier,prog=next?Math.min(100,Math.round((d.spentCents||0)/next.spentCents*100)):100;
- return `<h2 style="margin:0">Discount ${d.pct}%</h2>
- <div class=card style="margin:14px 0"><p style="margin-top:0">${me?`You have spent <b>${money(d.spentCents||0)}</b>.${next?` Spend <b>${money(next.spentCents-(d.spentCents||0))}</b> more to reach <b>${next.pct}%</b> discount.`:" Maximum discount reached."}`:"Sign in to see your spent total and current discount."}</p>
+ return `<h2 style="margin:0">Discount ${d.pct}%${d.tier?` · ${esc(d.tier)}`:""}</h2>
+ <div class=card style="margin:14px 0"><p style="margin-top:0">${me?`You have spent <b>${money(d.spentCents||0)}</b>.${next?` Spend <b>${money(next.spentCents-(d.spentCents||0))}</b> more to reach <b>${next.name?esc(next.name)+' ':''}${next.pct}%</b> discount.`:" Maximum discount reached."}`:"Sign in to see your spent total and current discount."}</p>
  <div class=gauge><i style="width:${prog}%"></i></div>
- ${[...(d.tiers||[])].sort((a,b)=>a.pct-b.pct).map(t=>`<div class=dxrow><span class=discring style="width:26px;height:26px;border-radius:50%;flex:none;background:conic-gradient(#32C74B,#00B8D9,#FFC400,#FF3DCE,#32C74B);-webkit-mask:radial-gradient(circle,transparent 52%,#000 54%);mask:radial-gradient(circle,transparent 52%,#000 54%)"></span><div><b>${t.pct}% discount</b><div class=mu>from ${money(t.spentCents)} spent</div></div><b style="margin-left:auto;color:${(d.spentCents||0)>=t.spentCents?"#32C74B":"var(--mu)"}">${(d.spentCents||0)>=t.spentCents?"Active":"Inactive"}</b></div>`).join("")}
+ ${[...(d.tiers||[])].sort((a,b)=>a.pct-b.pct).map(t=>`<div class=dxrow><span class=discring style="width:26px;height:26px;border-radius:50%;flex:none;background:conic-gradient(#32C74B,#00B8D9,#FFC400,#FF3DCE,#32C74B);-webkit-mask:radial-gradient(circle,transparent 52%,#000 54%);mask:radial-gradient(circle,transparent 52%,#000 54%)"></span><div><b>${esc(t.name||'')} · ${t.pct}% discount</b><div class=mu>from ${money(t.spentCents)} spent</div></div><b style="margin-left:auto;color:${(d.spentCents||0)>=t.spentCents?"#32C74B":"var(--mu)"}">${(d.spentCents||0)>=t.spentCents?"Active":"Inactive"}</b></div>`).join("")}
  <p class=mu>Discount applies automatically to every SMM order.</p>${me?"":'<button onclick="mode=\'login\';go(\'auth\')">Sign in</button>'}</div>`};
 const _topup=V.topup;
 V.topup=async()=>`<h2 style="margin:0 0 6px">Choose payment system</h2>
@@ -1800,7 +1800,7 @@ function shell(inner){
  <nav class=mobbar><a href="/orders/all" class="${tab=="smmorders"?"on":""}" onclick="go('smmorders');return false">${ic("cart",21)}Orders</a><a href="/order" class="${tab=="boosting"?"on":""}" onclick="go('boosting');return false">${ic("plus",21)}Create</a><a href="/menu" class="${tab=="menu"?"on":""}" onclick="go('menu');return false">${ic("grid",21)}Menu</a></nav>`;
 }
 const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",support:"Support | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Coupon | ADEZGAINS",discount:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
-async function draw(){document.title=TITLES[tab]||"ADEZGAINS — SMM Services";
+async function draw(){if(tab==="menu"&&innerWidth>760){tab="boosting";if(location.pathname!=="/order")history.replaceState({tab},"","/order")}document.title=TITLES[tab]||"ADEZGAINS — SMM Services";
  if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services","boosting","discount"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services","discount"].includes(tab)?await V[tab]():tab==="boosting"?await V.services():V.home());if(tab=="home")loadPublicStats();return}
  if(tab=="home"||tab=="auth"){tab="boosting";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
  $("#app").innerHTML=shell(`<div class=wrap id=main></div>`);

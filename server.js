@@ -596,11 +596,11 @@ async function boostApi(params){
 }
 const boostCoinsWith=(cfg,rate,qty)=>Math.max(1,Math.ceil(Number(rate)*Number(qty)/1000*cfg.boostingMarkup*cfg.boostingCoinRate*100)); // KSh cents
 const boostCoins=async(rate,qty)=>boostCoinsWith(await siteSettings(),rate,qty);
-const DISCOUNT_TIERS=[[1000000,5],[500000,4],[200000,3],[100000,2],[50000,1]]; // spent cents -> %
+const DISCOUNT_TIERS=[{name:"Member",spentCents:0,pct:0},{name:"Silver",spentCents:499900,pct:3},{name:"Gold",spentCents:1999900,pct:5},{name:"VIP",spentCents:4999900,pct:8}]; // Delix desktop tiers, spent KSh cents
 async function userDiscount(uid){const spent=(await all("boostOrders")).filter(o=>o.user===uid&&!o.refunded&&o.status!=="failed").reduce((a,o)=>a+(o.coins||0),0);
- const pct=(DISCOUNT_TIERS.find(([t])=>spent>=t)||[0,0])[1];
- const next=[...DISCOUNT_TIERS].reverse().find(([t])=>spent<t);
- return {pct,spentCents:spent,nextTier:next?{spentCents:next[0],pct:next[1]}:null,tiers:[...DISCOUNT_TIERS].reverse().map(([t,p])=>({spentCents:t,pct:p}))}}
+ const cur=[...DISCOUNT_TIERS].reverse().find(t=>spent>=t.spentCents)||DISCOUNT_TIERS[0];
+ const next=DISCOUNT_TIERS.find(t=>spent<t.spentCents);
+ return {pct:cur.pct,tier:cur.name,spentCents:spent,nextTier:next?{name:next.name,spentCents:next.spentCents,pct:next.pct}:null,tiers:DISCOUNT_TIERS}}
 const applyDiscount=(coins,pct)=>Math.max(1,Math.ceil(coins*(100-pct)/100));
 async function boostServices(force){
   if(!force&&Date.now()-boostCache.at<5*60000&&boostCache.services.length) return boostCache.services;
