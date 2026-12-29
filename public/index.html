@@ -915,6 +915,21 @@ body.light .catplat .pic{background:#EFF4FA;color:#14161A}
 .catplat b{font-size:17px;letter-spacing:.02em}
 .backarrow{border-radius:50%!important;width:42px;height:42px;padding:0!important;font-size:19px;display:grid;place-items:center}
 @media(max-width:760px){.cath{font-size:21px}}
+
+@media(max-width:760px){
+ .profhead2{gap:14px;margin-bottom:16px}.profhead2 h2{font-size:22px;margin:0}
+ .usercard{background:transparent!important;border:0!important;border-bottom:1px solid #1E3448!important;border-radius:0!important;padding:6px 2px 18px!important}
+ .proftabs{display:flex!important;gap:8px}
+ .proftabs button{flex:1;background:#1C2B3A!important;color:#EDF3F8!important;border:0!important;border-radius:999px!important;padding:12px!important}
+ .proftabs button.on{background:#000!important;color:#fff!important;border:1px solid #2A4359!important}
+ body.light .proftabs button{background:#EBECF2!important;color:#14161A!important}
+ body.light .proftabs button.on{background:#000!important;color:#fff!important}
+ .profhead{display:none!important}
+ form.card,.card{border-radius:18px}
+ input{background:#1C2B3A!important;border:0!important;border-radius:999px!important;padding:14px 18px!important;color:#EDF3F8!important}
+ body.light input{background:#EBECF2!important;color:#14161A!important}
+ label{color:#93A7B8!important;font-size:13px}
+}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
@@ -1294,7 +1309,7 @@ const V={
   </form>`},
  support(){return `<h2>Support</h2><div class=grid><div class=card><h3>${ic("chat")} Message Support</h3><p class=mu>Chat with ADEZGAINS admin here on the website. Replies show in the chat and in your notifications.</p><button onclick="toggleSupport(true)">Open Support Chat</button><p class=mu style="margin-top:12px">Email: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div><div class=card><h3>${waLogo(20)} WhatsApp Group</h3><p class=mu>Join the ADEZGAINS WhatsApp group for support and updates.</p><a href="${WA_GROUP}" target=_blank rel=noopener><button>Join WhatsApp Group</button></a></div><div class=card><h3>${waLogo(20)} WhatsApp Channel</h3><p class=mu>Follow the ADEZGAINS WhatsApp channel for updates and announcements.</p><a href="${WA_CHANNEL}" target=_blank rel=noopener><button>Follow WhatsApp Channel</button></a></div>
 </div>`},
- profile(){return `<div class=pagehead><button class=g onclick="go('boosting')">← Back</button><h2>Settings</h2></div>
+ profile(){return `<div class=pagehead profhead2><button class="g backarrow" aria-label="Back" onclick="go('boosting')">←</button><h2>Profile</h2></div>
   <div class=profhead><div class=profava>
   ${avatarSrc(me.avatar)?`<img src="${avatarSrc(me.avatar)}" alt="">`:`<span class=biginit>${esc((me.name||"A")[0].toUpperCase())}</span>`}
   <button class=cambtn title="Upload avatar" onclick="document.getElementById('avafile').click()">${ic("cam",17)}</button>
@@ -1567,11 +1582,11 @@ V.referral=async()=>{const r=await api("/referral");const link=r.link||(location
 let profTab="settings";
 const _profile=V.profile;
 V.profile=async()=>{
- const head=`<div class=card style="max-width:640px;margin:0 auto 14px;display:flex;gap:14px;align-items:center">
+ const head=`<div class="card usercard" style="max-width:640px;margin:0 auto 14px;display:flex;gap:14px;align-items:center">
   ${avatarSrc(me.avatar)?`<img class=avatar src="${avatarSrc(me.avatar)}" style="width:56px;height:56px">`:`<span class=avatar style="width:56px;height:56px;display:grid;place-items:center">${esc((me.name||"A")[0].toUpperCase())}</span>`}
   <div><b style="font-size:18px">${esc(me.name||"")}</b><div class=mu>@${esc(me.username||"")} · ${esc(me.email||"")}</div>
   <div class=mu>Balance <b style="color:#32C74B">${money(me.coins)}</b> · Discount ${window.discountPct||0}%</div></div></div>
-  <div class=dxtabs style="max-width:640px;margin:0 auto 14px">
+  <div class="dxtabs proftabs" style="max-width:640px;margin:0 auto 14px">
   <button class="${profTab==="settings"?"on":""}" onclick="profTab='settings';draw()">Settings</button>
   <button class="${profTab==="balance"?"on":""}" onclick="profTab='balance';draw()">Balance history</button></div>`;
  if(profTab==="balance"){const hist=await api("/transactions").catch(()=>[]);
