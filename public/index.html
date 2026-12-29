@@ -1194,7 +1194,8 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
  <button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>
  <div class=disccard onclick="go('coupon')"><h3>Discount</h3><a href="#" onclick="return false">More info</a><div class=discblob><b>${window.discountPct||0}%</b></div></div>
  <div class=menulist>
- ${row("mass","file","Mass order")}${row("apidocs","chip","API")}${row("top10","star","TOP-10")}${row("support","chat","Support")}${row("referral","gift","Bonus 12%")}${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}
+ ${row("mass","file","Mass order")}${row("referral","gift","Bonus 12%")}${row("top10","star","TOP-10")}${row("apidocs","chip","API")}${row("support","chat","Support")}<div class=dxrow onclick="window.open('https://wa.me/254111783552','_blank')">${ic("chat",22)}<span>Support via whatsapp</span><span class=chev>›</span></div>${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}${row("coupon","ticket","Discount "+(window.discountPct||0)+"%")}
+ <div class=dxrow style="color:#f87171" onclick="out()">${ic("power",22)}<span>Logout</span><span class=chev>›</span></div>
  <div class=menusep></div>
  ${row("terms","arrOut","legal")}${row("terms","arrOut","Terms of service")}${row("privacy","arrOut","Privacy policy")}${row("refund","arrOut","Refund policy")}
  </div>`},
@@ -1448,7 +1449,7 @@ V.menu=async()=>{const cfgB=await api("/boosting/config").catch(()=>({}));window
  return `<div class=card style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
  ${avatarSrc(me.avatar)?`<img class=avatar src="${avatarSrc(me.avatar)}" style="width:52px;height:52px">`:`<span class=avatar style="width:52px;height:52px;display:grid;place-items:center">${esc((me.name||"A")[0].toUpperCase())}</span>`}
  <div style="flex:1"><b>${esc(me.name||"")}</b><div class=mu>@${esc(me.username||"")} · ${money(me.coins)}</div></div>
- <button class=g onclick="out()">Logout</button></div>`+_menu()};
+</div>`+_menu()};
 V.terms=()=>legalPage("Legal",`
  <h3>Terms of Service</h3><p>ADEZGAINS lets you top up a KSh wallet and order SMM boosting services. Keep your password private; do not use the service for spam, fraud, or anything illegal.</p>
  <h3>Wallet and pricing</h3><p>Prices are in KSh (USD shown too). Top-ups via M-Pesa credit your wallet. Discount tiers apply automatically by total spent: 1% from KSh 500, 2% from KSh 1,000, 3% from KSh 2,000, 4% from KSh 5,000, 5% from KSh 10,000.</p>
