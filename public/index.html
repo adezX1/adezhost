@@ -1274,7 +1274,6 @@ const V={
    <label>Quantity</label><input id=bqty type=number min=1 step=1 value=1000 oninput="boostTotal()">
     <p class=mu id=bminmax style="margin:6px 0 0"></p>
    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span><b>Speed</b><span class=mu style="display:block">${/instant|fast/i.test(s.name)?"Fast":"Normal"} · ${s.refill?"Refill":"No refill"} · ${s.cancel?"Cancel allowed":"No cancel"}</span></span><button type=button class="favbtn ${isFav(s.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="toggleFav('${esc(s.id)}',this)"><span class=favstar>${isFav(s.id)?"★":"☆"}</span>Favorite</button></div>
-   <div class=gauge><i style="width:${/instant|fast/i.test(s.name)?90:/slow/i.test(s.name)?30:60}%"></i></div>
    ${s.dripfeed?`<label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;margin-top:14px"><input type=checkbox id=bdrip style="width:auto;margin:0"> Drip-feed</label>
    <div id=bdripfields style="display:none"><label>Runs</label><input id=bruns type=number value=2 min=2><label>Interval (minutes)</label><input id=binterval type=number value=60 min=1></div>
    <script>document.getElementById('bdrip').onchange=e=>document.getElementById('bdripfields').style.display=e.target.checked?'block':'none'<\/script>`:""}
@@ -1556,12 +1555,10 @@ function flowRender(){
    <div class=stepper><button type=button class=g onclick="stepQty(-100)">−</button><input id=bqty type=number min=1 step=1 value="${Math.min(s.max,Math.max(s.min,1000))}" oninput="boostTotal()"><button type=button class=g onclick="stepQty(100)">+</button></div>
    <p class=mu id=bminmax style="margin:6px 0 0"></p>
    <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span><b>Speed</b><span class=mu style="display:block">${/instant|fast/i.test(s.name)?"Fast":"Normal"} · ${s.refill?"Refill":"No refill"} · ${s.cancel?"Cancel allowed":"No cancel"}</span></span><button type=button class="favbtn ${isFav(s.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="toggleFav('${esc(s.id)}',this)"><span class=favstar>${isFav(s.id)?"★":"☆"}</span>Favorite</button></div>
-   <div class=gauge><i style="width:${/instant|fast/i.test(s.name)?90:/slow/i.test(s.name)?30:60}%"></i></div>
    ${s.dripfeed?`<label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;margin-top:14px"><input type=checkbox id=bdrip style="width:auto;margin:0"> Drip-feed</label>
    <div id=bdripfields style="display:none"><label>Runs</label><input id=bruns type=number value=2 min=2><label>Interval (minutes)</label><input id=binterval type=number value=60 min=1></div>
    <script>document.getElementById('bdrip').onchange=e=>document.getElementById('bdripfields').style.display=e.target.checked?'block':'none'<\/script>`:""}
    <div class=chargebox id=bcharge></div>
-   <div class=orangenote>Make sure the account or post is <b>public</b> and the link is correct before ordering. Do not change the username or delete the post while the order runs.</div>
    <p class=err id=boe></p><p class=ok id=boo></p>
    <button id=bplace style="width:100%;padding:15px;background:#32C74B">Create order</button>
    <h3 style="margin:22px 0 6px">Description</h3>
