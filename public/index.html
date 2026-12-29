@@ -847,6 +847,49 @@ body.dark .menu a{color:#EDF3F8!important}body.dark .menu a:hover{background:#16
 body.dark .disccard,body.dark .balcard{background:#111E2A!important;color:#EDF3F8!important}
 body.dark .disccard h3,body.dark .balcard b{color:#EDF3F8!important}
 #splash{display:none!important}
+
+/* Mobile /order + /menu exact screenshot */
+@media(max-width:760px){
+ .ticker{background:#0B141D!important;font-size:13px;padding:7px 0}
+ .ticker .tg{color:#FFC400}.ticker .tw{color:#fff}.ticker .tdot{color:#32C74B}
+ .alertbar{background:#48191E!important;padding:9px 12px;font-size:13px;line-height:1.35}
+ .alertbar button{background:transparent!important;color:#FFC400!important;border:1.5px solid #FFC400!important;border-radius:999px;padding:6px 16px!important;font-weight:700;flex:none}
+ .balrow,.menutop{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px;margin:6px 0 16px}
+ .balrow .discpill{display:none!important}
+ .balcard{background:#101820!important;border:1.5px solid #FFC400!important;border-radius:14px!important;padding:7px 14px!important;flex:none}
+ .balcard small{color:#FFC400!important;font-size:10.5px;letter-spacing:.12em}
+ .balcard b,body.dark .balcard b{color:#FFC400!important;font-size:20px!important;white-space:nowrap}
+ .testus{flex:1;font-size:15px!important;color:#fff;font-weight:900;line-height:1.3}
+ body.light .testus{color:#14161A}
+ .testus span{color:#32C74B}
+ .addfundsbtn{background:#32C74B!important;color:#04150A!important;border-radius:999px!important;padding:13px 18px!important;font-size:15.5px!important;font-weight:800;display:inline-flex;align-items:center;gap:8px;flex:none}
+ .addfundsbtn svg{background:#000;color:#32C74B;border-radius:50%;padding:3px;width:22px;height:22px}
+ .searchwrap{position:relative}
+ .searchwrap:before{content:"";position:absolute;left:20px;top:50%;width:15px;height:15px;border:2.5px solid #93A7B8;border-radius:50%;transform:translateY(-60%);pointer-events:none;z-index:2}
+ .searchwrap:after{content:"";position:absolute;left:36px;top:58%;width:9px;height:2.5px;background:#93A7B8;transform:rotate(45deg);pointer-events:none;z-index:2}
+ .ordsearch{background:#1C2B3A!important;border:0!important;border-radius:999px!important;padding:15px 20px 15px 52px!important;font-size:16px;color:#EDF3F8!important;width:100%}
+ body.light .ordsearch{background:#EBECF2!important;color:#14161A!important}
+ .ordsearch::placeholder{color:#93A7B8}
+ .flowh1{display:none!important}
+ .flowrow{padding:17px 6px!important;gap:16px;background:transparent!important;border-bottom:1px solid #1E3448!important}
+ .flowrow .pic{width:48px!important;height:48px!important;background:#162635!important;color:#fff!important;border:0!important}
+ body.light .flowrow .pic{background:#EFF4FA!important;color:#14161A!important}
+ .flowrow b{font-size:17px;font-weight:600}
+ .flowrow .chev{color:#93A7B8!important;font-size:22px}
+ .supportpill{display:none!important}
+ .mobbar{left:14px!important;right:14px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;background:rgba(30,46,62,.96)!important;border:1px solid #2A4359!important;border-radius:999px!important;padding:7px!important}
+ .mobbar a{color:#EDF3F8!important;font-size:13px!important;padding:7px 2px!important;gap:3px}
+ .mobbar a.on{background:#2A3F52!important;color:#32C74B!important}
+ .mobbar a:nth-child(2) svg{background:#32C74B;color:#000;border-radius:50%;padding:3px;width:26px;height:26px}
+ .disccard{background:#111E2A!important;border:1px solid #1E3448!important;border-radius:18px!important;padding:20px!important;min-height:104px;margin-bottom:8px}
+ .disccard h3{font-size:20px;color:#fff!important}
+ body.light .disccard h3{color:#14161A!important}
+ .disccard a{color:#32C74B!important;font-size:15px}
+ .discblob{width:150px}
+ .menulist .dxrow{background:transparent!important;padding:19px 8px!important;font-size:17px;border-bottom:1px solid #1E3448!important}
+ .menulist .dxrow span:first-of-type{flex:1}
+ .maincol{padding:14px 16px 110px!important}
+}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
@@ -1292,7 +1335,7 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
  <button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>
  <div class=disccard onclick="go('discount')"><h3>Discount</h3><a href="#" onclick="return false">More info</a><div class=discblob><b>${window.discountPct||0}%</b></div></div>
  <div class=menulist>
- ${row("mass","file","Mass order")}${row("referral","gift","Bonus 12%")}${row("top10","star","TOP-10")}${row("apidocs","chip","API")}${row("support","chat","Support")}<div class=dxrow onclick="window.open('https://wa.me/254111783552','_blank')">${ic("chat",22)}<span>Support via whatsapp</span><span class=chev>›</span></div>${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}${row("discount","ticket","Discount "+(window.discountPct||0)+"%")}
+ ${row("mass","file","Mass order")}${row("apidocs","chip","API")}${row("top10","star","TOP-10")}${row("support","chat","Support")}${row("referral","gift","Bonus 12%")}<div class=dxrow onclick="window.open('https://wa.me/254111783552','_blank')">${ic("chat",22)}<span>Support via whatsapp</span><span class=chev>›</span></div>${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}${row("discount","ticket","Discount "+(window.discountPct||0)+"%")}
  <div class=dxrow style="color:#f87171" onclick="out()">${ic("power",22)}<span>Logout</span><span class=chev>›</span></div>
  <div class=menusep></div>
  ${row("terms","arrOut","legal")}${row("terms","arrOut","Terms of service")}${row("privacy","arrOut","Privacy policy")}${row("refund","arrOut","Refund policy")}
@@ -1417,7 +1460,7 @@ function flowRender(){
  if(flowStep===1){
   const counts={};boostSvcs.forEach(x=>{const k=platOf(x);counts[k]=(counts[k]||0)+1});
   const plats=PLAT_ORDER.map(k=>PLATS.find(p=>p.key===k)).filter(p=>p&&counts[p.key]);
-  el.innerHTML=`<h2 style="margin:14px 0 4px">choose social media</h2>`+plats.map(p=>`<div class=flowrow onclick="flowPlat='${p.key}';flowStep=2;flowRender()"><span class=pic>${platIcon(p,20)}</span><b>${esc(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase())}</b><span class=chev>›</span></div>`).join("");
+  el.innerHTML=`<h2 class=flowh1 style="margin:14px 0 4px">choose social media</h2>`+plats.map(p=>`<div class=flowrow onclick="flowPlat='${p.key}';flowStep=2;flowRender()"><span class=pic>${platIcon(p,20)}</span><b>${esc(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase())}</b><span class=chev>›</span></div>`).join("");
  }else if(flowStep===2){
   const p=PLATS.find(x=>x.key===flowPlat);
   el.innerHTML=`<button class=backpill onclick="flowStep=1;flowRender()">‹ Back</button>
@@ -1464,7 +1507,7 @@ V.boosting=async()=>{
  if(!j.configured)return balRow()+`<h2>choose social media</h2><p class=mu>Services temporarily unavailable.</p>`;
  boostSvcs=j.services||[];boostMarkup=j.markup||boostMarkup;boostCoinRate=j.coinRate||1;
  const cfgB=await api("/boosting/config").catch(()=>({}));window.discountPct=cfgB.discount?.pct||0;window.discountInfo=cfgB.discount||null;
- return balRow()+`<div class=searchwrap><input class=ordsearch placeholder="Search service or order id" value="${esc(boostQuery)}" oninput="boostQuery=this.value;searchDrop()" onfocus="searchDrop()"><div id=searchdrop></div></div><div id=flow></div><script>flowRender()<\/script>`;
+ return balRow()+`<div class=searchwrap><input class=ordsearch placeholder="Search" value="${esc(boostQuery)}" oninput="boostQuery=this.value;searchDrop()" onfocus="searchDrop()"><div id=searchdrop></div></div><div id=flow></div><script>flowRender()<\/script>`;
 };
 
 
@@ -1776,7 +1819,7 @@ function bottomNav(){
 function shell(inner){
  document.body.classList.toggle("guest",!me);applyTheme();
  const navItem=x=>`<a href="${pathFor(x[0])}" class="${tab==x[0]?"on":""}" onclick="go('${x[0]}');return false"><span>${ic(x[1],17)}</span>${x[2]}</a>`;
- const ticker=`<div class=ticker><div>${"CHOOSE TRUST, CHOOSE ADEZGAINS &nbsp;·&nbsp; Welcome to ADEZGAINS &nbsp;·&nbsp; Earn 12% on every deposit your referrals make &nbsp;·&nbsp; Deposit from as low as KSh 2 ($0.02) and start gaining &nbsp;·&nbsp; ".repeat(4)}</div></div>
+ const ticker=`<div class=ticker><div>${'<span class=tg>Earn 12% on every deposit your referrals make</span> &nbsp;<span class=tdot>●</span>&nbsp; <span class=tw>Deposit from as low as KSh 2 ($0.02) and start gaining</span> &nbsp;<span class=tdot>●</span>&nbsp; <span class=tg>CHOOSE TRUST, CHOOSE ADEZGAINS</span> &nbsp;<span class=tdot>●</span>&nbsp; '.repeat(4)}</div></div>
  <div class=alertbar><span style="flex:1">Turn off <b>"Flag for Review"</b> before ordering Instagram followers or they won't be delivered.</span><button class=g style="padding:4px 14px;font-size:12px;color:#FFD166!important;border-color:#FFD16688!important" onclick="go('support')">See How</button></div>`;
  if(!me)return ticker+`<div class=top><div class=logo><img class=mark src="/logo-icon.png?v=5" alt="ADEZGAINS logo"><span class=txt>ADEZGAINS</span></div><span style="margin-left:auto"></span><button class=themebtn onclick="setTheme(adezTheme()==='light'?'dark':'light')" title="Theme">☀ ☾</button><button class=g onclick="mode='login';go('auth')">SIGN IN</button><button onclick="mode='register';go('auth')">REGISTER</button></div>${inner}`;
  return ticker+`<div class=top>
