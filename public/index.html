@@ -1105,6 +1105,23 @@ body{overflow-x:hidden}
  .chip,.amtchip{padding:7px 10px!important;font-size:12.5px!important}
 }
 @media(max-width:400px){body{font-size:12.5px!important}.flowrow .pic,.ordrow .pic{width:31px!important;height:31px!important}.flowrow b{font-size:13px!important}.menulist .dxrow{font-size:13px!important}}
+/* Balance row placed right: BALANCE left full, ADD FUNDS right edge */
+.balrow,.menutop{width:100%!important;box-sizing:border-box;justify-content:space-between!important}
+.balrow .balcard,.menutop .balcard{flex:0 0 auto!important;min-width:max-content;overflow:visible!important;margin-right:auto}
+.balcard small,.balcard b{white-space:nowrap!important;overflow:visible!important}
+.balrow .addfundsbtn,.menutop .addfundsbtn{margin-left:auto!important;flex:0 0 auto!important;white-space:nowrap!important}
+@media(max-width:760px){
+ .balrow,.menutop{gap:8px!important}
+ .balcard{padding:6px 10px!important}
+ .balcard small{display:flex!important;align-items:center;gap:4px;font-size:9px!important}
+ .balcard b,body.dark .balcard b{font-size:15px!important}
+ .addfundsbtn{padding:10px 14px!important;font-size:13px!important}
+}
+@media(max-width:380px){
+ .balcard{padding:5px 8px!important}
+ .balcard b,body.dark .balcard b{font-size:13.5px!important}
+ .addfundsbtn{padding:9px 11px!important;font-size:12px!important;gap:5px!important}
+}
 </style></head><body>
 <div id="app"></div><dialog id="dlg"></dialog>
 <div id="suppanel" role="dialog" aria-label="ADEZGAINS Support chat">
