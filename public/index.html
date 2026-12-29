@@ -748,6 +748,93 @@ body.dark .gauge{background:#162635}
 .favbtn{background:transparent!important;color:var(--mu);font-size:20px;padding:4px 8px}
 .favbtn.on{color:#F5A623}
 .switch{position:relative;width:52px;height:28px;flex:none}
+
+/* ===== 15-check fixes: contrast, monochrome platforms, discount pill, black active tab ===== */
+.dxtabs button.on,body.light .dxtabs button.on,body.dark .dxtabs button.on,body.guest .dxtabs button.on{background:#000000!important;color:#FFFFFF!important;border:1px solid #000000!important}
+.ftabs button.on{background:#000000!important;color:#FFFFFF!important}
+.discpill{display:inline-flex;align-items:center;gap:8px;background:#FFFFFF!important;color:#14161A!important;border:1px solid #D8DAE5!important;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;box-shadow:none!important;text-transform:none;letter-spacing:0;white-space:nowrap;cursor:pointer}
+.discpill .discring{width:18px;height:18px;border-radius:50%;flex:none;background:conic-gradient(#32C74B,#00B8D9,#FFC400,#FF3DCE,#32C74B);-webkit-mask:radial-gradient(circle,transparent 52%,#000 54%);mask:radial-gradient(circle,transparent 52%,#000 54%)}
+.discpill b{color:#1FA84A}
+body.dark .discpill{background:#162635!important;color:#EDF3F8!important;border-color:#2A4359!important}
+body.dark .discpill b{color:#4ADE80}
+.flowrow .pic,.dxrow .pic,.smmplats .plat .pic{background:#EFF4FA!important;color:#14161A!important;border:1px solid #E4E6EE}
+body.dark .flowrow .pic,body.dark .dxrow .pic,body.dark .smmplats .plat .pic{background:#1B2F42!important;color:#FFFFFF!important;border-color:#2A4359}
+.favbtn{display:inline-flex;align-items:center;gap:6px;background:#FFFFFF!important;color:#14161A!important;border:1.5px solid #D8DAE5!important;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:800;box-shadow:none!important;text-transform:none;letter-spacing:0;cursor:pointer}
+.favbtn .favstar{font-size:18px;line-height:1;color:#9AA0AE}
+.favbtn.on{border-color:#F5A623!important;background:#FFF8E6!important;color:#14161A!important}
+.favbtn.on .favstar{color:#F5A623}
+.favbtn.mini{padding:5px 11px;font-size:12.5px;flex:none}
+body.dark .favbtn{background:#162635!important;color:#EDF3F8!important;border-color:#2A4359!important}
+body.dark .favbtn.on{background:#2A1E08!important;color:#FFD166!important;border-color:#F5A623!important}
+body.light .mu,body.light label{color:#4B5158!important}
+body.light input::placeholder,body.light textarea::placeholder{color:#6B7280!important}
+/* Dark: every text surface readable */
+body.dark{--bg:#0B141D;--bg2:#0F1D2B;--card:#111E2A;--card2:#162635;--inset:#162635;--chip:#162635;--tx:#EDF3F8;--tile:#D7E3EC;--mu:#B8C9D6;--bd:#2A4359;background:#0B141D!important;color:#EDF3F8!important}
+body.dark h1,body.dark h2,body.dark h3,body.dark h4,body.dark b,body.dark strong,body.dark summary,body.dark td,body.dark th,body.dark li,body.dark p{color:#EDF3F8}
+body.dark .mu,body.dark label,body.dark small,body.dark .meta,body.dark .sub,body.dark .authsub,body.dark .featcard p,body.dark .faq p,body.dark .legal p,body.dark .legal li,body.dark .dxcard p,body.dark .homehero p,body.dark .dxhero p{color:#B8C9D6!important}
+body.dark a{color:#4ADE80}
+body.dark .top,body.dark .rail{background:#0B141D!important;border-color:#1E3448!important;color:#EDF3F8!important}
+body.dark .logo .txt,body.dark .guestlinks a,body.dark .topnav a{color:#EDF3F8!important}
+body.dark .rail .nav a,body.dark .nav a{color:#D7E3EC!important}
+body.dark .rail .nav a.on{background:#12351F!important;color:#4ADE80!important}
+body.dark .rail .nav a:hover,body.dark .nav a:hover{background:#162635!important;color:#FFFFFF!important}
+body.dark .rail h4,body.dark .nav h4{color:#93A7B8!important}
+body.dark .card,body.dark .featcard,body.dark .dxcard,body.dark .auth,body.dark .menu,body.dark .statcard,body.dark .disccard,body.dark .balcard,body.dark .qcard,body.dark .herocard,body.dark .faq details,body.dark .pricecard,body.dark .tutcard,body.dark .inviter,body.dark .adezmodal,body.dark #suppanel,body.dark .sharebox,body.dark dialog,body.dark .usercard,body.dark .paymethod,body.dark .svccard,body.dark .homebottom,body.dark .homecta{background:#111E2A!important;border:1px solid #2A4359!important;color:#EDF3F8!important;box-shadow:none!important}
+body.dark .menu a,body.dark .menulist .dxrow,body.dark .dxrow,body.dark .flowrow{color:#EDF3F8!important}
+body.dark .menu a:hover,body.dark .dxrow:hover,body.dark .flowrow:hover{background:#162635!important}
+body.dark .dxrow{border-bottom-color:#1E3448!important}
+body.dark .flowrow{border-bottom-color:#1E3448}
+body.dark .menulist .dxrow svg{color:#D7E3EC}
+body.dark .chev,body.dark .flowrow .chev,body.dark .dxrow .chev{color:#93A7B8!important}
+body.dark input,body.dark select,body.dark textarea,body.dark .auth input,body.dark .adezmodal input{background:#162635!important;border:1px solid #2A4359!important;color:#EDF3F8!important}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#93A7B8!important}
+body.dark input:focus,body.dark select:focus,body.dark textarea:focus{background:#162635!important;border-color:#32C74B!important}
+body.dark select option{background:#111E2A;color:#EDF3F8}
+body.dark button.g{background:#162635!important;color:#EDF3F8!important;border:1px solid #2A4359!important}
+body.dark button.g:hover{background:#1B2F42!important}
+body.dark button.em{background:transparent!important;color:#4ADE80!important;border-color:#32C74B!important}
+body.dark .iconbtn,body.dark .qic,body.dark .actic,body.dark .stat .ic,body.dark .sharebtn,body.dark .emptychip{background:#162635!important;border-color:#2A4359!important;color:#4ADE80!important}
+body.dark .chip,body.dark .dur{background:#162635!important;border-color:#2A4359!important;color:#EDF3F8!important}
+body.dark .chip.on,body.dark .dur.on{background:#32C74B!important;color:#FFFFFF!important;border-color:#32C74B!important}
+body.dark .pill{background:#12351F!important;color:#4ADE80!important;border-color:#1E5C33!important}
+body.dark .ftabs{background:#162635!important;border-color:#2A4359!important}
+body.dark .ftabs button{color:#B8C9D6!important;background:transparent!important}
+body.dark .dxtabs button{background:#162635!important;color:#D7E3EC!important;border:1px solid #2A4359}
+body.dark .status,body.dark .statuspill,body.dark .expiry,body.dark .chargebox,body.dark .tag{background:#162635!important;border-color:#2A4359!important;color:#D7E3EC!important}
+body.dark .chargebox .total b,body.dark .balcard b,body.dark .testus{color:#EDF3F8!important}
+body.dark .balcard small{color:#FFD166!important}
+body.dark .bar,body.dark .prog{background:#162635!important}
+body.dark table td,body.dark table th{border-bottom-color:#1E3448!important}
+body.dark .homehero,body.dark .hero,body.dark .smmhero,body.dark .dxhero{background:radial-gradient(700px 320px at 50% -60px,#12351F,transparent),linear-gradient(180deg,#0F1D2B,#0B141D)!important;color:#EDF3F8!important}
+body.dark .homehero h1,body.dark .dxhero h1,body.dark .smmhero h1,body.dark .smmhero h2{color:#FFFFFF!important}
+body.dark .homebottom .cols a,body.dark .homebottom .contact{color:#D7E3EC!important}
+body.dark .homebottom .social a{background:#162635!important;border-color:#2A4359!important;color:#EDF3F8!important}
+body.dark .smmplats .plat{background:#111E2A!important;border:1px solid #2A4359!important;color:#EDF3F8!important;box-shadow:none!important}
+body.dark .smmplats .plat.on{background:#12351F!important;border-color:#32C74B!important;color:#4ADE80!important}
+@media(max-width:760px){body.dark .smmplats .plat{background:transparent!important;border:0!important;border-bottom:1px solid #1E3448!important;color:#EDF3F8!important}body.dark .smmplats .plat.on{background:#111E2A!important;color:#4ADE80!important}}
+body.dark .svccard:hover{background:#162635!important;border-color:#32C74B!important}
+body.dark .svccard.on{background:#12351F!important;border-color:#32C74B!important}
+body.dark .svcid{background:#12351F!important;color:#4ADE80!important;border-color:#1E5C33!important}
+body.dark .svcpricegreen{color:#4ADE80!important}
+body.dark .idpill{background:#162635!important;color:#D7E3EC!important}
+body.dark .backpill{background:#162635!important;color:#EDF3F8!important;border-color:#2A4359!important}
+body.dark .chipsrow button{background:#162635!important;color:#EDF3F8!important;border-color:#2A4359!important}
+body.dark .chipsrow button.on{background:#32C74B!important;color:#FFFFFF!important}
+body.dark .searchdrop{background:#0F1D2B!important;border-color:#2A4359!important;color:#EDF3F8}
+body.dark pre{background:#0E161C!important;color:#B7F0C2!important}
+body.dark .suphead,body.dark .supform{background:#0F1D2B!important;border-color:#1E3448!important;color:#EDF3F8}
+body.dark .supmsg.them{background:#162635!important;border-color:#2A4359!important;color:#EDF3F8!important}
+body.dark .adezmodal p{color:#D7E3EC!important}
+body.dark .adezmodal .amacts button.g{background:#162635!important;color:#EDF3F8!important;border-color:#2A4359!important}
+body.dark .mobbar{background:#162635f2!important;border-color:#2A4359!important}
+body.dark .mobbar a{color:#D7E3EC!important}
+body.dark .mobbar a.on{background:#0B141D!important;color:#4ADE80!important}
+body.dark #splash{background:#0B141D!important}
+body.dark .err{color:#FF8A8E!important}body.dark .ok{color:#4ADE80!important}
+body.dark .themebtn{color:#EDF3F8!important;border-color:#2A4359!important}
+body.dark .disc b{background:#162635!important;color:#4ADE80!important}
+body.dark .legal{background:#0B141D!important;color:#EDF3F8!important}
+@media(max-width:760px){.disc{display:inline-flex!important}}
 </style></head><body>
 <div id="splash"><div><div class=loadwrap><img class=splashlogo src="/logo-icon.png?v=5" alt="ADEZGAINS logo"></div><div class="loadtx">LOADING</div></div></div>
 <div id="app"></div><dialog id="dlg"></dialog>
@@ -845,7 +932,7 @@ async function api(p,m="GET",b){const tries=m==="GET"?3:1;let last;
  catch(x){last=x;if(x&&/failed to fetch|networkerror|load failed/i.test(x.message||"")){if(i<tries-1){await new Promise(z=>setTimeout(z,[600,1500,3000][i]));continue}connError=true;throw new Error("Check your connection and try again.")}throw x}}
  throw last}
 addEventListener("online",()=>{if(connError){connError=false;draw()}});
-let notifs=[],unreadNotifs=0;const refresh=async()=>{me=await api("/me");try{const n=await api("/notifications");notifs=n.notifications||[];unreadNotifs=n.unread||0}catch{}};
+let notifs=[],unreadNotifs=0;const refresh=async()=>{me=await api("/me");try{const n=await api("/notifications");notifs=n.notifications||[];unreadNotifs=n.unread||0}catch{}try{const c=await api("/boosting/config");window.discountPct=c.discount?.pct||0;window.discountInfo=c.discount||null}catch{}};
 
 const SUPPORT_EMAIL="support@adezhost.indevs.in";
 const guestId=()=>{let g=localStorage.adezGuest;if(!g){g=[...crypto.getRandomValues(new Uint8Array(24))].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.adezGuest=g}return g};
@@ -872,8 +959,8 @@ async function sendSupport(e){e.preventDefault();const btn=document.getElementBy
   document.getElementById("supbody").value="";renderSupport(j.chat)}
  catch(x){err.textContent=x.message}finally{btn.disabled=false}}
 setTimeout(()=>{const n=document.getElementById("supname"),em=document.getElementById("supemail");if(n)n.value=localStorage.adezSupName||"";if(em)em.value=localStorage.adezSupEmail||"";pollSupUnread();setInterval(pollSupUnread,20000)},1200);
-const ROUTES={"/":"home","/dashboard":"boosting","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/order":"boosting","/services":"services","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/referral":"referral","/coupon":"coupon","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs","/earn-money":"earnmoney","/pay":"topup","/order/multi/simple":"mass","/mass-order":"mass","/bonus":"referral","/profile/referrals":"referral","/top/users":"top10","/developer":"apidocs","/orders/all":"smmorders","/profile/settings":"profile","/support/dialog":"support","/menu":"menu","/legal":"terms"};
-const PATHS={home:"/",admin:"/admin",topup:"/top-up",boosting:"/order",services:"/services",smmorders:"/orders/all",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/settings",referral:"/referral",coupon:"/coupon",support:"/support",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/api-docs",earnmoney:"/earn-money",mass:"/order/multi/simple",top10:"/top/users",menu:"/menu"};
+const ROUTES={"/":"home","/dashboard":"boosting","/admin":"admin","/top-up":"topup","/smm-boost":"boosting","/order":"boosting","/services":"services","/smm-boost/order":"boosting","/smm-order":"boosting","/boosting":"boosting","/smm-orders":"smmorders","/calculator":"calculator","/login":"auth","/signup":"auth","/register":"auth","/history":"history","/transactions":"transactions","/settings":"profile","/profile":"profile","/referral":"referral","/coupon":"coupon","/discount":"discount","/support":"support","/privacy":"privacy","/terms":"terms","/refund":"refund","/api-docs":"apidocs","/earn-money":"earnmoney","/pay":"topup","/order/multi/simple":"mass","/mass-order":"mass","/bonus":"referral","/profile/referrals":"referral","/top/users":"top10","/developer":"apidocs","/orders/all":"smmorders","/profile/settings":"profile","/support/dialog":"support","/menu":"menu","/legal":"terms"};
+const PATHS={home:"/",admin:"/admin",topup:"/pay",boosting:"/order",services:"/services",smmorders:"/orders/all",calculator:"/calculator",history:"/history",transactions:"/transactions",profile:"/profile/settings",referral:"/profile/referrals",coupon:"/coupon",discount:"/discount",support:"/support/dialog",privacy:"/privacy",terms:"/terms",refund:"/refund",apidocs:"/developer",earnmoney:"/earn-money",mass:"/order/multi/simple",top10:"/top/users",menu:"/menu"};
 const pathFor=t=>t==="auth"?(mode==="register"?"/signup":"/login"):(PATHS[t]||"/");
 function routeFromPath(){const p=location.pathname.replace(/\/+$/,"")||"/";const t=ROUTES[p];if(!t)return false;tab=t;smmOrderOpen=(p==="/smm-boost/order"||p==="/smm-order"||p==="/order");if(t==="auth")mode=(p==="/signup"||p==="/register")?"register":"login";return true}
 function focusSmmOrder(){if(!smmOrderOpen)return;setTimeout(()=>{const f=document.getElementById("smmform");if(f){f.scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("blink")?.focus({preventScroll:true})}},80)}
@@ -888,7 +975,7 @@ const closeMenus=()=>document.querySelectorAll(".menu").forEach(m=>m.classList.r
 const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMenus();if(!was)m.classList.add("open")};
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
 const NAV=[["boosting","globe","New order"],["smmorders","clock","My orders"],["mass","file","Mass order"],["referral","ticket","Bonus 12%"],["profile","gear","Profile"],["apidocs","key","API"],["support","chat","Support"],["top10","chart","TOP-10"]];
-const NAV2=[["topup","wallet","Add Funds"],["transactions","clock","Transactions"],["earnmoney","wallet","Earn Money"],["coupon","ticket","Coupon"],["calculator","chart","Calculator"]];
+const NAV2=[["topup","wallet","Add Funds"],["discount","ticket","Discount"],["transactions","clock","Transactions"],["earnmoney","wallet","Earn Money"],["coupon","ticket","Coupon"],["calculator","chart","Calculator"]];
 async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;if(mode==="register"){localStorage.removeItem("ref");inviter=null}await refresh();go("boosting")}catch(x){$("#ae").textContent=x.message}}
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
 function togglePw(b){const i=b.parentElement.querySelector("input"),show=i.type=="password";i.type=show?"text":"password";b.innerHTML=ic(show?"eyeOff":"eye",20);b.setAttribute("aria-label",show?"Hide password":"Show password");b.title=show?"Hide password":"Show password";i.focus()}
@@ -917,7 +1004,7 @@ function renderHistory(){
  const el=$("#histlist");if(el)el.innerHTML=list.length?list.map(actRow).join(""):'<p class=mu style="padding:14px 6px">No transactions match.</p>';
  const c=$("#histcount");if(c)c.textContent=list.length+" transaction"+(list.length==1?"":"s");
 }
-const balRow=()=>`<div class="menutop balrow"><div class=balcard><small>${ic("wallet",13)} BALANCE</small><b>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh</b></div><div class=testus>TEST US,<span>START SMALL</span></div><button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>`;
+const balRow=()=>`<div class="menutop balrow"><button type=button class=discpill onclick="go('discount')"><span class=discring></span>Discount <b>${window.discountPct||0}%</b></button><div class=balcard><small>${ic("wallet",13)} BALANCE</small><b>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh</b></div><div class=testus>TEST US,<span>START SMALL</span></div><button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>`;
 const legalPage=(title,body)=>`<div class="wrap legal" style="background:#0B141D;color:#EDF3F8;border-radius:24px;padding:28px;margin:24px auto"><button class=g onclick="go(me?'boosting':'home')">← Back</button><h1>${title}</h1><p class=mu>ADEZGAINS · ADEZ TECH · Kenya · Last updated 27 December 2026</p>${body}
 <p>Questions? Email <a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a>, call or WhatsApp <a href="https://wa.me/254111783552">+254 111 783 552</a>.</p></div>`;
 const V={
@@ -978,12 +1065,12 @@ const V={
  </div><div class=copy>Copyright 2026 ADEZGAINS · CEO Arnold Adez · Nairobi, Kenya</div></section>
  </div>`},
  async services(){const j=await api("/public/services").catch(e=>({configured:false,services:[],note:e.message}));
-  const list=j.services||[];const cats=[...new Set(list.map(x=>x.category))];
+  const list=(j.services||[]).filter(x=>platOf(x)!=="other");const cats=dedupeCats(list);
   return `<div class=dxsec><div class=dxeye>Services</div><h2>choose social media</h2><p class=sub>Select service — price per 1,000 shown. Sign in to create order.</p>
   <p class=sub>${j.configured?list.length.toLocaleString()+" live services. Prices in KSh per 1,000, USD shown too.":"Services are being set up. Create an account and check Order shortly."}</p>
   <p><button onclick="needAuth('boosting')">Order now</button> <button class=g onclick="go('home')">Home</button></p>
-  ${cats.slice(0,80).map(c=>{const rows=list.filter(x=>x.category===c);const low=Math.min(...rows.map(x=>x.coinsPer1000||0));
-   return `<details class=card style="margin:10px 0"><summary><b>${esc(c)}</b> <span class=mu>${rows.length} services · from ${money(low)} / 1,000</span></summary>
+  ${cats.slice(0,80).map(c=>{const rows=list.filter(x=>catKey(x.category)===c.key);const low=Math.min(...rows.map(x=>x.coinsPer1000||0));
+   return `<details class=card style="margin:10px 0"><summary><b>${esc(c.label)}</b> <span class=mu>from ${money(low)} / 1,000</span></summary>
    ${rows.slice(0,30).map(x=>`<div class=dxrow><b>#${esc(x.id)} ${esc(x.name)}</b><span>${money(x.coinsPer1000)} <small class=mu>(${usd(x.coinsPer1000)}) / 1,000 · Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}</small></span><button class=g onclick="needAuth('boosting')">Order</button></div>`).join("")}</details>`}).join("")}
   </div>`},
  auth(){const err=new URLSearchParams(location.search).get("auth_error")||"",login=mode=="login";return `<div class=wrap><div class="card auth">
@@ -1066,7 +1153,7 @@ const V={
     <label>Amount</label><div class=chipsrow>${[100,500,1000,2500,5000].map(n=>`<button type=button onclick="setQty(${n})">${n.toLocaleString()}</button>`).join("")}<button type=button onclick="document.getElementById('bqty').focus()">Choose own</button></div>
    <label>Quantity</label><input id=bqty type=number min=1 step=1 value=1000 oninput="boostTotal()">
     <p class=mu id=bminmax style="margin:6px 0 0"></p>
-   <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span><b>Speed</b><span class=mu style="display:block">${/instant|fast/i.test(s.name)?"Fast":"Normal"} · ${s.refill?"Refill":"No refill"} · ${s.cancel?"Cancel allowed":"No cancel"}</span></span><button type=button class="favbtn ${isFav(s.id)?"on":""}" title="Favorite" onclick="toggleFav('${esc(s.id)}',this)">★</button></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span><b>Speed</b><span class=mu style="display:block">${/instant|fast/i.test(s.name)?"Fast":"Normal"} · ${s.refill?"Refill":"No refill"} · ${s.cancel?"Cancel allowed":"No cancel"}</span></span><button type=button class="favbtn ${isFav(s.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="toggleFav('${esc(s.id)}',this)"><span class=favstar>${isFav(s.id)?"★":"☆"}</span>Favorite</button></div>
    <div class=gauge><i style="width:${/instant|fast/i.test(s.name)?90:/slow/i.test(s.name)?30:60}%"></i></div>
    ${s.dripfeed?`<label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;margin-top:14px"><input type=checkbox id=bdrip style="width:auto;margin:0"> Drip-feed</label>
    <div id=bdripfields style="display:none"><label>Runs</label><input id=bruns type=number value=2 min=2><label>Interval (minutes)</label><input id=binterval type=number value=60 min=1></div>
@@ -1192,9 +1279,9 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
  return `<div class=menutop><div class=balcard><small>${ic("wallet",13)} BALANCE</small><b>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh</b></div>
  <div class=testus>TEST US,<span>START SMALL</span></div>
  <button class=addfundsbtn onclick="go('topup')">${ic("plus",18)} Add funds</button></div>
- <div class=disccard onclick="go('coupon')"><h3>Discount</h3><a href="#" onclick="return false">More info</a><div class=discblob><b>${window.discountPct||0}%</b></div></div>
+ <div class=disccard onclick="go('discount')"><h3>Discount</h3><a href="#" onclick="return false">More info</a><div class=discblob><b>${window.discountPct||0}%</b></div></div>
  <div class=menulist>
- ${row("mass","file","Mass order")}${row("referral","gift","Bonus 12%")}${row("top10","star","TOP-10")}${row("apidocs","chip","API")}${row("support","chat","Support")}<div class=dxrow onclick="window.open('https://wa.me/254111783552','_blank')">${ic("chat",22)}<span>Support via whatsapp</span><span class=chev>›</span></div>${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}${row("coupon","ticket","Discount "+(window.discountPct||0)+"%")}
+ ${row("mass","file","Mass order")}${row("referral","gift","Bonus 12%")}${row("top10","star","TOP-10")}${row("apidocs","chip","API")}${row("support","chat","Support")}<div class=dxrow onclick="window.open('https://wa.me/254111783552','_blank')">${ic("chat",22)}<span>Support via whatsapp</span><span class=chev>›</span></div>${row("profile","gear","Profile")}${me.role==="admin"||me.superAdmin?row("admin","shield","Admin"):""}${row("discount","ticket","Discount "+(window.discountPct||0)+"%")}
  <div class=dxrow style="color:#f87171" onclick="out()">${ic("power",22)}<span>Logout</span><span class=chev>›</span></div>
  <div class=menusep></div>
  ${row("terms","arrOut","legal")}${row("terms","arrOut","Terms of service")}${row("privacy","arrOut","Privacy policy")}${row("refund","arrOut","Refund policy")}
@@ -1269,14 +1356,14 @@ console.log(await r.json()); // { balance: 69.50, balanceUsd: 0.51, currency: "K
   <h3>Users</h3><input id=usearch placeholder="Search name, @username, email, role" oninput="filterUsers(this.value)" style="margin-bottom:10px"><div class=card id=userlist>${u.map(userRow).join("")||'<p class=mu>No users.</p>'}</div>`}
 };
 const PLATS=[
+ {key:"whatsappnumbers",label:"Whatsapp numbers",color:"#14161A",re:/whatsapp\s*(numbers?|virtual|otp)|virtual\s*(whatsapp|numbers?)|whatsapp[^a-z0-9]+(number|otp|verification)/i,icon:'<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/>'},
  {key:"facebook",label:"Facebook",color:"#1877F2",re:/facebook|\bfb\b/i,icon:'<path d="M13.6 21.9v-7.6h2.6l.4-3h-3V9.4c0-.9.3-1.5 1.6-1.5h1.5V5.2c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8.2v3h2.6v7.6a10 10 0 0 0 2.8 0z"/>'},
  {key:"whatsapp",label:"WhatsApp",color:"#25D366",re:/whatsapp|\bwa\b/i,icon:'<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3z"/>'},
  {key:"tiktok",label:"TikTok",color:"#000000",re:/tiktok|tik tok/i,icon:'<path d="M16.6 3c.4 2.3 1.9 3.8 4.4 4v3c-1.7 0-3.2-.5-4.4-1.4v6.6c0 3.6-2.6 5.8-5.9 5.8A5.7 5.7 0 0 1 5 15.3c0-3.2 2.6-5.7 6-5.5v3.1c-1.6-.3-3 .8-3 2.4 0 1.4 1.1 2.6 2.6 2.6 1.6 0 2.9-1.2 2.9-3.1V3h3.1z"/>'},
  {key:"instagram",label:"Instagram",color:"#E4405F",re:/instagram|\big\b/i,icon:'<path d="M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.9.1-3.2 0-3.6 0-4.8-.1-3.3-.1-4.8-1.7-4.9-4.9-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.8C2.4 4 4 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 3.6a6.2 6.2 0 1 0 0 12.4 6.2 6.2 0 0 0 0-12.4zm0 10.2a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-10.5a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/>'},
  {key:"youtube",label:"YouTube",color:"#FF0000",re:/youtube|\byt\b/i,icon:'<path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/>'},
  {key:"telegram",label:"Telegram",color:"#26A5E4",re:/telegram/i,icon:'<path d="M21.9 4.4 19 19.1c-.2 1-.8 1.2-1.6.8l-4.5-3.3-2.2 2.1c-.2.2-.4.4-.9.4l.3-4.6 8.4-7.6c.4-.3-.1-.5-.6-.2L7.6 13.2 3.1 11.8c-1-.3-1-1 .2-1.4l17.6-6.8c.8-.3 1.5.2 1 1.2z"/>'},
- {key:"x",label:"X",color:"#000000",re:/twitter|\bx\.com\b|(^|[\s\-|(])x(?=[\s\-:|)]|$)/i,icon:'<path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2zm-1.1 18h1.7L8.1 3.8H6.3L17.8 20z"/>'},
- {key:"snapchat",label:"Snapchat",color:"#28A93E",re:/snapchat/i,icon:'<path d="M12 2c3 0 5 2.4 5 5.6 0 1.2-.1 2.3 0 3.3.1.6.7.9 1.3 1.1.4.2.6.6.3 1-.4.5-1.1.8-1.7 1.2.3 1 1.2 1.6 2.3 1.8.4.1.6.5.4.9-.3.7-1.6 1-2.6 1.1-.3.5-.8.8-1.4.8-.8 0-1.2-.4-2-.4s-1.2.4-2 .4c-.6 0-1.1-.3-1.4-.8-1-.1-2.3-.4-2.6-1.1-.2-.4 0-.8.4-.9 1.1-.2 2-.8 2.3-1.8-.6-.4-1.3-.7-1.7-1.2-.3-.4-.1-.8.3-1 .6-.2 1.2-.5 1.3-1.1.1-1 0-2.1 0-3.3C7 4.4 9 2 12 2z"/>'},
+ {key:"x",label:"Twitter [ X ]",color:"#000000",re:/twitter|\bx\.com\b|(^|[\s\-|(])x(?=[\s\-:|)]|$)/i,icon:'<path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2zm-1.1 18h1.7L8.1 3.8H6.3L17.8 20z"/>'},
  {key:"spotify",label:"Spotify",color:"#1DB954",re:/spotify/i,icon:'<path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.5 17.3a.8.8 0 0 1-1 .3c-3-1.8-6.7-2.2-11.1-1.2a.8.8 0 1 1-.3-1.5c4.8-1.1 9-.6 12.3 1.4.3.2.4.7.1 1zm1.4-3.2a1 1 0 0 1-1.3.3c-3.4-2.1-8.6-2.7-12.6-1.5a1 1 0 1 1-.5-1.9c4.6-1.4 10.3-.7 14.2 1.7.4.3.5.9.2 1.4zm.1-3.3C15 8.4 8.4 8.1 4.8 9.2a1.2 1.2 0 1 1-.7-2.3c4.1-1.3 11.3-.9 15.9 1.8a1.2 1.2 0 0 1-1 2.1z"/>'},
  {key:"discord",label:"Discord",color:"#5865F2",re:/discord/i,icon:'<path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.2.5a18 18 0 0 1 4.3 2.1 15.6 15.6 0 0 0-13 0A18 18 0 0 1 10.8 3.5L10.6 3a19.8 19.8 0 0 0-4.9 1.5A20.4 20.4 0 0 0 2.2 18.1a19.9 19.9 0 0 0 6 3l.5-.7a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4a12.9 12.9 0 0 1-2 1l.5.7a19.9 19.9 0 0 0 6-3A20.4 20.4 0 0 0 20.3 4.4zM8.7 15.3c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4zm6.6 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.1 2.4c0 1.3-.9 2.4-2.1 2.4z"/>'},
  {key:"twitch",label:"Twitch",color:"#9146FF",re:/twitch/i,icon:'<path d="M4.3 1 1.5 5.7v16.1h5.6V25h3.2l3.2-3.2h4.8L22.5 17V1H4.3zm16.2 14.7-3.2 3.2h-5.6l-2.8 2.8v-2.8H4.7V3.2h15.8v12.5zM17.1 7.4v5.8h-2.2V7.4h2.2zm-5.9 0v5.8H9V7.4h2.2z"/>'},
@@ -1284,7 +1371,9 @@ const PLATS=[
  {key:"pinterest",label:"Pinterest",color:"#BD081C",re:/pinterest/i,icon:'<path d="M12 0a12 12 0 0 0-4.4 23.2c-.1-.9-.2-2.4 0-3.4l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.9-2.5.9 0 1.3.7 1.3 1.5 0 .9-.6 2.2-.9 3.5-.2 1 .5 1.9 1.6 1.9 1.9 0 3.3-2 3.3-4.8 0-2.5-1.8-4.3-4.4-4.3a4.6 4.6 0 0 0-4.8 4.6c0 .9.4 1.9.8 2.4.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.2-.6-2-2.3-2-3.8 0-3.1 2.2-5.9 6.5-5.9 3.4 0 6 2.4 6 5.7 0 3.4-2.1 6.1-5.1 6.1-1 0-1.9-.5-2.3-1.1l-.6 2.4c-.2.9-.8 2-1.3 2.6A12 12 0 1 0 12 0z"/>'},
  {key:"threads",label:"Threads",color:"#000000",re:/threads/i,icon:'<path d="M12 2.1c5.5 0 9.9 4.4 9.9 9.9s-4.4 9.9-9.9 9.9S2.1 17.5 2.1 12 6.5 2.1 12 2.1zm4.9 8.3c-.3-2.6-2.3-4.2-5-4.2-2 0-3.6.9-4.5 2.4l1.8 1c.5-.9 1.5-1.5 2.7-1.5 1.6 0 2.8.9 3 2.4-1-.3-2.1-.5-3.2-.4-2.7.2-4.4 1.7-4.3 3.9.1 2 1.7 3.5 4 3.5 1.9 0 3.4-1 4-2.7.3.9 1.1 1.5 2.1 1.5 1.6 0 2.6-1.4 2.6-3.4 0-.8-.1-1.7-.3-2.5h-2.9zm-1.9 3.9c-.2 1.2-1.3 2.1-2.8 2.1-1.2 0-2-.7-2-1.7 0-1.1 1-1.9 2.5-2 .8-.1 1.6 0 2.3.3v1.3z"/>'},
  {key:"reddit",label:"Reddit",color:"#FF4500",re:/reddit/i,icon:'<path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm6.8 14.6c.1 2.9-3 5.2-6.8 5.2s-6.9-2.3-6.8-5.2a2.4 2.4 0 0 1 4.1-1.7 9.9 9.9 0 0 0 5.4 0 2.4 2.4 0 0 1 4.1 1.7zM9.2 13.4a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm5.6 0a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zm-2.8 4.4c1 0 2-.3 2.7-.8a.5.5 0 0 0-.6-.8c-1.2.8-3 .8-4.2 0a.5.5 0 0 0-.6.8c.7.5 1.7.8 2.7.8zm4.9-9.5a2.3 2.3 0 0 0-2.3 2.1l-3.9-.8 1.3-3.1 2.5.6a2.1 2.1 0 1 0 2.4 1.2z"/>'},
- {key:"soundcloud",label:"SoundCloud",color:"#FF5500",re:/soundcloud/i,icon:'<path d="M2.2 13.6 2 15l.2 1.4a.5.5 0 0 0 1 0L3.4 15l-.2-1.4a.5.5 0 0 0-1 0zm2.6-1.8-.3 3.2.3 3.2a.6.6 0 0 0 1.1 0L6.2 15l-.3-3.2a.6.6 0 0 0-1.1 0zm2.7-1.5L7.2 15l.3 4.7a.7.7 0 0 0 1.3 0L9.1 15l-.3-4.7a.7.7 0 0 0-1.3 0zm2.8-1.2L10 15l.3 5.9a.7.7 0 0 0 1.4 0L12 15l-.3-5.9a.7.7 0 0 0-1.4 0zm11.7 4.7a4.9 4.9 0 0 0-4.7-5 5.6 5.6 0 0 0-2.2.5l-.2 4.7.2 4.8c0 .3.2.5.5.5h1.6a4.9 4.9 0 0 0 4.8-5.5z"/>'}
+ {key:"soundcloud",label:"SoundCloud",color:"#FF5500",re:/soundcloud/i,icon:'<path d="M2.2 13.6 2 15l.2 1.4a.5.5 0 0 0 1 0L3.4 15l-.2-1.4a.5.5 0 0 0-1 0zm2.6-1.8-.3 3.2.3 3.2a.6.6 0 0 0 1.1 0L6.2 15l-.3-3.2a.6.6 0 0 0-1.1 0zm2.7-1.5L7.2 15l.3 4.7a.7.7 0 0 0 1.3 0L9.1 15l-.3-4.7a.7.7 0 0 0-1.3 0zm2.8-1.2L10 15l.3 5.9a.7.7 0 0 0 1.4 0L12 15l-.3-5.9a.7.7 0 0 0-1.4 0zm11.7 4.7a4.9 4.9 0 0 0-4.7-5 5.6 5.6 0 0 0-2.2.5l-.2 4.7.2 4.8c0 .3.2.5.5.5h1.6a4.9 4.9 0 0 0 4.8-5.5z"/>'},
+ {key:"audiomack",label:"Audiomack",color:"#14161A",re:/audiomack/i,icon:'<path d="M12 3v10.6a4 4 0 1 0 2 3.5V7h4V3h-6z"/>'},
+ {key:"boomplay",label:"Boomplay",color:"#14161A",re:/boomplay/i,icon:'<path d="M8 5v14l11-7z"/>'}
 ];
 
 let orderFilter="All",massMode="simple",orderQuery="";
@@ -1302,27 +1391,33 @@ V.smmorders=async()=>{const orders=(await api("/boosting/orders").catch(()=>[]))
  ${latest?`<div class=recenttoast id=recenttoast><span>${ic("check",16)}</span><span>Recent order: <b>${esc(latest.serviceName||"Service")}</b> · ${Number(latest.quantity||0).toLocaleString()} · ${esc(latest.status||"")}</span><button class=g style="padding:3px 10px" onclick="document.getElementById('recenttoast').remove()">×</button></div>`:""}`};
 
 /* Delix exact order flow: platform -> category -> service -> creating order */
-let flowStep=1,flowPlat="",flowCat="";
-function flowCats(){const m={};boostSvcs.filter(x=>platOf(x)===flowPlat).forEach(x=>{const c=x.category||"Other";m[c]=(m[c]||0)+1});return Object.entries(m)}
+let flowStep=1,flowPlat="",flowCat="",flowCatLabel="";
+const PLAT_ORDER=["whatsappnumbers","facebook","tiktok","instagram","threads","youtube","telegram","x","whatsapp","audiomack","spotify","boomplay"];
+const platSort=(a,b)=>{const ia=PLAT_ORDER.indexOf(a.key),ib=PLAT_ORDER.indexOf(b.key);return (ia<0?99:ia)-(ib<0?99:ib)};
+const catClean=c=>String(c||"").replace(/\s+/g," ").trim();
+const catKey=c=>{let t=catClean(c).toLowerCase().replace(/[^a-z0-9]+/g," ").trim();for(const p of PLATS){const lab=p.label.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();if(t===lab)return t;if(t.startsWith(lab+" ")){t=t.slice(lab.length).trim();break}}return t||"general"};
+const catLabel=(c,platKey)=>{let t=catClean(c);const p=PLATS.find(x=>x.key===platKey);if(p){const re=new RegExp("^"+p.label.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*[-–—:|/]*\\s*","i");const u=t.replace(re,"").trim();if(u)t=u}return t||catClean(c)||"General"};
+function dedupeCats(list,platKey){const m=new Map();list.forEach(x=>{const raw=x.category||"General";const k=catKey(raw);if(!m.has(k))m.set(k,{key:k,label:catLabel(raw,platKey||platOf(x)),count:0});const e=m.get(k);e.count++;const lab=catLabel(raw,platKey||platOf(x));if(lab.length<e.label.length)e.label=lab});return[...m.values()]}
+function flowCats(){return dedupeCats(boostSvcs.filter(x=>platOf(x)===flowPlat),flowPlat)}
 function flowRender(){
  const el=$("#flow");if(!el)return;
  const q=boostQuery.trim().toLowerCase();
  if(q){flowStep=3}
  if(flowStep===1){
   const counts={};boostSvcs.forEach(x=>{const k=platOf(x);counts[k]=(counts[k]||0)+1});
-  const plats=[...PLATS.filter(p=>counts[p.key]).map(p=>({...p,count:counts[p.key]})),...(counts.other?[{key:"other",label:"Other",color:"#64748B",count:counts.other,icon:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'}]:[])];
-  el.innerHTML=`<h2 style="margin:14px 0 4px">choose social media</h2>`+plats.map(p=>`<div class=flowrow onclick="flowPlat='${p.key}';flowStep=2;flowRender()"><span class=pic style="background:${p.color}">${platIcon(p,20)}</span><b>${esc(p.label.toUpperCase())}</b><span class=mu>${p.count}</span><span class=chev>›</span></div>`).join("");
+  const plats=PLATS.filter(p=>counts[p.key]).slice().sort(platSort);
+  el.innerHTML=`<h2 style="margin:14px 0 4px">choose social media</h2>`+plats.map(p=>`<div class=flowrow onclick="flowPlat='${p.key}';flowStep=2;flowRender()"><span class=pic>${platIcon(p,20)}</span><b>${esc(p.key==="whatsappnumbers"?"Whatsapp numbers":p.label.toUpperCase())}</b><span class=chev>›</span></div>`).join("");
  }else if(flowStep===2){
   const p=PLATS.find(x=>x.key===flowPlat);
   el.innerHTML=`<button class=backpill onclick="flowStep=1;flowRender()">‹ Back</button>
   <h2 style="margin:14px 0 4px">choose category</h2><p class=mu>${esc(p?p.label:"")}</p>`+
-  flowCats().map(([c,n],i)=>`<div class=flowrow onclick="flowCat=flowCats()[${i}][0];flowStep=3;flowRender()"><b>${esc(c)}</b><span class=mu>${n}</span><span class=chev>›</span></div>`).join("");
+  flowCats().map((c,i)=>`<div class=flowrow onclick="flowCat=flowCats()[${i}].key;flowCatLabel=flowCats()[${i}].label;flowStep=3;flowRender()"><span class=pic>${platIcon(p||PLATS[0],18)}</span><b>${esc(c.label)}</b><span class=chev>›</span></div>`).join("");
  }else if(flowStep===3){
-  let list=q?boostSvcs.filter(x=>boostSearchMatch(x,q)):boostSvcs.filter(x=>platOf(x)===flowPlat&&(x.category||"Other")===flowCat);
+  let list=(q?boostSvcs.filter(x=>boostSearchMatch(x,q)):boostSvcs.filter(x=>platOf(x)===flowPlat&&catKey(x.category)===flowCat)).filter(x=>platOf(x)!=="other");
   el.innerHTML=`<button class=backpill onclick="boostQuery='';flowStep=${q?1:2};draw()">‹ Back</button>
   <h2 style="margin:14px 0 4px">Select service</h2>
-  <p class=mu>${q?"Search results":esc(flowCat)} · <a href="/coupon" onclick="go('coupon');return false">Have a coupon?</a></p>`+
-  (list.slice(0,200).map(x=>`<div class=flowrow onclick="pickFlowSvc('${esc(x.id)}')"><span class=idpill>#${esc(x.id)}</span><b>${esc(x.name)}<span class=mu style="display:block;font-weight:500">Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}${x.refill?" · Refill":""}${x.cancel?" · Cancel allowed":""}</span></b><span class=svcpricegreen>${money(x.coinsPer1000)}<small style="display:block;color:var(--mu);font-weight:600">Ksh / 1000</small></span><span class=chev>›</span></div>`).join("")||'<p class=mu>No services here.</p>');
+  <p class=mu>${q?"Search results":esc(flowCatLabel||flowCat)} · <a href="/coupon" onclick="go('coupon');return false">I have a coupon</a></p>`+
+  (list.slice(0,200).map(x=>`<div class=flowrow onclick="pickFlowSvc('${esc(x.id)}')"><span class=idpill>#${esc(x.id)}</span><b>${esc(x.name)}<span class=mu style="display:block;font-weight:500">Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}${x.refill?" · Refill":""}${x.cancel?" · Cancel allowed":""}</span></b><button type=button class="favbtn mini ${isFav(x.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="event.stopPropagation();toggleFav('${esc(x.id)}',this)"><span class=favstar>${isFav(x.id)?"★":"☆"}</span>Favorite</button><span class=svcpricegreen>${money(x.coinsPer1000)}<small style="display:block;color:var(--mu);font-weight:600">Ksh / 1000</small></span><span class=chev>›</span></div>`).join("")||'<p class=mu>No services here.</p>');
  }else{
   const s=boostSvcs.find(x=>x.id===boostSel);if(!s){flowStep=1;flowRender();return}
   el.innerHTML=`<button class=backpill onclick="flowStep=3;flowRender()">‹ Back</button>
@@ -1334,7 +1429,7 @@ function flowRender(){
    <label>Quantity</label>
    <div class=stepper><button type=button class=g onclick="stepQty(-100)">−</button><input id=bqty type=number min=1 step=1 value="${Math.min(s.max,Math.max(s.min,1000))}" oninput="boostTotal()"><button type=button class=g onclick="stepQty(100)">+</button></div>
    <p class=mu id=bminmax style="margin:6px 0 0"></p>
-   <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span><b>Speed</b><span class=mu style="display:block">${/instant|fast/i.test(s.name)?"Fast":"Normal"} · ${s.refill?"Refill":"No refill"} · ${s.cancel?"Cancel allowed":"No cancel"}</span></span><button type=button class="favbtn ${isFav(s.id)?"on":""}" title="Favorite" onclick="toggleFav('${esc(s.id)}',this)">★</button></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><span><b>Speed</b><span class=mu style="display:block">${/instant|fast/i.test(s.name)?"Fast":"Normal"} · ${s.refill?"Refill":"No refill"} · ${s.cancel?"Cancel allowed":"No cancel"}</span></span><button type=button class="favbtn ${isFav(s.id)?"on":""}" title="Favorite" aria-label="Favorite" onclick="toggleFav('${esc(s.id)}',this)"><span class=favstar>${isFav(s.id)?"★":"☆"}</span>Favorite</button></div>
    <div class=gauge><i style="width:${/instant|fast/i.test(s.name)?90:/slow/i.test(s.name)?30:60}%"></i></div>
    ${s.dripfeed?`<label style="display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;margin-top:14px"><input type=checkbox id=bdrip style="width:auto;margin:0"> Drip-feed</label>
    <div id=bdripfields style="display:none"><label>Runs</label><input id=bruns type=number value=2 min=2><label>Interval (minutes)</label><input id=binterval type=number value=60 min=1></div>
@@ -1365,7 +1460,7 @@ V.boosting=async()=>{
 /* Full Delix check additions */
 function isFav(id){try{return (JSON.parse(localStorage.favs||"[]")).includes(String(id))}catch{return false}}
 function toggleFav(id,btn){let f=[];try{f=JSON.parse(localStorage.favs||"[]")}catch{};id=String(id);
- f=f.includes(id)?f.filter(x=>x!==id):[...f,id];localStorage.favs=JSON.stringify(f);if(btn)btn.classList.toggle("on",f.includes(id))}
+ f=f.includes(id)?f.filter(x=>x!==id):[...f,id];localStorage.favs=JSON.stringify(f);if(btn){btn.classList.toggle("on",f.includes(id));const st=btn.querySelector(".favstar");if(st)st.textContent=f.includes(id)?"★":"☆"}}
 function setQty(n){const q=$("#bqty");if(q){q.value=n;boostTotal()}}
 function searchDrop(){const el=$("#searchdrop");if(!el)return;const q=boostQuery.trim().toLowerCase();
  if(!q){el.innerHTML="";flowRender();return}
@@ -1457,17 +1552,15 @@ V.terms=()=>legalPage("Legal",`
  <h3>Refund Policy</h3><p>Failed or provider-cancelled orders refund to your KSh wallet automatically. Delivered or in-progress orders are not refundable.</p>
  <h3>Contact</h3><p>Support: ${SUPPORT_EMAIL} · WhatsApp +254 111 783 552.</p>`);
 V.privacy=V.terms;V.refund=V.terms;
-/* Discount card on coupon page */
-const _coupon=V.coupon;
-V.coupon=async()=>{const cfgB=await api("/boosting/config").catch(()=>({}));const d=cfgB.discount||{pct:0,spentCents:0,tiers:[]};
- window.discountPct=d.pct;
- const next=d.nextTier,prog=next?Math.min(100,Math.round(d.spentCents/next.spentCents*100)):100;
+/* Discount tiers page (/discount) — separate from Coupon */
+V.discount=async()=>{const cfgB=me?await api("/boosting/config").catch(()=>({})):{};const d=cfgB.discount||{pct:0,spentCents:0,tiers:[{pct:1,spentCents:50000},{pct:2,spentCents:100000},{pct:3,spentCents:200000},{pct:4,spentCents:500000},{pct:5,spentCents:1000000}],nextTier:{pct:1,spentCents:50000}};
+ window.discountPct=d.pct;window.discountInfo=d;
+ const next=d.nextTier,prog=next?Math.min(100,Math.round((d.spentCents||0)/next.spentCents*100)):100;
  return `<h2 style="margin:0">Discount ${d.pct}%</h2>
- <div class=card style="margin:14px 0"><p style="margin-top:0">You have spent <b>${money(d.spentCents)}</b>.${next?` Spend <b>${money(next.spentCents-d.spentCents)}</b> more to reach <b>${next.pct}%</b> discount.`:" Maximum discount reached."}</p>
+ <div class=card style="margin:14px 0"><p style="margin-top:0">${me?`You have spent <b>${money(d.spentCents||0)}</b>.${next?` Spend <b>${money(next.spentCents-(d.spentCents||0))}</b> more to reach <b>${next.pct}%</b> discount.`:" Maximum discount reached."}`:"Sign in to see your spent total and current discount."}</p>
  <div class=gauge><i style="width:${prog}%"></i></div>
- ${(d.tiers||[]).map(t=>`<div class=dxrow><div><b>${t.pct}% discount</b><div class=mu>from ${money(t.spentCents)} spent</div></div><b style="color:${d.spentCents>=t.spentCents?"#32C74B":"var(--mu)"}">${d.spentCents>=t.spentCents?"Active":"Locked"}</b></div>`).join("")}
- <p class=mu>Discount applies automatically to every SMM order.</p></div>`+await _coupon()};
-
+ ${(d.tiers||[]).map(t=>`<div class=dxrow><span class=discring style="width:26px;height:26px;border-radius:50%;flex:none;background:conic-gradient(#32C74B,#00B8D9,#FFC400,#FF3DCE,#32C74B);-webkit-mask:radial-gradient(circle,transparent 52%,#000 54%);mask:radial-gradient(circle,transparent 52%,#000 54%)"></span><div><b>${t.pct}% discount</b><div class=mu>from ${money(t.spentCents)} spent</div></div><b style="margin-left:auto;color:${(d.spentCents||0)>=t.spentCents?"#32C74B":"var(--mu)"}">${(d.spentCents||0)>=t.spentCents?"Active":"Inactive"}</b></div>`).join("")}
+ <p class=mu>Discount applies automatically to every SMM order.</p>${me?"":'<button onclick="mode=\'login\';go(\'auth\')">Sign in</button>'}</div>`};
 const _topup=V.topup;
 V.topup=async()=>`<h2 style="margin:0 0 6px">Choose payment system</h2>
  <div class=dxrow onclick="document.getElementById('payforms').scrollIntoView({behavior:'smooth'})"><span class=pic>KE</span><div><b>KENYA - M-PESA [ FROM 2 KES ]</b><div class=mu>STK Push instant · Till manual · bonus packages from KSh 1,390</div></div><span class=chev>›</span></div>
@@ -1475,12 +1568,12 @@ V.topup=async()=>`<h2 style="margin:0 0 6px">Choose payment system</h2>
 V.mass=async()=>{const j=await api("/boosting/services").catch(e=>({configured:false,services:[],note:e.message}));
  if(!j.configured)return `<h2>Mass order</h2><p class=mu>Services temporarily unavailable.</p>`;
  boostSvcs=j.services||[];boostMarkup=j.markup||boostMarkup;boostCoinRate=j.coinRate||1;
- const cats=[...new Set(boostSvcs.map(x=>x.category||"Other"))];
+ const cats=dedupeCats(boostSvcs.filter(x=>platOf(x)!=="other"));
  return `<h2 style="margin:0">Mass order</h2><div class=dxtabs>
  <button class="${massMode==="simple"?"on":""}" onclick="massMode='simple';draw()">Simple order</button>
  <button class="${massMode==="classic"?"on":""}" onclick="massMode='classic';draw()">Classic order</button></div>
  <form onsubmit="massOrder(event)" style="max-width:640px">
- <label>Category [ CLICK ]</label><select id=mcat onchange="massSvc()">${cats.map(c=>`<option>${esc(c)}</option>`).join("")}</select>
+ <label>Category [ CLICK ]</label><select id=mcat onchange="massSvc()">${cats.map(c=>`<option value="${esc(c.key)}">${esc(c.label)}</option>`).join("")}</select>
  <label>Service [ CLICK ]</label><select id=msvc onchange="massPrice()"></select>
  <p class=mu id=mmeta></p>
  <label>${massMode==="classic"?"Classic: each line link quantity":"Enter each order on a new line"}</label>
@@ -1491,7 +1584,7 @@ V.mass=async()=>{const j=await api("/boosting/services").catch(e=>({configured:f
  <p class=err id=moe></p><p class=ok id=moo></p>
  <button id=mplace style="width:100%;padding:15px">Create order</button></form>
  <script>massSvc()<\/script>`};
-function massSvc(){const c=$("#mcat").value,list=boostSvcs.filter(x=>(x.category||"Other")===c);
+function massSvc(){const c=$("#mcat").value,list=boostSvcs.filter(x=>platOf(x)!=="other"&&catKey(x.category)===c);
  $("#msvc").innerHTML=list.map(x=>`<option value="${x.id}">${esc(x.name)} — ${money(boostCharge(x,1000))}/1000</option>`).join("");massPrice()}
 function massPrice(){const s=boostSvcs.find(x=>x.id===$("#msvc")?.value);if(!s)return;
  const q=+$ ('#mqty')?.value||0,lines=($("#mlinks")?.value||"").split("\n").filter(x=>x.trim()).length||1;
@@ -1526,7 +1619,7 @@ V.support=()=>`<h2 style="margin:0">Chat with us</h2>
  <button onclick="toggleSupport(true)">Open support chat</button>
  <p class=mu style="margin-top:18px">Email: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p></div>`;
 
-const platOf=x=>{const t=((x?.category||"")+" "+(x?.name||""));if(/threads/i.test(t))return"threads";const p=PLATS.find(p=>p.re.test(t));return p?p.key:"other"};
+const platOf=x=>{const t=((x?.category||"")+" "+(x?.name||""));if(/whatsapp\s*(numbers?|virtual|otp)|virtual\s*(whatsapp|numbers?)/i.test(t))return"whatsappnumbers";if(/threads/i.test(t))return"threads";const p=PLATS.find(p=>p.re.test(t));return p?p.key:"other"};
 const platIcon=(p,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${p.icon}</svg>`;
 const statusCls=s=>/complete/i.test(s)?"ok":/cancel|fail|error/i.test(s)?"bad":/partial/i.test(s)?"warn":/progress|processing|pending|placing/i.test(s)?"run":"";
 function boostCard(o){
@@ -1552,7 +1645,7 @@ const SEARCH_ALIASES={
  whatsapp:["whatsapp","wa"],wa:["whatsapp","wa"],
  telegram:["telegram","tg"],tg:["telegram","tg"],
  twitter:["twitter","x"],x:["twitter","x"],
- snapchat:["snapchat","snap"],snap:["snapchat","snap"],
+ 
  linkedin:["linkedin"],pinterest:["pinterest"],threads:["threads"],
  spotify:["spotify"],discord:["discord"],twitch:["twitch"],reddit:["reddit"],soundcloud:["soundcloud"],
  follower:["follower","followers","follow","follows"],followers:["follower","followers","follow","follows"],follow:["follower","followers","follow","follows"],
@@ -1588,18 +1681,16 @@ function boostSearchMatch(x,query){
 function renderBoostSvcs(){
  const counts={};boostSvcs.forEach(x=>{const k=platOf(x);counts[k]=(counts[k]||0)+1});
  if(boostPlatform&&!counts[boostPlatform])boostPlatform="";
- const plats=[  ...PLATS.filter(p=>counts[p.key]).map(p=>({...p,count:counts[p.key]})),
-  ...(counts.other?[{key:"other",label:"Other",color:"#64748B",count:counts.other,icon:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>'}]:[])];
+ if(boostPlatform==="other")boostPlatform="";
+ const plats=PLATS.filter(p=>counts[p.key]).slice().sort(platSort);
  const pl=$("#boostplats");
- if(pl)pl.innerHTML=plats.map(p=>`<button type=button class="plat ${boostPlatform===p.key?"on":""}" onclick="pickBoostPlatform('${p.key}')"><span class=pic style="background:${p.color}">${platIcon(p)}</span>${esc(p.label)} <small>${p.count}</small></button>`).join("");
+ if(pl)pl.innerHTML=plats.map(p=>`<button type=button class="plat ${boostPlatform===p.key?"on":""}" onclick="pickBoostPlatform('${p.key}')"><span class=pic>${platIcon(p)}</span>${esc(p.label)}</button>`).join("");
  const inPlat=boostPlatform?boostSvcs.filter(x=>platOf(x)===boostPlatform):[];
  const q=boostQuery.trim().toLowerCase();
  const showSvcs=!!(boostPlatform||q);["#smmserviceshead","#smmservices","#svcsearch"].forEach(sel=>{const e=$(sel);if(e)e.style.display=showSvcs?"":"none"});
  /* Searching is global: "Facebook" / "Facebook likes" finds every matching
     service even if a platform/category pill was tapped before searching. */
- const list=q
-  ? boostSvcs.filter(x=>boostSearchMatch(x,q))
-  : inPlat;
+ const list=(q?boostSvcs.filter(x=>boostSearchMatch(x,q)):inPlat).filter(x=>platOf(x)!=="other");
  const el=$("#boostlist");
  if(el)el.innerHTML=list.slice(0,boostShow).map(x=>`<button type=button class="svccard ${x.id===boostSel?"on":""}" onclick="pickBoostSvc('${esc(x.id)}')">
   <span class=svcid>#${esc(x.id)}</span>
@@ -1682,7 +1773,7 @@ function shell(inner){
  <div class=topsearch><input placeholder="Search service or order id" onkeydown="if(event.key==='Enter'){boostQuery=this.value;go('boosting')}"></div>
  <span style="margin-left:auto"></span>
  <span class=balchip>${(me.coins/100).toLocaleString(undefined,{minimumFractionDigits:2})} Ksh <a href="#" onclick="go('topup');return false">+ Add funds</a></span>
- <span class=disc onclick="go('coupon')" style="cursor:pointer">Discount <b>${window.discountPct||0}%</b></span>
+ <button type=button class="disc discpill" onclick="go('discount')" title="Discount"><span class=discring></span>Discount <b>${window.discountPct||0}%</b></button>
  <button class=themebtn onclick="setTheme(adezTheme()==='light'?'dark':'light')" title="Theme">☀ ☾</button><button class=iconbtn data-menu onclick="toggleMenu('bellmenu');markNotifs()" aria-label="Notifications" style="position:relative">${ic("bell",19)}${unreadNotifs?`<span style="position:absolute;top:-4px;right:-4px;background:#f87171;color:#fff;border-radius:999px;font-size:10px;padding:1px 5px">${unreadNotifs}</span>`:""}</button>
  ${avatarSrc(me.avatar)?`<img class=avatar data-menu src="${avatarSrc(me.avatar)}" onclick="toggleMenu('profilemenu')">`:`<button class=avatar data-menu onclick="toggleMenu('profilemenu')">${esc((me.name||"A")[0].toUpperCase())}</button>`}
  <div class=menu id=bellmenu style="max-height:70vh;overflow:auto"><div class=hd><b>Notifications</b><div class=mu>Wallet ${money(me.coins)}</div></div>
@@ -1698,9 +1789,9 @@ function shell(inner){
  <button class=supportpill onclick="toggleSupport(true)"><span>●</span> SUPPORT</button>
  <nav class=mobbar><a href="/orders/all" class="${tab=="smmorders"?"on":""}" onclick="go('smmorders');return false">${ic("cart",21)}Orders</a><a href="/order" class="${tab=="boosting"?"on":""}" onclick="go('boosting');return false">${ic("plus",21)}Create</a><a href="/menu" class="${tab=="menu"?"on":""}" onclick="go('menu');return false">${ic("grid",21)}Menu</a></nav>`;
 }
-const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",support:"Support | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
+const TITLES={home:"ADEZGAINS — SMM Services",auth:"Login | ADEZGAINS",boosting:"New order | ADEZGAINS",services:"Services | ADEZGAINS",smmorders:"My orders | ADEZGAINS",mass:"Mass order | ADEZGAINS",referral:"Bonus 12% | ADEZGAINS",profile:"Profile | ADEZGAINS",apidocs:"API | ADEZGAINS",support:"Support | ADEZGAINS",top10:"TOP-10 | ADEZGAINS",menu:"Menu | ADEZGAINS",topup:"Add Funds | ADEZGAINS",admin:"Admin | ADEZGAINS",terms:"Legal | ADEZGAINS",privacy:"Legal | ADEZGAINS",refund:"Legal | ADEZGAINS",coupon:"Coupon | ADEZGAINS",discount:"Discount | ADEZGAINS",transactions:"Transactions | ADEZGAINS",history:"History | ADEZGAINS",earnmoney:"Earn Money | ADEZGAINS",calculator:"Calculator | ADEZGAINS"};
 async function draw(){document.title=TITLES[tab]||"ADEZGAINS — SMM Services";
- if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services","boosting"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services"].includes(tab)?await V[tab]():tab==="boosting"?await V.services():V.home());if(tab=="home")loadPublicStats();return}
+ if(!me){if(!["home","auth","privacy","terms","refund","support","apidocs","services","boosting","discount"].includes(tab)){mode="login";tab="auth";if(location.pathname!=="/login")history.replaceState({tab:"auth"},"","/login")}$("#app").innerHTML=shell(tab=="auth"?await V.auth():["privacy","terms","refund","support","apidocs","services","discount"].includes(tab)?await V[tab]():tab==="boosting"?await V.services():V.home());if(tab=="home")loadPublicStats();return}
  if(tab=="home"||tab=="auth"){tab="boosting";if(location.pathname!==pathFor(tab))history.replaceState({tab},"",pathFor(tab))}
  $("#app").innerHTML=shell(`<div class=wrap id=main><div class=pageloading><div><div class=loadwrap><img src="/logo-icon.png?v=5" alt="ADEZGAINS logo"></div><div class=loadtx>LOADING</div></div></div></div>`);
  try{$("#main").innerHTML=await V[tab]();
