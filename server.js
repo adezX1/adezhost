@@ -2,6 +2,7 @@
 // SMM services only: wallet/top-up, SMM orders, support, earn/referral.
 // Hosting data: MongoDB (MONGODB_URI) > Postgres (DATABASE_URL) JSONB > JSON file fallback (Pxxl).
 require("dotenv").config();
+const authCodes = require("./auth-codes"); // email verification + reset codes (hash-only storage)
 const express = require("express"), fs = require("fs"), path = require("path"), bcrypt = require("bcryptjs"), jwt = require("jsonwebtoken"), crypto = require("crypto");
 const { DATABASE_URL, JWT_SECRET, ADMIN_EMAIL = "adezx80@gmail.com", BASE_URL = "", PORT = 3000, COIN_PRICE = 1, CURRENCY = "KES" } = process.env;
 // JWT secret: use the JWT_SECRET env var when set (Render). Hosts without it
@@ -25,7 +26,7 @@ const SUPER_ADMIN_EMAILS = [...new Set(["adezx80@gmail.com", "adeznexus@gmail.co
 const isSuperAdminEmail = e => SUPER_ADMIN_EMAILS.includes(String(e || "").toLowerCase().trim());
 const GH_ID=(process.env.GITHUB_CLIENT_ID||"").trim(), GH_SECRET=(process.env.GITHUB_CLIENT_SECRET||"").trim();
 const GO_ID=(process.env.GOOGLE_CLIENT_ID||"").trim(), GO_SECRET=(process.env.GOOGLE_CLIENT_SECRET||"").trim();
-const MAIL_OK=!!(process.env.BREVO_API_KEY||process.env.SMTP_USER||process.env.GMAIL_USER);
+const MAIL_OK=true; // code mail via ADEZ MAIL site-otp (no key needed) or MAIL_ADMIN_KEY
 const BOOST_URL=(process.env.BOOSTING_API_URL||"").trim(), BOOST_KEY=(process.env.BOOSTING_API_KEY||"").trim();
 const BOOST_MARKUP=Math.max(1,Number(process.env.BOOSTING_MARKUP)||1.3); // legacy multiplier, default +30% profit
 const BOOST_PROFIT_PERCENT=Math.min(1000,Math.max(0,process.env.BOOSTING_PROFIT_PERCENT!==undefined?Number(process.env.BOOSTING_PROFIT_PERCENT)||0:(BOOST_MARKUP-1)*100)); // admin profit %, default 30
@@ -182,7 +183,7 @@ async function userFromApiKey(req,res){const k=String(req.headers["x-api-key"]||
  const u=await findOne("users",x=>x.apiKeyHash===h);if(u&&(!u.apiKeyLastUsedAt||now-Date.parse(u.apiKeyLastUsedAt)>60000))update("users",u._id,{apiKeyLastUsedAt:new Date().toISOString()}).catch(()=>{});
  return u}
 const auth = admin => async (req, res, next) => { try { const ak=await userFromApiKey(req,res); if(ak==="limited")return; if(ak){req.user=ak;req.viaApiKey=true}
- else{const { id } = jwt.verify((req.headers.authorization || "").slice(7), JWT_KEY); req.user = await getById("users", id);}
+ else{const payload = jwt.verify((req.headers.authorization || "").slice(7), JWT_KEY); req.user = await getById("users", payload.id); if (req.user && (payload.tv || 0) !== (req.user.tokenVersion || 0)) throw 0;}
  if (!req.user || (admin && req.user.role !== "admin")) throw 0; if (req.user.banned && !isSuper(req.user)) return res.status(403).json({ error: "Account banned. Contact support." }); next(); } catch { if(!res.headersSent)res.status(401).json({ error: "Unauthorized — login or send a valid X-API-Key" }); } };
 const jwtOnly=async(req,res,next)=>{if(req.viaApiKey)return res.status(403).json({error:"API keys cannot manage API keys — login on the website"});next()};
 // Public API v1 (connect your website): CORS + key auth via auth() on target routes
@@ -195,10 +196,34 @@ app.all("/api/v1/smm/status/:id",(req,res,next)=>{req.method="POST";req.url="/ap
 app.get("/api/settings/api-key",auth(),jwtOnly,(req,res)=>res.json({hasKey:!!req.user.apiKeyHash,prefix:req.user.apiKeyPrefix||"",createdAt:req.user.apiKeyCreatedAt||null,lastUsedAt:req.user.apiKeyLastUsedAt||null}));
 app.post("/api/settings/api-key",auth(),jwtOnly,wrap(async(req,res)=>{const key="adez_"+crypto.randomBytes(24).toString("hex");await update("users",req.user._id,{apiKeyHash:apiKeyHash(key),apiKeyPrefix:key.slice(0,12),apiKeyCreatedAt:new Date().toISOString(),apiKeyLastUsedAt:null});res.json({ok:true,apiKey:key,note:"Copy it now — it is shown only once. Generating a new key revokes the old one."})}));
 app.delete("/api/settings/api-key",auth(),jwtOnly,wrap(async(req,res)=>{await update("users",req.user._id,{apiKeyHash:"",apiKeyPrefix:"",apiKeyCreatedAt:null,apiKeyLastUsedAt:null});res.json({ok:true,revoked:true})}));
-const token = u => jwt.sign({ id: u._id }, JWT_KEY, { expiresIn: "7d" });
-const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), banned: !!u.banned, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
+const token = u => jwt.sign({ id: u._id, tv: u.tokenVersion || 0 }, JWT_KEY, { expiresIn: "7d" });
+const pub = u => ({ id: u._id, _id: u._id, name: u.name, username: u.username||"", email: u.email, phone: u.phone||"", role: u.role, superAdmin: !!u.superAdmin || isSuperAdminEmail(u.email), emailVerified: authCodes.isVerifiedUser(u), banned: !!u.banned, coins: u.coins || 0, avatar: u.avatar||"", github: u.githubLogin||"" });
 const okUrl = s => !s || /^https?:\/\//i.test(s);
 app.get("/api/health", wrap(async (_, res) => res.json({ ok: true, app: "ADEZGAINS", db: dbReady ? dbMode : (mongo.configured() ? "mongodb-connecting" : pool ? "postgres-connecting" : "json-file"), mongoConfigured: mongo.configured(), postgresConfigured: !!DATABASE_URL, dbError, currency: "KES", jwtConfigured: !!JWT_KEY, jwtSecretSource: JWT_KEY_SOURCE, superAdminEmails: SUPER_ADMIN_EMAILS, usdKshRate: USD_KSH, darajaConfigured: darajaOk(await siteSettings()),darajaEnv:(await siteSettings()).darajaEnv, boostingConfigured: !!((await siteSettings()).boostingUrl&&(await siteSettings()).boostingKey), githubConfigured: !!(GH_ID&&GH_SECRET), googleConfigured: !!(GO_ID&&GO_SECRET) })));
+// --- Email verification + forgot-password codes (auth-codes.js) ---
+// Mail goes through the ADEZ mail service. With MAIL_ADMIN_KEY set it uses
+// the admin /api/send endpoint; without a key (Render/Pxxl default) it uses
+// the locked /api/site-otp endpoint (fixed OTP template, strict daily caps),
+// so no secret has to be pasted into either dashboard. MAIL_API_URL /
+// MAIL_SITE_OTP_URL override endpoints for local testing only. The code is
+// never logged or returned in any response.
+const MAIL_API_URL = (process.env.MAIL_API_URL || "https://email.adez.eu.cc/api/send").trim();
+const MAIL_SITE_OTP_URL = (process.env.MAIL_SITE_OTP_URL || "https://email.adez.eu.cc/api/site-otp").trim();
+async function sendCodeMail(email, code, purpose) {
+  const key = (process.env.MAIL_ADMIN_KEY || "").trim();
+  try {
+    const r = key
+      ? await fetch(MAIL_API_URL, { method: "POST", headers: { "Content-Type": "application/json", "x-admin-key": key }, body: JSON.stringify({ to: email, template: "otp", data: { code }, fromName: "ADEZGAINS", subject: "Your ADEZGAINS code" }), signal: AbortSignal.timeout(10000) })
+      : await fetch(MAIL_SITE_OTP_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ site: "adezgains", to: email, code, purpose: purpose === "reset" ? "reset" : "verify" }), signal: AbortSignal.timeout(10000) });
+    if (!r.ok) { console.error("ADEZGAINS code email failed: HTTP " + r.status); return false; }
+    return true;
+  } catch (e) { console.error("ADEZGAINS code email failed:", e.message); return false; }
+}
+const codeSvc = authCodes.createCodeService({
+  store: { findByEmail: e => findOne("users", u => u.email === e), updateUser: (id, patch) => update("users", id, patch) },
+  sendMail: (email, code, purpose) => sendCodeMail(email, code, purpose),
+});
+const findAuthUser = idf => findOne("users", x => x.email === idf || (x.username || "") === idf);
 app.post("/api/auth/register", wrap(async (req, res) => {
   const { name, username, email, password, ref } = req.body || {};
   if (!name || !email || (password || "").length < 6) throw new Error("Full name, email and 6+ char password required");
@@ -206,16 +231,70 @@ app.post("/api/auth/register", wrap(async (req, res) => {
   const un = String(username || e.split("@")[0]).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30);
   if (await findOne("users", u => u.email === e)) throw new Error("Email already registered");
   if (un && await findOne("users", u => (u.username||"") === un)) throw new Error("Username taken");
-  const u = await create("users", { name, username: un, email: e, hash: await bcrypt.hash(password, 10), coins: (await siteSettings()).signupBonus, referredBy: ref ? ((await findRefUser(ref))?._id || null) : null, role: isSuperAdminEmail(e) ? "admin" : "user", superAdmin: isSuperAdminEmail(e) });
+  // No valid email (username-only style signup): skip verification so
+  // signup never breaks; the account is created verified, as before.
+  const needsVerify = authCodes.validEmail(e);
+  const u = await create("users", { name, username: un, email: e, hash: await bcrypt.hash(password, 10), coins: (await siteSettings()).signupBonus, referredBy: ref ? ((await findRefUser(ref))?._id || null) : null, role: isSuperAdminEmail(e) ? "admin" : "user", superAdmin: isSuperAdminEmail(e), emailVerified: !needsVerify });
   const cfgB=await siteSettings();await recordTx(u._id, cfgB.signupBonus, "signup-bonus", "Signup bonus: "+fmtKsh(cfgB.signupBonus), { amount: 0 });
   if (u.referredBy && u.referredBy !== u._id) { await incCoins(u.referredBy, cfgB.referralBonus); await recordTx(u.referredBy, cfgB.referralBonus, "referral-bonus", "Referral bonus: "+fmtKsh(cfgB.referralBonus)+" (@" + (u.username || "new user") + " signed up)", { amount: 0 }); }
-  res.json({ token: token(u), user: pub(u) });
+  if (!needsVerify) return res.json({ token: token(u), user: pub(u) });
+  const issued = await codeSvc.issue(u, "verify");
+  res.json({ ok: true, verificationRequired: true, email: e, mailSent: issued.sent === true,
+    message: issued.sent ? "Account created. Enter the 6-digit code sent to your email to verify your account."
+      : "Account created, but the verification email could not be sent. Tap Resend code to try again." });
+}));
+app.post("/api/auth/verify", wrap(async (req, res) => {
+  const idf = authCodes.normEmail(req.body?.email || req.body?.username);
+  const u = idf ? await findAuthUser(idf) : null;
+  if (!u) throw new Error("Invalid or expired code. Request a new code and try again.");
+  if (u.banned && !isSuperAdminEmail(u.email)) throw new Error("Account banned. Contact support.");
+  const r = await codeSvc.verify(u, "verify", req.body?.code);
+  if (!r.ok) throw new Error(r.error);
+  const uu = await update("users", u._id, { emailVerified: true, emailCode: null, ...(isSuperAdminEmail(u.email) ? { role: "admin", superAdmin: true } : {}) });
+  res.json({ token: token(uu), user: pub(uu) });
+}));
+// Generic reply whether or not the account exists / is already verified;
+// a fresh code is sent only to an unverified account, 60s cooldown inside.
+app.post("/api/auth/resend", wrap(async (req, res) => {
+  const idf = authCodes.normEmail(req.body?.email || req.body?.username);
+  const u = idf ? await findAuthUser(idf) : null;
+  if (u && !authCodes.isVerifiedUser(u) && authCodes.validEmail(u.email) && !u.banned)
+    await codeSvc.issue(u, "verify", { awaitMail: false });
+  res.json({ ok: true, retryAfterSec: 60, message: "If your account still needs verification, a new code has been sent to your email." });
+}));
+// Always the same generic reply (no account enumeration); a reset code is
+// issued only when the account exists.
+app.post("/api/auth/forgot", wrap(async (req, res) => {
+  const idf = authCodes.normEmail(req.body?.email || req.body?.username);
+  const u = idf ? await findAuthUser(idf) : null;
+  if (u && authCodes.validEmail(u.email) && !u.banned)
+    await codeSvc.issue(u, "reset", { awaitMail: false });
+  res.json({ ok: true, retryAfterSec: 60, message: "If an account exists for that email, a reset code has been sent." });
+}));
+app.post("/api/auth/reset", wrap(async (req, res) => {
+  const newPassword = String(req.body?.newPassword || req.body?.password || "");
+  if (newPassword.length < 6) throw new Error("New password must be 6+ characters");
+  const idf = authCodes.normEmail(req.body?.email || req.body?.username);
+  const u = idf ? await findAuthUser(idf) : null;
+  if (!u) throw new Error("Invalid or expired code. Request a new code and try again.");
+  if (u.banned && !isSuperAdminEmail(u.email)) throw new Error("Account banned. Contact support.");
+  const r = await codeSvc.verify(u, "reset", req.body?.code);
+  if (!r.ok) throw new Error(r.error);
+  // New password (existing bcrypt hashing), code cleared, account marked
+  // verified, all existing sessions invalidated (tokenVersion bump) and
+  // any API key revoked.
+  await update("users", u._id, { hash: await bcrypt.hash(newPassword, 10), emailVerified: true, emailCode: null, tokenVersion: (u.tokenVersion || 0) + 1, apiKeyHash: "", apiKeyPrefix: "", apiKeyCreatedAt: null, apiKeyLastUsedAt: null });
+  res.json({ ok: true, message: "Password updated. Log in with your new password." });
 }));
 app.post("/api/auth/login", wrap(async (req, res) => {
   const idf = String(req.body?.email || req.body?.username || "").toLowerCase().trim();
   const u = await findOne("users", x => x.email === idf || (x.username||"") === idf);
   if (!u || !u.hash || !(await bcrypt.compare(req.body?.password || "", u.hash))) throw new Error("Invalid email/username or password");
   if (u.banned && !isSuperAdminEmail(u.email)) throw new Error("Account banned. Contact support.");
+  // New unverified accounts must verify first; existing accounts without
+  // the field are grandfathered (isVerifiedUser), super admins included.
+  if (!authCodes.isVerifiedUser(u))
+    return res.status(403).json({ error: "Verify your email first. Enter the 6-digit code sent to your email, or tap Resend code.", verificationRequired: true, email: u.email });
   const uu = isSuperAdminEmail(u.email) && (u.role !== "admin" || !u.superAdmin) ? await update("users", u._id, { role: "admin", superAdmin: true }) : u;
   res.json({ token: token(uu), user: pub(uu) });
 }));
@@ -224,10 +303,10 @@ async function oauthUser(profile){
   let u = profile.githubId ? await findOne("users",x=>String(x.githubId||"")===String(profile.githubId)) : null;
   if(!u && profile.googleId) u = await findOne("users",x=>String(x.googleId||"")===String(profile.googleId));
   if(!u && profile.email) u = await findOne("users",x=>x.email===profile.email);
-  if(u){ if(u.banned && !isSuperAdminEmail(u.email||profile.email)) throw new Error("Account banned. Contact support."); const patch={}; if(isSuperAdminEmail(u.email||profile.email)){patch.role="admin";patch.superAdmin=true;} if(profile.githubId)patch.githubId=String(profile.githubId); if(profile.githubLogin)patch.githubLogin=profile.githubLogin; if(profile.googleId)patch.googleId=String(profile.googleId); if(profile.avatar&&!u.avatar)patch.avatar=profile.avatar; if(!u.username&&profile.username)patch.username=profile.username; return Object.keys(patch).length?update("users",u._id,patch):u; }
+  if(u){ if(u.banned && !isSuperAdminEmail(u.email||profile.email)) throw new Error("Account banned. Contact support."); const patch={}; if(isSuperAdminEmail(u.email||profile.email)){patch.role="admin";patch.superAdmin=true;} if(profile.githubId)patch.githubId=String(profile.githubId); if(profile.githubLogin)patch.githubLogin=profile.githubLogin; if(profile.googleId)patch.googleId=String(profile.googleId); if(profile.avatar&&!u.avatar)patch.avatar=profile.avatar; if(!u.username&&profile.username)patch.username=profile.username; if(u.emailVerified===false){patch.emailVerified=true;patch.emailCode=null;} return Object.keys(patch).length?update("users",u._id,patch):u; }
   let un=String(profile.username||profile.email.split("@")[0]).toLowerCase().replace(/[^a-z0-9_.-]/g,"").slice(0,30);
   if(await findOne("users",x=>(x.username||"")===un)) un=un+"-"+crypto.randomBytes(2).toString("hex");
-  const nu=await create("users",{name:profile.name||un,username:un,email:profile.email,hash:"",coins:(await siteSettings()).signupBonus,avatar:profile.avatar||"",githubId:profile.githubId?String(profile.githubId):"",githubLogin:profile.githubLogin||"",googleId:profile.googleId?String(profile.googleId):"",role:isSuperAdminEmail(profile.email)?"admin":"user",superAdmin:isSuperAdminEmail(profile.email)}); await recordTx(nu._id,nu.coins,"signup-bonus","Signup bonus: "+fmtKsh(nu.coins),{amount:0}); return nu;
+  const nu=await create("users",{name:profile.name||un,username:un,email:profile.email,hash:"",coins:(await siteSettings()).signupBonus,avatar:profile.avatar||"",githubId:profile.githubId?String(profile.githubId):"",githubLogin:profile.githubLogin||"",googleId:profile.googleId?String(profile.googleId):"",role:isSuperAdminEmail(profile.email)?"admin":"user",superAdmin:isSuperAdminEmail(profile.email),emailVerified:true}); await recordTx(nu._id,nu.coins,"signup-bonus","Signup bonus: "+fmtKsh(nu.coins),{amount:0}); return nu;
 }
 function oauthStart(provider,req,res){
   const ok=provider==="github"?(GH_ID&&GH_SECRET):(GO_ID&&GO_SECRET);
@@ -536,7 +615,7 @@ app.patch("/api/settings", auth(), wrap(async (req, res) => {
   if (req.body.password) { if (String(req.body.password).length < 6) throw new Error("Password 6+ chars"); patch.hash = await bcrypt.hash(String(req.body.password), 10); }
   res.json(pub(await update("users", req.user._id, patch)));
 }));
-app.get("/api/admin/users", auth(true), wrap(async (req, res) => { const q=String(req.query.q||"").toLowerCase(); const list=(await all("users")).filter(u=>!q||[u.name,u.username,u.email,u.role].join(" ").toLowerCase().includes(q)); res.json(list.map(({ hash, ...u }) => ({...u,superAdmin:isSuper(u),banned:!!u.banned}))); }));
+app.get("/api/admin/users", auth(true), wrap(async (req, res) => { const q=String(req.query.q||"").toLowerCase(); const list=(await all("users")).filter(u=>!q||[u.name,u.username,u.email,u.role].join(" ").toLowerCase().includes(q)); res.json(list.map(({ hash, emailCode, apiKeyHash, ...u }) => ({...u,superAdmin:isSuper(u),emailVerified:authCodes.isVerifiedUser(u),banned:!!u.banned}))); }));
 app.post("/api/admin/users/:id/coins", auth(true), wrap(async (req, res) => {
   const n = Math.trunc(+req.body.amount); if (!n) throw new Error("Enter a non-zero KSh amount");
   const target = await getById("users", req.params.id); if (!target) throw new Error("User not found");

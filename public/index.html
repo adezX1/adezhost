@@ -65,6 +65,8 @@ label{font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.07
 .eyebtn{position:absolute;right:8px;top:50%;transform:translateY(-58%);width:40px;height:40px;border-radius:50%;background:transparent;border:0;color:var(--mu);display:grid;place-items:center;padding:0}
 .eyebtn:hover{color:var(--tx);filter:none}
 .forgotrow{text-align:right;margin:-6px 0 18px}.forgotrow a{font-weight:700;font-size:14px}
+.auth input.codeinput{text-align:center;font-size:26px;font-weight:800;letter-spacing:.45em;padding-left:calc(15px + .45em)}
+.resendrow{text-align:center;margin:2px 0 16px}.resendrow button{background:none;border:0;color:var(--acc);font-weight:800;font-size:14px;cursor:pointer;padding:6px 10px}.resendrow button:disabled{color:var(--mu);cursor:default}
 .authactions{display:flex;align-items:center;gap:18px;margin-top:6px}
 .authactions .switch{font-weight:800;font-size:16px;white-space:nowrap}
 .authactions button{flex:1;padding:17px 20px;border-radius:12px;font-size:16px;letter-spacing:.05em}
@@ -1426,7 +1428,7 @@ let connError=false;
 async function api(p,m="GET",b){const tries=m==="GET"?3:1;let last;
  for(let i=0;i<tries;i++){try{const r=await fetch("/api"+p,{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.t||"")},body:b?JSON.stringify(b):undefined});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok){if([502,503,504].includes(r.status)&&i<tries-1){await new Promise(z=>setTimeout(z,[600,1500,3000][i]));continue}throw new Error(j.error||"Error")}
+  if(!r.ok){if([502,503,504].includes(r.status)&&i<tries-1){await new Promise(z=>setTimeout(z,[600,1500,3000][i]));continue}{const e=new Error(j.error||"Error");e.data=j;throw e}}
   connError=false;return j}
  catch(x){last=x;if(x&&/failed to fetch|networkerror|load failed/i.test(x.message||"")){if(i<tries-1){await new Promise(z=>setTimeout(z,[600,1500,3000][i]));continue}connError=true;throw new Error("Check your connection and try again.")}throw x}}
  throw last}
@@ -1478,10 +1480,42 @@ const toggleMenu=id=>{const m=$("#"+id),was=m.classList.contains("open");closeMe
 document.addEventListener("click",e=>{if(!e.target.closest(".menu")&&!e.target.closest("[data-menu]"))closeMenus()});
 const NAV=[["boosting","globe","New order"],["smmorders","clock","My orders"],["mass","file","Mass order"],["referral","ticket","Bonus 12%"],["profile","gear","Profile"],["apidocs","key","API"]];
 const NAV2=[["topup","wallet","Add Funds"],["discount","ticket","Discount"],["transactions","clock","Transactions"],["earnmoney","wallet","Earn Money"],["coupon","ticket","Coupon"],["calculator","chart","Calculator"]];
-async function authSubmit(e){e.preventDefault();try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";const j=await api("/auth/"+mode,"POST",d);localStorage.t=j.token;if(mode==="register"){localStorage.removeItem("ref");inviter=null}await refresh();go("boosting")}catch(x){$("#ae").textContent=x.message}}
+let authEmail="",authMsg="",authCooldownUntil=0,authCooldownTimer=null;
+function setAuthMode(m){mode=m;draw()}
+function startResendCooldown(sec){authCooldownUntil=Date.now()+(sec||60)*1000;clearInterval(authCooldownTimer);const tick=()=>{const b=$("#resendBtn");if(!b){clearInterval(authCooldownTimer);return}const left=Math.ceil((authCooldownUntil-Date.now())/1000);if(left>0){b.disabled=true;b.textContent="Resend code ("+left+"s)"}else{b.disabled=false;b.textContent="Resend code";clearInterval(authCooldownTimer)}};tick();authCooldownTimer=setInterval(tick,500)}
+async function authSubmit(e){e.preventDefault();const btn=e.target.querySelector("button:not(.eyebtn)");if(btn)btn.disabled=true;
+ try{const d=Object.fromEntries(new FormData(e.target));d.ref=new URLSearchParams(location.search).get("ref")||localStorage.ref||"";
+  const j=await api("/auth/"+mode,"POST",d);
+  if(j.verificationRequired){authEmail=j.email||d.email;authMsg=j.message||"Enter the 6-digit code sent to your email.";localStorage.removeItem("ref");inviter=null;mode="verify";draw();startResendCooldown(60);return}
+  localStorage.t=j.token;authMsg="";if(mode==="register"){localStorage.removeItem("ref");inviter=null}await refresh();go("boosting")}
+ catch(x){if(x.data&&x.data.verificationRequired){authEmail=x.data.email||"";authMsg=x.message;mode="verify";draw();return}
+  const ae=$("#ae");if(ae)ae.textContent=x.message}
+ finally{if(btn)btn.disabled=false}}
+async function verifySubmit(e){e.preventDefault();const btn=e.target.querySelector("button");if(btn)btn.disabled=true;
+ try{const d=Object.fromEntries(new FormData(e.target));const j=await api("/auth/verify","POST",{email:authEmail,code:String(d.code||"").trim()});
+  localStorage.t=j.token;authMsg="";await refresh();go("boosting")}
+ catch(x){const ae=$("#ae");if(ae)ae.textContent=x.message}
+ finally{if(btn)btn.disabled=false}}
+async function resendCode(purpose){const b=$("#resendBtn");if(b)b.disabled=true;
+ try{const j=await api(purpose==="reset"?"/auth/forgot":"/auth/resend","POST",{email:authEmail});
+  const m=$("#am");if(m)m.textContent=j.message||"A new code has been sent to your email.";const ae=$("#ae");if(ae)ae.textContent="";
+  startResendCooldown(j.retryAfterSec||60)}
+ catch(x){const ae=$("#ae");if(ae)ae.textContent=x.message;if(b)b.disabled=false}}
+async function forgotSubmit(e){e.preventDefault();const btn=e.target.querySelector("button");if(btn)btn.disabled=true;
+ try{const d=Object.fromEntries(new FormData(e.target));authEmail=String(d.email||"").trim();
+  const j=await api("/auth/forgot","POST",{email:authEmail});
+  authMsg=j.message||"If an account exists for that email, a reset code has been sent.";mode="reset";draw();startResendCooldown(j.retryAfterSec||60)}
+ catch(x){const ae=$("#ae");if(ae)ae.textContent=x.message}
+ finally{if(btn)btn.disabled=false}}
+async function resetSubmit(e){e.preventDefault();const btn=e.target.querySelector("button:not(.eyebtn)");if(btn)btn.disabled=true;
+ try{const d=Object.fromEntries(new FormData(e.target));
+  const j=await api("/auth/reset","POST",{email:authEmail,code:String(d.code||"").trim(),newPassword:d.newPassword});
+  authMsg=j.message||"Password updated. Log in with your new password.";mode="login";draw()}
+ catch(x){const ae=$("#ae");if(ae)ae.textContent=x.message}
+ finally{if(btn)btn.disabled=false}}
 const pwField=(name,ph,extra="",ac="current-password")=>`<div class=pwwrap><input name=${name} type=password required placeholder="${ph}" autocomplete="${ac}" ${extra}><button type=button class=eyebtn aria-label="Show password" title="Show password" onclick="togglePw(this)">${ic("eye",20)}</button></div>`;
 function togglePw(b){const i=b.parentElement.querySelector("input"),show=i.type=="password";i.type=show?"text":"password";b.innerHTML=ic(show?"eyeOff":"eye",20);b.setAttribute("aria-label",show?"Hide password":"Show password");b.title=show?"Hide password":"Show password";i.focus()}
-function forgotPassword(){const m=$("#fm");if(m)m.innerHTML='Password reset by email is not available yet. Contact support on <a href="https://wa.me/254111783552" target="_blank" rel="noopener">WhatsApp</a> or <a href="mailto:support@adezhost.indevs.in">support@adezhost.indevs.in</a> to reset your password.';return false}
+function forgotPassword(){authMsg="";mode="forgot";draw();return false}
 const initials=n=>esc(String(n||"A").replace(/[^A-Za-z ]/g,"").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()||"A");
 const personAva=(p,cls="invinit")=>avatarSrc(p&&p.avatar)?`<img src="${avatarSrc(p.avatar)}" alt="">`:`<span class=${cls}>${esc(((p&&p.name)||"A").trim()[0]?.toUpperCase()||"A")}</span>`;
 const inviterBanner=()=>inviter?`<div class=inviter>${personAva(inviter)}<div><div class=mu>You were invited by</div><b>Invited by ${esc(inviter.name)}</b>${inviter.username?`<div class=mu>@${esc(inviter.username)}</div>`:""}<div class=mu>Sign up and get KSh 4.17 free. ${esc(inviter.name)} earns KSh 6.95.</div></div></div>`:"";
@@ -1575,18 +1609,39 @@ const V={
    return `<details class=card style="margin:10px 0"><summary><b>${esc(c.label)}</b> <span class=mu>from ${money(low)} / 1,000</span></summary>
    ${rows.slice(0,30).map(x=>`<div class="dxrow svclistrow"><b>#${esc(x.id)} ${esc(x.name)}</b><span class=svcprice-line>${money(x.coinsPer1000)} <small class=mu>(${usd(x.coinsPer1000)}) / 1,000 · Min ${Number(x.min).toLocaleString()} · Max ${Number(x.max).toLocaleString()}</small></span><button class=g onclick="needAuth('boosting')">Order</button></div>`).join("")}</details>`}).join("")}
   </div>`},
- auth(){const err=new URLSearchParams(location.search).get("auth_error")||"",login=mode=="login";return `<div class=wrap><div class="card auth">
+ auth(){const err=new URLSearchParams(location.search).get("auth_error")||"",login=mode=="login";
+  const head={login:["Welcome back","Login to your account to continue"],register:["Create account","Create your account to continue"],verify:["Verify Your Email","Enter the 6-digit code sent to "+(authEmail||"your email")+". It expires in 10 minutes."],forgot:["Forgot Password","Enter your account email and we will send you a 6-digit reset code."],reset:["Reset Password","Enter the 6-digit code sent to "+(authEmail||"your email")+" and choose a new password."]}[mode]||["Welcome back","Login to your account to continue"];
+  const codeField=`<label>6-Digit Code</label><input class=codeinput name=code required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" autocomplete="one-time-code">`;
+  return `<div class=wrap><div class="card auth">
   <div class=authhead><img class=authmark src="/logo.jpg?v=5" alt="ADEZGAINS logo">
   <p class=authtag>SMM Boosting</p>
-  <h2>${login?"Welcome back":"Create account"}</h2>
-  <p class=authsub>${login?"Login to your account to continue":"Create your account to continue"}</p></div>${inviterBanner()}
-  ${err?`<p class=err style="text-align:center">${esc(err)}</p>`:""}
-  ${login?`<form onsubmit="authSubmit(event)">
-  <label>Email or Username</label><input name=email required placeholder="Enter your email or username" autocomplete="username">
+  <h2>${esc(head[0])}</h2>
+  <p class=authsub>${esc(head[1])}</p></div>${mode=="register"?inviterBanner():""}
+  ${err&&login?`<p class=err style="text-align:center">${esc(err)}</p>`:""}
+  ${authMsg?`<p class=ok id=am style="text-align:center">${esc(authMsg)}</p>`:`<p class=ok id=am style="text-align:center"></p>`}
+  ${mode=="verify"?`<form onsubmit="verifySubmit(event)">
+  ${codeField}
+  <p class=mu style="text-align:center">Check your inbox and spam folder. The code expires in 10 minutes.</p>
+  <div class=resendrow><button type=button id=resendBtn onclick="resendCode('verify')">Resend code</button></div>
+  <p class=err id=ae></p>
+  <div class=authactions><a class=switch href="#" onclick="authMsg='';setAuthMode('login');return false">Log In</a><button>VERIFY</button></div></form>`
+  :mode=="forgot"?`<form onsubmit="forgotSubmit(event)">
+  <label>Email</label><input name=email type=email required placeholder="Enter your account email" autocomplete="email" value="${esc(authEmail)}">
+  <p class=err id=ae></p>
+  <div class=authactions><a class=switch href="#" onclick="authMsg='';setAuthMode('login');return false">Log In</a><button>SEND CODE</button></div></form>`
+  :mode=="reset"?`<form onsubmit="resetSubmit(event)">
+  ${codeField}
+  <label>New Password</label>${pwField("newPassword","Create a new password",'minlength=6',"new-password")}
+  <label>Confirm New Password</label>${pwField("confirm","Confirm your new password",'minlength=6 oninput="this.setCustomValidity(this.value==this.form.newPassword.value?\'\':\'Passwords do not match\')"',"new-password")}
+  <div class=resendrow><button type=button id=resendBtn onclick="resendCode('reset')">Resend code</button></div>
+  <p class=err id=ae></p>
+  <div class=authactions><a class=switch href="#" onclick="authMsg='';setAuthMode('login');return false">Log In</a><button>RESET PASSWORD</button></div></form>`
+  :login?`<form onsubmit="authSubmit(event)">
+  <label>Email or Username</label><input name=email required placeholder="Enter your email or username" autocomplete="username" value="${esc(authEmail)}">
   <label>Password</label>${pwField("password","Enter your password")}
   <div class=forgotrow><a href="#" onclick="return forgotPassword()">Forgot password?</a></div>
-  <p class=mu id=fm></p><p class=err id=ae></p>
-  <button style="width:100%">Sign in</button><p class=mu style="text-align:center">New to ADEZGAINS? <a href="#" onclick="mode='register';draw();return false">Create account</a></p></form>`
+  <p class=err id=ae></p>
+  <button style="width:100%">Sign in</button><p class=mu style="text-align:center">New to ADEZGAINS? <a href="#" onclick="authMsg='';mode='register';draw();return false">Create account</a></p></form>`
   :`<form onsubmit="authSubmit(event)">
   <label>Full Name</label><input name=name required placeholder="Enter your full name" autocomplete="name">
   <label>Username</label><input name=username required placeholder="Enter a username" autocomplete="username">
@@ -1595,7 +1650,7 @@ const V={
   <label>Confirm Password</label>${pwField("confirm","Confirm your password",'minlength=6 oninput="this.setCustomValidity(this.value==this.form.password.value?\'\':\'Passwords do not match\')"',"new-password")}
   <label style="text-transform:none;letter-spacing:0"><input type=checkbox required style="width:auto;padding:0;margin:0 6px 0 0"> I agree to the <a href="#" onclick="go('terms');return false">Terms</a> &amp; <a href="#" onclick="go('privacy');return false">Privacy Policy</a></label>
   <p class=err id=ae></p>
-  <div class=authactions><a class=switch href="#" onclick="mode='login';draw();return false">Log In</a><button>SIGN UP</button></div></form>`}
+  <div class=authactions><a class=switch href="#" onclick="authMsg='';mode='login';draw();return false">Log In</a><button>SIGN UP</button></div></form>`}
   <p class=authback><a href="#" onclick="go('home');return false">← Back to home</a></p></div></div>`},
  async topup(){cfg=await api("/config").catch(()=>cfg);return `<div class="card paycard" style="max-width:720px"><h2 style="margin:0">Add Funds</h2><p class=mu style="margin:4px 0 14px">Top up your ADEZGAINS balance</p><div class=paybal><div class=mu>Balance</div><b style="font-size:22px">${moneyUsd(me.coins)}</b><div class=mu>USD 1 = KSh ${USD_KSH}</div></div><hr class=paydiv><h3>Custom amount</h3><label>Amount to pay (KSh)</label><input id=nc type=number min=50 step=1 value=50 oninput="updAmt()"><p>You pay <b id=amt>${ksh(50)}</b> · You get <b id=amtGet>${moneyUsd(5000)}</b></p><p class=mu>Minimum top-up KSh 50</p>
   <p class=err id=pe></p>${cfg.darajaConfigured?`<h3>M-Pesa Express (STK Push)</h3><label>M-Pesa phone number</label><input id=stkphone inputmode="tel" placeholder="0712345678" value=""><p class=ok id=stko></p><button onclick="stkPay(this)">Pay with M-Pesa STK Push</button><p class=mu>A prompt will be sent to your phone — enter your M-Pesa PIN to complete. KSh is credited automatically.</p>`:`<div style="background:#F4F5F8;border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:10px 0"><b>Auto payment temporarily unavailable</b><p class=mu style="margin:6px 0 0">${cfg.manualPayment===false?"Please contact support to top up.":"Use manual M-Pesa payment below — pay to the Till number and submit your M-Pesa transaction code for verification."}</p></div>`}
